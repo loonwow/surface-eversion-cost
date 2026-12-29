@@ -64,7 +64,12 @@ We followed the same route as Francis, Sullivan, Kusner and their coauthors. The
 \subsection*{A simpler route that only goes downhill}
 The four-stretch route has two bumps (visible above, about $0.1\pi$ and $0.4\pi$ high). They do no harm, but a route that never climbs is easier to trust. We found one given by a single formula: the halfway shape plus $s\,C_1+s^2C_2+s^3C_3$, with $s$ running from $0$ to $1$ and three short lists of numbers $C_k$. \ours{}
 """+fplot+r"""
-Three programs written separately report that along this whole route the surface stays smooth, the energy falls at every moment after the start, and it ends at no more than $7.7074\pi$. The published flow then takes over, and along it the energy never rises either. With the mirrored half, the energy of the whole flip would climb once, from $4\pi$ to $16\pi$, and come down once. Details are in Section \ref{falling}.
+Three programs written separately report that along this whole route the surface stays smooth, the energy falls at every moment after the start, and it ends at no more than $7.7074\pi$. The published flow could then take over, and along it the energy never rises either. With the mirrored half, the energy of the whole flip would climb once, from $4\pi$ to $16\pi$, and come down once. Details are in Section \ref{falling}.
+
+\subsection*{A simpler ending}
+Later we found that the flow is not needed. From the end of the falling route one can go in a straight line to an exactly round sphere. The whole-number program reports that the surface stays smooth and the energy stays below $8\pi$ on this line (Section \ref{lastline}). Ordinary numerics show it falling too, but the program did not check that. \ours{}
+
+There is also a neat fact about the two halves. The mirrored half is the same formula with $s$ negative, so the middle of the flip is one formula with $s$ running from $-1$ to $1$. This is exact algebra.
 
 \subsection*{What the enclosed volume says}
 A sphere has positive volume, and the same sphere inside out has negative volume when inside and outside are counted with a sign. So somewhere on the way the signed volume must pass through zero.
@@ -108,7 +113,7 @@ What speaks for caution:
 \begin{itemize}
 \item \textbf{No mathematician has looked at it.} One AI system wrote the argument, the programs and the checks, so they may share a blind spot.
 \item A conjecture that has been open since 1984 is a strong reason to suspect a mistake we have not found.
-\item Lean takes some calculus facts and the balance of the halfway shape as given, and trusts its own compiler for the long run. It did not check the published theorems, or the way the halves join as real surfaces.
+\item Lean takes some calculus facts and the balance of the halfway shape as given, and trusts its own compiler for the long run. It did not check the simpler ending, the published theorems, or the way the halves join as real surfaces.
 \item We read \cite{Bryant,KS01,Hughes,Sul} and parts of \cite{Apery} directly, and the parts of \cite{KS04,LY} that we use, whose wording matches. Most other papers we read only through an automated reader. We never saw \cite{MB,JM,MP,Morin,SmaleImm,SmaleSph,FSKBHC,GG,Mather}.
 \item Our search for earlier work was limited, so someone may have done this already.
 \end{itemize}
@@ -116,8 +121,8 @@ What speaks for caution:
 \section{Questions we would ask a mathematician}
 \begin{enumerate}
 \item Has this already been done, or is there a known reason why it cannot work?
-\item Is the theorem of Kuwert and Sch\"atzle used correctly, including the step from ``very nearly round'' to round (Step \ref{finish})?
-\item Do the four sheets really survive the limit in Step \ref{quadlem}, and is Hughes's argument used correctly there?
+\item Is the straight line to a round sphere right (Section \ref{lastline})? If not, is the theorem of Kuwert and Sch\"atzle used correctly, including the step from ``very nearly round'' to round (Step \ref{finish})?
+\item Do the four sheets really survive the limit in Step \ref{quadlem}, and is Hughes's argument used correctly there? Does our own flip really have exactly one clean four-sheet crossing (Step \ref{ownquad})?
 \item Is the way the programs bound the energy and its slope sound in principle (Sections \ref{comp} and \ref{falling})?
 \end{enumerate}
 

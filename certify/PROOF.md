@@ -43,6 +43,11 @@ Two separately written programs, extended to cubics and slopes, both report for 
 Files: falling/ (Program 3 extended, run_cubic.sh, out/, tests/) and ../fit/certify_cubic/ (Program 1 extended). The Willmore flow that follows never raises W, so the energy would climb once and fall once.
 Signed volume along it (falling/vol.py, ordinary numerics): zero exactly at Psi by symmetry, then steadily away from zero.
 
+## A simpler ending and the lower bound (added later on 29 Dec 2026, AI-checked only)
+- **Ending.** S'_t = (1-t)P_1 + tQ, Q(p) = (44950/65536)(8x+15y, 15x-8y, -17z), is a line to an exactly round sphere. last-leg/ certifies immersion and W < 8pi on it. This replaces steps 5 and 7's use of Kuwert-Schätzle and Smale. Certified below 8pi, not certified falling. Lean has not checked it.
+- **One formula.** R∘P_s∘sigma^-1 = P_{-s} exactly, so the middle of the flip is P_s for -1 <= s <= 1.
+- **Lower bound.** Hughes's count needs one flip with one clean four-sheet crossing. This flip can serve, instead of Morin and Petit's, which was never read here. The lower bound then also rests on the computed bounds. Details: paper, Lemma 7.5, and REFEREE-2.md.
+
 ## How the checker gets guaranteed bounds
 See the docstrings in ball.py (numbers with guaranteed error radius) and certify.py (explicit error bound for Gauss quadrature of an analytic function,
 from a bound on complex cells; Taylor coefficients in t from a circle, with aliasing and tail bounds).

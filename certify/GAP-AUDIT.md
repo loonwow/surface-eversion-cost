@@ -9,10 +9,10 @@ By Claude (AI). Not a mathematician's review. No step is known to be wrong or mi
 | 4. Going down from it | computed bounds, plus step 3 | no | trust in the programs |
 | 5. Older route, from 16π to 7.4964π (not needed if 5' is used) | computed bounds, 3 programs | no | trust in the programs; all share one definition of the shape |
 | 5'. Alternative: one cubic formula, always falling, to 7.7073π | computed bounds on energy and slope, 3 programs (falling/, ../fit/certify_cubic/, and exact/ in whole numbers only) | yes, relative to listed hypotheses (exact/lean-full/: its own full check of the path, proved sound and run inside Lean) | the hypotheses in exact/lean-full/README.md (standard calculus, W'(0)=0 from step 3), H²dA = the stated formula, and Lean's compiler (`native_decide`) |
-| 6. From there to a round sphere | Kuwert-Schätzle 2004 Thm 5.2 and 2001 Thm 5.1, both read in the original | no (hypothesis) | nothing known |
-| 7. The other half, and that it is a true flip | symmetry, Smale 1959 | yes (assembly, including "below 16π except once") | elementary facts about paths are assumed |
+| 6. From there to a round sphere | NEW: a straight line, computed bounds (last-leg/, whole numbers). Alternative: Kuwert-Schätzle 2004 Thm 5.2 and 2001 Thm 5.1, both read in the original | no | the new line has one program and AI checks only; it is shown to stay below 8π, not to fall |
+| 7. The other half, and that it is a true flip | symmetry; with the new ending everything is rigid, so Smale 1959 is no longer needed. The mirrored half is exactly P_s for negative s | yes, for the older version with the flow (assembly, including "below 16π except once") | elementary facts about paths are assumed |
 | 8a. Normal crossings are dense | standard; count from Mather's multijet theorem | no | nothing known |
-| 8b. Such a flip has an odd number of four-sheet points | Hughes 1985, read in the original; two short steps he leaves out are written in the paper | the parity step | needs that Morin and Petit's flip has exactly one four-sheet point (reported by Apéry and Sullivan) |
+| 8b. Such a flip has an odd number of four-sheet points | Hughes 1985, read in the original; two short steps he leaves out are written in the paper | the parity step | needs one flip with exactly one clean four-sheet point. NEW: our own flip (paper, Lemma 7.5; AI-checked only, and then this step uses the computed bounds). Alternative: Morin and Petit's flip (reported by Apéry and Sullivan) |
 | 8c. The limit keeps four sheets | our own proof, checked by one AI referee | no | nothing known |
 | 8d. Four sheets cost 16π | Li-Yau Theorem 6; read in the original; H is the average, as here | no (hypothesis) | nothing known |
 
