@@ -37,6 +37,12 @@ With the known floor (Max-Banchoff and Li-Yau) the least possible peak is then e
 8. **The floor holds for every flip.** Hughes 1985 (read in the original), after Max-Banchoff: the 3-sphere in 4-space made from a flip has an odd number of quadruple points when its crossings are normal. Any flip continuous in C¹ is a limit of smooth ones, and those of
    normal-crossing maps; nearby immersions are one-to-one on small discs of a uniform size, so the four points cannot merge in the limit (paper, Section 7). Li-Yau then gives W ≥ 16π at that moment (the sheets need not cross transversally).
 
+## A simpler path that only goes down (added later on 29 Dec 2026)
+The four legs rise in two places, by about 0.10pi and 0.39pi (ordinary numerics). The path f_s = Psi + s C1 + s^2 C2 + s^3 C3 (falling/cubic.npz, degree <= 3) can replace them.
+Two separately written programs, extended to cubics and slopes, both report for all of 0 < s <= 1: immersion, dW/ds < 0, and W <= 7.7074pi at s = 1.
+Files: falling/ (Program 3 extended, run_cubic.sh, out/, tests/) and ../fit/certify_cubic/ (Program 1 extended). The Willmore flow that follows never raises W, so the energy would climb once and fall once.
+Signed volume along it (falling/vol.py, ordinary numerics): zero exactly at Psi by symmetry, then steadily away from zero.
+
 ## How the checker gets guaranteed bounds
 See the docstrings in ball.py (numbers with guaranteed error radius) and certify.py (explicit error bound for Gauss quadrature of an analytic function,
 from a bound on complex cells; Taylor coefficients in t from a circle, with aliasing and tail bounds).
@@ -46,6 +52,5 @@ run_all.py does the sums, full.sh runs everything, summary.py checks that the pi
 - IEEE double arithmetic in numpy and its linear algebra library, with a safety allowance of about 18 roundoffs per operation. Not a formally verified interval library.
 - numpy's complex square root and cos/sin being accurate to about 1e-15 and 1e-14.
 - The published theorems named above.
-- Read directly: Bryant 1984, Kuwert-Schätzle 2001, Hughes 1985, Sullivan 1999, Apéry 1992 (in part). Not opened: Max-Banchoff, Jorge-Meeks. The rest, including Kuwert-Schätzle 2004 and Li-Yau, only through an automated reader. See GAP-AUDIT.md; lean/ holds the Lean checks. A person should
-  check the exact hypotheses, above all of Kuwert-Schätzle 2004 and Li-Yau.
+- Read directly: Bryant 1984, Kuwert-Schätzle 2001, Hughes 1985, Sullivan 1999, Apéry 1992 (in part). Not opened: Max-Banchoff, Jorge-Meeks. Also the parts of Kuwert-Schätzle 2004 and Li-Yau 1982 that we use. The rest only through an automated reader. See GAP-AUDIT.md; lean/ holds the Lean checks. A person should check the exact hypotheses, above all the use of Hughes.
 - Earlier work: an AI search on 29 December 2026 found no proof, disproof or rigorous computation of the 16π claim. That is not proof that none exists.

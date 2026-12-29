@@ -36,7 +36,7 @@ The least possible value of $\max_t\W(F_t)$ over all eversions by paths continuo
 \begin{center}\footnotesize\begin{tabular}{p{.36\textwidth}lp{.38\textwidth}}\toprule Step&Where&Kind\\\midrule
 Halfway surface has energy $16\pi$ and is critical&\S\ref{half}&hand, with exact algebra by computer; no computed bounds\\
 Leaving it downhill&Prop.\ \ref{start}&\textbf{computed} with error bounds\\
-From just under $16\pi$ to below $8\pi$&Prop.\ \ref{path}&\textbf{computed} with error bounds\\
+From just under $16\pi$ to below $8\pi$&Props.\ \ref{path}, \ref{fall}&\textbf{computed} with error bounds\\
 From below $8\pi$ to a round sphere&Lemma \ref{finish}&quoted theorem \cite{KS04}\\
 The other half, and why it is an eversion&Lemmas \ref{sym}, \ref{evert}&hand, with quoted theorem \cite{SmaleDiff}\\
 Lower bound&\S\ref{lower}&quoted theorems, with a limit argument by hand\\\bottomrule\end{tabular}\end{center}
@@ -115,7 +115,7 @@ Last surface $S_4$&7.5272&7.49632&7.49632\\\bottomrule\end{tabular}
 \begin{figure}[h]\begin{tikzpicture}\begin{axis}[width=.92\textwidth,height=6.2cm,xmin=0,xmax=4,ymin=6.5,ymax=17,xtick={0,1,2,3,4},xticklabels={$\Ps$,$S_1$,$S_2$,$S_3$,$S_4$},ytick={8,10,12,14,16},yticklabel={$\pgfmathprintnumber{\tick}\pi$},ylabel={bound on $\W$},legend pos=south west,legend style={font=\small},legend cell align=left]
 \addplot[only marks,mark=*,mark size=.7pt,orange!90!black] table{p1.dat};\addplot[only marks,mark=*,mark size=1pt,blue!70!black] table{p3.dat};
 \addplot[dashed,black,domain=0:4]{16};\addplot[dashed,black!60,domain=0:4]{8};\legend{Program 1,Program 3}\end{axis}\end{tikzpicture}
-\caption{Guaranteed upper bounds, one mark per stretch. The upper line must not be crossed; the path must end below the lower one. Bumps in between are harmless.}\label{fig:plot}\end{figure}
+\caption{Guaranteed upper bounds, one mark per stretch. The upper line must not be crossed; the path must end below the lower one. Bumps in between do not matter for this limit; Section \ref{falling} describes a path without them.}\label{fig:plot}\end{figure}
 
 \subsection{How a bound is guaranteed} All programs cover the sphere by small cells and the path by short time intervals, and bound the energy on cell $\times$ time interval as a whole.
 \emph{Program 1} (Python) encloses the integrand on complex neighbourhoods of the cells. Gauss quadrature then has an explicit error bound, and the energy is analytic in $t$, so its Taylor coefficients follow from values on a circle with explicit aliasing and tail bounds.
@@ -125,6 +125,23 @@ Last surface $S_4$&7.5272&7.49632&7.49632\\\bottomrule\end{tabular}
 Immersion is proved cell by cell. With $g=|f_u\times f_v|^2$ the programs exhibit an explicit polynomial $q$ and prove $|1-gq^2|<0.9$ on the cell (Programs 2, 3) or that $g$ stays in the right half plane on a complex neighbourhood (Program 1). Either gives $g>0$. If this fails on a cell of the smallest size, the program refuses the stretch.
 
 \emph{Proof of Proposition \ref{start} from the computation.} Program 3 encloses, on a complex disc $|t|\le0.25$, the function $e(t)=\W(\Ps+tQ_1)$, which is analytic there. By Lemma \ref{sixteen}, $e(0)=16\pi$ and $e'(0)=0$. The computed enclosures of the higher Taylor coefficients give $(e(t)-16\pi)/t^2\le-0.728$ on $0<t\le0.1875$. \qed
+
+\subsection{A second path, on which the energy only falls}\label{falling}
+Ordinary numerics show that $\W$ is not monotone on the four legs: it climbs back by about $0.10\,\pi$ on leg $1$ and $0.39\,\pi$ on leg $2$. This does not affect Proposition \ref{path}, but a path without bumps is simpler to trust and to describe. There is one given by a single formula,
+\[ P_s=\Ps+(s\,C_1+s^2C_2+s^3C_3)|_{\Sp},\qquad 0\le s\le1, \]
+with three polynomial maps $C_k$ of degree at most $3$ in $p$ (\texttt{cubic.npz}; multiples of $2^{-16}$, stored exactly).
+\begin{prop}\label{fall} Every $P_s$ is an immersion, $\frac{d}{ds}\W(P_s)<0$ for $0<s\le1$, and $\W(P_1)\le7.7074\,\pi$.\end{prop}
+\begin{table}[h]\footnotesize\begin{tabular}{lcc}\toprule &Program 1, extended&Program 3, extended\\\midrule
+Stretches covering $[0,1]$&127&34\\ Stretches refused&0&0\\ Start, by $\W(\Ps)=16\pi$, $\W'=0$&$0<s\le1/64$&$0<s\le3/256$\\ Bound for $\W(P_1)$&$7.70730\,\pi$&$7.70731\,\pi$\\\bottomrule\end{tabular}
+\caption{The falling path, checked by two programs that were written separately. Both had to be extended from straight legs to cubics and from energies to slopes.}\label{tab:fall}\end{table}
+\begin{figure}[h]\begin{tikzpicture}\begin{axis}[width=.92\textwidth,height=5.2cm,xmin=0,xmax=1,ymin=6.5,ymax=17,xlabel={$s$},ytick={8,10,12,14,16},yticklabel={$\pgfmathprintnumber{\tick}\pi$},ylabel={$\W(P_s)$}]
+\addplot[thick,blue!70!black] table{cubic.dat};\addplot[dashed,black,domain=0:1]{16};\addplot[dashed,black!60,domain=0:1]{8};\end{axis}\end{tikzpicture}
+\caption{Energy along the falling path (ordinary numerics). That it falls on every stretch is what the programs check with error bounds.}\label{fig:fall}\end{figure}
+\emph{How Program 3 bounds a slope.} On a stretch with centre $m$ and half-width $h$ it uses its model on twice the width, $s=m+2h\tau$. It gives $\W=\sum_{q<8}w_q\tau^q+E(\tau)$ with intervals $w_q$ and an error $E$ that is analytic with $|E|\le e$ for $|\tau|<1$. By the Schwarz--Pick inequality $|E'(\tau)|\le e/(1-|\tau|^2)\le\frac43e$ for $|\tau|\le\frac12$, so $\frac{d\W}{d\tau}\le\max\sum q\,w_q\tau^{q-1}+\frac43e$. At the start, $w_0=16\pi$ and $w_1=0$ exactly, and $\frac1\tau\frac{d\W}{d\tau}$ is bounded instead. Program 1 differentiates its Taylor expansion in the same spirit.
+
+\emph{Tests of the slope check.} Program 3 accepted three healthy falling stretches. It refused a healthy stretch of the old leg $2$ on which it found the slope to lie in $[1.14,1.41]\,\pi$, so this one is certain to rise. It refused all 12 paths with a hidden crease, rewritten as cubics (one of them had given no verdict after eight minutes with the usual accuracy limit, and was refused with a looser one). At 87 points the slope from ordinary numerics lay inside the computed range. Wolfram, run separately from the formulas alone, gives the same energies at 11 times and the same slopes at 10; its energies fall at every one of 200 steps, and with 30-digit arithmetic it gives $\W=15.9999999999996\,\pi$, $13.9334373\,\pi$ and $7.7072736\,\pi$ at $s=0,\frac12,1$. These are ordinary numerics. The first version of the hidden-crease test was useless because of a mistake in reading the options: it refused healthy paths too. The healthy controls exposed that, and it was corrected and repeated. The option had no effect on the runs of Table \ref{tab:fall}.
+
+\emph{The whole eversion.} Use $P_s$ in place of the four legs, then the Willmore flow, on which $\W$ never increases. By the end of the proof of \cite[Theorem 5.1]{KS01} the flow converges smoothly to a round sphere, so it can be run to $t=\infty$ in finite parameter time. Then no closing step as in Lemma \ref{finish} is needed, and with the mirrored half the energy climbs from $4\pi$ to $16\pi$ and falls back to $4\pi$ without a bump. If one uses only the weaker convergence of Lemma \ref{finish}, an arbitrarily small bump near $4\pi$ is not excluded.
 
 \section{Attempts to break the computation}\label{tests}
 \begin{table}[h]\small\begin{tabular}{p{.52\textwidth}p{.42\textwidth}}\toprule Test&Result\\\midrule
@@ -154,8 +171,8 @@ immersion test ignored&hidden break with the accuracy limit switched off\\
 
 \section{Completing the eversion}
 \begin{fact}[Kuwert--Schätzle {\cite[Theorem 5.2]{KS04}}]\label{KS} If $f_0\colon\Sp\to\R^3$ is a smooth immersion with $\W(f_0)\le8\pi$, the Willmore flow starting at $f_0$ exists smoothly for all times and converges to a round sphere.\end{fact}
-Their energy is $\frac14\int|\mathrm{tr}\,h|^2$, which equals ours. The statement does not name the mode of convergence. It rests on \cite[Theorem 5.1]{KS01}, which we have now read in the original: for small energy the flow ``exists smoothly for all times and converges exponentially to a round sphere''. Lemma 5.4 there gives smooth convergence of subsequences up to diffeomorphisms and translations, and the proof ends with
-exponential decay of $A^\circ$ and of all derivatives of the curvature, from which smooth convergence follows. The proof of \cite[Theorem 5.2]{KS04} also uses that non-round critical spheres have $\W\ge16\pi$, which is in \cite[\S5]{Bryant}. We use less: for some finite $T$ there are a diffeomorphism $\varphi$ and a round embedding $\rho$ with $f_T\circ\varphi$ as close to $\rho$ in $C^2$ as we like.
+We checked this against the original (p.~347 of \cite{KS04}). Their energy is $\frac14\int|\mathrm{tr}\,h|^2$, which equals ours. The statement does not name the mode of convergence. Its proof reduces to \cite[Theorem 5.1]{KS01}, also read in the original: for small energy the flow ``exists smoothly for all times and converges exponentially to a round sphere''. Lemma 5.4 there gives smooth convergence of subsequences up to diffeomorphisms and translations, and Lemma 5.5 gives
+exponential decay of $A^\circ$ and of all derivatives of the curvature, from which the authors conclude smooth convergence to a round sphere. The proof of \cite[Theorem 5.2]{KS04} also uses that non-round critical spheres have $\W\ge16\pi$, which is in \cite[\S5]{Bryant}. For Claim \ref{main} we use less: for some finite $T$ there are a diffeomorphism $\varphi$ and a round embedding $\rho$ with $f_T\circ\varphi$ as close to $\rho$ in $C^2$ as we like.
 \begin{lemma}\label{finish} $S_4$ can be joined to $\rho\circ\psi$, with $\rho$ a round embedding and $\psi$ a diffeomorphism, through immersions with $\W<8\pi$.\end{lemma}
 \begin{proof} $\W(S_4)<8\pi$ and $\W$ does not increase along the flow. Follow it to time $T$, then use $(1-s)f_T+s\,\rho\circ\varphi^{-1}$, $0\le s\le1$. Composed with $\varphi$ this is a segment in a small $C^2$ ball around $\rho$, so it consists of immersions with energy near $4\pi$. Put $\psi=\varphi^{-1}$.\end{proof}
 Call the whole path so far $f_t$, $0\le t\le1$, from $f_0=\Ps$ to $f_1=\rho\circ\psi$.
@@ -176,6 +193,8 @@ Hughes states less than this, so we give the steps. \emph{Invariance:} make the 
 \emph{Additivity:} for a connected sum, move the images apart and join them by a thin tube along an arc that misses all double points; no quadruple point is created. So the number mod $2$ is a homomorphism on the group $\mathbb Z\times\mathbb Z$ of regular homotopy classes (Smale \cite{SmaleSph}). It vanishes on the class $(-2,1)$ of the reflected standard sphere and is not zero, because one eversion has exactly one quadruple point \cite{MP}. So it is the first number mod $2$, which is $-1$ for every capped-off eversion \cite[Lemma 4]{Hughes}. The theorem that every eversion has a quadruple point is due to Max and Banchoff \cite{MB}; see also Nowik \cite{Nowik} and Morin \cite[Appendix]{Apery}. Hughes states it for every eversion, but his proof counts generic quadruple points.
 Lemma \ref{quadlem} supplies the passage to all eversions.
 \begin{fact}[Li--Yau {\cite[Theorem 6]{LY}}]\label{LYf} If an immersion of a compact surface sends $k$ distinct points to one point, then $\W\ge4\pi k$.\end{fact}
+Checked against the original (p.~286). Their $H$ is the average of the principal curvatures, as here: they state $\int H^2\ge2\pi^2$ with equality for the Clifford torus, and their (5.3) reads $m^2\int|H|^2=\sum\int(\Delta X_i)^2$ with $m$ the dimension.
+
 Bryant quotes this theorem \cite[(4.5)]{Bryant} with the same $H$ as ours: his $\int(H^2-K)\,dA$ vanishes exactly for round spheres.
 
 \begin{lemma}\label{dense} Immersions with normal crossings are dense, in the $C^1$ topology, among the smooth immersions $\mathbb S^3\to\R^4$.\end{lemma}
@@ -206,7 +225,7 @@ Not checked by Lean: the three programs and Propositions \ref{start} and \ref{pa
 \item \textbf{No human has reviewed any part.} All argument, code and checks come from one AI system and its helpers (one of which refereed this text and Program 3 and found no fatal error), so they may share a blind spot. The three programs share the same definition of the surface and the same overall argument.
 \item \textbf{Trust in software.} Program 3 relies on directed rounding in the processor and on the compiler respecting it (\texttt{gcc -frounding-math}). None of the programs is formally verified, and Lean checks only what Section \ref{lean} lists. The path data are fixed by the file \texttt{nodes.npz}, whose SHA-256 is in the appendix.
 \item \textbf{Papers not read in the original:} \cite{MB}, \cite{JM}, \cite{SmaleImm}, \cite{FSKBHC}, \cite{SmaleSph}, \cite{MP}, \cite{Morin}, \cite{GG}, \cite{Mather}. The argument no longer needs the first four. From \cite{MP} it needs, through \cite{Hughes}, that one eversion has a single quadruple point, which \cite[\S3]{Apery} and \cite{Sul} also report. The number and statement of the theorem of \cite{GG,Mather} we took from \cite{Movie}.
-We read \cite{KS01}, \cite{Bryant}, \cite{Hughes}, \cite{Apery} (in part) and \cite{Sul} directly. \cite{KS04}, \cite{LY}, \cite{Nowik}, \cite{Kusner} and most others were read through an automated reader, partly from poor scans. A person should check the exact hypotheses, first of all in \cite{KS04}, \cite{LY} and the use made of \cite{Hughes}.
+We read \cite{KS01}, \cite{Bryant}, \cite{Hughes}, \cite{Apery} (in part), \cite{Sul}, and the parts of \cite{KS04} and \cite{LY} that we use directly. \cite{Nowik}, \cite{Kusner} and most others were read through an automated reader, partly from poor scans. A person should check the exact hypotheses, first of all the use made of \cite{Hughes}.
 \item \textbf{Homotopy class.} Rivière's minmax number \cite{Riv} is defined for paths homotopic to the Froissart--Morin eversion. We have not determined the class of our path, so nothing is claimed about that number.
 \item \textbf{Weaker paths.} The lower bound is argued for paths continuous in $C^1$ and says nothing about $W^{2,2}$ paths.
 \item \textbf{Novelty.} We rely on a limited literature search. Bibliographic details should be checked before any use.
@@ -216,8 +235,8 @@ We read \cite{KS01}, \cite{Bryant}, \cite{Hughes}, \cite{Apery} (in part) and \c
 \emph{Ideas and theorems.} The question and the plan (start from a critical halfway surface and go downhill on both sides, using symmetry) are Kusner's; the plan was carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell \cite{FSKBHC} with Brakke's Surface Evolver \cite{Brakke}. Sullivan \cite{Sul} describes the plan and notes that theory did not guarantee in advance that the descent stays smooth. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul}; Froissart simplified the one by Phillips, and deforming his led to the halfway models of the type used here \cite[p.~136]{Apery}. The classification of critical spheres is Bryant's, the explicit formulas Kusner's.
 The lower bound is due to Max and Banchoff together with Li and Yau, with later proofs by Hughes and Nowik and a formal version of the original by Morin; we use the one by Hughes. The descent below $8\pi$ is the theorem of Kuwert and Sch\"atzle. The downhill direction and the $r^2\log r$ variation come from Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}. The end of the construction uses Smale \cite{SmaleDiff}, the lower bound also \cite{SmaleSph}, and the density of normal crossings uses Mather \cite{Mather}. The energy is named after Willmore \cite{Willmore}.
 \emph{Methods.} Interval arithmetic \cite{Moore,Rump} and Taylor models \cite{MakBerz} are standard tools; the programs here are new implementations of them.
-\emph{Software.} Python and NumPy, the GNU C compiler, Lean 4, Wolfram (for the number $c$) and \LaTeX.
-\emph{Who did the work.} The argument beyond the cited results, the programs, the checks and this text were produced by Claude, an AI system made by Anthropic, at the request of a person who set the direction and supplied five of the papers. None of the people named here has seen or endorsed it.
+\emph{Software.} Python and NumPy, the GNU C compiler, Lean 4, Wolfram (for the number $c$ and a recheck of the falling path) and \LaTeX.
+\emph{Who did the work.} The argument beyond the cited results, the programs, the checks and this text were produced by Claude, an AI system made by Anthropic, at the request of a person who set the direction and supplied seven of the papers. None of the people named here has seen or endorsed it.
 
 \begin{thebibliography}{99}\small
 \bibitem{Apery} F. Ap\'ery, \emph{An algebraic halfway model for the eversion of the sphere}, with an appendix by B. Morin, Tohoku Math. J. 44 (1992), 103--150.
@@ -262,6 +281,8 @@ nodes.npz        bf6756372e4496daa012039fd17ba44fa7ef28bca104eaf3acecf3bc0b346e4
 nodes.txt        704eac0146953b54b42df20c122f790605ca16bbaf1ef8e2d3bf48236219325b   (same numbers in hexadecimal, used by Programs 2 and 3)
 interval/w3.c    807e7a2186f61a1689a3742124175e38fbc1c0a9b4c73fee6bbe0dfc8427f4c8   (Program 3)
 second/w2.c      9635ddd59b500334d5a89d1268e6d4cef1b2403ffb7a1fe41f8c8d8effc014e1   (Program 2)
+falling/cubic.npz 41f82a87bd5811cb04c112ba955ba3b9f3cba9f9517da2a1da8ea896486e3e82   (the falling path)
+falling/w3c.c    9ca2adb66080bda98af46ad440aa1c0e3936b30757c2925922567df42b727f22   (Program 3, extended)
 \end{lstlisting}
 \sloppy To repeat everything: \texttt{sh full.sh} (Program 1, about 20 to 30 minutes on four cores), \texttt{second/build.sh} and \texttt{second/run.sh} (Program 2, 3 minutes), \texttt{interval/build.sh} and \texttt{interval/run.sh} (Program 3, 7 minutes; Programs 2 and 3 need an AVX-512 processor),
 \texttt{interval/check\_nodes.py} (symmetry and order of the coefficients), \texttt{interval/sabrun.py} and \texttt{interval/mutants.py} (the tests of Section \ref{tests}).

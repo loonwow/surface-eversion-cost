@@ -4,8 +4,10 @@ tech=cut(r"\section{Definitions}",r"\section{Limitations}")
 bib=cut(r"\begin{thebibliography}",r"\appendix")
 app=s[s.index(r"\section{Code and data}"):]
 fig=cut(r"\begin{figure}[t]\includegraphics",r"\end{figure}")+r"\end{figure}"
+fplot=cut(r"\begin{figure}[h]\begin{tikzpicture}\begin{axis}[width=.92\textwidth,height=5.2cm,xmin=0,xmax=1,",r"\end{figure}")+r"\end{figure}"
 plot=cut(r"\begin{figure}[h]\begin{tikzpicture}",r"\end{figure}")+r"\end{figure}"
-tech=tech.replace(fig,"").replace(plot,"")
+tech=tech.replace(fig,"").replace(plot,"").replace(fplot,"")
+fplot=fplot.replace("[h]","[H]")
 R=[("Immersion is proved cell by cell.","Immersion is checked cell by cell."),
 ("explicit polynomial $q$ and prove $","explicit polynomial $q$ and check $"),
 (r"\emph{Proof of Proposition \ref{start} from the computation.}",r"\emph{How \ref{start} follows from the computation.}"),
@@ -59,12 +61,26 @@ We followed the same route as Francis, Sullivan, Kusner and their coauthors. The
 \item Get the other half by symmetry, with a quarter turn. The idea is Morin's \cite{Apery}. We checked that it applies to this route. \ours{}
 \end{enumerate}
 """+fig+"\n"+plot+r"""
+\subsection*{A simpler route that only goes downhill}
+The four-stretch route has two bumps (visible above, about $0.1\pi$ and $0.4\pi$ high). They do no harm, but a route that never climbs is easier to trust. We found one given by a single formula: the halfway shape plus $s\,C_1+s^2C_2+s^3C_3$, with $s$ running from $0$ to $1$ and three short lists of numbers $C_k$. \ours{}
+"""+fplot+r"""
+Two programs written separately both report that along this whole route the surface stays smooth, the energy falls at every moment after the start, and it ends at no more than $7.7074\pi$. The published flow then takes over, and along it the energy never rises either. With the mirrored half, the energy of the whole flip would climb once, from $4\pi$ to $16\pi$, and come down once. Details are in Section \ref{falling}.
+
+\subsection*{What the enclosed volume says}
+A sphere has positive volume, and the same sphere inside out has negative volume when inside and outside are counted with a sign. So somewhere on the way the signed volume must pass through zero.
+\begin{itemize}
+\item At the halfway shape it is exactly zero, because the quarter-turn symmetry swaps inside and outside.
+\item On the falling route it moves steadily away from zero (ordinary numerics at 41 points): relative to a round sphere of the same area it is $0$, $0.24$, $0.51$, $0.69$, $0.78$, $0.83$ at $s=0,0.2,0.4,0.6,0.8,1$. So volume can serve as a clock for the flip, and the halfway shape is the only moment on this route where it is zero.
+\item It also gives a short argument for a weaker floor. A surface with zero signed volume cannot be free of self-contact, because then it would enclose a real positive volume. By Li and Yau \cite{LY} it costs at least $8\pi$. So \emph{every} flip costs at least $8\pi$ for this simple reason. The step from $8\pi$ to $16\pi$ needs the four-sheet theorem; volume alone does not give it. We expect this remark is known.
+\item The space actually sealed off from the outside, without signs, is smallest close to the middle but, in a coarse computation, not exactly at it: about $0.35$ of the round value at the halfway shape and about $0.27$ near $s=0.1$ to $0.2$.
+\end{itemize}
+
 If every step held up, the route would show that $16\pi$ is enough. \textbf{We are not claiming that it does.} That is for someone qualified to judge.
 
 \section{How far we trust it}
 What speaks for it:
 \begin{itemize}
-\item Three programs, two of them written separately with different methods, agree along the whole route.
+\item Three programs, two of them written separately with different methods, agree along the first route. Two agree on the falling route. Wolfram, with ordinary numerics, gives the same energies along the falling route.
 \item We hid a crease in 12 test routes, and all three programs refused all 12. We planted nine mistakes in one program. Our first tests caught eight, and a test added later caught the ninth.
 \item The proof assistant Lean \cite{Lean} accepts the exact algebra of the halfway shape and the way the steps fit together.
 \item AI helpers asked to find faults found several, which were fixed, and none that sinks the argument.
@@ -74,7 +90,7 @@ What speaks for caution:
 \item \textbf{No mathematician has looked at it.} One AI system wrote the argument, the programs and the checks, so they may share a blind spot.
 \item A conjecture that has been open since 1984 is a strong reason to suspect a mistake we have not found.
 \item The programs themselves are not verified, and Lean did not check their results, the geometry or the published theorems.
-\item We read \cite{Bryant,KS01,Hughes,Sul} and parts of \cite{Apery} directly. Most other papers, including the two theorems we lean on most \cite{KS04,LY}, we read only through an automated reader. We never saw \cite{MB,JM,MP,Morin,SmaleImm,SmaleSph,FSKBHC,GG,Mather}.
+\item We read \cite{Bryant,KS01,Hughes,Sul} and parts of \cite{Apery} directly, and the parts of \cite{KS04,LY} that we use, whose wording matches. Most other papers we read only through an automated reader. We never saw \cite{MB,JM,MP,Morin,SmaleImm,SmaleSph,FSKBHC,GG,Mather}.
 \item Our search for earlier work was limited, so someone may have done this already.
 \end{itemize}
 
@@ -83,7 +99,7 @@ What speaks for caution:
 \item Has this already been done, or is there a known reason why it cannot work?
 \item Is the theorem of Kuwert and Sch\"atzle used correctly, including the step from ``very nearly round'' to round (Step \ref{finish})?
 \item Do the four sheets really survive the limit in Step \ref{quadlem}, and is Hughes's argument used correctly there?
-\item Is the way the programs bound the energy sound in principle (Section \ref{comp})?
+\item Is the way the programs bound the energy and its slope sound in principle (Sections \ref{comp} and \ref{falling})?
 \end{enumerate}
 
 \section{Credits}
@@ -91,7 +107,7 @@ What speaks for caution:
 We also use Smale \cite{SmaleDiff,SmaleSph}, Osserman (through \cite{Bryant}), White \cite{White} and Mather \cite{Mather}. The energy is named after Willmore \cite{Willmore}. Rivi\`ere \cite{Riv} studies the cost of eversions from another side.
 \emph{Methods.} Interval arithmetic \cite{Moore,Rump} and Taylor models \cite{MakBerz} are standard tools.
 \emph{Software.} Python, NumPy, the GNU C compiler, Lean 4, Wolfram and \LaTeX.
-\emph{Who did the work.} Claude, an AI system made by Anthropic, wrote the argument, programs, checks and notes. A person set the direction, asked the questions and found five of the papers. None of the mathematicians named here has seen or endorsed these notes.
+\emph{Who did the work.} Claude, an AI system made by Anthropic, wrote the argument, programs, checks and notes. A person set the direction, asked the questions and found seven of the papers. None of the mathematicians named here has seen or endorsed these notes.
 
 \clearpage
 \part*{Part B. The working, unverified}

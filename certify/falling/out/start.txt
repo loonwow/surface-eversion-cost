@@ -1,0 +1,4 @@
+start cells 6738 e1 1.50e-06 e2 2.42e-04 fail 0 worst residual 0.869
+start: double cover <= 5.31e-06 ; T=0.0234375 W0 in [15.99992141,16.00007967]pi W1(s) in [-2.486e-04,2.486e-04] W2(s) in [-2.81827e-03,-2.32118e-03]
+start: (W(t)-16pi)/t^2 <= -3.736995e+00 for 0<t<=0.0117188 : CERTIFIED <16pi (uses W(0)=16pi, W'(0)=0)
+start: (dW/dt)/t <= -6.495981e+00 for 0<t<=0.0117188 : DECREASING

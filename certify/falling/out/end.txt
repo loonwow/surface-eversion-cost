@@ -1,0 +1,2 @@
+leg 0 t [1.00000000,1.00000000] immersed, W <= 7.707309 pi  (centre [7.707212,7.707309]) cells 2064 depth 3 e1 3.6e-05 e2 0.0e+00 res 0.68
+leg 0 pieces 1..2 of -1: 0 failed, max W <= 7.707309 pi, CERTIFIED < 16pi

@@ -1,0 +1,2 @@
+leg 0 t [0.06250000,0.09375000] immersed, dW/dt in [-0.3991,-0.1400] pi, W <= 15.998380 pi  cells 3078 e1 4.4e-05 e2 5.9e-03 ov 5.9e-04
+leg 0 pieces 2..3 of 32: 0 failed, max dW/dt <= -0.140074 pi, DECREASING

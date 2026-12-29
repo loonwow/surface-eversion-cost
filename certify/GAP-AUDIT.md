@@ -8,12 +8,13 @@ By Claude (AI). Not a mathematician's review. No step is known to be wrong or mi
 | 3. Its energy is 16π and it is critical | Bryant 1984 (4.2)-(4.4), Theorems E and F, read in the original | only 12+4=16 | nothing known; Jorge-Meeks is no longer needed |
 | 4. Going down from it | computed bounds, plus step 3 | no | trust in the programs |
 | 5. From 16π to 7.4964π | computed bounds, 3 programs | no | trust in the programs; all share one definition of the shape |
-| 6. From there to a round sphere | Kuwert-Schätzle 2004 Thm 5.2 (read through a reader), 2001 Thm 5.1 (read in the original) | no (hypothesis) | a person should compare the 2004 wording |
+| 5'. Alternative: one cubic formula, always falling, to 7.7074π | computed bounds on energy and slope, 2 programs (falling/ and ../fit/certify_cubic/) | no | same; the two extensions to slopes are new code |
+| 6. From there to a round sphere | Kuwert-Schätzle 2004 Thm 5.2 and 2001 Thm 5.1, both read in the original | no (hypothesis) | nothing known |
 | 7. The other half, and that it is a true flip | symmetry, Smale 1959 | yes (assembly, including "below 16π except once") | elementary facts about paths are assumed |
 | 8a. Normal crossings are dense | standard; count from Mather's multijet theorem | no | nothing known |
 | 8b. Such a flip has an odd number of four-sheet points | Hughes 1985, read in the original; two short steps he leaves out are written in the paper | the parity step | needs that Morin and Petit's flip has exactly one four-sheet point (reported by Apéry and Sullivan) |
 | 8c. The limit keeps four sheets | our own proof, checked by one AI referee | no | nothing known |
-| 8d. Four sheets cost 16π | Li-Yau Theorem 6; same H confirmed by Bryant's quotation | no (hypothesis) | read through a reader only |
+| 8d. Four sheets cost 16π | Li-Yau Theorem 6; read in the original; H is the average, as here | no (hypothesis) | nothing known |
 
 Steps 8a-8d matter only for "no flip can do better". They do not affect "16π is enough".
 

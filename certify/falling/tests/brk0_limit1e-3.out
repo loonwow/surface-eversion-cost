@@ -1,0 +1,2 @@
+  REJECT cell side -1 rho -0.1016 theta 1.4723 h 0.00039: tolerance
+leg 0 t [0.48437500,0.50000000] slope NOT certified (dW/dt in [0.0000,inf]pi) fail 1

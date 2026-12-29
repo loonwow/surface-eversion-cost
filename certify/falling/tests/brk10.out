@@ -1,0 +1,5 @@
+  REJECT cell side -1 rho -0.9123 theta 1.0765 h 0.00039: tolerance
+leg 0 t [0.48437500,0.50000000] slope NOT certified (dW/dt in [0.0000,inf]pi) fail 1
+  REJECT cell side -1 rho -0.9284 theta 1.0060 h 0.00039: tolerance
+leg 0 t [0.50000000,0.51562500] slope NOT certified (dW/dt in [0.0000,inf]pi) fail 1
+leg 0 pieces 31..33 of 64: 2 failed, max dW/dt <= -inf pi, INCOMPLETE

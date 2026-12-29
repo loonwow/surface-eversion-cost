@@ -24,12 +24,12 @@ poor scans. A person should still compare the rows marked * with the page.
 
 | # | Result | Original opened? | Verdict |
 |---|---|---|---|
-| 1 | Kuwert-Schaetzle 2004, Thm 5.2 * | yes, via reader | match; convergence mode from secondary sources |
-| 1b | Kuwert-Schaetzle 2001, Thm 5.1 | NO (blocked) | secondary only |
+| 1 | Kuwert-Schaetzle 2004, Thm 5.2 * | yes, read in the original (p. 347) | match |
+| 1b | Kuwert-Schaetzle 2001, Thm 5.1 | yes, read in the original | match; smooth convergence from Lemmas 5.4 and 5.5 |
 | 2 | Max-Banchoff 1981 | NO (no copy found) | secondary only; genericity matters |
 | 2b | Hughes 1985, Thm 1 * | yes, via reader | says "every", proof counts generic points |
 | 2c | Nowik, Thms 2.3 and 3.9 | yes, via reader (arXiv and author's copy) | generic only; match after the limit argument |
-| 3 | Li-Yau 1982, Thm 6 * | yes, via reader, poor scan | match |
+| 3 | Li-Yau 1982, Thm 6 * | yes, read in the original (p. 286) | match; H is the average |
 | 4 | Bryant 1984 | NO (blocked); author's abstract page only | not needed by the steps, except inside Kuwert-Schaetzle |
 | 4b | Kusner 1987 (Bull. AMS) | yes, via reader, poor scan | not needed; Psi is explicit |
 | 4c | Hirsch-Kusner-Maeder-Baumdicker 2110.14367 | yes, via reader | match, not needed |
@@ -39,6 +39,7 @@ poor scans. A person should still compare the rows marked * with the page.
 | 7b | arXiv 2506.23359 | yes, via reader | conjecture's wording matches our claim |
 
 ## 1. Kuwert-Schaetzle (used in step 5)
+Update, 29 Dec 2026: read in the original (Annals 160, p. 347). "Let f0 : S2 -> R3 be a smooth immersion of a sphere with Willmore energy W(f0) <= 8pi. Then the Willmore flow with initial data f0 exists smoothly for all times and converges to a round sphere." No further hypothesis. The proof first uses 16pi for non-round critical spheres (Bryant), then their 2001 Theorem 5.1, whose text ends with smooth convergence. The notes below are from before.
 Source: annals.math.princeton.edu/wp-content/uploads/annals-v160-n1-p07.pdf
 - Quote: "Let f0 : S2 → R3 be a smooth immersion of a sphere with Willmore energy" "W(f0) ≤ 8π." Then "the Willmore flow with initial data f0 exists smoothly for all times and converges to a round sphere."
 - So: R^3 only, <= 8π (the introduction says "less than 8π"), smooth start, no extra assumption reported. 2506.23359 (Theorem A) restates it the same way, with <= 8π.
@@ -61,6 +62,7 @@ Sources: cs.brown.edu/~jhughes/papers/Hughes-APT-1985/paper.pdf ; arxiv.org/pdf/
 - PROOF.md has d, assumes b and omits a and c. **Match after this repair.** It affects only the floor (>= 16π), not the existence of the path.
 
 ## 3. Li-Yau (used in step 8)
+Update, 29 Dec 2026: read in the original (Invent. Math. 69, p. 286). Theorem 6: "Let psi: M -> R^n be an immersion of a compact surface. Suppose there is a point p such that psi^-1(p) = {x_1,...,x_k} where x_i's are all distinct points in M. Then the integral of |H|^2 is >= 4k pi." H is the average curvature: p. 270 gives 2 pi^2 for the Clifford torus, and (5.3) reads m^2 * integral |H|^2 = sum of integrals of (Laplacian X_i)^2. Question settled.
 Source: scispace.com copy of Invent. Math. 69, section 5
 - Theorem 6, paraphrased from a garbled scan: for an immersion φ: M → R^n of a compact surface with φ^-1(p) = {x_1..x_k}, "where xi's are all distinct points in M", ∫|H|² >= 4kπ.
 - Normalisation matters: if H were the trace, the bound would be four times weaker for our W. The reader found no explicit statement, only an indirect sign that H is the average. Independent check: Kuwert-Schaetzle (A.17) states Li-Yau as density <= W/(4π) with W = ¼∫|trace|². At a point with four sheets the density is 4, so W >= 16π in our normalisation.
