@@ -74,6 +74,44 @@ theorem parallel_expansion (H K e : R) :
 /-- Jorge-Meeks/Osserman count: 4 embedded ends, genus 0, plus Gauss-Bonnet, in units of π -/
 theorem sixteen : -(2*((2-4:Int) - 4)) + 4 = 16 := by decide
 
+/-! ### The halfway surface is smooth and has no pinch point (exact, no computer bounds)
+    Up to a constant change of basis Φ is (z³/D, z/D, (z⁴+1)/D). -/
+
+/-- numerator of (z/D)': D - z D' = -(√3 z² + 1)² -/
+theorem deriv_g (s z : R) (hs : s^2 = 3) : D s z - z * D' s z = -(s*z^2 + 1)^2 := by
+  simp only [D, D']; grind
+/-- numerator of (z³/D)': 3z² D - z³ D' = -z² (z² - √3)² -/
+theorem deriv_f (s z : R) (hs : s^2 = 3) : 3*z^2 * D s z - z^3 * D' s z = -(z^2 * (z^2 - s)^2) := by
+  simp only [D, D']; grind
+/-- They have no common zero, so Φ' ≠ 0 wherever D ≠ 0 -/
+theorem phi'_ne (s z : R) (hs : s^2 = 3) (h1 : s*z^2 + 1 = 0) (h2 : z^2 * (z^2 - s)^2 = 0) :
+    (48:R) = 0 := by grind
+
+/-- X = 0 forces |z| = 1 or z = 0. Here p, q are real with (z³-z)/D = p and (z³+z)/D = i q, written as
+    z³ - z = p D, z³ + z = i q D and the conjugates. Then z³ w = ... gives (z w)³ = z w up to the factor D D̄. -/
+theorem unit_circle (i s z w p q : R)
+    (h1 : z^3 - z = p * D s z) (h2 : z^3 + z = i*q * D s z)
+    (h3 : w^3 - w = p * D s w) (h4 : w^3 + w = -(i*q) * D s w) :
+    4*(z^3 * w^3) = 4*(z * w) := by
+  have a : 2*z^3 = (p + i*q) * D s z := by grind
+  have b : 2*w^3 = (p - i*q) * D s w := by grind
+  have c : 2*z = (i*q - p) * D s z := by grind
+  have d : 2*w = (-(i*q) - p) * D s w := by grind
+  have e : (2*z^3)*(2*w^3) = (2*z)*(2*w) := by rw [a, b, c, d]; grind
+  grind
+
+/-- On |z| = 1 put z² = c + i t with c² + t² = 1. Then D z̄² = 2(√3 + i t), z̄²(z⁴+1) = 2c -/
+theorem on_circle (i s c t : R) (hi : i^2 = -1) (h : c^2 + t^2 = 1) :
+    ((c + i*t)^2 + 2*s*(c + i*t) - 1) * (c - i*t) = 2*(s + i*t) ∧
+    ((c + i*t)^2 + 1) * (c - i*t) = 2*c := by
+  constructor <;> grind
+/-- so Re Φ₃ = Re( i c / (2(√3 + i t)) ) = c t / (2(3 + t²)), and Re Φ₃ + 1/2 has the sign of
+    2(c t + 3 + t²) = (c + t)² + t² + 5 > 0 -/
+theorem re_phi3 (i s c t : R) (hi : i^2 = -1) (hs : s^2 = 3) :
+    i*c*(s - i*t) = c*t + i*(s*c) ∧ (s + i*t)*(s - i*t) = 3 + t^2 := by constructor <;> grind
+theorem positive_form (c t : R) (h : c^2 + t^2 = 1) :
+    2*(c*t + 3 + t^2) = (c + t)^2 + 2*t^2 + 5 := by grind
+
 #print axioms N_dot_N
 #print axioms null_curve
 #print axioms no_common_zero
@@ -84,3 +122,10 @@ theorem sixteen : -(2*((2-4:Int) - 4)) + 4 = 16 := by decide
 #print axioms second_order
 #print axioms parallel_expansion
 #print axioms sixteen
+#print axioms deriv_g
+#print axioms deriv_f
+#print axioms phi'_ne
+#print axioms unit_circle
+#print axioms on_circle
+#print axioms re_phi3
+#print axioms positive_form

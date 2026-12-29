@@ -62,6 +62,44 @@ theorem eversion (S : Setup) : S.J S.iota (S.act S.iota S.a) := by
   exact S.J_trans h5 h6
 end Setup
 
+/- The strict version: energy below 16π except at the single halfway moment.
+   `L f g`: joined through immersions with energy < 16π throughout.
+   `Q h f`: joined from Ψ∘h to f with energy < 16π except at the start. -/
+structure Strict extends Setup where
+  L : Imm → Imm → Prop
+  Q : Dif → Imm → Prop
+  L_symm : ∀ {f g}, L f g → L g f
+  L_trans : ∀ {f g h}, L f g → L g h → L f h
+  L_act : ∀ {f g} k, L f g → L (act f k) (act g k)
+  L_turn_back : ∀ {f g}, L f g → L (turn f) f
+  Q_L : ∀ {h f g}, Q h f → L f g → Q h g
+  Q_act : ∀ {h f} k, Q h f → Q (mul h k) (act f k)
+  -- apply f ↦ R∘f∘σ⁻¹ to a path that starts at Ψ; by Psi_sym it starts at Ψ again
+  Q_sym : ∀ {f}, Q one f → Q one (act (turn f) (inv sig))
+  one_mul : ∀ k, mul one k = k
+  computed' : Q one S4
+  finish' : ∃ k : Dif, L S4 (act iota k)
+  smale' : ∀ k, pos k = true → L (act iota k) iota
+
+/-- One halfway surface Ψ∘h, from which both the sphere and the reversed sphere are reached with
+    energy below 16π after the start: Claim 1.1 with "equality only at t = 0". -/
+theorem Strict.eversion_strict (S : Strict) : ∃ h, S.Q h S.iota ∧ S.Q h (S.act S.iota S.a) := by
+  obtain ⟨k, hk⟩ := S.finish'
+  have h1 : S.Q S.one (S.act S.iota k) := S.Q_L S.computed' hk
+  have h2 : S.Q S.one (S.act (S.act S.iota k) (S.inv S.sig)) :=
+    S.Q_L (S.Q_sym h1) (S.L_act _ (S.L_turn_back (S.L_symm hk)))
+  have e1 := S.Q_act (S.inv k) h1
+  have e2 := S.Q_act (S.inv k) h2
+  rw [S.act_mul, S.mul_inv, S.act_one, S.one_mul] at e1
+  rw [S.act_mul, S.act_mul, S.one_mul] at e2
+  have hp : S.pos (S.mul (S.mul k (S.mul (S.inv S.sig) (S.inv k))) S.a) = true := by
+    rw [S.pos_mul, S.pos_mul, S.pos_mul, S.pos_inv, S.pos_inv, S.a_rev, S.sig_rev]
+    cases S.pos k <;> rfl
+  have h6 := S.L_act S.a (S.smale' _ hp)
+  rw [S.act_mul, S.mul_assoc _ S.a S.a, S.aa, ← S.act_mul, S.act_one] at h6
+  exact ⟨_, e1, S.Q_L e2 h6⟩
+#print axioms Strict.eversion_strict
+
 /-- Claim 1.2. Energies are measured in whole units of π only at the point where Li-Yau is used.
     `peak` of a path is any upper bound of its energies; `E` is the set of eversions. -/
 theorem least_peak {Path Moment : Type} (E : Path → Prop) (on : Moment → Path → Prop)

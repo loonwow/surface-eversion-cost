@@ -12,7 +12,7 @@ With the known floor (Max-Banchoff and Li-Yau) the least possible peak is then e
 
 ## Argument
 1. **Halfway shape.** exact_start.py proves Psi = A/C = X/|X|² for X = Re F + (0,0,1/2), F from ../taylor/RESULT.md. A and C are real polynomials on the sphere, and
-   the checker certifies C ≠ 0 everywhere, so Psi is real-analytic on the whole sphere. The checker also certifies that Psi is an immersion.
+   C > 0 and Psi is an immersion, both proved exactly in the paper (Lemma 3.2) and found again by the checker, so Psi is real-analytic on the whole sphere.
    X is a rational conformal minimal surface with four embedded flat ends (exact), at the four zeros of D. All four go to the crossing point. Away from them Psi
    solves the Willmore equation, because inversion preserves it. The Willmore expression is continuous and vanishes on a dense set, so it vanishes
    everywhere, and the first-order term of W at Psi is 0 in every smooth direction.
@@ -34,9 +34,8 @@ With the known floor (Max-Banchoff and Li-Yau) the least possible peak is then e
    tau orientation reversing. Orientation-preserving diffeomorphisms of the sphere form a connected set (Smale), so one end can be moved to the
    standard round sphere, and the other then goes to its reversed copy, all through round spheres at 4π.
    A continuous path of immersions is already a regular homotopy; corners in time can be smoothed by slowing to a stop there.
-8. **The floor holds for every flip.** Max-Banchoff, as Nowik states it, covers generic flips. For any flip continuous in C¹, keep the embedded ends fixed (embeddings are open in C¹) and approximate by generic flips:
-   nearby immersions are one-to-one on small discs of a uniform size (compact time interval), so the four points that meet cannot merge in the limit.
-   Density of generic flips is proved in the paper (Section 7) with Mather's multijet transversality theorem. Li-Yau then gives W ≥ 16π at that moment (the sheets need not cross transversally).
+8. **The floor holds for every flip.** Hughes 1985 (read in the original), after Max-Banchoff: the 3-sphere in 4-space made from a flip has an odd number of quadruple points when its crossings are normal. Any flip continuous in C¹ is a limit of smooth ones, and those of
+   normal-crossing maps; nearby immersions are one-to-one on small discs of a uniform size, so the four points cannot merge in the limit (paper, Section 7). Li-Yau then gives W ≥ 16π at that moment (the sheets need not cross transversally).
 
 ## How the checker gets guaranteed bounds
 See the docstrings in ball.py (numbers with guaranteed error radius) and certify.py (explicit error bound for Gauss quadrature of an analytic function,
@@ -47,6 +46,6 @@ run_all.py does the sums, full.sh runs everything, summary.py checks that the pi
 - IEEE double arithmetic in numpy and its linear algebra library, with a safety allowance of about 18 roundoffs per operation. Not a formally verified interval library.
 - numpy's complex square root and cos/sin being accurate to about 1e-15 and 1e-14.
 - The published theorems named above.
-- Read directly: Bryant 1984, Kuwert-Schätzle 2001. Not opened: Max-Banchoff, Jorge-Meeks. The rest, including Kuwert-Schätzle 2004 and Li-Yau, only through an automated reader. See GAP-AUDIT.md; lean/ holds the Lean checks. A person should
-  check the exact hypotheses, above all of Kuwert-Schätzle and Max-Banchoff.
+- Read directly: Bryant 1984, Kuwert-Schätzle 2001, Hughes 1985, Sullivan 1999, Apéry 1992 (in part). Not opened: Max-Banchoff, Jorge-Meeks. The rest, including Kuwert-Schätzle 2004 and Li-Yau, only through an automated reader. See GAP-AUDIT.md; lean/ holds the Lean checks. A person should
+  check the exact hypotheses, above all of Kuwert-Schätzle 2004 and Li-Yau.
 - Earlier work: an AI search on 29 December 2026 found no proof, disproof or rigorous computation of the 16π claim. That is not proof that none exists.

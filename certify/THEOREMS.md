@@ -8,8 +8,9 @@ Max supplied the PDFs. This replaces what is said below about them.
 - **Bryant 1984:** (4.2)-(4.4), p. 47: d embedded flat ends give ∫H² = 4πd, crediting Osserman, so 16π for d = 4. Theorems E and F with the converse, pp. 44-49: inverted minimal spheres with simple poles are smooth critical surfaces. Section 5: no critical sphere between 4π and 16π, and a 4-parameter family at 16π. **Match**; Jorge-Meeks is no longer needed on its own.
 - **Li-Yau's H:** Bryant (4.5) quotes their Theorem 6 as ∫H² ≥ 4πk with H the average curvature (his H² - K vanishes at umbilics). The normalisation question is settled.
 - Mather's multijet theorem: number and statement (Golubitsky-Guillemin II.4.13) confirmed through arXiv 2205.14947, not the book.
-- Density of generic flips is now proved in the paper, Section 7.
-- Still not opened: Max-Banchoff 1981 (its meaning of "generic" matters) and Jorge-Meeks 1983 (no longer matters).
+- **Hughes 1985 (read in the original):** Theorem 1, every eversion has a quadruple point; the introduction adds "in fact an odd number". The proof counts generic quadruple points of the capped-off 3-sphere in 4-space. His Lemma 5 is stated for eversions only and he asserts the homomorphism, so the paper writes out invariance and additivity. Two harmless misprints: q(-1) should be q(1), and one matrix entry in Lemma 3 should be 2cd - 2ab. **Match**; replaces Max-Banchoff.
+- **Apéry 1992, appendix by Morin:** A1(g) states as "well-known" that generic regular homotopies are open and dense; section 3 has the quarter-turn symmetry and lists exactly one quadruple point for Morin-Petit's eversion.
+- Still not opened: Max-Banchoff 1981 and Jorge-Meeks 1983 (neither is needed now), Morin-Petit 1979.
 
 **How sources were read.** Direct downloads were refused by this session's network settings, so no PDF was read directly. "Via reader" means the
 original's PDF was fetched by a tool in which a small model answers questions and gives short quotes. Those quotes can be wrong, and some come from

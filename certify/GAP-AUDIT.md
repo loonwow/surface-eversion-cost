@@ -4,20 +4,26 @@ By Claude (AI). Not a mathematician's review. No step is known to be wrong or mi
 | Step | Rests on | Lean? | What is left open |
 |---|---|---|---|
 | 1. Halfway shape: formula, symmetry | exact algebra | yes (algebra) | nothing known |
-| 2. It is smooth, with no pinch point | computed bounds, 2 methods | no | trust in the programs |
+| 2. It is smooth, with no pinch point | exact proof by hand (paper, Lemma 3.2); the programs agree | the algebra | new text, not yet attacked by a second reader |
 | 3. Its energy is 16π and it is critical | Bryant 1984 (4.2)-(4.4), Theorems E and F, read in the original | only 12+4=16 | nothing known; Jorge-Meeks is no longer needed |
 | 4. Going down from it | computed bounds, plus step 3 | no | trust in the programs |
 | 5. From 16π to 7.4964π | computed bounds, 3 programs | no | trust in the programs; all share one definition of the shape |
 | 6. From there to a round sphere | Kuwert-Schätzle 2004 Thm 5.2 (read through a reader), 2001 Thm 5.1 (read in the original) | no (hypothesis) | a person should compare the 2004 wording |
-| 7. The other half, and that it is a true flip | symmetry, Smale 1959 | yes (assembly) | elementary facts about paths are assumed |
-| 8a. Generic flips are dense | our own proof, using Mather's multijet theorem | no | new text, checked by one AI referee only |
-| 8b. A generic flip has four sheets meeting | Max-Banchoff, as quoted by Nowik | no (hypothesis) | ORIGINAL NOT READ; its word "generic" is assumed to be the usual one |
-| 8c. The limit keeps four sheets | our own proof | no | nothing known |
+| 7. The other half, and that it is a true flip | symmetry, Smale 1959 | yes (assembly, including "below 16π except once") | elementary facts about paths are assumed |
+| 8a. Normal crossings are dense | standard; count from Mather's multijet theorem | no | nothing known |
+| 8b. Such a flip has an odd number of four-sheet points | Hughes 1985, read in the original; two short steps he leaves out are written in the paper | the parity step | needs that Morin and Petit's flip has exactly one four-sheet point (reported by Apéry and Sullivan) |
+| 8c. The limit keeps four sheets | our own proof, checked by one AI referee | no | nothing known |
 | 8d. Four sheets cost 16π | Li-Yau Theorem 6; same H confirmed by Bryant's quotation | no (hypothesis) | read through a reader only |
 
 Steps 8a-8d matter only for "no flip can do better". They do not affect "16π is enough".
 
-## Fixed in this round
+## Fixed after Max sent three more papers
+- Hughes 1985 replaces Max-Banchoff 1981 in step 8b. The unread paper and its word "generic" are no longer needed, and the long genericity proof is gone.
+- Apéry 1992, with Morin's appendix: calls the density of generic flips "well-known" and defines "generic" as we did; the quarter-turn symmetry is Morin's; credits updated. One mismatch, not used by us: Morin says flips form two classes, while Rivière's figures give infinitely many.
+- Sullivan 1999: describes the same route (Kusner's surface, downhill, repeat with a quarter turn), computed on triangle meshes without error bounds. He says there is not enough theory to know in advance that the surface stays smooth. Our draft would add guaranteed bounds, if it holds.
+- Step 2 now has an exact proof, so the halfway shape no longer relies on the programs at all.
+
+## Fixed in the round before
 - The convergence in step 6 is now read in the original: "converges exponentially to a round sphere", with smooth convergence from its Lemmas 5.4 and 5.5.
 - Steps 3 and 8d now rest on Bryant's text. The density proof (8a) is written out; an AI referee found four wording gaps, all fixed.
 
