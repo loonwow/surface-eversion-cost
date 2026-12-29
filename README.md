@@ -33,9 +33,13 @@ A second AI (not a human) re-derived both and agreed.
 A computed sphere eversion whose highest energy is 16.0000π to four decimals. Finitely many points, limited precision,
 no error bounds: a crease or pinch could hide between samples.
 
+**Donut run (`donut/`), numerical only**
+A halfway donut settled by computer became a shape that a half turn flips for free (energy 8.5π and still falling).
+The leg from an ordinary donut to that shape was not found, so there is no upper figure for the mirror-style donut flip.
+
 **Open**
 - Whether 16π is really enough for the sphere (nobody has proved the slide from 16π down to 8π cannot pinch or tear).
-- The true minimum for any surface with holes. No computer estimate was obtained for the torus.
+- The true minimum for any surface with holes. No upper figure was obtained for the mirror-style torus flip.
 - Whether anything forces a three-sheet moment (12π).
 - Any energy floor in dimension 7.
 
@@ -52,6 +56,7 @@ Needs Python 3 with `pip install -r requirements.txt`. Scripts write new output 
 | Second derivative at the halfway shape | `cp sweep20_0.001.npz /tmp/ && python3 hess.py 20` | Add any extra argument to also descend both sides (saves `/tmp/taylor20±1.npz`). |
 | Pictures of the shapes | `cp path16*.npz /tmp/ && python3 render.py 16 OUTDIR` | Writes `f0.png` to `f6.png`. The script that joined them into `strip.png` was not kept. |
 | Taylor expansion | `cd taylor`, then `python3 shape.py`, `checks.py`, `ends.py`, `energy_series.py 80 60`, `compare.py` | The two numbers for `energy_series.py` set the grid size. Saved outputs are the `*-output.txt` files. |
+| Donut halfway shape | `python3 donut/half.py k r [M]` | `selfflip_k2_r0.8_M8.npy` is the saved shape; `trender.py` draws it. Not rerun for this repository. |
 | PDF | `python3 pdf-build.py out.html`, then print `out.html` to PDF from Chrome | Uses `pdf-body.html`, `floor-16pi.html`, `strip.png`, `taylor20±1.npz`. |
 
 The `.npz` files are the saved shapes and energies from the runs; `hess20-output.txt` is the printed output of the second-derivative run.
