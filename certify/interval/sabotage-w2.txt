@@ -1,0 +1,52 @@
+w2 A 0 bound None centre None estimate [4.0, 6.0969, 6.8925, 4.0636, 4.4051, 21.2321, 66.0931] caught (refused)
+w2 A 1 bound None centre None estimate [4.0, 4.4585, 8.9865, 10.0791, 4.6707, 29.7661, 99.8509] caught (refused)
+w2 A 2 bound None centre None estimate [4.0, 6.1738, 35.9823, 4.3643, 4.0973, 192.1358, 4174.9916] caught (refused)
+w2 A 3 bound None centre None estimate [4.0, 27.1706, 4.5191, 4.2967, 5.3202, 80.1793, 1372.3609] caught (refused)
+w2 A 4 bound None centre None estimate [4.0, 7.5835, 26.9256, 4.2161, 4.425, 183.0509, 4297.9413] caught (refused)
+w2 A 5 bound None centre None estimate [4.0, 4.6297, 17.8722, 23.5576, 4.9627, 241.6093, 6478.2334] caught (refused)
+w2 A 6 bound None centre None estimate [4.0, 5.9954, 50.9779, 4.4398, 4.1451, 140.3208, 2250.9179] caught (refused)
+w2 A 7 bound None centre None estimate [4.0, 24.1816, 5.9422, 4.3072, 5.1674, 101.2947, 3552.1934] caught (refused)
+w2 A 8 bound None centre None estimate [7.4963, 419.5945, 227.3113, 1961.8447, 27.6757, 69.5878, 57.3628] caught (refused)
+w2 A 9 bound None centre None estimate [7.4963, 13.8412, 21755.8451, 4576.0776, 1920.8213, 12538.447, 1800.5009] caught (refused)
+w2 A 10 bound None centre None estimate [7.4963, 9.215, 529.2099, 244.8921, 1271.9452, 68.9663, 997.4361] caught (refused)
+w2 A 11 bound None centre None estimate [7.4963, 26.6945, 609.0512, 405.7544, 2644.8002, 101.3663, 4683.0088] caught (refused)
+w2 C 0 bound 13.022498 centre (13.019381, 13.019618) estimate [13.0167, 13.0195, 13.0224] consistent
+w2 C 1 bound 7.503099 centre (7.502264, 7.502492) estimate [7.5018, 7.5024, 7.503] consistent
+w2 C 2 bound 12.99973 centre (12.995301, 12.995539) estimate [12.9917, 12.9954, 12.9996] consistent
+w2 C 3 bound 7.529545 centre (7.52759, 7.527801) estimate [7.526, 7.5277, 7.5294] consistent
+w2 C 4 bound 13.050309 centre (13.046483, 13.046722) estimate [13.0431, 13.0466, 13.0502] consistent
+w2 C 5 bound 7.497197 centre (7.496774, 7.496994) estimate [7.4967, 7.4969, 7.4971] consistent
+w2 C 6 bound 13.08896 centre (13.07789, 13.078127) estimate [13.0678, 13.078, 13.0889] consistent
+w2 C 7 bound 7.525669 centre (7.52145, 7.521709) estimate [7.5179, 7.5216, 7.5255] consistent
+w2 C 8 bound 13.031366 centre (13.028456, 13.028689) estimate [13.026, 13.0286, 13.0313] consistent
+w2 C 9 bound 7.501188 centre (7.500462, 7.500688) estimate [7.5001, 7.5006, 7.5011] consistent
+w2 C 10 bound 12.961565 centre (12.960514, 12.960752) estimate [12.9615, 12.9606, 12.96] consistent
+w2 C 11 bound 7.505432 centre (7.50429, 7.50451) estimate [7.5035, 7.5044, 7.5053] consistent
+w2 C 12 bound 13.00511 centre (13.002747, 13.002984) estimate [13.0009, 13.0029, 13.005] consistent
+w2 C 13 bound 7.494095 centre (7.493797, 7.494011) estimate [7.4938, 7.4939, 7.494] consistent
+w2 C 14 bound 13.290094 centre (13.270724, 13.270963) estimate [13.2524, 13.2709, 13.29] consistent
+w2 C 15 bound 7.494727 centre (7.494217, 7.494436) estimate [7.4946, 7.4943, 7.4941] consistent
+w2 C 16 bound 13.026239 centre (13.021126, 13.021365) estimate [13.0167, 13.0213, 13.0261] consistent
+w2 C 17 bound 7.529477 centre (7.526857, 7.527079) estimate [7.5247, 7.527, 7.5294] consistent
+w2 C 18 bound 13.055208 centre (13.045358, 13.045604) estimate [13.0368, 13.0455, 13.0551] consistent
+w2 C 19 bound 7.479575 centre (7.478691, 7.478916) estimate [7.4795, 7.4788, 7.4782] consistent
+w2 C 20 bound 12.990771 centre (12.988891, 12.989133) estimate [12.9876, 12.989, 12.9907] consistent
+w2 C 21 bound 7.497575 centre (7.49672, 7.49694) estimate [7.4963, 7.4968, 7.4975] consistent
+w2 C 22 bound 13.003893 centre (13.000518, 13.000757) estimate [12.9977, 13.0007, 13.0038] consistent
+w2 C 23 bound 7.532816 centre (7.53053, 7.530765) estimate [7.5287, 7.5307, 7.5327] consistent
+w2 B 0 bound 17.435358 centre (17.338904, 17.339221) estimate [17.2454, 17.3391, 17.4352] caught (says over 16pi)
+w2 B 1 bound 15.990266 centre (15.952778, 15.953021) estimate [15.9196, 15.9529, 15.9902] consistent
+w2 B 2 bound 16.311185 centre (16.269533, 16.269776) estimate [16.2312, 16.2697, 16.3111] caught (says over 16pi)
+w2 B 3 bound 15.854709 centre (15.845775, 15.846006) estimate [15.8387, 15.8459, 15.8546] consistent
+w2 B 4 bound 15.971525 centre (15.936284, 15.93652) estimate [15.9053, 15.9364, 15.9714] consistent
+w2 B 5 bound 16.605217 centre (16.549721, 16.550028) estimate [16.4969, 16.5499, 16.6051] caught (says over 16pi)
+w2 B 6 bound 18.424637 centre (18.211797, 18.212127) estimate [18.0129, 18.212, 18.4245] caught (says over 16pi)
+w2 B 7 bound 15.89988 centre (15.878299, 15.878527) estimate [15.8605, 15.8784, 15.8998] consistent
+w2 B 8 bound 19.878095 centre (19.431864, 19.432106) estimate [19.0413, 19.432, 19.878] caught (says over 16pi)
+w2 B 9 bound 16.911301 centre (16.758475, 16.758737) estimate [16.6212, 16.7586, 16.9112] caught (says over 16pi)
+w2 B 10 bound 22.266256 centre (21.403869, 21.404124) estimate [20.682, 21.4041, 22.2663] caught (says over 16pi)
+w2 B 11 bound 16.704753 centre (16.554186, 16.55441) estimate [16.4241, 16.5543, 16.7047] caught (says over 16pi)
+w2 B 12 bound 19.078979 centre (18.453023, 18.453481) estimate [17.996, 18.4533, 19.0788] caught (says over 16pi)
+w2 B 13 bound 16.213952 centre (16.158158, 16.158384) estimate [16.1076, 16.1583, 16.2139] caught (says over 16pi)
+w2 B 14 bound 16.040515 centre (15.98254, 15.982777) estimate [15.9337, 15.9827, 16.0404] caught (says over 16pi)
+w2 B 15 bound None centre None estimate [30.0948, 45.8416, 89.0848] refused (no claim made)

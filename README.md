@@ -23,9 +23,9 @@ plus exact and random-point checks, and the downhill direction is already in the
 neighbourhood. Details and the strength of each check are in `taylor/RESULT.md`.
 
 **Draft computer-assisted argument that 16π is enough (`certify/`), not a proven result**
-`certify/PROOF.md` argues that a sphere eversion never needs more than 16π. Two separately written programs bound the energy of one
-explicit path with guaranteed error bounds: under 16π all the way after the halfway shape, ending under 8π. Three AI checks found no fatal
-problem. **No mathematician has reviewed it**, and the exact hypotheses of the cited theorems still need a person's check.
+The paper draft is in `paper/` (LaTeX and PDF); `certify/PROOF.md` is the shorter version. It argues that a sphere eversion never needs more than 16π. Two separately written programs, and a third version of the second with every operation rounded outwards (`certify/interval/`), bound the energy of one
+explicit path with guaranteed error bounds: under 16π all the way after the halfway shape, ending under 8π. Four AI checks found no fatal
+problem, and deliberately broken paths were refused. **No mathematician has reviewed it**, and the exact hypotheses of the cited theorems still need a person's check.
 An AI literature search found no earlier proof or disproof, which does not show that none exists. `sphere-live/` is a page that replays the runs.
 
 **Assumed**
@@ -64,6 +64,8 @@ Needs Python 3 with `pip install -r requirements.txt`. Scripts write new output 
 | Taylor expansion | `cd taylor`, then `python3 shape.py`, `checks.py`, `ends.py`, `energy_series.py 80 60`, `compare.py` | The two numbers for `energy_series.py` set the grid size. Saved outputs are the `*-output.txt` files. |
 | Guaranteed bounds, whole path | `sh certify/full.sh` | About 20 to 30 minutes on 4 cores. `python3 certify/summary.py` rechecks the saved output. |
 | Second program | `cd certify/second`, then `bash build.sh && bash run.sh` | Needs gcc and an AVX-512 processor. About 3 minutes. |
+| Strict interval program | `cd certify/interval`, then `bash build.sh && bash run.sh` | AVX-512, about 7 minutes. Tests: `fuzz.py`, `sabrun.py w3`, `mutants.py`. |
+| Paper | `cd paper && pdflatex paper.tex` (three times) | |
 | Donut halfway shape | `python3 donut/half.py k r [M]` | `selfflip_k2_r0.8_M8.npy` is the saved shape; `trender.py` draws it. Not rerun for this repository. |
 | PDF | `python3 pdf-build.py out.html`, then print `out.html` to PDF from Chrome | Uses `pdf-body.html`, `floor-16pi.html`, `strip.png`, `taylor20±1.npz`. |
 

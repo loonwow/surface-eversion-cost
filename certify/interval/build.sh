@@ -1,0 +1,1 @@
+gcc -O3 -march=native -frounding-math -ffp-contract=off -DQL=8 -DN=12 -o w3 w3.c -lm && gcc -O3 -march=native -frounding-math -ffp-contract=off -DQL=8 -DN=4 -o w3f w3.c -lm; cp ../second/w2_8_12 w2 2>/dev/null

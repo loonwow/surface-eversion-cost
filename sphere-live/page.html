@@ -24,8 +24,8 @@ td,th{text-align:right;padding:3px 8px;border-bottom:1px solid var(--line)}
 details{margin-top:12px}.scroll{max-height:340px;overflow:auto}
 </style></head><body><main>
 <h1>Sphere check: every stretch against 16π</h1>
-<p class="sub">Log: <a href="#proof">proof run</a> · <a href="#second">second check</a> · <a href="#earlier">earlier estimate runs</a></p>
-<p class="warn"><strong>Not yet a proof.</strong> Claude wrote the argument and the checking program. One separate AI check found no fatal flaw, a second program written from scratch agrees, and a third check of the argument found nothing fatal. No mathematician has reviewed it.</p>
+<p class="sub">Log: <a href="#proof">proof run</a> · <a href="#second">second check</a> · <a href="#strict">strict run</a> · <a href="#earlier">earlier estimate runs</a></p>
+<p class="warn"><strong>Not yet a proof.</strong> Claude wrote the argument and the checking program. One separate AI check found no fatal flaw, a second program written from scratch agrees, a stricter third run agrees, and two more AI checks of the argument found nothing fatal. No mathematician has reviewed it.</p>
 <h2 id="proof">Proof run: guaranteed ceilings</h2>
 <p class="sub" id="sub"></p>
 <div class="stats">
@@ -41,9 +41,16 @@ details{margin-top:12px}.scroll{max-height:340px;overflow:auto}
 <details><summary>All stretches as a table</summary><div class="scroll"><table><thead><tr><th>Piece</th><th>From</th><th>To</th><th>Ceiling (π)</th><th>Under 16π by (π)</th></tr></thead><tbody id="tb"></tbody></table></div></details>
 <h2 id="second">Second check: guaranteed ceilings, different program</h2>
 <p class="sub">A separate helper wrote a new program in another language, with a different method, and tested the same path on 29 December. It is one path tested twice, not a new path. The two agree wherever they were compared.</p>
-<table><thead><tr><th style="text-align:left">Part of the path</th><th>Proof run, highest ceiling</th><th>Second check, highest ceiling</th></tr></thead><tbody id="ct"></tbody></table>
+<table><thead><tr><th style="text-align:left">Part of the path</th><th>Proof run, highest ceiling</th><th>Second check, highest ceiling</th><th>Strict run, highest ceiling</th></tr></thead><tbody id="ct"></tbody></table>
 <svg id="e" viewBox="0 0 500 300" role="img" aria-label="Energy ceilings from the second check, all below the 16 pi line"></svg>
 <p class="sub">Each mark is one stretch from the second program. The start next to the halfway shape has its own test there too, and passed. Both programs rely on the same published theorems and on the same argument.</p>
+<h2 id="strict">Strict run and sabotage tests</h2>
+<p>The strict run is the second program again with every single calculation rounded in the safe direction, so no rounding allowance is assumed. It covered the whole path in 7 minutes and ends at 7.4964π or less. Its ceilings are in the last column above.</p>
+<table><thead><tr><th style="text-align:left">Test</th><th style="text-align:left">Result</th></tr></thead><tbody>
+<tr><td style="text-align:left">12 bad paths, each with a break hidden at one instant</td><td style="text-align:left">all refused by the second and strict programs</td></tr>
+<tr><td style="text-align:left">12 stretches that go over 16π</td><td style="text-align:left">none passed as under 16π, in all three programs</td></tr>
+<tr><td style="text-align:left">28 ordinary stretches</td><td style="text-align:left">ceilings agree with separate estimates, in all three programs</td></tr>
+<tr><td style="text-align:left">9 mistakes planted in the strict program</td><td style="text-align:left">8 noticed; 1 not noticed, though the bad path was still refused by another safeguard</td></tr></tbody></table>
 <h2 id="earlier">Earlier runs: estimates only</h2>
 <p class="sub">Made the same day, before the proof run. Each let the shape slide downhill in energy from the halfway point and measured the energy as it went. These are numerical estimates, <strong>not guaranteed ceilings</strong>, and the horizontal axis (saved snapshots) does not match the chart above.</p>
 <p class="sub">The thing to watch is how far each run poked above 16π right at the start.</p>
@@ -107,5 +114,5 @@ for(const v of[8,10,12,14,16]){q("line",{x1:38,x2:492,y1:RY(v),y2:RY(v),stroke:v
 q("text",{x:38,y:284},"← halfway shape");q("text",{x:492,y:284,"text-anchor":"end"},"nearly round sphere →");
 for(const r of C)q("line",{x1:X(r[0]+r[1]),x2:X(r[0]+r[2])-.6,y1:RY(r[3]),y2:RY(r[3]),stroke:"var(--s1)","stroke-width":4});
 const mx=(a,k,j)=>Math.max(...a.filter(r=>r[0]===k).map(r=>r[j]));const F=D.batches.flatMap(b=>b.rows);
-$("ct").innerHTML=[0,1,2,3].map(k=>`<tr><td style="text-align:left">leg ${k+1}${k?"":" (after the start)"}</td><td>${mx(F,k,3).toFixed(4)}π</td><td>${mx(C,k,3).toFixed(4)}π</td></tr>`).join("")}
+$("ct").innerHTML=[0,1,2,3].map(k=>`<tr><td style="text-align:left">leg ${k+1}${k?"":" (after the start)"}</td><td>${mx(F,k,3).toFixed(4)}π</td><td>${mx(C,k,3).toFixed(4)}π</td><td>${mx(D.check3,k,3).toFixed(4)}π</td></tr>`).join("")}
 </script></body></html>

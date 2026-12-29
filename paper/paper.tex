@@ -1,0 +1,217 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=1in]{geometry}\usepackage{microtype,amssymb,booktabs,caption,graphicx,pgfplots,xcolor,listings}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}\pgfplotsset{compat=1.17}
+\newtheorem{claim}{Claim}[section]\newtheorem{lemma}[claim]{Lemma}\newtheorem{prop}[claim]{Computed proposition}\newtheorem{fact}[claim]{Published theorem}
+\theoremstyle{definition}\newtheorem{defn}[claim]{Definition}\theoremstyle{remark}\newtheorem{rem}[claim]{Remark}
+\newcommand{\W}{\mathcal W}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Sp}{\mathbb S^2}\newcommand{\Ps}{\Psi}\DeclareMathOperator{\re}{Re}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,frame=single,rulecolor=\color{black!30}}
+\title[Turning a sphere inside out below $16\pi$]{A computer-assisted argument that a sphere can be turned inside out with Willmore energy at most $16\pi$}
+\author{[Author line to be decided]}
+\date{29 December 2026. \textbf{Unreviewed draft.}}
+\emergencystretch=3em\captionsetup[table]{skip=6pt}\begin{document}
+\begin{abstract}
+We give a computer-assisted argument for Kusner's $16\pi$ conjecture: there is a regular homotopy of the round sphere in $\R^3$ to the same sphere with reversed
+orientation along which the Willmore energy $\int H^2\,dA$ never exceeds $16\pi$. The value $16\pi$ is reached only at a known, explicit halfway surface. From there an explicit
+path of polynomial perturbations is followed down to an energy below $8\pi$, where a theorem of Kuwert and Schätzle finishes the descent. The energy bounds on the explicit path are computed
+with guaranteed error bounds by separate programs. Together with the known lower bound this would make $16\pi$ the exact cost among smooth eversions.
+\textbf{Status:} the argument, the programs and the checks were all produced by an AI system. No mathematician has reviewed them, and the result should not be cited as proved.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Smale \cite{SmaleImm} showed that the sphere can be turned inside out through immersions. For an immersion $f\colon\Sp\to\R^3$ with principal curvatures $\kappa_1,\kappa_2$ let
+\[ \W(f)=\int_{\Sp}H^2\,dA,\qquad H=\tfrac12(\kappa_1+\kappa_2), \]
+so round spheres have $\W=4\pi$, the least possible value. How large must $\W$ become during an eversion? Every eversion has a moment with four sheets through one point \cite{MB,Hughes,Nowik}, and
+four sheets through one point cost at least $16\pi$ \cite{LY}. Kusner conjectured in 1984 that $16\pi$ is enough; see \cite{FSKBHC} for the numerical minimax eversion, \cite{Riv} for the minmax approach, and
+\cite{MBS}, where the conjecture is stated as: there exists a sphere eversion with energy at most $16\pi$ throughout.
+
+\begin{claim}[computer-assisted, unreviewed]\label{main}
+There is a continuous path $(F_t)_{t\in[-1,1]}$ of smooth immersions $\Sp\to\R^3$ from the standard embedding to its composition with the antipodal map such that $\W(F_t)\le16\pi$, with equality only at $t=0$.
+\end{claim}
+\begin{claim}[conditional on Claim \ref{main}]\label{sharp}
+The least possible value of $\max_t\W(F_t)$ over all eversions by paths continuous in the $C^2$ topology is exactly $16\pi$.
+\end{claim}
+
+\subsection*{What is computed, what is argued by hand, what is quoted}
+\begin{center}\footnotesize\begin{tabular}{p{.36\textwidth}lp{.38\textwidth}}\toprule Step&Where&Kind\\\midrule
+Halfway surface has energy $16\pi$ and is critical&\S\ref{half}&hand, with exact algebra by computer; uses the \textbf{computed} facts $C>0$ and that $\Ps$ is an immersion\\
+Leaving it downhill&Prop.\ \ref{start}&\textbf{computed} with error bounds\\
+From just under $16\pi$ to below $8\pi$&Prop.\ \ref{path}&\textbf{computed} with error bounds\\
+From below $8\pi$ to a round sphere&Lemma \ref{finish}&quoted theorem \cite{KS04}\\
+The other half, and why it is an eversion&Lemmas \ref{sym}, \ref{evert}&hand, with quoted theorem \cite{SmaleDiff}\\
+Lower bound&\S\ref{lower}&quoted theorems, with a limit argument by hand\\\bottomrule\end{tabular}\end{center}
+
+\subsection*{What is not new} The halfway surface, its energy, the lower bound, the existence of exactly one downhill direction \cite{HMB,HKMB} and a numerical eversion \cite{FSKBHC} were known. In \cite{MBS} spheres are studied up to energy $12\pi$.
+An AI-run literature search found no proof, disproof or rigorous computation for the range up to $16\pi$. That does not show that none exists.
+
+\section{Definitions}
+Immersions are $C^\infty$ unless stated. A \emph{regular homotopy} is a path of immersions continuous in the $C^2$ topology. All paths built below are continuous in $C^\infty$ on each piece; corners in time do no harm and can be removed by slowing to a stop.
+\begin{defn} An \emph{eversion} is a regular homotopy from $\iota$ to $\iota\circ a$, where $\iota\colon\Sp\to\R^3$ is the inclusion and $a$ the antipodal map.\end{defn}
+We use $z\in\C\cup\{\infty\}$ for the stereographic coordinate on $\Sp$ and $p=(x,y,\zeta)$ for the point of the sphere itself, with $x+iy=2z/(1+|z|^2)$ and $\zeta=(1-|z|^2)/(1+|z|^2)$. $K$ is the Gauss curvature.
+
+\section{The halfway surface}\label{half}
+Put $D=z^4+2\sqrt3z^2-1$, $D^*=z^4-2\sqrt3z^2-1$ and $N=\big(i(z^3-z),\,z^3+z,\,\tfrac i2(z^4+1)\big)$,
+\[ X=\re\frac ND+(0,0,\tfrac12),\qquad \Ps=\frac{X}{|X|^2}. \]
+\begin{lemma}\label{alg} The following identities hold exactly.
+\begin{enumerate}
+\item $\Phi=N/D$ satisfies $\Phi'\cdot\Phi'=0$, and $D$ has four simple zeros $z^2=-\sqrt3\pm2$, at none of which $N$ vanishes.
+\item $\Ps=A/C$ with $A=\re(N\bar D)+\tfrac12|D|^2e_3$ and $C=\tfrac12|N|^2-\tfrac18\re(D^*\bar D)+\re(N_3\bar D)+\tfrac14|D|^2$.
+\item $\Ps(-z)=\mathrm{diag}(-1,-1,1)\Ps(z)$, and $\Ps(\sigma z)=R\,\Ps(z)$ for $\sigma(z)=i/\bar z$ and the quarter turn $R(x_1,x_2,x_3)=(-x_2,x_1,x_3)$.
+\end{enumerate}\end{lemma}
+\begin{proof} (1) and the identity $N\cdot N=-\tfrac14DD^*$ are polynomial identities over $\mathbb Q(\sqrt3,i)$, expanded exactly by computer (\texttt{second/exact.py}). For (2), $|X|^2=|\re\Phi|^2+\re\Phi_3+\tfrac14$ and
+$|\re\Phi|^2=\tfrac12|\Phi|^2+\tfrac12\re(\Phi\cdot\Phi)$; multiply by $|D|^2$. (3), and (2) once more in homogeneous coordinates, are identities of degree at most $8$ in each of $z,\bar z$, verified exactly at $10\times10$ values of $(z,\bar z)$ treated as independent (\texttt{exact\_start.py}).
+\end{proof}
+After division by $(1+|z|^2)^4$, $A$ and $C$ are polynomials on $\Sp$. The programs of \S\ref{comp} certify $C>0$ on all of $\Sp$ and that $\Ps$ is an immersion. So $\Ps$ is real-analytic.
+\begin{lemma}\label{sixteen} $\W(\Ps)=16\pi$, and the first variation of $\W$ at $\Ps$ vanishes in every smooth direction.\end{lemma}
+\begin{proof} By Lemma \ref{alg}(1), $X$ is a conformal minimal immersion of $\Sp$ minus four points. (It is regular because $\Ps$ is.) A simple pole of $\Phi$ gives an embedded flat end. The formula
+of Jorge and Meeks \cite{JM} for genus $0$ and $n=4$ embedded ends gives $\int K_X\,dA_X=-4\pi(n-1)=-12\pi$. The form $(H^2-K)\,dA$ is unchanged by inversion, so with $\int K_\Ps\,dA=4\pi$,
+\[ \W(\Ps)=\int(0-K_X)\,dA_X+4\pi=16\pi. \]
+Away from the four ends $\Ps$ is an inverted minimal surface, so it solves $\Delta H+2H(H^2-K)=0$. The left side is continuous on $\Sp$, hence zero everywhere.\end{proof}
+The programs enclose $\W(\Ps)$ separately, in $[15.99985,16.00026]\,\pi$ and in $16\pi\pm0.00001\pi$. All four ends go to one point, where four sheets of $\Ps$ meet.
+
+\begin{figure}[t]\includegraphics[width=\textwidth]{shapes.png}
+\caption{Surfaces $\Ps=S_0,S_1,S_2,S_3,S_4$ at the corners of the computed path. Blue is one side of the surface, orange the other. Lower row: the same surfaces with the front half cut away. Not to a common scale. $S_4$ has energy below $7.5\pi$ and is not round.}\label{fig:shapes}\end{figure}
+
+\subsection{Why one can go down: the second-order picture}\label{second} This subsection explains the start of the path. The argument does not use it.
+Push $\Ps$ along its unit normal $n$ by $\epsilon(s+t\,v_0)$, where $s$ is a uniform push and $v_0$ is an explicit function with $r^2\log r$ behaviour at the crossing point, following \cite{HMB}. Then
+\begin{equation}\label{quad} \W=16\pi+\pi\epsilon^2\big(c\,s^2+16\,s\,t\big)+O(\epsilon^3),\qquad c=92.6859\ldots \end{equation}
+\begin{lemma}\label{c} For any closed immersed surface the coefficient of $\epsilon^2$ in $\W(\Ps+\epsilon n)$ is
+\[ \int(4H^4-5H^2K+K^2)\,dA=\tfrac14\int(\kappa_1-\kappa_2)^2(\kappa_1^2+\kappa_1\kappa_2+\kappa_2^2)\,dA\ \ge0. \]\end{lemma}
+\begin{proof} $\Ps+\epsilon n$ is a parallel surface: $dA_\epsilon=(1-2\epsilon H+\epsilon^2K)\,dA$ and $H_\epsilon=(H-\epsilon K)/(1-2\epsilon H+\epsilon^2K)$. So $\W(\Ps+\epsilon n)=\int (H-\epsilon K)^2/(1-2\epsilon H+\epsilon^2K)\,dA$.
+Expand to second order: $K^2-4H^2K+H^2(4H^2-K)=(4H^2-K)(H^2-K)$, and insert $H=\frac12(\kappa_1+\kappa_2)$, $K=\kappa_1\kappa_2$.\end{proof}
+\begin{rem} \emph{Where 92.69 comes from, and why it is no obstacle.} By Lemma \ref{c} the number $c$ is a total of curvature over the halfway surface. It is a steepness, not an energy, and not a universal constant: it has units of $1/\text{length}^2$, so drawing the surface twice as large divides it by $4$.
+It is positive because pushing every point the same distance along the normal costs energy. (This is not the same as scaling the surface, which leaves $\W$ unchanged.) But \eqref{quad} has no $t^2$ term, so its determinant is $-64<0$ \emph{whatever the value of $c$}, and there is always a mix that goes down: $s=1$, $t=-10$ gives $92.69-160<0$.
+\end{rem}
+\begin{lemma}\label{cint} Let $\lambda=\frac12|\Phi'|^2$ and $\kappa=-K_X\lambda=2\,(|\Phi'|^2|\Phi''|^2-|\Phi''\cdot\overline{\Phi'}|^2)/|\Phi'|^4$. Then
+\[ c=\frac1\pi\int_{|z|<1}\Big(\frac{2\kappa^2|X|^4}{\lambda}+8\kappa|X|^2\Big)dx\,dy. \]\end{lemma}
+\begin{proof} Let $\nu$ be the normal of $X$ and $h=X\cdot\nu$. Inversion gives $H_\Ps^2=4h^2$, $(H^2-K)_\Ps=-K_X|X|^4$ and $dA_\Ps=|X|^{-4}dA_X$. Lemma \ref{c} becomes $\pi c=\int(-K_X)(12h^2-K_X|X|^4)\,dA_X$.
+Next, $\int(-K_X)|X|^2dA_X=3\int(-K_X)h^2dA_X$: with $X^\top$ the tangential part, $|\nabla h|^2=-K_X|X^\top|^2$ and $\Delta h=2K_Xh$ on a minimal surface, so $\int(-K_X)|X^\top|^2=\int|\nabla h|^2=-\int h\Delta h=2\int(-K_X)h^2$.
+There is no contribution from the ends, because $|h|=|H_\Ps|/2$ is bounded there with bounded derivatives in $z$ and the boundary circles shrink. Finally $\sigma$ exchanges $|z|<1$ and $|z|>1$ and preserves the integrand by Lemma \ref{alg}(3), which gives a factor $2$.\end{proof}
+\emph{Checks of the two numbers.} Lemma \ref{cint} gives $c=92.68593795456\ldots$, evaluated in Wolfram with 30-digit arithmetic and separately in Python. Lemma \ref{c} evaluated by finite differences gives $92.68594$, and an expansion in power series that uses neither formula gives $92.68593795$. For the cross term, the series gives $16.00000000$, and differentiating the first variation along parallel surfaces gives $16.000$.
+These are ordinary numerical checks without error bounds.
+
+\section{The computed path}\label{comp}
+Let $Q_1,\dots,Q_4$ be the four polynomial maps $\R^3\to\R^3$ of degree at most $5$ in $p$ stored in \texttt{nodes.npz} (54 double-precision coefficients each, compatible with the half-turn of Lemma \ref{alg}(3); monomials $x^iy^j\zeta^k$ with $k\in\{0,1\}$ and $i+j+k\le5$, ordered by $k$, then $i$, then $j$), $Q_0=0$, and
+$S_k=\Ps+Q_k|_{\Sp}$. The path runs through $S_0,\dots,S_4$ in straight lines, called legs $0$ to $3$. The coefficients came from numerical optimisation. How they were found plays no role.
+\begin{prop}\label{start} For $0<t\le0.1875$ the surface $\Ps+tQ_1$ is an immersion with $\W<16\pi$. More precisely $\W\le16\pi-0.728\,t^2$.\end{prop}
+\begin{prop}\label{path} Every surface on legs $0$ to $3$ is an immersion. For all of them except $\Ps$, $\W<16\pi$. The last surface has $\W(S_4)\le7.4964\,\pi<8\pi$.\end{prop}
+\begin{table}[h]\footnotesize\begin{tabular}{lccc}\toprule Largest bound, units of $\pi$&Program 1&Program 2&Program 3\\\midrule
+Method&Gauss quadrature&Taylor models&Taylor models\\
+Rounding&allowance&directed, plus allowance&directed throughout\\\midrule
+Leg 0, after the start&15.99893&15.99623&15.99623\\ Leg 1&15.85922&15.82522&15.82522\\ Leg 2&13.27952&13.25173&13.25173\\ Leg 3&8.49298&8.47090&8.47089\\
+Last surface $S_4$&7.5272&7.49632&7.49632\\\bottomrule\end{tabular}
+\caption{Bounds for whole stretches of the path, not samples. Program 1 starts leg 0 at $t=0.075$, Programs 2 and 3 at $t=0.125$; each overlaps its own start interval ($t\le0.1$, $t\le0.1875$). Figures are rounded up. The entry for Program 1 in the last row is its bound for the last stretch.}\label{tab}\end{table}
+\begin{figure}[h]\begin{tikzpicture}\begin{axis}[width=.92\textwidth,height=6.2cm,xmin=0,xmax=4,ymin=6.5,ymax=17,xtick={0,1,2,3,4},xticklabels={$\Ps$,$S_1$,$S_2$,$S_3$,$S_4$},ytick={8,10,12,14,16},yticklabel={$\pgfmathprintnumber{\tick}\pi$},ylabel={bound on $\W$},legend pos=south west,legend style={font=\small},legend cell align=left]
+\addplot[only marks,mark=*,mark size=.7pt,orange!90!black] table{p1.dat};\addplot[only marks,mark=*,mark size=1pt,blue!70!black] table{p3.dat};
+\addplot[dashed,black,domain=0:4]{16};\addplot[dashed,black!60,domain=0:4]{8};\legend{Program 1,Program 3}\end{axis}\end{tikzpicture}
+\caption{Guaranteed upper bounds, one mark per stretch. The upper line must not be crossed; the path must end below the lower one. Bumps in between are harmless.}\label{fig:plot}\end{figure}
+
+\subsection{How a bound is guaranteed} All programs cover the sphere by small cells and the path by short time intervals, and bound the energy on cell $\times$ time interval as a whole.
+\emph{Program 1} (Python) encloses the integrand on complex neighbourhoods of the cells. Gauss quadrature then has an explicit error bound, and the energy is analytic in $t$, so its Taylor coefficients follow from values on a circle with explicit aliasing and tail bounds.
+\emph{Program 2} (C) was written separately, without reading Program 1. It represents every quantity by a polynomial in two surface variables and time plus a bound on the remainder, and integrates the polynomial exactly.
+\emph{Program 3} is Program 2 with every polynomial coefficient replaced by an interval and every operation rounded outwards, so no allowance for rounding is assumed. It is independent of Program 2 only in its arithmetic.
+
+Immersion is proved cell by cell. With $g=|f_u\times f_v|^2$ the programs exhibit an explicit polynomial $q$ and prove $|1-gq^2|<0.9$ on the cell (Programs 2, 3) or that $g$ stays in the right half plane on a complex neighbourhood (Program 1). Either gives $g>0$. If this fails on a cell of the smallest size, the program refuses the stretch.
+
+\emph{Proof of Proposition \ref{start} from the computation.} Program 3 encloses, on a complex disc $|t|\le0.25$, the function $e(t)=\W(\Ps+tQ_1)$, which is analytic there. By Lemma \ref{sixteen}, $e(0)=16\pi$ and $e'(0)=0$. The computed enclosures of the higher Taylor coefficients give $(e(t)-16\pi)/t^2\le-0.728$ on $0<t\le0.1875$. \qed
+
+\section{Attempts to break the computation}\label{tests}
+\begin{table}[h]\small\begin{tabular}{p{.52\textwidth}p{.42\textwidth}}\toprule Test&Result\\\midrule
+Rounding: random interval operations compared with exact fractions&51\,750 of 51\,750 inside the interval. With the rounding mode set wrongly on purpose, 13\,485 or more fall outside\\[2pt]
+Known answers: round sphere $4\pi$; an ellipsoid, estimate $4.88850\pi$&both enclosed by Programs 2 and 3\\[2pt]
+12 paths on which the surface loses its tangent plane at one instant and one point. For two of them the energy at $t=0,\frac14,\frac12,\frac34,1$ is below $11\pi$, so sampling there would see nothing wrong&all 12 refused by Programs 2 and 3\\[2pt]
+12 stretches whose estimate exceeds $16\pi$, one by only $0.04\pi$&none passed as below $16\pi$ by Programs 2 and 3: 11 bounds above $16\pi$, 1 refused\\[2pt]
+28 other stretches with estimates from $7.48\pi$ to $15.99\pi$&28 bounds consistent with the estimates\\[2pt]
+The same 40 stretches in Program 1&none of the 12 passed as below $16\pi$ (10 bounds above, 2 refused); the other 28 consistent\\
+\bottomrule\end{tabular}\caption{Tests of the programs. ``Estimate'' means a separate floating-point computation of $\W$ on a fine grid.}\label{tab:tests}\end{table}
+Four of the stretches first drawn as ``must exceed $16\pi$'' did not exceed it by the estimate. They are counted among the 28, and eight new ones were drawn.
+
+Table \ref{tab:mut} shows what happens when one mistake at a time is planted in the code of Program 3.
+\begin{table}[h]\small\begin{tabular}{p{.47\textwidth}p{.43\textwidth}}\toprule Planted mistake&Noticed by\\\midrule
+none&passes all tests\\
+$\sqrt3$ replaced by $1.732$&the program's own check of $\sqrt3$ (it stops). With that check also removed, the start-value test does \textbf{not} notice so small an error\\
+a sign in the halfway surface&start value, steep path\\
+a factor $2$ in the bending formula&start value\\
+truncation error left out of products&error terms\\
+one eighth of the sphere never visited&start value, sphere, ellipsoid, steep path\\
+half of each time interval skipped&steep path\\
+interval ends swapped in one case of the product&start value, sphere, ellipsoid, error terms, steep path, rounding test\\
+rounding left at ``nearest''&the program's own start-up test (it stops)\\
+immersion test ignored&\textbf{not noticed}: the broken path was still refused, but by the accuracy limit\\
+\bottomrule\end{tabular}\caption{Planted mistakes in Program 3. ``Start value'' means that $\W(\Ps)=16\pi$ and $\W'=0$ must lie inside the enclosures; ``error terms'' compares models with tiny cells at 600 random points; ``steep path'' compares a bound with the estimates at the ends of a stretch. ``Rounding test'' is the first row of Table \ref{tab:tests}. The last row means that the tests do not show the immersion test working by itself.}\label{tab:mut}\end{table}
+
+\section{Completing the eversion}
+\begin{fact}[Kuwert--Schätzle {\cite[Theorem 5.2]{KS04}}]\label{KS} If $f_0\colon\Sp\to\R^3$ is a smooth immersion with $\W(f_0)\le8\pi$, the Willmore flow starting at $f_0$ exists smoothly for all times and converges to a round sphere.\end{fact}
+Their energy is $\frac14\int|\mathrm{tr}\,h|^2$, which equals ours. The statement does not name the mode of convergence. The proof refers to \cite{KS01}, which we could not open; later papers describe it as smooth. We use less: for some finite $T$ there are a diffeomorphism $\varphi$ and a round embedding $\rho$ with $f_T\circ\varphi$ as close to $\rho$ in $C^2$ as we like.
+\begin{lemma}\label{finish} $S_4$ can be joined to $\rho\circ\psi$, with $\rho$ a round embedding and $\psi$ a diffeomorphism, through immersions with $\W<8\pi$.\end{lemma}
+\begin{proof} $\W(S_4)<8\pi$ and $\W$ does not increase along the flow. Follow it to time $T$, then use $(1-s)f_T+s\,\rho\circ\varphi^{-1}$, $0\le s\le1$. Composed with $\varphi$ this is a segment in a small $C^2$ ball around $\rho$, so it consists of immersions with energy near $4\pi$. Put $\psi=\varphi^{-1}$.\end{proof}
+Call the whole path so far $f_t$, $0\le t\le1$, from $f_0=\Ps$ to $f_1=\rho\circ\psi$.
+\begin{lemma}\label{sym} $g_t=R\circ f_t\circ\sigma^{-1}$ is a path of immersions with $\W(g_t)=\W(f_t)$ and $g_0=\Ps$.\end{lemma}
+\begin{proof} $R$ is an isometry and $\sigma$ a diffeomorphism, so energies agree. $g_0=R\circ\Ps\circ\sigma^{-1}=\Ps$ by Lemma \ref{alg}(3).\end{proof}
+\begin{lemma}\label{evert} Running $g$ backwards, then $f$ forwards, and adding paths of round spheres at the ends gives an eversion.\end{lemma}
+\begin{proof} The joined path goes from $R\circ\rho\circ\psi\circ\sigma^{-1}$ to $\rho\circ\psi$. Turning $R$ back to the identity through rotations extends it, through round spheres, to start at $h\circ\sigma^{-1}$, where $h=\rho\circ\psi$. Move and scale space so that the image of $\rho$ is $\Sp$ (this leaves $\W$ unchanged);
+then $h=\iota\circ k$ with $k$ a diffeomorphism of $\Sp$. Compose the whole path with $k^{-1}$. It now goes from $\iota\circ\tau$ to $\iota$ with $\tau=k\sigma^{-1}k^{-1}$. Since $\sigma$ reverses orientation, so does $\tau$. So $\tau\circ a$ preserves orientation, and by Smale \cite{SmaleDiff} it is joined to the identity through diffeomorphisms $\delta_s$.
+The immersions $\iota\circ\delta_s\circ a$ are round spheres joining $\iota\circ\tau$ to $\iota\circ a$. Reverse time.\end{proof}
+\begin{proof}[Derivation of Claim \ref{main}] Combine Lemma \ref{sixteen}, Propositions \ref{start} and \ref{path}, and Lemmas \ref{finish}, \ref{sym} and \ref{evert}. The energy is $16\pi$ at $\Ps$ and smaller everywhere else.\end{proof}
+
+\section{The lower bound}\label{lower}
+\begin{fact}[Max--Banchoff \cite{MB}, as stated by Nowik \cite{Nowik}]\label{MBf} Every generic eversion of the sphere has an odd number of quadruple points.\end{fact}
+\begin{fact}[Li--Yau {\cite[Theorem 6]{LY}}]\label{LYf} If an immersion of a compact surface sends $k$ distinct points to one point, then $\W\ge4\pi k$.\end{fact}
+\begin{lemma}\label{quadlem} Every eversion continuous in the $C^1$ topology passes through an immersion that sends four distinct points to one point.\end{lemma}
+\begin{proof} Let $(F_t)_{t\in[0,1]}$ be such an eversion. \emph{Approximation.} The ends are embeddings, and embeddings are open in $C^1$. Hence generic eversions $F^n$ with the same ends can be chosen with $F^n\to F$ in $C^1$, uniformly in $t$. (Smooth the path, then perturb it. We take density of generic paths from standard transversality theory. We have not found a source that writes out this case.)
+\emph{Quadruple points.} By Theorem \ref{MBf} there are times $t_n$ and distinct points $x_n^1,\dots,x_n^4$ with one common image under $F^n_{t_n}$. \emph{They do not merge.} The set $\{F_t\}$ is compact in the $C^1$ immersions, so there is an $r>0$ such that every $F_t$, and every $F^n_t$ with $n$ large, is one-to-one on each disc of radius $r$.
+So the $x_n^i$ are pairwise at least $r$ apart. A convergent subsequence gives four distinct points with a common image under some $F_t$.\end{proof}
+Claim \ref{sharp} follows: an eversion continuous in $C^2$ has such a moment by Lemma \ref{quadlem}, and there $\W\ge16\pi$ by Theorem \ref{LYf}. Claim \ref{main} gives the other direction.
+
+\section{Limitations}
+\begin{itemize}
+\item \textbf{No human has reviewed any part.} All argument, code and checks come from one AI system and its helpers (one of which refereed this text and Program 3 and found no fatal error), so they may share a blind spot. The three programs share the same definition of the surface and the same overall argument.
+\item \textbf{Trust in software.} Program 3 relies on directed rounding in the processor and on the compiler respecting it (\texttt{gcc -frounding-math}). None of the programs is formally verified. The path data are fixed by the file \texttt{nodes.npz}, whose SHA-256 is in the appendix.
+\item \textbf{Papers not opened:} \cite{MB}, \cite{KS01}, \cite{JM}, \cite{SmaleImm}, \cite{FSKBHC} and \cite{Bryant} (used inside \cite{KS04}). Others were read through an automated reader, partly from poor scans. A person should check the exact hypotheses, first of all the convergence in Theorem \ref{KS} and the meaning of ``generic'' in Theorem \ref{MBf}.
+\item \textbf{Homotopy class.} Rivière's minmax number \cite{Riv} is defined for paths homotopic to the Froissart--Morin eversion. We have not determined the class of our path, so nothing is claimed about that number.
+\item \textbf{Weaker paths.} The lower bound is argued for paths continuous in $C^1$ and says nothing about $W^{2,2}$ paths.
+\item \textbf{Novelty.} We rely on a limited literature search. Bibliographic details should be checked before any use.
+\end{itemize}
+
+\begin{thebibliography}{99}\small
+\bibitem{Bryant} R. L. Bryant, \emph{A duality theorem for Willmore surfaces}, J. Differential Geom. 20 (1984), 23--53.
+\bibitem{FSKBHC} G. Francis, J. M. Sullivan, R. B. Kusner, K. A. Brakke, C. Hartman, G. Chappell, \emph{The minimax sphere eversion}, in: Visualization and Mathematics, Springer, 1997, 3--20.
+\bibitem{HMB} J. Hirsch, E. Mäder-Baumdicker, \emph{On the index of Willmore spheres}, arXiv:1905.04185.
+\bibitem{HKMB} J. Hirsch, R. Kusner, E. Mäder-Baumdicker, \emph{Geometry of complete minimal surfaces at infinity and the Willmore index of their inversions}, arXiv:2110.14367.
+\bibitem{Hughes} J. F. Hughes, \emph{Another proof that every eversion of the sphere has a quadruple point}, Amer. J. Math. 107 (1985), 501--505.
+\bibitem{JM} L. P. Jorge, W. H. Meeks III, \emph{The topology of complete minimal surfaces of finite total Gaussian curvature}, Topology 22 (1983), 203--221.
+\bibitem{KS01} E. Kuwert, R. Schätzle, \emph{The Willmore flow with small initial energy}, J. Differential Geom. 57 (2001), 409--441.
+\bibitem{KS04} E. Kuwert, R. Schätzle, \emph{Removability of point singularities of Willmore surfaces}, Ann. of Math. 160 (2004), 315--357.
+\bibitem{LY} P. Li, S.-T. Yau, \emph{A new conformal invariant and its applications to the Willmore conjecture and the first eigenvalue of compact surfaces}, Invent. Math. 69 (1982), 269--291.
+\bibitem{MBS} E. Mäder-Baumdicker, J. Seidel, \emph{The Willmore energy landscape of spheres and avoidable singularities of the Willmore flow}, arXiv:2506.23359; doi:10.1017/fms.2026.10282.
+\bibitem{MB} N. Max, T. Banchoff, \emph{Every sphere eversion has a quadruple point}, in: Contributions to Analysis and Geometry, Johns Hopkins Univ. Press, 1981, 191--209.
+\bibitem{Nowik} T. Nowik, \emph{Quadruple points of regular homotopies of surfaces in 3-manifolds}, arXiv:math/9808046.
+\bibitem{Riv} T. Rivière, \emph{Willmore minmax surfaces and the cost of the sphere eversion}, J. Eur. Math. Soc. 23 (2021), 349--423; arXiv:1512.08918.
+\bibitem{SmaleImm} S. Smale, \emph{A classification of immersions of the two-sphere}, Trans. Amer. Math. Soc. 90 (1959), 281--290.
+\bibitem{SmaleDiff} S. Smale, \emph{Diffeomorphisms of the 2-sphere}, Proc. Amer. Math. Soc. 10 (1959), 621--626.
+\end{thebibliography}
+
+\appendix
+\section{Code and data}
+The files are in the folder \texttt{certify/} of the project repository. SHA-256 of the files that fix the statement:
+\begin{lstlisting}
+nodes.npz        bf6756372e4496daa012039fd17ba44fa7ef28bca104eaf3acecf3bc0b346e4c
+nodes.txt        704eac0146953b54b42df20c122f790605ca16bbaf1ef8e2d3bf48236219325b   (same numbers in hexadecimal, used by Programs 2 and 3)
+interval/w3.c    807e7a2186f61a1689a3742124175e38fbc1c0a9b4c73fee6bbe0dfc8427f4c8   (Program 3)
+second/w2.c      9635ddd59b500334d5a89d1268e6d4cef1b2403ffb7a1fe41f8c8d8effc014e1   (Program 2)
+\end{lstlisting}
+\sloppy To repeat everything: \texttt{sh full.sh} (Program 1, about 20 to 30 minutes on four cores), \texttt{second/build.sh} and \texttt{second/run.sh} (Program 2, 3 minutes), \texttt{interval/build.sh} and \texttt{interval/run.sh} (Program 3, 7 minutes; Programs 2 and 3 need an AVX-512 processor),
+\texttt{interval/check\_nodes.py} (symmetry and order of the coefficients), \texttt{interval/sabrun.py} and \texttt{interval/mutants.py} (the tests of Section \ref{tests}).
+
+\subsection*{The interval product in Program 3} A coefficient is stored as $(-\mathrm{lo},\mathrm{hi})$, so rounding both parts upwards rounds the interval outwards.
+\begin{lstlisting}[language=C]
+    double al=a->l[IX(i,j)][k],ah=a->h[IX(i,j)][k]; if(al==0&&ah==0)continue;
+    /* a in [-al,ah], b in [-bl,bh]. three sign cases of a; each product rounded up, then the larger is added, rounded up */
+    int m=N-i-j,c=al<=0?0:ah<=0?1:2; V p=splat(c==0?ah:c==1?al:ah),q=splat(c==0?-al:c==1?-ah:al);
+    for(int i2=0;i2<=m;i2++){int o=IX(i+i2,j),z=IX(i2,0),l=m-i2;
+      for(int j2=0;j2<=l;j2++){V BL=bl[k][z+j2],BH=bh[k][z+j2];
+        if(c==0){oh[o+j2]+=VM(p*BH,q*BH);ol[o+j2]+=VM(p*BL,q*BL);}
+        else if(c==1){oh[o+j2]+=VM(p*BL,q*BL);ol[o+j2]+=VM(p*BH,q*BH);}
+        else{oh[o+j2]+=VM(p*BH,q*BL);ol[o+j2]+=VM(p*BL,q*BH);}}}}
+\end{lstlisting}
+\end{document}

@@ -1,0 +1,40 @@
+first B 0 bound 17.4703 estimate 17.4352 caught (says over 16pi)
+first B 1 bound 16.0268 estimate 15.9902 consistent
+first B 2 bound 16.3451 estimate 16.3111 caught (says over 16pi)
+first B 3 bound 15.8901 estimate 15.8546 consistent
+first B 4 bound 16.0078 estimate 15.9714 consistent
+first B 5 bound 16.6381 estimate 16.6051 caught (says over 16pi)
+first B 6 bound 18.464 estimate 18.4245 caught (says over 16pi)
+first B 7 bound 15.9351 estimate 15.8998 consistent
+first B 8 bound 19.922 estimate 19.878 caught (says over 16pi)
+first B 9 bound 16.9469 estimate 16.9112 caught (says over 16pi)
+first B 10 bound 22.3152 estimate 22.2663 caught (says over 16pi)
+first B 11 bound 16.7441 estimate 16.7047 caught (says over 16pi)
+first B 12 bound None estimate 19.0788 refused (no claim made)
+first B 13 bound 16.2501 estimate 16.2139 caught (says over 16pi)
+first B 14 bound 16.0759 estimate 16.0404 caught (says over 16pi)
+first B 15 bound None estimate 89.0848 refused (no claim made)
+first C 0 bound 13.0467 estimate 13.0224 consistent
+first C 1 bound 7.5164 estimate 7.503 consistent
+first C 2 bound 13.0244 estimate 12.9996 consistent
+first C 3 bound 7.5424 estimate 7.5294 consistent
+first C 4 bound 13.0743 estimate 13.0502 consistent
+first C 5 bound 7.5103 estimate 7.4971 consistent
+first C 6 bound 13.1136 estimate 13.0889 consistent
+first C 7 bound 7.539 estimate 7.5255 consistent
+first C 8 bound 13.0557 estimate 13.0313 consistent
+first C 9 bound 7.5142 estimate 7.5011 consistent
+first C 10 bound 12.9853 estimate 12.9615 consistent
+first C 11 bound 7.5185 estimate 7.5053 consistent
+first C 12 bound 13.0293 estimate 13.005 consistent
+first C 13 bound 7.5077 estimate 7.494 consistent
+first C 14 bound 13.3151 estimate 13.29 consistent
+first C 15 bound 7.508 estimate 7.4946 consistent
+first C 16 bound 13.0506 estimate 13.0261 consistent
+first C 17 bound 7.5424 estimate 7.5294 consistent
+first C 18 bound 13.0797 estimate 13.0551 consistent
+first C 19 bound 7.4929 estimate 7.4795 consistent
+first C 20 bound 13.0149 estimate 12.9907 consistent
+first C 21 bound 7.5108 estimate 7.4975 consistent
+first C 22 bound 13.0279 estimate 13.0038 consistent
+first C 23 bound 7.5457 estimate 7.5327 consistent

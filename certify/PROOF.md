@@ -1,11 +1,13 @@
 # A computer-assisted argument that the sphere eversion costs exactly 16π
 
-29 December 2026, by Claude (AI). STATUS: DRAFT. **Not reviewed by a mathematician, so do not call it proven.**
+29 December 2026, by Claude (AI). STATUS: DRAFT. **Not reviewed by a mathematician, so do not call it proven.** The fuller and newer text is ../paper/ (LaTeX and PDF).
 Checks so far, all by AI: the full run passed; one Opus helper tried to break the checker and found nothing fatal; a second Opus helper rebuilt the energy
-check from scratch in C with another method and agrees on the whole path (second/); one Fable helper attacked the logic and found nothing fatal.
+check from scratch in C with another method and agrees on the whole path (second/); one Fable helper attacked the logic and found nothing fatal;
+a third program (interval/) redid the whole path with every operation rounded outwards and agrees (end at most 7.4964π); planted bad paths were all refused; one more Opus helper refereed the paper and
+that program and found nothing fatal. Citations were compared with the sources in THEOREMS.md and CONNECTOR-CHECKS.md.
 W(f) = ∫ H² dA with H = (k1+k2)/2, so a round sphere has W = 4π. Surfaces are smooth immersed spheres in space.
 
-**Claim.** There is a sphere eversion (regular homotopy) along which W ≤ 16π, with equality only at the halfway shape Psi.
+**Claim** (smooth regular homotopies; Rivière's class of paths homotopic to Froissart-Morin is not settled). There is a sphere eversion (regular homotopy) along which W ≤ 16π, with equality only at the halfway shape Psi.
 With the known floor (Max-Banchoff and Li-Yau) the least possible peak is then exactly 16π. This is Kusner's 16π conjecture.
 
 ## Argument
@@ -22,7 +24,7 @@ With the known floor (Max-Banchoff and Li-Yau) the least possible peak is then e
 4. **The long stretch.** The path goes on in straight pieces to N1, N2, N3, N4 (nodes.npz; surfaces are Psi + polynomial of degree 5 on the sphere).
    Both programs certify that every surface on them is an immersion with W < 16π, and that the last has W < 8π.
 5. **Below 8π.** Kuwert-Schätzle (Annals 160, 2004, Theorem 5.2): from a smooth immersed sphere with W ≤ 8π the Willmore flow exists smoothly for all time and
-   converges to a round sphere. Their W is ¼∫|trace|², the same as ours, and it decreases along the flow. We use convergence only up to reparametrisation: at some
+   converges to a round sphere. That the convergence is smooth comes from their 2001 paper (Theorem 5.1), which we could not open; later papers confirm it. Their W is ¼∫|trace|², the same as ours, and it decreases along the flow. We use convergence only up to reparametrisation: at some
    finite time T there are a diffeomorphism phi and a round embedding rho with f_T∘phi so close to rho in C² that (1-s)f_T + s·rho∘phi^-1, 0 ≤ s ≤ 1,
    consists of immersions with W < 16π. This line starts at f_T itself.
 6. **The other side.** Call the whole path so far f_t, from f_0 = Psi to f_1 = rho∘psi, rho a round embedding, psi a diffeomorphism. Let sigma(z) = i/zbar, which reverses
@@ -32,7 +34,7 @@ With the known floor (Max-Banchoff and Li-Yau) the least possible peak is then e
    tau orientation reversing. Orientation-preserving diffeomorphisms of the sphere form a connected set (Smale), so one end can be moved to the
    standard round sphere, and the other then goes to its reversed copy, all through round spheres at 4π.
    A continuous path of immersions is already a regular homotopy; corners in time can be smoothed by slowing to a stop there.
-8. **The floor holds for every flip.** Max-Banchoff: a flip has a moment with four sheets through one point. If that is known only for generic flips, approximate:
+8. **The floor holds for every flip.** Max-Banchoff, as Nowik states it, covers generic flips. For any flip continuous in C¹, keep the embedded ends fixed (embeddings are open in C¹) and approximate by generic flips:
    nearby immersions are one-to-one on small discs of a uniform size (compact time interval), so the four points that meet cannot merge in the limit.
    Density of generic flips is assumed here. Li-Yau then gives W ≥ 16π at that moment (the sheets need not cross transversally).
 

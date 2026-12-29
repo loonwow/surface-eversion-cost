@@ -1,0 +1,10 @@
+PASS all tests  <- none
+caught by: start = 16pi, sphere = 4pi, ellipsoid, error terms, steep path  <- sqrt3 replaced by 1.732
+caught by: start = 16pi, steep path  <- one coefficient of the halfway shape has the wrong sign
+caught by: start = 16pi  <- factor 2 forgotten in the bending formula
+caught by: error terms  <- truncation error left out of products
+caught by: start = 16pi, sphere = 4pi, ellipsoid, steep path  <- one eighth of the surface never visited
+caught by: steep path  <- only half of each stretch covered
+PASS all tests  <- smoothness test ignored
+caught by: start = 16pi, sphere = 4pi, ellipsoid, error terms, steep path, rounding  <- low and high ends swapped in one multiplication case
+caught by: start = 16pi, sphere = 4pi, ellipsoid, error terms, steep path  <- rounding left at the usual nearest mode

@@ -1,0 +1,3 @@
+rounding up: 51750 exact results tested, 0 outside their interval
+rounding near: 51750 exact results tested, 13485 outside their interval
+rounding down: 51750 exact results tested, 18843 outside their interval
