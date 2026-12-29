@@ -1,0 +1,5 @@
+job 2 B1: rules ok (native preview): true true; jobs ok: true; Lambda 427 530 
+job 2 B100: job 2: fails rules ok (native preview): true true; jobs ok: false; Lambda 427 530 
+job 2 B100000: job 2: fails rules ok (native preview): true true; jobs ok: false; Lambda 427 530 
+job 2 W10000000000000000: job 2: fails rules ok (native preview): true true; jobs ok: false; Lambda 427 530 
+job 1 W100000000000000000: job 1: fails rules ok (native preview): true true; jobs ok: false; Lambda 427 530 

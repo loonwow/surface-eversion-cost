@@ -36,7 +36,7 @@ The least possible value of $\max_t\W(F_t)$ over all eversions by paths continuo
 \begin{center}\footnotesize\begin{tabular}{p{.36\textwidth}lp{.38\textwidth}}\toprule Step&Where&Kind\\\midrule
 Halfway surface has energy $16\pi$ and is critical&\S\ref{half}&hand, with exact algebra by computer; no computed bounds\\
 Leaving it downhill&Prop.\ \ref{start}&\textbf{computed} with error bounds\\
-From just under $16\pi$ to below $8\pi$&Props.\ \ref{path}, \ref{fall}&\textbf{computed} with error bounds\\
+From just under $16\pi$ to below $8\pi$&Props.\ \ref{path}, \ref{fall}, \ref{exactprop}&\textbf{computed} with error bounds\\
 From below $8\pi$ to a round sphere&Lemma \ref{finish}&quoted theorem \cite{KS04}\\
 The other half, and why it is an eversion&Lemmas \ref{sym}, \ref{evert}&hand, with quoted theorem \cite{SmaleDiff}\\
 Lower bound&\S\ref{lower}&quoted theorems, with a limit argument by hand\\\bottomrule\end{tabular}\end{center}
@@ -52,7 +52,7 @@ We use $z\in\C\cup\{\infty\}$ for the stereographic coordinate on $\Sp$ and $p=(
 
 \section{The halfway surface}\label{half}
 The surface in this section is not ours. It is a version of Morin's halfway model \cite{Morin,MP,Sul}; Ap\'ery \cite{Apery} gave algebraic versions by other formulas. Bryant \cite{Bryant} classified the critical spheres of $\W$ as inverted minimal surfaces with flat ends, found a $4$-parameter family at $16\pi$, and showed that no critical sphere has energy strictly between $4\pi$ and $16\pi$.
-Kusner \cite{Kusner} found among them ones with the symmetry of the halfway models of Francis and Morin, by explicit formulas \cite{Sul}, for use in eversions. The formula below is, as far as we can tell from a poor scan, his with $p=2$ (coefficients $\sqrt{2p-1}=\sqrt3$ and $2\sqrt{2p-1}/(p-1)=2\sqrt3$).
+Kusner \cite{Kusner} found among them ones with the symmetry of the halfway models of Francis and Morin, by explicit formulas \cite{Sul}, for use in eversions. The formula below is his with $p=2$: his $\Phi_p$ \cite[p.~324]{Kusner89} has the coefficient $2\sqrt{2p-1}/(p-1)=2\sqrt3$ and third component $\frac i2(z^{2p}+1)$ there.
 Put $D=z^4+2\sqrt3z^2-1$, $D^*=z^4-2\sqrt3z^2-1$ and $N=\big(i(z^3-z),\,z^3+z,\,\tfrac i2(z^4+1)\big)$,
 \[ X=\re\frac ND+(0,0,\tfrac12),\qquad \Ps=\frac{X}{|X|^2}. \]
 \begin{lemma}\label{alg} The following identities hold exactly.
@@ -143,6 +143,20 @@ Stretches covering $[0,1]$&127&34\\ Stretches refused&0&0\\ Start, by $\W(\Ps)=1
 
 \emph{The whole eversion.} Use $P_s$ in place of the four legs, then the Willmore flow, on which $\W$ never increases. By the end of the proof of \cite[Theorem 5.1]{KS01} the flow converges smoothly to a round sphere, so it can be run to $t=\infty$ in finite parameter time. Then no closing step as in Lemma \ref{finish} is needed, and with the mirrored half the energy climbs from $4\pi$ to $16\pi$ and falls back to $4\pi$ without a bump. If one uses only the weaker convergence of Lemma \ref{finish}, an arbitrarily small bump near $4\pi$ is not excluded.
 
+
+\subsection{A check in whole numbers}\label{exact}
+Program 4 repeats the check of the falling path without any floating-point number in the certifying steps. It was written by a separate AI helper from the statement alone, without sight of Programs 1 to 3, and it uses another method. Its written proof is \texttt{exact/METHOD.md}.
+\begin{itemize}
+\item \emph{Arithmetic.} Taylor models in two surface variables whose coefficients are integers times a power of $2$; every division is rounded in a stated direction and its loss is added to the error. $\sqrt3$ enters as an integer square root and $\pi$ through Machin's formula.
+\item \emph{Charts.} The sphere is cut into squares around $z=0$ and $z=\infty$ and four strips $z=i^k\rho(1+iu)$, $|u|\le1$. Here $u$ is the tangent of the angle, so sines and cosines disappear and everything is rational.
+\item \emph{Time.} On $27$ overlapping complex discs $|s-c|\le r$ it encloses the surface and shows $|gq^2-1|\le\frac{63}{64}$, where $g=|f_u\times f_v|^2$ and $q$ is an explicit polynomial. So $f_s$ is an immersion for real $s$ in the disc, and $\W$ extends analytically with an explicit bound $|\W|\le B$. At $16$ real times per disc it encloses $\W$ to within about $10^{-6}$.
+\item \emph{Slope.} Exact polynomial interpolation through these values, with Cauchy's estimate for the remainder, bounds $\frac{d}{ds}\W$ in rational arithmetic. At $s=0$ it uses $\W(\Ps)=16\pi$ and $\W'=0$ from Lemma \ref{sixteen}.
+\end{itemize}
+\begin{prop}\label{exactprop} The statement of Computed proposition \ref{fall} holds again, with $\frac1s\frac{d\W}{ds}\le-6.57$ for $0<s\le0.0202$, $\frac{d\W}{ds}\le-0.177$ for $0.0202\le s\le1$, and $7.70727354\,\pi\le\W(P_1)\le7.70727368\,\pi$.\end{prop}
+A full run takes about four minutes. Two runs from scratch in different folders gave the same integers.
+
+\emph{Review of Program 4.} A further AI helper, asked to break it, rederived each step of the written proof, read the code and found no error that affects the result. It made $26$ one-line changes to the code. In a shortened run the tests supplied with the program caught only $9$ of them; the helper wrote two more tests, and together they catch $24$. Of the other two, one is harmless, since the result is still refused, and one changes a bound by about $2^{-60}$ per cell and is hidden by a safety margin. The helper's own computation of $\W$ and its slope lay inside the bounds.
+
 \section{Attempts to break the computation}\label{tests}
 \begin{table}[h]\small\begin{tabular}{p{.52\textwidth}p{.42\textwidth}}\toprule Test&Result\\\midrule
 Rounding: random interval operations compared with exact fractions&51\,750 of 51\,750 inside the interval. With the rounding mode set wrongly on purpose, 13\,485 or more fall outside\\[2pt]
@@ -193,7 +207,7 @@ Hughes states less than this, so we give the steps. \emph{Invariance:} make the 
 \emph{Additivity:} for a connected sum, move the images apart and join them by a thin tube along an arc that misses all double points; no quadruple point is created. So the number mod $2$ is a homomorphism on the group $\mathbb Z\times\mathbb Z$ of regular homotopy classes (Smale \cite{SmaleSph}). It vanishes on the class $(-2,1)$ of the reflected standard sphere and is not zero, because one eversion has exactly one quadruple point \cite{MP}. So it is the first number mod $2$, which is $-1$ for every capped-off eversion \cite[Lemma 4]{Hughes}. The theorem that every eversion has a quadruple point is due to Max and Banchoff \cite{MB}; see also Nowik \cite{Nowik} and Morin \cite[Appendix]{Apery}. Hughes states it for every eversion, but his proof counts generic quadruple points.
 Lemma \ref{quadlem} supplies the passage to all eversions.
 \begin{fact}[Li--Yau {\cite[Theorem 6]{LY}}]\label{LYf} If an immersion of a compact surface sends $k$ distinct points to one point, then $\W\ge4\pi k$.\end{fact}
-Checked against the original (p.~286). Their $H$ is the average of the principal curvatures, as here: they state $\int H^2\ge2\pi^2$ with equality for the Clifford torus, and their (5.3) reads $m^2\int|H|^2=\sum\int(\Delta X_i)^2$ with $m$ the dimension.
+Checked against the original (p.~286). Their $H$ is the average of the principal curvatures, as here: their (5.3) reads $m^2\int|H|^2=\sum\int(\Delta X_i)^2$ with $m$ the dimension. (On p.~270 they also report Willmore's computation that $\int H^2\ge2\pi^2$ for circular tori, with equality only for the Clifford torus.)
 
 Bryant quotes this theorem \cite[(4.5)]{Bryant} with the same $H$ as ours: his $\int(H^2-K)\,dA$ vanishes exactly for round spheres.
 
@@ -212,21 +226,27 @@ This gives smooth eversions $F^n\to F$, constant near the ends. Each has a time 
 Claim \ref{sharp} follows: an eversion continuous in $C^2$ has such a moment by Lemma \ref{quadlem}, and there $\W\ge16\pi$ by Theorem \ref{LYf}. Claim \ref{main} gives the other direction.
 
 \section{What a proof assistant has checked}\label{lean}
-Three files were checked by Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) and by its separate \texttt{leanchecker}. Eight versions with a planted error were rejected.
+Three files on the argument as a whole were checked by Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) and by its separate \texttt{leanchecker}. Eight versions with a planted error were rejected.
 \begin{itemize}
 \item \texttt{Halfway.lean}: the polynomial identities of Lemma \ref{alg}, with denominators cleared (nullity of $\Phi'$, simple zeros, $N\cdot N=-\frac14DD^*$, $|A|^2=|D|^2C$, both symmetries); the algebra in the proof of Lemma \ref{regular}; the algebra of Lemma \ref{c}; and the count $12+4=16$.
 \item \texttt{Hughes.lean}: the parity argument after Theorem \ref{MBf}, from Smale's classification, invariance, additivity, the reflected sphere and one odd eversion as \emph{hypotheses}.
 \item \texttt{Assembly.lean}: the way the steps are joined. With the symmetry of Lemma \ref{alg}(3), Propositions \ref{start} and \ref{path}, Lemma \ref{finish}, Smale's theorem and elementary facts about paths as \emph{hypotheses}, Lean derives Claim \ref{main}, including that $16\pi$ is reached only once. With Claim \ref{main}, Lemma \ref{quadlem} and Theorem \ref{LYf} as hypotheses it derives Claim \ref{sharp}.
 \end{itemize}
-Not checked by Lean: the three programs and Propositions \ref{start} and \ref{path}, every step of geometry or analysis, and every quoted theorem.
+A second set of files (\texttt{exact/lean/}) concerns Program 4. It works in an arbitrary ordered field and uses only Lean's standard axioms. Lean accepts:
+\begin{itemize}
+\item that every arithmetic operation of the Taylor models, including truncation, rounding and inversion from a guess, keeps the true value enclosed;
+\item the inequalities that turn these enclosures into a bound of the integrand and into $g\ne0$, also for complex $s$;
+\item the last step: \emph{if} each line printed by Program 4 is true (the bounds $B$, the enclosures of $\W$, the immersion statements), and $\W(\Ps)=16\pi$, $\W'=0$, \emph{then} the slope is negative on all of $(0,1]$, $\W(P_1)\le7.71\pi$ and every $P_s$ is an immersion. Lean's kernel evaluated this on the actual output.
+\end{itemize}
+Not checked by Lean: that the printed lines are true. This rests on the change of variables and the integrals, analyticity and Cauchy's estimate, the formulas for $H$ and $dA$, and the agreement of the compiled program with the Lean definitions ($60\,000$ random operations gave identical integers). Programs 1 to 3, Propositions \ref{start} and \ref{path}, all other steps of geometry or analysis and every quoted theorem are also unchecked.
 
 \section{Limitations}
 \begin{itemize}
-\item \textbf{No human has reviewed any part.} All argument, code and checks come from one AI system and its helpers (one of which refereed this text and Program 3 and found no fatal error), so they may share a blind spot. The three programs share the same definition of the surface and the same overall argument.
-\item \textbf{Trust in software.} Program 3 relies on directed rounding in the processor and on the compiler respecting it (\texttt{gcc -frounding-math}). None of the programs is formally verified, and Lean checks only what Section \ref{lean} lists. The path data are fixed by the file \texttt{nodes.npz}, whose SHA-256 is in the appendix.
+\item \textbf{No human has reviewed any part.} All argument, code and checks come from one AI system and its helpers (one of which refereed this text and Program 3 and found no fatal error), so they may share a blind spot. The four programs share the same definition of the surface and the same overall argument.
+\item \textbf{Trust in software.} Program 3 relies on directed rounding in the processor and on the compiler respecting it (\texttt{gcc -frounding-math}). Program 4 avoids this but relies on the Rust compiler, Python's integers and the processor. None of the programs is fully formally verified; Lean checks only what Section \ref{lean} lists. The path data are fixed by the file \texttt{nodes.npz}, whose SHA-256 is in the appendix.
 \item \textbf{Papers not read in the original:} \cite{MB}, \cite{JM}, \cite{SmaleImm}, \cite{FSKBHC}, \cite{SmaleSph}, \cite{MP}, \cite{Morin}, \cite{GG}, \cite{Mather}. The argument no longer needs the first four. From \cite{MP} it needs, through \cite{Hughes}, that one eversion has a single quadruple point, which \cite[\S3]{Apery} and \cite{Sul} also report. The number and statement of the theorem of \cite{GG,Mather} we took from \cite{Movie}.
-We read \cite{KS01}, \cite{Bryant}, \cite{Hughes}, \cite{Apery} (in part), \cite{Sul}, and the parts of \cite{KS04} and \cite{LY} that we use directly. \cite{Nowik}, \cite{Kusner} and most others were read through an automated reader, partly from poor scans. A person should check the exact hypotheses, first of all the use made of \cite{Hughes}.
-\item \textbf{Homotopy class.} Rivière's minmax number \cite{Riv} is defined for paths homotopic to the Froissart--Morin eversion. We have not determined the class of our path, so nothing is claimed about that number.
+We read \cite{KS01}, \cite{Bryant}, \cite{Hughes}, \cite{Apery} (in part), \cite{Sul}, and the parts of \cite{KS04} and \cite{LY} that we use directly. The formula was compared with p.~324 of \cite{Kusner89}. \cite{Nowik}, \cite{Kusner} and most others were read through an automated reader, partly from poor scans. A person should check the exact hypotheses, first of all the use made of \cite{Hughes}.
+\item \textbf{Homotopy class.} Rivière's minmax number \cite{Riv} is defined for paths homotopic to the Froissart--Morin eversion. An ordinary numerical computation of a degree suggests that our path is in that class or its mirror image, but this is not established, so nothing is claimed about that number.
 \item \textbf{Weaker paths.} The lower bound is argued for paths continuous in $C^1$ and says nothing about $W^{2,2}$ paths.
 \item \textbf{Novelty.} We rely on a limited literature search. Bibliographic details should be checked before any use.
 \end{itemize}
@@ -235,8 +255,8 @@ We read \cite{KS01}, \cite{Bryant}, \cite{Hughes}, \cite{Apery} (in part), \cite
 \emph{Ideas and theorems.} The question and the plan (start from a critical halfway surface and go downhill on both sides, using symmetry) are Kusner's; the plan was carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell \cite{FSKBHC} with Brakke's Surface Evolver \cite{Brakke}. Sullivan \cite{Sul} describes the plan and notes that theory did not guarantee in advance that the descent stays smooth. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul}; Froissart simplified the one by Phillips, and deforming his led to the halfway models of the type used here \cite[p.~136]{Apery}. The classification of critical spheres is Bryant's, the explicit formulas Kusner's.
 The lower bound is due to Max and Banchoff together with Li and Yau, with later proofs by Hughes and Nowik and a formal version of the original by Morin; we use the one by Hughes. The descent below $8\pi$ is the theorem of Kuwert and Sch\"atzle. The downhill direction and the $r^2\log r$ variation come from Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}. The end of the construction uses Smale \cite{SmaleDiff}, the lower bound also \cite{SmaleSph}, and the density of normal crossings uses Mather \cite{Mather}. The energy is named after Willmore \cite{Willmore}.
 \emph{Methods.} Interval arithmetic \cite{Moore,Rump} and Taylor models \cite{MakBerz} are standard tools; the programs here are new implementations of them.
-\emph{Software.} Python and NumPy, the GNU C compiler, Lean 4, Wolfram (for the number $c$ and a recheck of the falling path) and \LaTeX.
-\emph{Who did the work.} The argument beyond the cited results, the programs, the checks and this text were produced by Claude, an AI system made by Anthropic, at the request of a person who set the direction and supplied seven of the papers. None of the people named here has seen or endorsed it.
+\emph{Software.} Python and NumPy, the GNU C compiler, Rust, Lean 4, Wolfram (for the number $c$ and a recheck of the falling path) and \LaTeX.
+\emph{Who did the work.} The argument beyond the cited results, the programs, the checks and this text were produced by Claude, an AI system made by Anthropic, at the request of a person who set the direction and supplied eight of the papers. None of the people named here has seen or endorsed it.
 
 \begin{thebibliography}{99}\small
 \bibitem{Apery} F. Ap\'ery, \emph{An algebraic halfway model for the eversion of the sphere}, with an appendix by B. Morin, Tohoku Math. J. 44 (1992), 103--150.
@@ -252,6 +272,7 @@ The lower bound is due to Max and Banchoff together with Li and Yau, with later 
 \bibitem{KS01} E. Kuwert, R. Schätzle, \emph{The Willmore flow with small initial energy}, J. Differential Geom. 57 (2001), 409--441.
 \bibitem{KS04} E. Kuwert, R. Schätzle, \emph{Removability of point singularities of Willmore surfaces}, Ann. of Math. 160 (2004), 315--357.
 \bibitem{Kusner} R. Kusner, \emph{Conformal geometry and complete minimal surfaces}, Bull. Amer. Math. Soc. 17 (1987), 291--295.
+\bibitem{Kusner89} R. Kusner, \emph{Comparison surfaces for the Willmore problem}, Pacific J. Math. 138 (1989), 317--345.
 \bibitem{Lean} L. de Moura, S. Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: CADE 28, Springer, 2021, 625--635.
 \bibitem{LY} P. Li, S.-T. Yau, \emph{A new conformal invariant and its applications to the Willmore conjecture and the first eigenvalue of compact surfaces}, Invent. Math. 69 (1982), 269--291.
 \bibitem{MakBerz} K. Makino, M. Berz, \emph{Taylor models and other validated functional inclusion methods}, Int. J. Pure Appl. Math. 4 (2003), 379--456.
@@ -283,8 +304,11 @@ interval/w3.c    807e7a2186f61a1689a3742124175e38fbc1c0a9b4c73fee6bbe0dfc8427f4c
 second/w2.c      9635ddd59b500334d5a89d1268e6d4cef1b2403ffb7a1fe41f8c8d8effc014e1   (Program 2)
 falling/cubic.npz 41f82a87bd5811cb04c112ba955ba3b9f3cba9f9517da2a1da8ea896486e3e82   (the falling path)
 falling/w3c.c    9ca2adb66080bda98af46ad440aa1c0e3936b30757c2925922567df42b727f22   (Program 3, extended)
+exact/coeffs.txt fcbb5b59207315790b958fe1e6d231a814af45fe9a128c75c2934dab3ac67a10   (the falling path in whole numbers)
+exact/main.rs    c540eb144977a54c680f93353e96f9afe780200dba048d61d57dcd1f0ee0b63d   (Program 4)
+exact/tm.rs      b317374940cf5d6d78077fbf22a6ae9ab0372cbad9d5d7c74f7fa0177493f9a2   (Program 4, arithmetic)
 \end{lstlisting}
-\sloppy To repeat everything: \texttt{sh full.sh} (Program 1, about 20 to 30 minutes on four cores), \texttt{second/build.sh} and \texttt{second/run.sh} (Program 2, 3 minutes), \texttt{interval/build.sh} and \texttt{interval/run.sh} (Program 3, 7 minutes; Programs 2 and 3 need an AVX-512 processor),
+\sloppy To repeat everything: \texttt{sh full.sh} (Program 1, about 20 to 30 minutes on four cores), \texttt{second/build.sh} and \texttt{second/run.sh} (Program 2, 3 minutes), \texttt{interval/build.sh} and \texttt{interval/run.sh} (Program 3, 7 minutes), \texttt{exact/run.sh} (Program 4, 4 minutes on any processor), \texttt{exact/lean/check.sh} (4 minutes). (Programs 2 and 3 need an AVX-512 processor),
 \texttt{interval/check\_nodes.py} (symmetry and order of the coefficients), \texttt{interval/sabrun.py} and \texttt{interval/mutants.py} (the tests of Section \ref{tests}).
 
 \subsection*{The interval product in Program 3} A coefficient is stored as $(-\mathrm{lo},\mathrm{hi})$, so rounding both parts upwards rounds the interval outwards.

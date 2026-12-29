@@ -45,7 +45,7 @@ It does not depend on size, and every round sphere has $\W=4\pi$, the smallest v
 \section{What is known, and who found it}
 \begin{itemize}
 \item \textbf{It must reach at least $16\pi$.} \known{} Max and Banchoff \cite{MB} showed that at some moment four sheets of the surface pass through one point; Hughes \cite{Hughes} and Nowik \cite{Nowik} gave other proofs. Li and Yau \cite{LY} showed that $k$ sheets through one point cost at least $4\pi k$.
-\item \textbf{There is a natural halfway shape at exactly $16\pi$.} \known{} Morin found the kind of halfway shape \cite{Morin,MP}. Bryant \cite{Bryant} classified the spheres where the bending energy is balanced (its critical points), and Kusner \cite{Kusner} gave explicit formulas for the one used here.
+\item \textbf{There is a natural halfway shape at exactly $16\pi$.} \known{} Morin found the kind of halfway shape \cite{Morin,MP}. Bryant \cite{Bryant} classified the spheres where the bending energy is balanced (its critical points), and Kusner \cite{Kusner} gave explicit formulas \cite{Kusner89} for the one used here.
 \item \textbf{From below $8\pi$ the way down is known.} \known{} Kuwert and Sch\"atzle \cite{KS01,KS04} showed that a sphere with energy at most $8\pi$ relaxes smoothly to a round one.
 \item \textbf{Kusner's conjecture (1984): $16\pi$ is enough.} \known{} as a conjecture. We found it still listed as open in \cite{MBS}, which settles a related question up to $12\pi$.
 \item \textbf{Computer pictures say yes.} \known{} Francis, Sullivan, Kusner, Brakke, Hartman and Chappell \cite{FSKBHC} pushed Kusner's shape downhill on a computer and watched it relax to a round sphere. Repeating this with a quarter turn gives the whole eversion; the film \emph{The Optiverse} shows it \cite{Sul}. These runs used meshes of a few thousand triangles and carry no error bounds. Sullivan points out that theory does not promise in advance that the surface stays smooth.
@@ -64,7 +64,7 @@ We followed the same route as Francis, Sullivan, Kusner and their coauthors. The
 \subsection*{A simpler route that only goes downhill}
 The four-stretch route has two bumps (visible above, about $0.1\pi$ and $0.4\pi$ high). They do no harm, but a route that never climbs is easier to trust. We found one given by a single formula: the halfway shape plus $s\,C_1+s^2C_2+s^3C_3$, with $s$ running from $0$ to $1$ and three short lists of numbers $C_k$. \ours{}
 """+fplot+r"""
-Two programs written separately both report that along this whole route the surface stays smooth, the energy falls at every moment after the start, and it ends at no more than $7.7074\pi$. The published flow then takes over, and along it the energy never rises either. With the mirrored half, the energy of the whole flip would climb once, from $4\pi$ to $16\pi$, and come down once. Details are in Section \ref{falling}.
+Three programs written separately report that along this whole route the surface stays smooth, the energy falls at every moment after the start, and it ends at no more than $7.7074\pi$. The published flow then takes over, and along it the energy never rises either. With the mirrored half, the energy of the whole flip would climb once, from $4\pi$ to $16\pi$, and come down once. Details are in Section \ref{falling}.
 
 \subsection*{What the enclosed volume says}
 A sphere has positive volume, and the same sphere inside out has negative volume when inside and outside are counted with a sign. So somewhere on the way the signed volume must pass through zero.
@@ -72,7 +72,26 @@ A sphere has positive volume, and the same sphere inside out has negative volume
 \item At the halfway shape it is exactly zero, because the quarter-turn symmetry swaps inside and outside.
 \item On the falling route it moves steadily away from zero (ordinary numerics at 41 points): relative to a round sphere of the same area it is $0$, $0.24$, $0.51$, $0.69$, $0.78$, $0.83$ at $s=0,0.2,0.4,0.6,0.8,1$. So volume can serve as a clock for the flip, and the halfway shape is the only moment on this route where it is zero.
 \item It also gives a short argument for a weaker floor. A surface with zero signed volume cannot be free of self-contact, because then it would enclose a real positive volume. By Li and Yau \cite{LY} it costs at least $8\pi$. So \emph{every} flip costs at least $8\pi$ for this simple reason. The step from $8\pi$ to $16\pi$ needs the four-sheet theorem; volume alone does not give it. We expect this remark is known.
-\item The space actually sealed off from the outside, without signs, is smallest close to the middle but, in a coarse computation, not exactly at it: about $0.35$ of the round value at the halfway shape and about $0.27$ near $s=0.1$ to $0.2$.
+\end{itemize}
+
+\subsection*{The space sealed off from the outside}
+Now forget signs and measure all the space that is cut off from the outside world, whichever side of the surface faces it (ordinary numerics on a fine grid, with the surface scaled to a fixed area; a round sphere counts as $1$).
+\begin{figure}[H]\begin{tikzpicture}\begin{axis}[width=.92\textwidth,height=5cm,xmin=-1,xmax=1,ymin=0,ymax=.9,xlabel={position along the flip ($0$ is the halfway shape)},ylabel={sealed-off space}]
+\addplot[thick,blue!70!black] table{sealed.dat};\addplot[dashed,black!60] coordinates{(.17,0)(.17,.9)};\addplot[dashed,black!60] coordinates{(-.17,0)(-.17,.9)};\end{axis}\end{tikzpicture}
+\caption{Sealed-off space along the whole route, before the final relaxation to round. The left half is the mirror image of the right half.}\end{figure}
+\begin{itemize}
+\item At the halfway shape there are nine sealed chambers, about $0.36$ in all: four equal lobes, two counted $+$ and two counted $-$, which is why the signed volume cancels; four small side pockets; and one pocket in the middle.
+\item Just after the halfway shape (by $s=0.005$) three of the pockets have opened to the outside, so the total drops suddenly to about $0.30$. All four sheets meet at one point only at the halfway shape, and moving off it lets the pockets leak.
+\item From there two things compete. The two $-$ lobes and the remaining pockets shrink, and the main $+$ chamber grows. At first the shrinking is a little faster. The two balance at about $s=0.165$, where the total is smallest, about $0.27$. After that the growth wins.
+\item By symmetry there is an equal low point at $s=-0.165$. The curve is symmetric about the halfway shape, not about either low point.
+\item The bending energy does nothing special at the low point: it is about $15.94\pi$ there and falling. The low point also depends on the route, so it is a feature of this route and not of the flip in general.
+\item The energy falls most slowly, away from the start, near $s=0.3$. In the same stretch the last overlaps vanish: the $-$ lobes at about $0.27$ and the double overlap at about $0.35$. We have not shown that one causes the other.
+\end{itemize}
+
+\subsection*{Two side ideas}
+\begin{itemize}
+\item \emph{Closing the energy curve into a loop.} Doing the flip twice does bring every point of the sphere back to where it started, so the energy traces a closed loop with two equal humps, from $4\pi$ to $16\pi$ and back, twice. This is true but says nothing new about how high the humps must be. Because the energy only rises and then only falls, one can choose the clock so that each hump is exactly $4\pi+12\pi\cos^2$ of an angle. That works for any such route, so the shape of the curve carries no information.
+\item \emph{Sine, cosine, tangent and their inverses.} Replacing $s$ everywhere by $\tan s$, $\arctan s$ or any other steadily increasing function gives the same shapes at different times, so only mixtures can matter. We searched for routes built from mixtures (ordinary numerics, $14$ short searches). With three shape lists, one sine and cosine mixture reached $7.6\pi$ while staying at or below $16\pi$, just as the cubic does, and its search was a little quicker. A second one and an arctangent mixture also reached $7.6\pi$ but went slightly over $16\pi$ on the way, and a tangent mixture had only reached $13.5\pi$ when its time ran out. With two lists, none of the mixtures reached $8\pi$, and neither did the plain powers. So trigonometric routes work but are not better than the cubic. The tangent did help in one place: the whole-number check below uses it to get rid of all sines and cosines.
 \end{itemize}
 
 If every step held up, the route would show that $16\pi$ is enough. \textbf{We are not claiming that it does.} That is for someone qualified to judge.
@@ -80,16 +99,16 @@ If every step held up, the route would show that $16\pi$ is enough. \textbf{We a
 \section{How far we trust it}
 What speaks for it:
 \begin{itemize}
-\item Three programs, two of them written separately with different methods, agree along the first route. Two agree on the falling route. Wolfram, with ordinary numerics, gives the same energies along the falling route.
+\item Three programs, two of them written separately with different methods, agree along the first route. Three agree on the falling route, and one of these uses whole numbers only, so it does not depend on how a computer rounds decimals (Section \ref{exact}). Wolfram, with ordinary numerics, gives the same energies along the falling route.
 \item We hid a crease in 12 test routes, and all three programs refused all 12. We planted nine mistakes in one program. Our first tests caught eight, and a test added later caught the ninth.
-\item The proof assistant Lean \cite{Lean} accepts the exact algebra of the halfway shape and the way the steps fit together.
+\item The proof assistant Lean \cite{Lean} accepts the exact algebra of the halfway shape, the way the steps fit together, the arithmetic rules of the whole-number program, and the last step from its printed numbers to ``always falling''.
 \item AI helpers asked to find faults found several, which were fixed, and none that sinks the argument.
 \end{itemize}
 What speaks for caution:
 \begin{itemize}
 \item \textbf{No mathematician has looked at it.} One AI system wrote the argument, the programs and the checks, so they may share a blind spot.
 \item A conjecture that has been open since 1984 is a strong reason to suspect a mistake we have not found.
-\item The programs themselves are not verified, and Lean did not check their results, the geometry or the published theorems.
+\item The programs are not fully verified. Lean did not check that the whole-number program's printed numbers are true, nor the geometry or the published theorems.
 \item We read \cite{Bryant,KS01,Hughes,Sul} and parts of \cite{Apery} directly, and the parts of \cite{KS04,LY} that we use, whose wording matches. Most other papers we read only through an automated reader. We never saw \cite{MB,JM,MP,Morin,SmaleImm,SmaleSph,FSKBHC,GG,Mather}.
 \item Our search for earlier work was limited, so someone may have done this already.
 \end{itemize}
@@ -106,8 +125,8 @@ What speaks for caution:
 \emph{Ideas.} The question and the plan are Kusner's, first carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell with Brakke's Surface Evolver \cite{Brakke}. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul}, with a simplification by Froissart \cite{Apery}. The fact that there is one downhill direction, and its shape, come from Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}.
 We also use Smale \cite{SmaleDiff,SmaleSph}, Osserman (through \cite{Bryant}), White \cite{White} and Mather \cite{Mather}. The energy is named after Willmore \cite{Willmore}. Rivi\`ere \cite{Riv} studies the cost of eversions from another side.
 \emph{Methods.} Interval arithmetic \cite{Moore,Rump} and Taylor models \cite{MakBerz} are standard tools.
-\emph{Software.} Python, NumPy, the GNU C compiler, Lean 4, Wolfram and \LaTeX.
-\emph{Who did the work.} Claude, an AI system made by Anthropic, wrote the argument, programs, checks and notes. A person set the direction, asked the questions and found seven of the papers. None of the mathematicians named here has seen or endorsed these notes.
+\emph{Software.} Python, NumPy, the GNU C compiler, Rust, Lean 4, Wolfram and \LaTeX.
+\emph{Who did the work.} Claude, an AI system made by Anthropic, wrote the argument, programs, checks and notes. A person set the direction, asked the questions and found eight of the papers. None of the mathematicians named here has seen or endorsed these notes.
 
 \clearpage
 \part*{Part B. The working, unverified}
@@ -115,6 +134,6 @@ This part keeps the technical detail for anyone who wants to check it. It uses t
 \section{What the working tries to show}
 \begin{claim}\label{main} There is a continuous path $(F_t)_{t\in[-1,1]}$ of smooth immersions $\Sp\to\R^3$ from the standard embedding to its composition with the antipodal map such that $\W(F_t)\le16\pi$, with equality only at $t=0$.\end{claim}
 \begin{claim}\label{sharp} Given Goal \ref{main}, the least possible value of $\max_t\W(F_t)$ over all eversions by paths continuous in the $C^2$ topology is exactly $16\pi$.\end{claim}
-The second goal says nothing about weaker ($W^{2,2}$) paths, nor about Rivi\`ere's number \cite{Riv}, which is defined for paths homotopic to the Froissart--Morin eversion. We have not determined the class of our path.
+The second goal says nothing about weaker ($W^{2,2}$) paths, nor about Rivi\`ere's number \cite{Riv}, which is defined for paths homotopic to the Froissart--Morin eversion. Ordinary numerics suggest that our path is in that class or its mirror image, but this is not established.
 """
 open('notes.tex','w').write(pre+tech+bib+"\\appendix\n"+app)

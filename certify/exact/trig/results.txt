@@ -1,0 +1,56 @@
+== trig/cubic3.log
+cubic3 stage 11 reached 10.994 loss 2.5e-11 150
+cubic3: unknowns 36 iters 1013 loss 2.52e-11 | fine check: max W/pi 16.0000 at s=0.000, end 10.992, immersion margin 0.038
+cubic3 rises: 0.02328
+== trig/ell.5_3.log
+ell.5_3 stage 14 reached 14.048 loss 4.0e-01 152
+ell.5_3: unknowns 24 iters 879 loss 3.99e-01 | fine check: max W/pi 16.1792 at s=0.351, end 14.054, immersion margin 0.031
+ell.5_3 rises: 0.24246
+== trig/ell.5_5.log
+ell.5_5 stage 11 reached 11.822 loss 6.8e+00 53
+ell.5_5: unknowns 54 iters 238 loss 6.77e+00 | fine check: max W/pi 16.0218 at s=0.278, end 11.823, immersion margin 0.012
+ell.5_5 rises: 0.09226
+== trig/ell.75_3.log
+ell.75_3 stage 15 reached 15.778 loss 6.3e+00 58
+ell.75_3: unknowns 24 iters 144 loss 6.32e+00 | fine check: max W/pi 16.1691 at s=0.576, end 15.778, immersion margin 0.025
+ell.75_3 rises: 0.31236
+== trig/hyp_3.log
+hyp_3 stage 15 reached 15.0 loss 1.6e-04 150
+hyp_3: unknowns 24 iters 718 loss 1.61e-04 | fine check: max W/pi 16.0000 at s=0.000, end 15.075, immersion margin 0.035
+hyp_3 rises: 0.10257
+== trig/hyp_5.log
+hyp_5 stage 13 reached 13.0 loss 4.2e-05 151
+hyp_5: unknowns 54 iters 819 loss 4.18e-05 | fine check: max W/pi 16.0000 at s=0.000, end 13.005, immersion margin 0.019
+hyp_5 rises: 0.0
+== trig/parab3.log
+parab3 stage 15 reached 15.0 loss 1.8e-05 150
+parab3: unknowns 24 iters 741 loss 1.82e-05 | fine check: max W/pi 16.0000 at s=0.000, end 15.002, immersion margin 0.033
+parab3 rises: 0.09718
+== trig/parab5.log
+parab5 stage 9.5 reached 9.495 loss 9.4e-05 154
+parab5: unknowns 54 iters 726 loss 9.40e-05 | fine check: max W/pi 16.0000 at s=0.000, end 9.495, immersion margin 0.032
+parab5 rises: 0.08025
+== trig/tansec_3.log
+tansec_3 stage 15 reached 15.0 loss 7.5e-04 150
+tansec_3: unknowns 24 iters 731 loss 7.46e-04 | fine check: max W/pi 16.0000 at s=0.000, end 15.046, immersion margin 0.040
+tansec_3 rises: 0.12537
+== trig/trig3_3.log
+trig3_3 stage 7.6 reached 7.599 loss 8.3e-12 104
+trig3_3: unknowns 36 iters 692 loss 8.27e-12 | fine check: max W/pi 16.0000 at s=0.000, end 7.608, immersion margin 0.029
+trig3_3 rises: 0.17101
+== trig/r2/atanL.log
+atanL stage 7.6 reached 7.6 loss 4.7e-11 223
+atanL: unknowns 36 iters 1436 loss 0.00e+00 | fine check: max W/pi 16.0086 at s=0.541, end 7.604, immersion margin 0.022
+atanL rises: 0.65946
+== trig/r2/cubicL.log
+cubicL stage 7.6 reached 7.6 loss 1.1e-13 185
+cubicL: unknowns 36 iters 1325 loss 1.06e-13 | fine check: max W/pi 16.0000 at s=0.000, end 7.607, immersion margin 0.031
+cubicL rises: 0.23479
+== trig/r2/tanL.log
+tanL stage 13.5 reached 13.5 loss 6.8e-07 450
+tanL: unknowns 36 iters 2331 loss 6.78e-07 | fine check: max W/pi 16.0000 at s=0.000, end 13.544, immersion margin 0.039
+tanL rises: 0.05571
+== trig/r2/trigL.75.log
+trigL.75 stage 7.6 reached 7.6 loss 3.6e-11 139
+trigL.75: unknowns 36 iters 918 loss 3.58e-11 | fine check: max W/pi 16.0285 at s=0.236, end 7.601, immersion margin 0.019
+trigL.75 rises: 1.39172

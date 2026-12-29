@@ -1,0 +1,94 @@
+Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+data files equal those of /tmp/x/A
+no sorry / native_decide / axiom / unsafe / implemented_by / extern in the sources
+checking Basic0
+checking TM
+checking Geo
+checking Cell
+checking Lagrange
+checking Q
+checking Interp
+checking Assemble
+checking KCheck
+checking RunMain
+rules ok (native preview): true true; jobs ok: true; Lambda 427 530
+Data.lean reproduced
+cases per op (0 mul,1 add,2 sub,3 scale,4 inverse,6 widen): {0: 14931, 1: 7635, 2: 7558, 3: 7463, 4: 14971, 6: 7442} lines 60000 60000 "none": 2799 different: 0
+[0.0000,0.0203] sup <= -6.5701
+[0.0203,0.0547] sup <= -0.1773
+[0.0547,0.0878] sup <= -0.5260
+[0.0878,0.1178] sup <= -0.8386
+[0.1178,0.1455] sup <= -0.9931
+[0.1455,0.1740] sup <= -1.6673
+[0.1740,0.2016] sup <= -5.2549
+[0.2016,0.2313] sup <= -6.5468
+[0.2313,0.2586] sup <= -9.9907
+[0.2586,0.2857] sup <= -4.1768
+[0.2857,0.3128] sup <= -1.9530
+[0.3128,0.3405] sup <= -1.9191
+[0.3405,0.3690] sup <= -8.4823
+[0.3690,0.4016] sup <= -14.6582
+[0.4016,0.4364] sup <= -25.1499
+[0.4364,0.4737] sup <= -29.8256
+[0.4737,0.5138] sup <= -27.8885
+[0.5138,0.5567] sup <= -26.3736
+[0.5567,0.6027] sup <= -26.2689
+[0.6027,0.6510] sup <= -26.6645
+[0.6510,0.7016] sup <= -28.8695
+[0.7016,0.7553] sup <= -32.5381
+[0.7553,0.8127] sup <= -36.7507
+[0.8127,0.8681] sup <= -41.7893
+[0.8681,0.9242] sup <= -41.6828
+[0.9242,0.9831] sup <= -21.9035
+[0.9752,1.0249] sup <= -4.6341
+checkText = true
+checking Data
+checking Final
+Data.lean agrees with data/plan.txt and data/main.txt
+'Cert.final' depends on axioms: [propext, Classical.choice, Quot.sound]
+checking Axioms
+'Cert.normK_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.norm_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.norm_I0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.clip_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.mulT_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.mul_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.add_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.sub_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.neg_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.scale_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.widen_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.sup_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.supQ_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.shiftUp_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.shiftDn_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.inverse_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.inverseFrom_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.isqrt_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.g_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.rel_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.integrand_rel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.polyInt_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.nodeTail_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.disc_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.disc_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.discTail_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.interp_reproduces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.tl_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.ubJ_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.slope_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.covers_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.job_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.jobK_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.final' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.b2_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.b2_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.b2_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.b2_sectors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.b2_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+ALL CHECKED
+
+real	5m40.516s
+user	5m39.028s
+sys	0m12.356s

@@ -1,0 +1,126 @@
+R2 mul: terms above the degree cap dropped silently
+   program says: ALL CLAIMS CERTIFIED
+   arith: CAUGHT (AssertionError: (0, 1, (3, 6, 36028797018963968, [-64, 64, -64, -64, -64, 64, 64, -64, 64, 64]), (7, 5, 245811)
+   geometry: CAUGHT (AssertionError)
+   extra: CAUGHT (FAILED: E1 sphere deg 2, E1 ellipsoid deg 2, E1 sphere deg 3, E1 ellipsoid deg 3, E1 ellipsoid deg 4, E1 ellip)
+R1 norm: truncation loss of the coefficients not counted
+   program says: ALL CLAIMS CERTIFIED
+   arith: CAUGHT (AssertionError: (0, 14, (1, 26, 1, [-36028797018963968, -36028797018963968, -36028797018963968]), (3, 0, 36028)
+   geometry: pass
+   extra: pass
+R3 inverse: d/(1-d) replaced by d/2
+   program says: ALL CLAIMS CERTIFIED
+   arith: CAUGHT (AssertionError)
+   geometry: pass
+   extra: pass
+R4 a cell is dropped: chart 3 starts at m in [0,1/2]
+   program says: REFUSED
+   arith: pass
+   geometry: CAUGHT (AssertionError)
+   extra: CAUGHT (FAILED: E2 disc c=0 r=0.002, E2 disc c=0 r=0.1, E2 disc c=0.5 r=0.05, E2 disc c=0.75 r=0.03)
+R5a sqrt3 off by 2^-20 relative
+   program says: ALL CLAIMS CERTIFIED
+   arith: pass
+   geometry: CAUGHT (AssertionError)
+   extra: pass
+R6 integrand: 2F(Pxy.n) with factor 1
+   program says: REFUSED
+   arith: pass
+   geometry: CAUGHT (AssertionError)
+   extra: pass
+R5b sqrt3 off by 2^-40
+   program says: ALL CLAIMS CERTIFIED
+   arith: pass
+   geometry: pass
+   extra: pass
+R7 node: (1-t)^(-5/2) factor ignored
+   program says: ALL CLAIMS CERTIFIED
+   arith: pass
+   geometry: pass
+   extra: pass
+R8 node: model error of F0 not integrated
+   program says: ALL CLAIMS CERTIFIED
+   arith: pass
+   geometry: pass
+   extra: pass
+R9 disc: immersion sum G keeps only k=1
+   program says: ALL CLAIMS CERTIFIED
+   arith: pass
+   geometry: pass
+   extra: CAUGHT (FAILED: E2 disc c=0 r=0.1, E2 disc c=0.5 r=0.05, E2 disc with G>1 refused)
+R10 disc: radius halved
+   program says: ALL CLAIMS CERTIFIED
+   arith: pass
+   geometry: pass
+   extra: CAUGHT (FAILED: E2 disc c=0 r=0.1, E2 disc c=0.5 r=0.05, E2 disc c=0.75 r=0.03, E2 disc with G>1 refused)
+R11 disc: area factor 4 too small
+   program says: ALL CLAIMS CERTIFIED
+   arith: pass
+   geometry: pass
+   extra: CAUGHT (FAILED: E2 disc c=0 r=0.002, E2 disc c=0 r=0.1, E2 disc c=0.5 r=0.05, E2 disc c=0.75 r=0.03)
+R13 disc: recentring 3c Q3 -> 2c Q3
+   program says: ALL CLAIMS CERTIFIED
+   arith: pass
+   geometry: pass
+   extra: CAUGHT (FAILED: E2 disc c=0.5 r=0.05, E2 disc c=0.75 r=0.03)
+R12 disc: factor 1/p omitted
+   program says: ALL CLAIMS CERTIFIED
+   arith: pass
+   geometry: pass
+   extra: CAUGHT (FAILED: E2 disc c=0 r=0.002, E2 disc c=0 r=0.1, E2 disc c=0.5 r=0.05, E2 disc c=0.75 r=0.03)
+R14 disc: half sphere not doubled
+   program says: ALL CLAIMS CERTIFIED
+   arith: pass
+   geometry: pass
+   extra: CAUGHT (FAILED: E2 disc c=0 r=0.002, E2 disc c=0 r=0.1, E2 disc c=0.5 r=0.05, E2 disc c=0.75 r=0.03)
+R15 node: ceil of hi replaced by floor
+   program says: ALL CLAIMS CERTIFIED
+   arith: pass
+   geometry: pass
+   extra: pass
+P1 T_J omitted
+   program says: ALL CLAIMS CERTIFIED
+   arith: n/a
+   geometry: CAUGHT (AssertionError)
+   extra: CAUGHT (FAILED: E3 slope bound against adversarial W)
+P2 r instead of h/r
+   program says: ALL CLAIMS CERTIFIED
+   arith: n/a
+   geometry: CAUGHT (AssertionError)
+   extra: CAUGHT (FAILED: E3 slope bound against adversarial W)
+P3 node errors omitted
+   program says: ALL CLAIMS CERTIFIED
+   arith: n/a
+   geometry: pass
+   extra: CAUGHT (FAILED: E3 slope bound against adversarial W)
+P4 s=0 disc: B/r^2 -> B
+   program says: ALL CLAIMS CERTIFIED
+   arith: n/a
+   geometry: pass
+   extra: CAUGHT (FAILED: E3 slope bound against adversarial W)
+P5 tail k>60 omitted
+   program says: ALL CLAIMS CERTIFIED
+   arith: n/a
+   geometry: pass
+   extra: CAUGHT (FAILED: E3 slope bound against adversarial W)
+P6 subinterval remainder omitted
+   program says: ALL CLAIMS CERTIFIED
+   arith: n/a
+   geometry: pass
+   extra: CAUGHT (FAILED: E3 slope bound against adversarial W, E3b subinterval remainder)
+P7 s=0 operator 2p+xp' -> p+xp'
+   program says: ALL CLAIMS CERTIFIED
+   arith: n/a
+   geometry: pass
+   extra: CAUGHT (FAILED: E3 slope bound against adversarial W)
+P8 coverage: gap test removed
+   program says: ALL CLAIMS CERTIFIED
+   arith: n/a
+   geometry: CAUGHT (AssertionError)
+   extra: pass
+P9 refused jobs accepted if covered
+   program says: ALL CLAIMS CERTIFIED
+   arith: n/a
+   geometry: pass
+   extra: pass
+DONE
