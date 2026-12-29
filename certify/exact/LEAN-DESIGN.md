@@ -1,3 +1,5 @@
+> Superseded on 29 Dec 2026: a full Lean check now exists in lean-full/. Kept as the design it started from.
+
 # C: a Lean-4-proved checker for the Willmore path bound — design and verdict
 
 Status of evidence: everything numeric below comes from floating-point *emulations* of the proposed checker

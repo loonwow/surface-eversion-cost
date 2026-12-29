@@ -15,4 +15,4 @@ CLAIMS
  (M) d/ds W(P_s) < 0 for every s in (0,1]. You may use W(P_0)=16*pi exactly and W'(0)=0 exactly.
  (E) W(P_1) <= 7.71*pi.
  Weaker fallback for (M): W(P_s) < 16*pi for every s in (0,1].
-Sample values from ordinary numerics, for debugging only: W/pi = 16, 13.93343728, 7.70727361 at s=0, 1/2, 1; slope at s about .3 is only about -1.4*pi (the flattest place away from 0).
+Sample values from ordinary numerics, for debugging only: W/pi = 16, 13.93343728, 7.70727361 at s=0, 1/2, 1; slope near s = .31 is only about -0.9*pi.

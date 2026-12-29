@@ -7,8 +7,8 @@ By Claude (AI). Not a mathematician's review. No step is known to be wrong or mi
 | 2. It is smooth, with no pinch point | exact proof by hand (paper, Lemma 3.2); the programs agree | the algebra | new text; the Opus referee checked every line and found no error |
 | 3. Its energy is 16π and it is critical | Bryant 1984 (4.2)-(4.4), Theorems E and F, read in the original | only 12+4=16 | nothing known; Jorge-Meeks is no longer needed |
 | 4. Going down from it | computed bounds, plus step 3 | no | trust in the programs |
-| 5. From 16π to 7.4964π | computed bounds, 3 programs | no | trust in the programs; all share one definition of the shape |
-| 5'. Alternative: one cubic formula, always falling, to 7.7073π | computed bounds on energy and slope, 3 programs (falling/, ../fit/certify_cubic/, and exact/ in whole numbers only) | partly (exact/lean/: arithmetic rules, and "printed numbers true ⇒ always falling") | whether the printed numbers are true rests on exact/METHOD.md, the Rust program, compiler and CPU; one AI review found no error |
+| 5. Older route, from 16π to 7.4964π (not needed if 5' is used) | computed bounds, 3 programs | no | trust in the programs; all share one definition of the shape |
+| 5'. Alternative: one cubic formula, always falling, to 7.7073π | computed bounds on energy and slope, 3 programs (falling/, ../fit/certify_cubic/, and exact/ in whole numbers only) | yes, relative to listed hypotheses (exact/lean-full/: its own full check of the path, proved sound and run inside Lean) | the hypotheses in exact/lean-full/README.md (standard calculus, W'(0)=0 from step 3), H²dA = the stated formula, and Lean's compiler (`native_decide`) |
 | 6. From there to a round sphere | Kuwert-Schätzle 2004 Thm 5.2 and 2001 Thm 5.1, both read in the original | no (hypothesis) | nothing known |
 | 7. The other half, and that it is a true flip | symmetry, Smale 1959 | yes (assembly, including "below 16π except once") | elementary facts about paths are assumed |
 | 8a. Normal crossings are dense | standard; count from Mather's multijet theorem | no | nothing known |
@@ -32,4 +32,4 @@ Steps 8a-8d matter only for "no flip can do better". They do not affect "16π is
 - MATLAB: no. It is ordinary floating-point arithmetic, weaker than what programs 1 to 3 do.
 - Mathlib: a little. A text search of its source (master, 29 Dec 2026, 8,801 files) found nothing on Willmore energy, mean curvature, Gauss-Bonnet, regular homotopy or multijets. It could formalise 8c and small lemmas, not the quoted theorems.
 - What blocks it: the download hosts for its prebuilt files (mathlib4.lean-cache.cloud, lakecache.blob.core.windows.net) are not on this cloud workspace's allowed list. The source itself can be fetched from GitHub.
-- The larger prize is a fully verified version of the program. Partly done for exact/ (see exact/lean/README.md). A full design, estimated at 2 to 4 days, is in exact/LEAN-DESIGN.md.
+- The larger prize is a fully verified version of the program. Done for the falling path on 29 Dec 2026, up to listed calculus hypotheses: exact/lean-full/README.md. Removing those needs a real-analysis library such as Mathlib.

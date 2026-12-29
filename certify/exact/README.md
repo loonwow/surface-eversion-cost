@@ -11,3 +11,4 @@ Proof: METHOD.md. Output: `out/main.txt` (one line per disc), `out/result.txt`. 
   The reversed path gives closed, positive slope bounds and is refused for that reason (three intervals tested, not the whole path).
 - The tests of the final numbers use ordinary floating-point numerics as reference.
 - Exactness rests on compiler and CPU; the result was not repeated on other hardware or with another compiler.
+- Later: lean-full/ holds a separate check of the same claims, written, proved sound and run inside Lean (see its README). It does not verify this Rust program.

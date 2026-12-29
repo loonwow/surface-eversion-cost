@@ -1,0 +1,24 @@
+Lean version 4.37.1
+== words that could hide a gap
+none, except the one native_decide in Run.lean
+== build
+all files compiled
+'willmore_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.chart_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.chart_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.P_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+== computation
+Tue Dec 29 20:38:28 UTC 2026
+'willmore_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'computed' depends on axioms: [propext, Classical.choice, Quot.sound, computed._native.native_decide.ax_1_1]
+'result' depends on axioms: [propext, Classical.choice, Quot.sound, computed._native.native_decide.ax_1_1]
+
+real	12m58.260s
+user	50m58.471s
+sys	0m0.208s
+Tue Dec 29 20:51:32 UTC 2026
+OK: everything checked
+
+real	13m49.528s
+user	52m19.757s
+sys	0m3.963s

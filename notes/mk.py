@@ -101,14 +101,14 @@ What speaks for it:
 \begin{itemize}
 \item Three programs, two of them written separately with different methods, agree along the first route. Three agree on the falling route, and one of these uses whole numbers only, so it does not depend on how a computer rounds decimals (Section \ref{exact}). Wolfram, with ordinary numerics, gives the same energies along the falling route.
 \item We hid a crease in 12 test routes, and all three programs refused all 12. We planted nine mistakes in one program. Our first tests caught eight, and a test added later caught the ninth.
-\item The proof assistant Lean \cite{Lean} accepts the exact algebra of the halfway shape, the way the steps fit together, the arithmetic rules of the whole-number program, and the last step from its printed numbers to ``always falling''.
+\item The proof assistant Lean \cite{Lean} accepts the exact algebra of the halfway shape, the way the steps fit together, and the arithmetic rules of the whole-number program. It has also run its own check of the whole falling route, and proves that this check can be trusted, apart from standard calculus facts that are listed as assumptions (Section \ref{lean}).
 \item AI helpers asked to find faults found several, which were fixed, and none that sinks the argument.
 \end{itemize}
 What speaks for caution:
 \begin{itemize}
 \item \textbf{No mathematician has looked at it.} One AI system wrote the argument, the programs and the checks, so they may share a blind spot.
 \item A conjecture that has been open since 1984 is a strong reason to suspect a mistake we have not found.
-\item The programs are not fully verified. Lean did not check that the whole-number program's printed numbers are true, nor the geometry or the published theorems.
+\item Lean takes some calculus facts and the balance of the halfway shape as given, and trusts its own compiler for the long run. It did not check the published theorems, or the way the halves join as real surfaces.
 \item We read \cite{Bryant,KS01,Hughes,Sul} and parts of \cite{Apery} directly, and the parts of \cite{KS04,LY} that we use, whose wording matches. Most other papers we read only through an automated reader. We never saw \cite{MB,JM,MP,Morin,SmaleImm,SmaleSph,FSKBHC,GG,Mather}.
 \item Our search for earlier work was limited, so someone may have done this already.
 \end{itemize}
