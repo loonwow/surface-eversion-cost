@@ -1,0 +1,28 @@
+'Eversion.neg_same_iff' depends on axioms: [propext]
+'Eversion.dot_self' does not depend on any axioms
+'Eversion.count_twists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.arf_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.same_of_arf' depends on axioms: [propext, Quot.sound]
+'Eversion.two_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.one_class_sphere' depends on axioms: [propext, Quot.sound]
+'Eversion.arf_zero_of_half' depends on axioms: [propext]
+'Eversion.unscramble' does not depend on any axioms
+'Eversion.mirror_reverses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.swap_reverses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.mirror_mod2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.rank_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.rank_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.swap1_relabel' does not depend on any axioms
+'Eversion.swap1_keeps' does not depend on any axioms
+'Eversion.rank_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.table_sphere' does not depend on any axioms
+'Eversion.table_mirror' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.table_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.both_parities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.torus_only_two' depends on axioms: [propext, Quot.sound]
+'Eversion.floor_of_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.mirror_quat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.mirror_eq_rotation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.slide1_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.slide2_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Eversion.slide_ends' depends on axioms: [propext, Classical.choice, Quot.sound]

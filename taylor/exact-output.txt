@@ -1,0 +1,5 @@
+
+== exact: 12 random points; true identities holding at every point: 12/12
+   wrong formulas, points that expose each: {'sign of K term': '12/12', 'u0 keeping only its log part': '12/12', 'factor 2 instead of 4 in L|X|^2': '12/12', 'mean curvature = -2 X.n (my own first guess)': '12/12', 'first order with wrong factor': '12/12', '|X|^2 also a Jacobi field': '12/12'}
+   shape with one wrong sign (D has +1): {"surface is conformal (F'.F' = 0)": 12, 'normal is perpendicular to surface': 11, 'gap formula H^2-K': 12, 'mean curvature of halfway shape = 2 X.n': 12, 'FIRST ORDER ZERO: lap H + 2H(H^2-K) = 0': 12, 'scaling: L(X.n) = 0': 12, 'Mobius moves: L(|X|^2 b.n - 2(b.X)(X.n)) = 4 b.n': 12, 'DOWNHILL: L u0 = 0': 12}
+16s

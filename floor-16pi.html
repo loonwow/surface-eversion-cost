@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why flipping a sphere costs at least 16π</title>
+<meta name="claude:search" content="A short illustrated walkthrough of why turning a sphere inside out needs at least 16π of bending energy, with sources and what is still open. Sphere eversion, Willmore energy, quadruple point, Li-Yau.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1f;--mut:#62626a;--line:#d9d6cd;--a:#2f6fb0;--b:#c2603a;--c:#3f8a5b;--d:#8a55a8}
+@media(prefers-color-scheme:dark){:root{--bg:#17171a;--fg:#ececf0;--mut:#a5a5ae;--line:#38383f;--a:#79b2ea;--b:#ee9670;--c:#7cc797;--d:#c394df}}
+:root[data-theme=dark]{--bg:#17171a;--fg:#ececf0;--mut:#a5a5ae;--line:#38383f;--a:#79b2ea;--b:#ee9670;--c:#7cc797;--d:#c394df}
+:root[data-theme=light]{--bg:#fbfaf7;--fg:#1d1d1f;--mut:#62626a;--line:#d9d6cd;--a:#2f6fb0;--b:#c2603a;--c:#3f8a5b;--d:#8a55a8}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 18px 48px}
+h1{font-size:1.6rem;line-height:1.25}h2{font-size:1.15rem;margin:2em 0 .4em}
+svg{display:block;width:100%;height:auto;margin:12px 0 4px;border:1px solid var(--line);border-radius:10px}
+figcaption,.tag{color:var(--mut);font-size:.85rem}figure{margin:0}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:0 9px}
+text{fill:var(--fg);font:14px system-ui,sans-serif}a{color:var(--a)}
+</style></head><body><main>
+<h1>Why flipping a sphere costs at least 16π</h1>
+<p>Picture a sphere made of material that can pass through itself but may never be torn or creased. You can turn it inside out. The <b>cost</b> of a flip is the most bending energy it has at any moment. A perfectly round sphere has 4π, about 12.6, the lowest any closed surface can have.</p>
+
+<h2>1. Every flip has a four-sheet moment</h2>
+<span class="tag">Proven theorem (Max and Banchoff)</span>
+<p>Somewhere during any flip (of the usual, well-behaved kind), four separate parts of the surface cross at one single point. No clever route avoids it.</p>
+<figure><svg viewBox="0 0 600 220" role="img" aria-label="Four sheets crossing at one point">
+<g fill-opacity=".22" stroke-width="2">
+<path d="M90 130 L430 70 L510 95 L170 155Z" fill="var(--a)" stroke="var(--a)"/>
+<path d="M260 20 L340 45 L340 205 L260 180Z" fill="var(--b)" stroke="var(--b)"/>
+<path d="M140 45 L215 35 L460 180 L385 190Z" fill="var(--c)" stroke="var(--c)"/>
+<path d="M385 30 L460 45 L215 190 L140 175Z" fill="var(--d)" stroke="var(--d)"/></g>
+<circle cx="300" cy="112" r="6" fill="var(--fg)"/></svg>
+<figcaption>Schematic: four patches of the same surface meeting at one point.</figcaption></figure>
+
+<h2>2. Each sheet through a point costs at least 4π</h2>
+<span class="tag">Proven inequality (Li and Yau); the picture is a sketch of why</span>
+<p>Turn all of space inside out around the crossing point: near becomes far and far becomes near. The crossing point flies off to infinity, so each sheet through it now stretches out forever and flattens, like a plane.</p>
+<figure><svg viewBox="0 0 600 220" role="img" aria-label="A flat plane far away corresponds to a round sphere through the point">
+<path d="M30 140 L190 90 L270 120 L110 170Z" fill="var(--a)" fill-opacity=".22" stroke="var(--a)" stroke-width="2"/>
+<text x="50" y="200">flat sheet: no bending</text>
+<text x="300" y="115" text-anchor="middle" font-size="26">⇄</text><text x="300" y="140" text-anchor="middle">inside out</text>
+<circle cx="460" cy="110" r="65" fill="var(--a)" fill-opacity=".22" stroke="var(--a)" stroke-width="2"/>
+<ellipse cx="460" cy="110" rx="65" ry="18" fill="none" stroke="var(--a)" stroke-dasharray="4 4"/>
+<circle cx="460" cy="175" r="6" fill="var(--fg)"/>
+<text x="460" y="205" text-anchor="middle">round sphere: 4π</text></svg>
+<figcaption>A plane closed up at infinity is a sphere through the point.</figcaption></figure>
+<p>The bookkeeping is exact: <b>energy of the original = bending left in the inside-out picture + 4π for each sheet</b>. Bending is never negative, so four sheets cost at least 4π each.</p>
+
+<h2>3. So the floor is 16π</h2>
+<span class="tag">Follows from 1 and 2</span>
+<p style="font-size:1.5rem;text-align:center"><b>4 sheets × 4π = 16π</b> (about 50)</p>
+<p>Every flip passes through a four-sheet moment, so every flip costs at least 16π, four times a round sphere.</p>
+<p>A shape costs exactly 16π when nothing is left over after turning it inside out: the inside-out picture has no bending energy at all (a "minimal surface", like a soap film) and four flat ends. Such shapes exist and can serve as the halfway moment of a flip. <span class="tag">Stated in Rivière's paper</span></p>
+
+<h2>Still open</h2>
+<span class="tag">As of the sources below</span>
+<ul>
+<li><b>Can a whole flip stay at or under 16π?</b> Kusner's conjecture says yes. Computer simulations support it. No proof that I found.</li>
+<li><b>How close is it?</b> A 2025 preprint, not peer reviewed as far as I know, shows the needed downhill step works up to 12π for spheres that can reach a round one without triple crossings. It says the same at 16π, without four-sheet crossings, would prove the conjecture.</li>
+<li><b>Donuts and more holes:</b> I found no known minimum.</li>
+</ul>
+
+<h2>Read more</h2>
+<ul>
+<li><a href="https://people.math.ethz.ch/~riviere/pdf/pub/Riviere2019_WillmoreMinmaxSurfaces.pdf">Rivière, "Willmore Minmax Surfaces and the Cost of the Sphere Eversion" (2019)</a>: states the 16π floor and lists equality as open. Technical; read the introduction. I read most of it, not the end.</li>
+<li><a href="https://arxiv.org/pdf/2506.23359">"The Willmore Energy Landscape of Spheres…" (arXiv 2506.23359, 2025)</a>: states Kusner's conjecture and the question that would settle it. Preprint.</li>
+</ul>
+<p class="tag">I did not open the original Max–Banchoff or Li–Yau papers; both results are cited from the two sources above. Written 29 December 2026.</p>
+</main></body></html>

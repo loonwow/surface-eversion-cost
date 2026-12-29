@@ -1,0 +1,18 @@
+## grid 40 40
+u0 symmetry, u0(sigma z)-u0(z): [-0. -0. -0.  0. -0.]  u0(-z)-u0(z): [-0.  0.  0.  0.  0.]  u0(conj)-u0: [0. 0. 0. 0. 0.]  n3 [-0.59  -0.394 -0.401 -0.557 -0.531]
+push s=1 t=+0: W0/pi 15.999999997  inner-disc e^1 +2.356e+00  e^2 coeff/pi +92.68593795  e^4 coeff/pi +1277.703988  c/2pi 92.68593795  min|X|^2 0.1693
+push s=0 t=+1: W0/pi 15.999999997  inner-disc e^1 -1.335e+01  e^2 coeff/pi +0.00000771  e^4 coeff/pi +168267.076388  c/2pi 92.68593795  min|X|^2 0.1693
+push s=1 t=+1: W0/pi 15.999999997  inner-disc e^1 -1.099e+01  e^2 coeff/pi +108.68594535  e^4 coeff/pi +187105.491109  c/2pi 92.68593795  min|X|^2 0.1693
+push s=1 t=-1: W0/pi 15.999999997  inner-disc e^1 +1.571e+01  e^2 coeff/pi +76.68594598  e^4 coeff/pi +146818.805589  c/2pi 92.68593795  min|X|^2 0.1693
+## grid 80 60
+u0 symmetry, u0(sigma z)-u0(z): [-0. -0. -0.  0. -0.]  u0(-z)-u0(z): [-0.  0.  0.  0.  0.]  u0(conj)-u0: [0. 0. 0. 0. 0.]  n3 [-0.59  -0.394 -0.401 -0.557 -0.531]
+push s=1 t=+0: W0/pi 16.000000000  inner-disc e^1 +2.356e+00  e^2 coeff/pi +92.68593795  e^4 coeff/pi +1277.703988  c/2pi 92.68593795  min|X|^2 0.1693
+push s=0 t=+1: W0/pi 16.000000000  inner-disc e^1 -1.335e+01  e^2 coeff/pi +0.00000000  e^4 coeff/pi +168267.072258  c/2pi 92.68593795  min|X|^2 0.1693
+push s=1 t=+1: W0/pi 16.000000000  inner-disc e^1 -1.099e+01  e^2 coeff/pi +108.68593795  e^4 coeff/pi +187105.487497  c/2pi 92.68593795  min|X|^2 0.1693
+push s=1 t=-1: W0/pi 16.000000000  inner-disc e^1 +1.571e+01  e^2 coeff/pi +76.68593795  e^4 coeff/pi +146818.800905  c/2pi 92.68593795  min|X|^2 0.1693
+## grid 160 100
+u0 symmetry, u0(sigma z)-u0(z): [-0. -0. -0.  0. -0.]  u0(-z)-u0(z): [-0.  0.  0.  0.  0.]  u0(conj)-u0: [0. 0. 0. 0. 0.]  n3 [-0.59  -0.394 -0.401 -0.557 -0.531]
+push s=1 t=+0: W0/pi 16.000000000  inner-disc e^1 +2.356e+00  e^2 coeff/pi +92.68593795  e^4 coeff/pi +1277.703988  c/2pi 92.68593795  min|X|^2 0.1692
+push s=0 t=+1: W0/pi 16.000000000  inner-disc e^1 -1.335e+01  e^2 coeff/pi -0.00000000  e^4 coeff/pi +168267.072258  c/2pi 92.68593795  min|X|^2 0.1692
+push s=1 t=+1: W0/pi 16.000000000  inner-disc e^1 -1.099e+01  e^2 coeff/pi +108.68593795  e^4 coeff/pi +187105.487496  c/2pi 92.68593795  min|X|^2 0.1692
+push s=1 t=-1: W0/pi 16.000000000  inner-disc e^1 +1.571e+01  e^2 coeff/pi +76.68593795  e^4 coeff/pi +146818.800905  c/2pi 92.68593795  min|X|^2 0.1692

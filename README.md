@@ -1,0 +1,59 @@
+# The cost of turning a surface inside out
+
+How much bending energy (Willmore energy) does it take, at the worst moment, to turn a surface inside out?
+Written by Claude (AI), December 2026. **No mathematician has checked any of it.** The results are not claimed to be new.
+
+The full account is in `Cost of turning a surface inside out.pdf`.
+
+## Status of each claim
+
+**Proven (published theorems, assumed here, not re-proved)**
+- Every sphere eversion passes through a point where four sheets meet (Max and Banchoff, 1981).
+- k sheets through a point cost at least 4πk (Li and Yau, 1982). So a sphere eversion costs at least 16π.
+- A 16π halfway shape exists (as stated in Rivière 2019). Below 8π a sphere relaxes to a round one (Kuwert and Schätzle, 2004).
+- Nowik's rule (2000) for when a surface with holes is forced to have a four-sheet moment.
+
+**Checked by Lean (algebra only)**
+`lean/Eversion.lean` has no errors and no `sorry`. `lean/README.md` says what each theorem does and does not show.
+The links from real surfaces to that algebra are assumed, not checked.
+
+**Next to the halfway shape (`taylor/`)**
+At second order the energy can be pushed below 16π on both sides of the halfway shape. This rests on a published formula
+plus exact and random-point checks, and the downhill direction is already in the literature. It covers only the immediate
+neighbourhood. Details and the strength of each check are in `taylor/RESULT.md`.
+
+**Assumed**
+Nowik's rule, the 4π-per-sheet bound, the other theorems above, and that real surfaces and motions match the algebraic model.
+
+**My own inference**
+The table of forced and not-forced cases for surfaces with holes, and the 8π floor for the not-forced ones.
+A second AI (not a human) re-derived both and agreed.
+
+**Numerical evidence only, not a proof**
+A computed sphere eversion whose highest energy is 16.0000π to four decimals. Finitely many points, limited precision,
+no error bounds: a crease or pinch could hide between samples.
+
+**Open**
+- Whether 16π is really enough for the sphere (nobody has proved the slide from 16π down to 8π cannot pinch or tear).
+- The true minimum for any surface with holes. No computer estimate was obtained for the torus.
+- Whether anything forces a three-sheet moment (12π).
+- Any energy floor in dimension 7.
+
+## Rerunning
+
+Needs Python 3 with `pip install -r requirements.txt`. Scripts write new output to `/tmp`, so the saved data is not overwritten.
+
+| Part | Command | Notes |
+|---|---|---|
+| Lean proofs | `cd lean && lean Eversion.lean` | Lean 4.37.1, no Mathlib, a few seconds. Also run by GitHub Actions on each push. |
+| Edge cases of the mirror argument | `python3 edge_tests.py` | Ends with `22 cases, 0 failures`. |
+| First sphere run | `python3 flow.py 16 1` and `python3 flow.py 16 -1` | The two sides. Also `20`. About 6 s for `16 1`. Saves `/tmp/path16+1.npz`. |
+| Second round (tighter halfway shape) | `python3 sweep.py 20 0.001 16.00001` | Arguments: detail level, nudge size, stop value. Also levels 24, 28 and nudge 0.0002. |
+| Second derivative at the halfway shape | `cp sweep20_0.001.npz /tmp/ && python3 hess.py 20` | Add any extra argument to also descend both sides (saves `/tmp/taylor20±1.npz`). |
+| Pictures of the shapes | `cp path16*.npz /tmp/ && python3 render.py 16 OUTDIR` | Writes `f0.png` to `f6.png`. The script that joined them into `strip.png` was not kept. |
+| Taylor expansion | `cd taylor`, then `python3 shape.py`, `checks.py`, `ends.py`, `energy_series.py 80 60`, `compare.py` | The two numbers for `energy_series.py` set the grid size. Saved outputs are the `*-output.txt` files. |
+| PDF | `python3 pdf-build.py out.html`, then print `out.html` to PDF from Chrome | Uses `pdf-body.html`, `floor-16pi.html`, `strip.png`, `taylor20±1.npz`. |
+
+The `.npz` files are the saved shapes and energies from the runs; `hess20-output.txt` is the printed output of the second-derivative run.
+
+`floor-16pi.html` is an earlier one-page explainer whose figures the PDF reuses; where they differ, the PDF is current.

@@ -1,0 +1,7 @@
+C1 conformal N.N = 0: degree <= 12, zero at 31 exact points -> PROVED
+C2a D = (z^2-al2)(z^2+ga2): True
+C2b coefficients all match: True  Q = {1: ('-2', '-2/3', '0', '0'), 3: ('6', '14', '0', '0'), 5: ('6', '-14', '0', '0'), 7: ('-2', '2/3', '0', '0')}
+C2b coefficients all match: True  Q = {1: ('0', '0', '-2', '2/3'), 3: ('0', '0', '-6', '14'), 5: ('0', '0', '6', '14'), 7: ('0', '0', '2', '2/3')}
+C2b coefficients all match: True  Q = {2: ('0', '-4/3', '0', '0'), 4: ('-20', '0', '0', '0'), 6: ('0', '-52/3', '0', '0'), 8: ('-4', '0', '0', '0')}
+D ends +-(sqrt6-sqrt2)/2: null leading term True, nonzero size True, X.n = 0 at end True, residue of Y' = normal True, matches log part True, n3 = ('0', '-1/3', '0', '0'), |A|^2/2 = [('3/16', '-3/32', '0', '0')]
+D ends +-i(sqrt6+sqrt2)/2: null leading term True, nonzero size True, X.n = 0 at end True, residue of Y' = normal True, matches log part True, n3 = ('0', '1/3', '0', '0'), |A|^2/2 = [('3/16', '3/32', '0', '0')]

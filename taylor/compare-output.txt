@@ -1,0 +1,7 @@
+best mix s=-0.086313, t=1: e^2 coeff/pi -0.69050388 (predicted -64/c = -0.69050388), e^4 coeff/pi 166658.2
+size: |v0| up to 11.037991673703967  shape radius about 2.430275546991053  area radius 3.044 (older run)
+real energy at e=0.0003: W/pi-16 = -6.0795e-08   series e^2+e^4: -6.0795e-08
+real energy at e=0.0006: W/pi-16 = -2.2697e-07   series e^2+e^4: -2.2698e-07
+real energy at e=0.001: W/pi-16 = -5.2354e-07   series e^2+e^4: -5.2385e-07
+real energy at e=0.0015: W/pi-16 = -7.0640e-07   series e^2+e^4: -7.0993e-07
+older run: four sheets meet within 0.4581017800823277 ; its downhill direction pushes the four sheets by [-0.08467 -0.08467 -0.08467 -0.08467]  sum -0.3386702785552378

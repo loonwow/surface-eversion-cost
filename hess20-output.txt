@@ -1,0 +1,23 @@
+L=20 W/pi 16.0000100  slope size |grad| (scaled) 3.54e-04  size of surface R=3.044
+asymmetry of Hessian 3.908838891453215e-09 scale 0.9462914416971858
+lowest 6 bends: [-6.7437e-01 -1.9000e-04 -1.9000e-04 -1.7000e-04 -1.7000e-04 -1.3000e-04]
+count below -1e-3: 1  between -1e-3 and 1e-3: 625  above: 697
+symmetry of downhill direction: |v∘σ - Rv| = 0.16641752867642426  |v∘σ + Rv| = 8.847506061115951e-13  size 0.08320876433823601
+Taylor check along downhill direction (fine grid): t, (W(t)-W0)/pi, predicted bend term
+   -0.04  -1.717e-04  -1.717e-04
+   -0.02  -4.293e-05  -4.293e-05
+   -0.01  -1.073e-05  -1.073e-05
+   +0.01  -1.073e-05  -1.073e-05
+   +0.02  -4.293e-05  -4.293e-05
+   +0.04  -1.717e-04  -1.717e-04
+129s
+  it     0  W/pi 16.0000  minJ 0.0969  meanH -0.002  vol +0.000
+  steps 181, highest W/pi inside any step 16.0000, worst normal agreement within a step 0.986
+  it     0  W/pi 14.4661  minJ 0.0124  meanH -0.201  vol -0.017
+  steps 330, highest W/pi inside any step 14.4540, worst normal agreement within a step 0.986
+RESULT side +1: start W/pi 15.999967, peak after leaving halfway 15.999967, fine-grid peak of saved shapes (incl. halfway) 16.000010, end 7.4973, volume sign +0.775, min area density 0.0096, 206s
+  it     0  W/pi 16.0000  minJ 0.0969  meanH +0.002  vol -0.000
+  steps 181, highest W/pi inside any step 16.0000, worst normal agreement within a step 0.977
+  it     0  W/pi 14.4753  minJ 0.0117  meanH +0.200  vol +0.015
+  steps 320, highest W/pi inside any step 14.4815, worst normal agreement within a step 0.986
+RESULT side -1: start W/pi 15.999967, peak after leaving halfway 15.999967, fine-grid peak of saved shapes (incl. halfway) 16.000010, end 7.4997, volume sign -0.776, min area density 0.0094, 280s

@@ -1,0 +1,21 @@
+name: Lean check
+on: [push]
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.37.1
+        run: |
+          curl -sSfL https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst -o /tmp/lean.tar.zst
+          tar --zstd -xf /tmp/lean.tar.zst -C /tmp
+          echo /tmp/lean-4.37.1-linux/bin >> "$GITHUB_PATH"
+      - name: Check the proofs (fails on errors or sorry)
+        working-directory: lean
+        run: |
+          set -o pipefail
+          lean Eversion.lean 2>&1 | tee out.txt
+          ! grep -qE "declaration uses .?sorry|sorryAx" out.txt

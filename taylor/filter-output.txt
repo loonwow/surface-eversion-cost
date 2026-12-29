@@ -1,0 +1,25 @@
+
+== mod 5: 40 random points; true identities holding at every point: 12/12
+   wrong formulas, points that expose each: {'sign of K term': '38/40', 'u0 keeping only its log part': '40/40', 'factor 2 instead of 4 in L|X|^2': '40/40', 'mean curvature = -2 X.n (my own first guess)': '40/40', 'first order with wrong factor': '40/40', '|X|^2 also a Jacobi field': '38/40'}
+   shape with one wrong sign (D has +1): {"surface is conformal (F'.F' = 0)": 37, 'normal is perpendicular to surface': 29, 'gap formula H^2-K': 37, 'mean curvature of halfway shape = 2 X.n': 30, 'FIRST ORDER ZERO: lap H + 2H(H^2-K) = 0': 38, 'scaling: L(X.n) = 0': 39, 'Mobius moves: L(|X|^2 b.n - 2(b.X)(X.n)) = 4 b.n': 38, 'DOWNHILL: L u0 = 0': 40}
+
+== mod 7: 40 random points; true identities holding at every point: 12/12
+   wrong formulas, points that expose each: {'sign of K term': '39/40', 'u0 keeping only its log part': '40/40', 'factor 2 instead of 4 in L|X|^2': '40/40', 'mean curvature = -2 X.n (my own first guess)': '40/40', 'first order with wrong factor': '40/40', '|X|^2 also a Jacobi field': '38/40'}
+   shape with one wrong sign (D has +1): {"surface is conformal (F'.F' = 0)": 35, 'normal is perpendicular to surface': 31, 'gap formula H^2-K': 40, 'mean curvature of halfway shape = 2 X.n': 36, 'FIRST ORDER ZERO: lap H + 2H(H^2-K) = 0': 40, 'scaling: L(X.n) = 0': 40, 'Mobius moves: L(|X|^2 b.n - 2(b.X)(X.n)) = 4 b.n': 39, 'DOWNHILL: L u0 = 0': 40}
+
+== mod 11: 40 random points; true identities holding at every point: 12/12
+   wrong formulas, points that expose each: {'sign of K term': '39/40', 'u0 keeping only its log part': '40/40', 'factor 2 instead of 4 in L|X|^2': '40/40', 'mean curvature = -2 X.n (my own first guess)': '39/40', 'first order with wrong factor': '39/40', '|X|^2 also a Jacobi field': '40/40'}
+   shape with one wrong sign (D has +1): {"surface is conformal (F'.F' = 0)": 35, 'normal is perpendicular to surface': 33, 'gap formula H^2-K': 39, 'mean curvature of halfway shape = 2 X.n': 38, 'FIRST ORDER ZERO: lap H + 2H(H^2-K) = 0': 40, 'scaling: L(X.n) = 0': 38, 'Mobius moves: L(|X|^2 b.n - 2(b.X)(X.n)) = 4 b.n': 39, 'DOWNHILL: L u0 = 0': 40}
+
+== mod 13: 40 random points; true identities holding at every point: 12/12
+   wrong formulas, points that expose each: {'sign of K term': '40/40', 'u0 keeping only its log part': '40/40', 'factor 2 instead of 4 in L|X|^2': '40/40', 'mean curvature = -2 X.n (my own first guess)': '40/40', 'first order with wrong factor': '40/40', '|X|^2 also a Jacobi field': '40/40'}
+   shape with one wrong sign (D has +1): {"surface is conformal (F'.F' = 0)": 37, 'normal is perpendicular to surface': 34, 'gap formula H^2-K': 39, 'mean curvature of halfway shape = 2 X.n': 39, 'FIRST ORDER ZERO: lap H + 2H(H^2-K) = 0': 40, 'scaling: L(X.n) = 0': 40, 'Mobius moves: L(|X|^2 b.n - 2(b.X)(X.n)) = 4 b.n': 40, 'DOWNHILL: L u0 = 0': 40}
+
+== mod 101: 40 random points; true identities holding at every point: 12/12
+   wrong formulas, points that expose each: {'sign of K term': '40/40', 'u0 keeping only its log part': '40/40', 'factor 2 instead of 4 in L|X|^2': '40/40', 'mean curvature = -2 X.n (my own first guess)': '40/40', 'first order with wrong factor': '40/40', '|X|^2 also a Jacobi field': '40/40'}
+   shape with one wrong sign (D has +1): {"surface is conformal (F'.F' = 0)": 40, 'normal is perpendicular to surface': 40, 'gap formula H^2-K': 40, 'mean curvature of halfway shape = 2 X.n': 40, 'FIRST ORDER ZERO: lap H + 2H(H^2-K) = 0': 40, 'scaling: L(X.n) = 0': 40, 'Mobius moves: L(|X|^2 b.n - 2(b.X)(X.n)) = 4 b.n': 40, 'DOWNHILL: L u0 = 0': 40}
+
+== mod 10007: 40 random points; true identities holding at every point: 12/12
+   wrong formulas, points that expose each: {'sign of K term': '40/40', 'u0 keeping only its log part': '40/40', 'factor 2 instead of 4 in L|X|^2': '40/40', 'mean curvature = -2 X.n (my own first guess)': '40/40', 'first order with wrong factor': '40/40', '|X|^2 also a Jacobi field': '40/40'}
+   shape with one wrong sign (D has +1): {"surface is conformal (F'.F' = 0)": 40, 'normal is perpendicular to surface': 40, 'gap formula H^2-K': 40, 'mean curvature of halfway shape = 2 X.n': 40, 'FIRST ORDER ZERO: lap H + 2H(H^2-K) = 0': 40, 'scaling: L(X.n) = 0': 40, 'Mobius moves: L(|X|^2 b.n - 2(b.X)(X.n)) = 4 b.n': 40, 'DOWNHILL: L u0 = 0': 40}
+3s
