@@ -17,7 +17,7 @@ a{color:#2f6fb0}.big{font-size:14pt;text-align:center;margin:5pt 0}
 
 <div class="box"><b>Short answers</b>
 <ul>
-<li><b>True minimum for the sphere:</b> still unknown. It is at least 16π <span class="tag">proven</span>, and believed to be exactly 16π. My own computer run found a complete flip whose peak is 16.0000π to four decimals, and a second AI checker found no error in it. That supports the belief. It proves nothing.</li>
+<li><b>True minimum for the sphere:</b> not settled in print. A draft computer-assisted argument for exactly 16π now exists in this project (section 3), written and checked only by AI, so treat it as unverified. It is at least 16π <span class="tag">proven</span>, and believed to be exactly 16π. My own computer run found a complete flip whose peak is 16.0000π to four decimals, and a second AI checker found no error in it. That supports the belief. It proves nothing.</li>
 <li><b>Donuts and more holes:</b> whether a four-sheet moment is forced depends on <i>which</i> flip you do. Some kinds are forced (so they cost at least 16π), and every number of holes has at least one such kind. Others are not forced by the known counting rule, and for those the only floor I can give is 8π.</li>
 <li><b>Higher dimensions:</b> spheres only turn inside out in 1, 3 and 7 dimensional space. In 7 dimensions the argument that forces the crowded crossing point breaks, and I found no known cost floor.</li>
 </ul></div>
@@ -66,7 +66,16 @@ a{color:#2f6fb0}.big{font-size:14pt;text-align:center;margin:5pt 0}
 <li><b>Limit:</b> this covers only a tiny neighbourhood of the halfway shape. It shows the flip can leave 16π downhill on both sides. It says nothing about the long stretch after that.</li>
 </ul>
 <p class="sub">Full write-up: eversion-paper/taylor/RESULT.md.</p>
-<div class="box"><b>Exactly where the proof gap sits.</b> Floor: proven. A 16π halfway shape: exists. Below 8π: proven safe. The gap is the stretch <b>between 16π and 8π</b>: nobody has proved the downhill slide from the halfway shape cannot pinch or tear there. The 2025 preprint says that extending its 12π result to 16π (with "no four-sheet crossings" in place of "no triple crossings") would finish the proof.</div>
+<h3>A draft argument that 16π is enough <span class="tag">AI draft; unverified; no mathematician has reviewed it</span></h3>
+<p>A second helper turned the computer run into an attempted proof. Do not read it as proven.</p>
+<ul>
+<li><b>What it does:</b> it fixes one explicit path of shapes, from the exact halfway shape down to a shape under 8π. Instead of sampling points, two separately written programs compute the energy with guaranteed error margins and report it stays under 16π all the way after the halfway shape, ending at most 7.53π. The published under-8π theorem covers the rest, and the mirror image gives the other side.</li>
+<li><b>Checks so far, all by AI:</b> one helper tried to break the checking program, one rebuilt the energy check in a different language, one attacked the logic. None found a fatal flaw.</li>
+<li><b>Why it is still not a proof:</b> no person has read it. The margins rest on ordinary computer arithmetic with a safety allowance, not on a formally verified library. The exact conditions of two published theorems it leans on (Kuwert and Schätzle; Max and Banchoff) were read only through summaries. A search found no earlier proof of the 16π claim, which does not show none exists.</li>
+<li><b>If it holds up</b> it would settle Kusner's 1984 conjecture, which is a strong reason to doubt it until an expert has looked.</li>
+</ul>
+<p class="sub">Text: eversion-paper/certify/PROOF.md.</p>
+<div class="box"><b>Exactly where the proof gap sits.</b> Floor: proven. A 16π halfway shape: exists. Below 8π: proven safe. In print, the gap is the stretch <b>between 16π and 8π</b>: nobody has published a proof the downhill slide from the halfway shape cannot pinch or tear there. The 2025 preprint says that extending its 12π result to 16π (with "no four-sheet crossings" in place of "no triple crossings") would finish the proof.</div>
 
 <h2>4. Donuts and more holes: is the four-sheet moment forced?</h2>
 <p>Nowik (2000) gives a counting rule <span class="tag">proven; I read it in two of his papers</span>. For a flip of a surface with <i>g</i> holes, the number of four-sheet moments is odd or even according to</p>
