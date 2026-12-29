@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sphere check, replayed</title>
+<meta name="claude:search" content="A replay of a computer check that bounds the bending energy along a path turning a sphere inside out. Stretches of the path fill in on a chart, each shown under the 16π line. It is a draft, not a proof.">
+<style>
+:root{color-scheme:light;--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--mute:#898781;--grid:#e1e0d9;--axis:#c3c2b7;--s1:#2a78d6;--warnbg:#fdf0d0;--line:#e1e0d9}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--mute:#898781;--grid:#2c2c2a;--axis:#383835;--s1:#3987e5;--warnbg:#3a2f10;--line:#2c2c2a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--grid:#2c2c2a;--axis:#383835;--s1:#3987e5;--warnbg:#3a2f10;--line:#2c2c2a}
+:root[data-theme=light]{color-scheme:light;--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--grid:#e1e0d9;--axis:#c3c2b7;--s1:#2a78d6;--warnbg:#fdf0d0;--line:#e1e0d9}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:16px}
+h1{font-size:20px;margin:0 0 8px}h2{font-size:17px;margin:28px 0 8px}a{color:var(--s1)}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--axis);border-radius:8px;padding:7px;max-width:100%}
+.warn{background:var(--warnbg);border-radius:8px;padding:10px 12px;margin:0 0 12px}
+.sub{color:var(--ink2);margin:0 0 12px}
+.stats{display:flex;gap:20px;flex-wrap:wrap;margin:0 0 8px}
+.stats div{min-width:130px}.stats b{display:block;font-size:24px}.stats span{color:var(--ink2);font-size:13px}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--axis);border-radius:8px;padding:8px 14px;cursor:pointer}
+svg{width:100%;height:auto;display:block;margin:10px 0;touch-action:pan-y}
+text{fill:var(--mute);font-size:13px}
+#tip{min-height:44px;color:var(--ink2);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:3px 8px;border-bottom:1px solid var(--line)}
+details{margin-top:12px}.scroll{max-height:340px;overflow:auto}
+</style></head><body><main>
+<h1>Sphere check: every stretch against 16π</h1>
+<p class="sub">Log: <a href="#proof">proof run</a> · <a href="#second">second check</a> · <a href="#earlier">earlier estimate runs</a></p>
+<p class="warn"><strong>Not yet a proof.</strong> Claude wrote the argument and the checking program. One separate AI check found no fatal flaw, a second program written from scratch agrees, and a third check of the argument found nothing fatal. No mathematician has reviewed it.</p>
+<h2 id="proof">Proof run: guaranteed ceilings</h2>
+<p class="sub" id="sub"></p>
+<div class="stats">
+<div><b id="n">0</b><span id="nl">stretches checked</span></div>
+<div><b id="last">–</b><span>latest stretch's ceiling</span></div>
+<div><b id="room">–</b><span>its room under 16π</span></div>
+</div>
+<button id="play">Pause</button> <button id="again">Replay</button> <button id="end">Show finished</button>
+<svg id="c" viewBox="0 0 500 360" role="img" aria-label="Energy ceiling of each checked stretch of the path, all below the 16 pi line"></svg>
+<div id="tip">Tap or hover the chart to read one stretch.</div>
+<p class="sub">Each blue mark is one stretch of the path, drawn at the ceiling the program computed: the energy anywhere on that stretch is no higher. The path starts at the halfway shape (energy 16π) and runs one way, toward a nearly round sphere; the argument gets the other half by symmetry. It needs every stretch after the start under 16π, and the last one under 8π.</p>
+<details><summary>The very first stretch</summary><p class="sub" id="first"></p></details>
+<details><summary>All stretches as a table</summary><div class="scroll"><table><thead><tr><th>Piece</th><th>From</th><th>To</th><th>Ceiling (π)</th><th>Under 16π by (π)</th></tr></thead><tbody id="tb"></tbody></table></div></details>
+<h2 id="second">Second check: guaranteed ceilings, different program</h2>
+<p class="sub">A separate helper wrote a new program in another language, with a different method, and tested the same path on 29 December. It is one path tested twice, not a new path. The two agree wherever they were compared.</p>
+<table><thead><tr><th style="text-align:left">Part of the path</th><th>Proof run, highest ceiling</th><th>Second check, highest ceiling</th></tr></thead><tbody id="ct"></tbody></table>
+<svg id="e" viewBox="0 0 500 300" role="img" aria-label="Energy ceilings from the second check, all below the 16 pi line"></svg>
+<p class="sub">Each mark is one stretch from the second program. The start next to the halfway shape has its own test there too, and passed. Both programs rely on the same published theorems and on the same argument.</p>
+<h2 id="earlier">Earlier runs: estimates only</h2>
+<p class="sub">Made the same day, before the proof run. Each let the shape slide downhill in energy from the halfway point and measured the energy as it went. These are numerical estimates, <strong>not guaranteed ceilings</strong>, and the horizontal axis (saved snapshots) does not match the chart above.</p>
+<p class="sub">The thing to watch is how far each run poked above 16π right at the start.</p>
+<table><thead><tr><th style="text-align:left">Round</th><th>Highest point</th><th>Above 16π by</th></tr></thead><tbody id="rt"></tbody></table>
+<p><select id="sel" aria-label="Choose a run"></select> <button id="rp">Play this run</button></p>
+<svg id="d" viewBox="0 0 500 300" role="img" aria-label="Estimated energy along the chosen earlier run"></svg>
+<p class="sub" id="rinfo"></p>
+</main><script>
+const D=__DATA__,$=i=>document.getElementById(i),NS="http://www.w3.org/2000/svg";
+const all=D.batches.flatMap(b=>b.rows.map(r=>({leg:r[0],a:r[1],b:r[2],u:r[3],ts:b.ts,at:b.at})));
+const total=all.length,L=38,R=492,T=20,B=314;
+const X=v=>L+(R-L)*v/4,Y=v=>B-(B-T)*(v-7)/(16.6-7);
+const el=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;$("c").appendChild(e);return e};
+for(const v of[8,10,12,14,16]){el("line",{x1:L,x2:R,y1:Y(v),y2:Y(v),stroke:v==16||v==8?"var(--ink2)":"var(--grid)","stroke-dasharray":v==16||v==8?"6 4":"none"});el("text",{x:L-8,y:Y(v)+4,"text-anchor":"end"},v+"π")}
+el("text",{x:R,y:Y(16)-6,"text-anchor":"end",style:"fill:var(--ink)"},"16π: must stay below");
+el("text",{x:L+6,y:Y(8)-6},"8π: must end below");
+for(let k=0;k<=4;k++)el("line",{x1:X(k),x2:X(k),y1:B,y2:B+5,stroke:"var(--axis)"});
+for(let k=0;k<4;k++)el("text",{x:X(k+.5),y:B+18,"text-anchor":"middle"},"leg "+(k+1));
+el("line",{x1:L,x2:R,y1:B,y2:B,stroke:"var(--axis)"});
+el("text",{x:L,y:B+36},"← halfway shape");el("text",{x:R,y:B+36,"text-anchor":"end"},"nearly round sphere →");
+// start piece
+let pts="";for(let i=0;i<=10;i++){const t=D.tau*i/10;pts+=X(t)+","+Y(16+D.sb*(i/10)**2)+" "}
+const sp=el("polyline",{points:pts,fill:"none",stroke:"var(--s1)","stroke-width":4,"stroke-linecap":"round"});
+const marks=all.map(p=>el("line",{x1:X(p.leg+p.a),x2:Math.max(X(p.leg+p.a)+1,X(p.leg+p.b)-.6),y1:Y(p.u),y2:Y(p.u),stroke:"var(--s1)","stroke-width":4,visibility:"hidden"}));
+const hi=el("line",{y1:T,y2:B,stroke:"var(--axis)",visibility:"hidden"});
+$("sub").textContent=`Replay of a finished run. It ran on 29 December, ${D.startAt} to ${D.endAt} Central; here about 20 minutes plays in about 40 seconds. Stretches appear in the batches the program finished them.`;
+$("first").textContent=`Right at the start the energy equals 16π exactly, so it gets its own test: for the first ${D.tau} of leg 1 the program bounds it by 16π − ${(-D.sb).toFixed(6)}π × (t/${D.tau})², which is below 16π everywhere except at the starting point itself.`;
+$("tb").innerHTML=all.slice().sort((p,q)=>p.leg-q.leg||p.a-q.a).map((p,i)=>`<tr><td>leg ${p.leg+1}</td><td>${p.a.toFixed(4)}</td><td>${p.b.toFixed(4)}</td><td>${p.u.toFixed(4)}</td><td>${(16-p.u).toFixed(4)}</td></tr>`).join("");
+const dur=D.batches.at(-1).ts,SEC=40;let clock=0,run=true,prev=null,shown=-1;
+function draw(){const sim=clock/SEC*dur;let n=0;while(n<total&&all[n].ts<=sim)n++;
+ if(n!==shown){shown=n;marks.forEach((m,i)=>m.setAttribute("visibility",i<n?"visible":"hidden"));
+  $("n").textContent=n+" / "+total;const p=all[n-1];
+  $("last").textContent=p?p.u.toFixed(4)+"π":"–";$("room").textContent=p?(16-p.u).toFixed(4)+"π":"–";
+  $("nl").textContent=n===total?"checked: run finished, none left":"stretches checked"}
+ if(clock>=SEC)run=false;$("play").textContent=run?"Pause":"Play"}
+function step(t){if(run&&prev!=null)clock=Math.min(SEC,clock+(t-prev)/1000);prev=t;draw();requestAnimationFrame(step)}
+$("play").onclick=()=>{if(clock>=SEC)clock=0;run=!run};
+$("again").onclick=()=>{clock=0;run=true};
+$("end").onclick=()=>{clock=SEC;run=false};
+function point(e){const r=$("c").getBoundingClientRect(),x=(e.clientX-r.left)/r.width*500,v=(x-L)/(R-L)*4;
+ let best=null,d=1e9;all.slice(0,shown).forEach(p=>{const c=Math.abs(p.leg+(p.a+p.b)/2-v);if(c<d){d=c;best=p}});
+ if(!best)return;const cx=X(best.leg+(best.a+best.b)/2);hi.setAttribute("x1",cx);hi.setAttribute("x2",cx);hi.setAttribute("visibility","visible");
+ $("tip").textContent=`Leg ${best.leg+1}, ${best.a.toFixed(4)} to ${best.b.toFixed(4)}: ceiling ${best.u.toFixed(4)}π, ${(16-best.u).toFixed(4)}π under 16π. Finished ${best.at}.`}
+$("c").addEventListener("pointermove",point);$("c").addEventListener("pointerdown",point);
+requestAnimationFrame(step);
+
+const RN=["1. First try (nudge went uphill)","2. Tighter halfway shape, smaller nudge","3. Direction from the Taylor expansion"];
+$("rt").innerHTML=RN.map((n,g)=>{const m=Math.max(...D.runs.filter(r=>r.group===g).flatMap(r=>r.W));return `<tr><td style="text-align:left">${n}</td><td>${m.toFixed(5)}π</td><td>${(m-16).toFixed(5)}π</td></tr>`}).join("");
+RN.forEach((n,g)=>{const o=document.createElement("optgroup");o.label=n;D.runs.forEach((r,i)=>{if(r.group===g)o.appendChild(new Option(r.label,i))});$("sel").appendChild(o)});
+const dl=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;$("d").appendChild(e);return e};
+const RY=v=>260-240*(v-7)/(16.6-7);let curve,anim=0;
+for(const v of[8,10,12,14,16]){dl("line",{x1:38,x2:492,y1:RY(v),y2:RY(v),stroke:v==16||v==8?"var(--ink2)":"var(--grid)","stroke-dasharray":v==16||v==8?"6 4":"none"});dl("text",{x:30,y:RY(v)+4,"text-anchor":"end"},v+"π")}
+dl("text",{x:38,y:284},"← halfway shape");dl("text",{x:492,y:284,"text-anchor":"end"},"run ends →");
+function showRun(play){const r=D.runs[$("sel").value],W=r.W,N=W.length;curve?.remove();curve=dl("polyline",{fill:"none",stroke:"var(--s1)","stroke-width":2,"stroke-linejoin":"round"});
+ const pts=W.map((v,i)=>(38+454*i/(N-1))+","+RY(v));cancelAnimationFrame(anim);let t0;
+ const f=t=>{t0??=t;const n=play?Math.max(1,Math.ceil(N*Math.min(1,(t-t0)/6000))):N;curve.setAttribute("points",pts.slice(0,n).join(" "));$("rinfo").textContent=`Snapshot ${n} of ${N}: energy ${W[n-1].toFixed(5)}π (estimate).`;if(n<N)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
+$("sel").value=D.runs.findIndex(r=>r.group===1);$("sel").onchange=()=>showRun(true);$("rp").onclick=()=>showRun(true);showRun(false);
+
+{const C=D.check2,q=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;$("e").appendChild(e)};
+for(const v of[8,10,12,14,16]){q("line",{x1:38,x2:492,y1:RY(v),y2:RY(v),stroke:v==16||v==8?"var(--ink2)":"var(--grid)","stroke-dasharray":v==16||v==8?"6 4":"none"});q("text",{x:30,y:RY(v)+4,"text-anchor":"end"},v+"π")}
+q("text",{x:38,y:284},"← halfway shape");q("text",{x:492,y:284,"text-anchor":"end"},"nearly round sphere →");
+for(const r of C)q("line",{x1:X(r[0]+r[1]),x2:X(r[0]+r[2])-.6,y1:RY(r[3]),y2:RY(r[3]),stroke:"var(--s1)","stroke-width":4});
+const mx=(a,k,j)=>Math.max(...a.filter(r=>r[0]===k).map(r=>r[j]));const F=D.batches.flatMap(b=>b.rows);
+$("ct").innerHTML=[0,1,2,3].map(k=>`<tr><td style="text-align:left">leg ${k+1}${k?"":" (after the start)"}</td><td>${mx(F,k,3).toFixed(4)}π</td><td>${mx(C,k,3).toFixed(4)}π</td></tr>`).join("")}
+</script></body></html>

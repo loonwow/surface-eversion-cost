@@ -22,6 +22,12 @@ At second order the energy can be pushed below 16π on both sides of the halfway
 plus exact and random-point checks, and the downhill direction is already in the literature. It covers only the immediate
 neighbourhood. Details and the strength of each check are in `taylor/RESULT.md`.
 
+**Draft computer-assisted argument that 16π is enough (`certify/`), not a proven result**
+`certify/PROOF.md` argues that a sphere eversion never needs more than 16π. Two separately written programs bound the energy of one
+explicit path with guaranteed error bounds: under 16π all the way after the halfway shape, ending under 8π. Three AI checks found no fatal
+problem. **No mathematician has reviewed it**, and the exact hypotheses of the cited theorems still need a person's check.
+An AI literature search found no earlier proof or disproof, which does not show that none exists. `sphere-live/` is a page that replays the runs.
+
 **Assumed**
 Nowik's rule, the 4π-per-sheet bound, the other theorems above, and that real surfaces and motions match the algebraic model.
 
@@ -38,7 +44,7 @@ A halfway donut settled by computer became a shape that a half turn flips for fr
 The leg from an ordinary donut to that shape was not found, so there is no upper figure for the mirror-style donut flip.
 
 **Open**
-- Whether 16π is really enough for the sphere (nobody has proved the slide from 16π down to 8π cannot pinch or tear).
+- Whether 16π is really enough for the sphere, until a mathematician has reviewed the draft in `certify/`.
 - The true minimum for any surface with holes. No upper figure was obtained for the mirror-style torus flip.
 - Whether anything forces a three-sheet moment (12π).
 - Any energy floor in dimension 7.
@@ -56,6 +62,8 @@ Needs Python 3 with `pip install -r requirements.txt`. Scripts write new output 
 | Second derivative at the halfway shape | `cp sweep20_0.001.npz /tmp/ && python3 hess.py 20` | Add any extra argument to also descend both sides (saves `/tmp/taylor20±1.npz`). |
 | Pictures of the shapes | `cp path16*.npz /tmp/ && python3 render.py 16 OUTDIR` | Writes `f0.png` to `f6.png`. The script that joined them into `strip.png` was not kept. |
 | Taylor expansion | `cd taylor`, then `python3 shape.py`, `checks.py`, `ends.py`, `energy_series.py 80 60`, `compare.py` | The two numbers for `energy_series.py` set the grid size. Saved outputs are the `*-output.txt` files. |
+| Guaranteed bounds, whole path | `sh certify/full.sh` | About 20 to 30 minutes on 4 cores. `python3 certify/summary.py` rechecks the saved output. |
+| Second program | `cd certify/second`, then `bash build.sh && bash run.sh` | Needs gcc and an AVX-512 processor. About 3 minutes. |
 | Donut halfway shape | `python3 donut/half.py k r [M]` | `selfflip_k2_r0.8_M8.npy` is the saved shape; `trender.py` draws it. Not rerun for this repository. |
 | PDF | `python3 pdf-build.py out.html`, then print `out.html` to PDF from Chrome | Uses `pdf-body.html`, `floor-16pi.html`, `strip.png`, `taylor20±1.npz`. |
 

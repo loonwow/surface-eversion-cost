@@ -1,0 +1,6 @@
+start: leg 0 from 0 to 0.1: W/pi <= 16 -0.002454 (t/0.1)^2
+leg 0: 37 pieces, covered True, highest bound 15.998927943502663, last piece bound 15.830055484735976
+leg 1: 100 pieces, covered True, highest bound 15.859215344872823, last piece bound 13.020828950824617
+leg 2: 100 pieces, covered True, highest bound 13.27951898127877, last piece bound 8.508845608025839
+leg 3: 60 pieces, covered True, highest bound 8.492975179936598, last piece bound 7.527132571955469
+WHOLE PATH CERTIFIED: energy < 16pi after the start, final surface W/pi <= 7.527132571955469 (< 8 needed)
