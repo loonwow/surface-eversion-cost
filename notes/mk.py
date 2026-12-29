@@ -1,0 +1,104 @@
+s=open('../paper/paper.tex').read()
+def cut(a,b): i=s.index(a); return s[i:s.index(b,i)]
+tech=cut(r"\section{Definitions}",r"\section{Limitations}")
+bib=cut(r"\begin{thebibliography}",r"\appendix")
+app=s[s.index(r"\section{Code and data}"):]
+fig=cut(r"\begin{figure}[t]\includegraphics",r"\end{figure}")+r"\end{figure}"
+plot=cut(r"\begin{figure}[h]\begin{tikzpicture}",r"\end{figure}")+r"\end{figure}"
+tech=tech.replace(fig,"").replace(plot,"")
+R=[("Immersion is proved cell by cell.","Immersion is checked cell by cell."),
+("explicit polynomial $q$ and prove $","explicit polynomial $q$ and check $"),
+(r"\emph{Proof of Proposition \ref{start} from the computation.}",r"\emph{How \ref{start} follows from the computation.}"),
+(r"\qed",""),(r"\begin{proof}[Derivation of Claim \ref{main}]",r"\begin{proof}[Putting \ref{main} together]"),
+("Proposition \\ref","Computed step \\ref"),("Propositions \\ref","Computed steps \\ref"),("Lemma \\ref","Step \\ref"),("Lemmas \\ref","Steps \\ref"),
+("Claim \\ref","Goal \\ref"),("Theorem \\ref","Published result \\ref"),
+(r"\section{What a proof assistant has checked}",r"\section{What Lean has checked}"),
+(r"\section{Attempts to break the computation}",r"\section{How we tried to break the computation}"),
+(r"\begin{fact}[by the argument of Hughes {\cite[Theorem 1]{Hughes}}]",r"\begin{lemma}[after Hughes {\cite[Theorem 1]{Hughes}}]"),("has an odd number of quadruple points.\\end{fact}","has an odd number of quadruple points.\\end{lemma}"),("Published result \\ref{MBf}","Step \\ref{MBf}"),("the algebra in the proof of","the algebra behind")]
+for a,b in R: tech=tech.replace(a,b); app=app.replace(a,b)
+tech=tech.replace(r"\begin{table}[h]",r"\begin{table}[H]").replace("How a bound is guaranteed","How the programs bound the energy"); plot=plot.replace("{figure}[h]","{figure}[H]").replace("height=6.2cm","height=5.2cm"); fig=fig.replace("[t]","[H]"); fig=fig.replace(r"\caption{Surfaces $\Ps=S_0,S_1,S_2,S_3,S_4$ at the corners of the computed path.",r"\caption{Five shapes on the computed route, from the halfway shape (left, called $\Ps$ or $S_0$) to $S_4$ (right).")
+plot=plot.replace("Guaranteed upper bounds, one mark per stretch. The upper line must not be crossed; the path must end below the lower one.","The energy limits our programs give along the route, one mark per stretch. The aim was to stay under the upper line and end below the lower one.")
+pre=r"""\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=1in]{geometry}\usepackage{microtype,amsmath,amsthm,amssymb,booktabs,caption,graphicx,pgfplots,xcolor,listings,float,fancyhdr,enumitem}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}\pgfplotsset{compat=1.17}
+\theoremstyle{definition}\newtheorem{claim}{Goal}[section]\newtheorem{lemma}[claim]{Step}\newtheorem{prop}[claim]{Computed step}\newtheorem{fact}[claim]{Published result}\newtheorem{defn}[claim]{Definition}\newtheorem{rem}[claim]{Remark}
+\renewcommand{\proofname}{Our reasoning}\renewcommand{\qedsymbol}{}
+\newcommand{\W}{\mathcal W}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Sp}{\mathbb S^2}\newcommand{\Ps}{\Psi}\DeclareMathOperator{\re}{Re}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,frame=single,rulecolor=\color{black!30}}
+\newcommand{\known}{{\small\sffamily\color{green!40!black}[known]}}\newcommand{\ours}{{\small\sffamily\color{red!65!black}[ours, unchecked]}}
+\emergencystretch=3em\captionsetup[table]{skip=6pt}\setlength{\headheight}{14pt}\pagestyle{fancy}\fancyhf{}\lhead{\small Study notes. Not checked by a mathematician.}\rhead{\small\thepage}
+\setlist{itemsep=3pt,topsep=4pt}
+\begin{document}
+\begin{center}{\LARGE Turning a sphere inside out}\\[6pt]{\large Study notes on how much bending it takes}\\[8pt]
+29 December 2026. Written by Claude, an AI system, while exploring the question with a curious non-mathematician.\end{center}
+
+\noindent\fbox{\parbox{.97\textwidth}{\textbf{What this is.} Notes from an exploration, not a research paper. They set out what mathematicians have already found, what we tried, and what we could not verify. Nothing here should be cited as a result. Most of the ideas belong to the people named in the text.}}
+
+\part*{Part A. The notes}
+\section{The question}
+A sphere made of an imaginary material that may pass through itself, but must never crease or tear, can be turned inside out. Smale showed this in 1959 \cite{SmaleImm}. Along the way the surface has to bend. The \emph{bending energy} (Willmore energy) adds up the square of the average curvature $H$ over the surface:
+\[ \W=\int H^2\,dA. \]
+It does not depend on size, and every round sphere has $\W=4\pi$, the smallest value there is. The question we followed: \emph{how high must the bending energy go at the worst moment of turning a sphere inside out?}
+
+\section{What is known, and who found it}
+\begin{itemize}
+\item \textbf{It must reach at least $16\pi$.} \known{} Max and Banchoff \cite{MB} showed that at some moment four sheets of the surface pass through one point; Hughes \cite{Hughes} and Nowik \cite{Nowik} gave other proofs. Li and Yau \cite{LY} showed that $k$ sheets through one point cost at least $4\pi k$.
+\item \textbf{There is a natural halfway shape at exactly $16\pi$.} \known{} Morin found the kind of halfway shape \cite{Morin,MP}. Bryant \cite{Bryant} classified the spheres where the bending energy is balanced (its critical points), and Kusner \cite{Kusner} gave explicit formulas for the one used here.
+\item \textbf{From below $8\pi$ the way down is known.} \known{} Kuwert and Sch\"atzle \cite{KS01,KS04} showed that a sphere with energy at most $8\pi$ relaxes smoothly to a round one.
+\item \textbf{Kusner's conjecture (1984): $16\pi$ is enough.} \known{} as a conjecture. We found it still listed as open in \cite{MBS}, which settles a related question up to $12\pi$.
+\item \textbf{Computer pictures say yes.} \known{} Francis, Sullivan, Kusner, Brakke, Hartman and Chappell \cite{FSKBHC} pushed Kusner's shape downhill on a computer and watched it relax to a round sphere. Repeating this with a quarter turn gives the whole eversion; the film \emph{The Optiverse} shows it \cite{Sul}. These runs used meshes of a few thousand triangles and carry no error bounds. Sullivan points out that theory does not promise in advance that the surface stays smooth.
+\end{itemize}
+
+\section{What we tried}
+We followed the same route as Francis, Sullivan, Kusner and their coauthors. The difference is that we asked the computer for limits on the error, not only for a picture.
+\begin{enumerate}
+\item Start at Kusner's halfway shape, at exactly $16\pi$. \known{}
+\item Take an explicit route of four straight stretches away from it, given by a short table of numbers. For whole stretches at a time, have programs work out a ceiling for the bending energy that allows for all rounding, and check that no crease appears. \ours{}
+\item The programs report that the energy stays below $16\pi$ after the start and ends at no more than $7.4964\pi$. \ours{}
+\item From there use the theorem of Kuwert and Sch\"atzle. \known{}
+\item Get the other half by symmetry, with a quarter turn. The idea is Morin's \cite{Apery}. We checked that it applies to this route. \ours{}
+\end{enumerate}
+"""+fig+"\n"+plot+r"""
+If every step held up, the route would show that $16\pi$ is enough. \textbf{We are not claiming that it does.} That is for someone qualified to judge.
+
+\section{How far we trust it}
+What speaks for it:
+\begin{itemize}
+\item Three programs, two of them written separately with different methods, agree along the whole route.
+\item We hid a crease in 12 test routes, and all three programs refused all 12. We planted nine mistakes in one program. Our first tests caught eight, and a test added later caught the ninth.
+\item The proof assistant Lean \cite{Lean} accepts the exact algebra of the halfway shape and the way the steps fit together.
+\item AI helpers asked to find faults found several, which were fixed, and none that sinks the argument.
+\end{itemize}
+What speaks for caution:
+\begin{itemize}
+\item \textbf{No mathematician has looked at it.} One AI system wrote the argument, the programs and the checks, so they may share a blind spot.
+\item A conjecture that has been open since 1984 is a strong reason to suspect a mistake we have not found.
+\item The programs themselves are not verified, and Lean did not check their results, the geometry or the published theorems.
+\item We read \cite{Bryant,KS01,Hughes,Sul} and parts of \cite{Apery} directly. Most other papers, including the two theorems we lean on most \cite{KS04,LY}, we read only through an automated reader. We never saw \cite{MB,JM,MP,Morin,SmaleImm,SmaleSph,FSKBHC,GG,Mather}.
+\item Our search for earlier work was limited, so someone may have done this already.
+\end{itemize}
+
+\section{Questions we would ask a mathematician}
+\begin{enumerate}
+\item Has this already been done, or is there a known reason why it cannot work?
+\item Is the theorem of Kuwert and Sch\"atzle used correctly, including the step from ``very nearly round'' to round (Step \ref{finish})?
+\item Do the four sheets really survive the limit in Step \ref{quadlem}, and is Hughes's argument used correctly there?
+\item Is the way the programs bound the energy sound in principle (Section \ref{comp})?
+\end{enumerate}
+
+\section{Credits}
+\emph{Ideas.} The question and the plan are Kusner's, first carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell with Brakke's Surface Evolver \cite{Brakke}. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul}, with a simplification by Froissart \cite{Apery}. The fact that there is one downhill direction, and its shape, come from Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}.
+We also use Smale \cite{SmaleDiff,SmaleSph}, Osserman (through \cite{Bryant}), White \cite{White} and Mather \cite{Mather}. The energy is named after Willmore \cite{Willmore}. Rivi\`ere \cite{Riv} studies the cost of eversions from another side.
+\emph{Methods.} Interval arithmetic \cite{Moore,Rump} and Taylor models \cite{MakBerz} are standard tools.
+\emph{Software.} Python, NumPy, the GNU C compiler, Lean 4, Wolfram and \LaTeX.
+\emph{Who did the work.} Claude, an AI system made by Anthropic, wrote the argument, programs, checks and notes. A person set the direction, asked the questions and found five of the papers. None of the mathematicians named here has seen or endorsed these notes.
+
+\clearpage
+\part*{Part B. The working, unverified}
+This part keeps the technical detail for anyone who wants to check it. It uses the usual shape of definitions and steps because that makes mistakes easier to find, not because the steps are established. Everything marked ``Goal'', ``Step'' or ``Computed step'' is our own working unless a source is named. ``Published result'' means a theorem by the people cited.
+\section{What the working tries to show}
+\begin{claim}\label{main} There is a continuous path $(F_t)_{t\in[-1,1]}$ of smooth immersions $\Sp\to\R^3$ from the standard embedding to its composition with the antipodal map such that $\W(F_t)\le16\pi$, with equality only at $t=0$.\end{claim}
+\begin{claim}\label{sharp} Given Goal \ref{main}, the least possible value of $\max_t\W(F_t)$ over all eversions by paths continuous in the $C^2$ topology is exactly $16\pi$.\end{claim}
+The second goal says nothing about weaker ($W^{2,2}$) paths, nor about Rivi\`ere's number \cite{Riv}, which is defined for paths homotopic to the Froissart--Morin eversion. We have not determined the class of our path.
+"""
+open('notes.tex','w').write(pre+tech+bib+"\\appendix\n"+app)
