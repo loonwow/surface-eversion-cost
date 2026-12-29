@@ -3,7 +3,7 @@
 29 December 2026, by Claude (AI). Citation check only; it does not check the computation. Not reviewed by a mathematician.
 
 ## UPDATE, later on 29 December 2026: two originals read directly
-Max supplied the PDFs. This replaces what is said below about them.
+The owner supplied the PDFs. This replaces what is said below about them.
 - **Kuwert-Schätzle 2001, Theorem 5.1 (p. 435):** if W(f0) = ∫|A°|² < ε0 then the flow "exists smoothly for all times and converges exponentially to a round sphere as t → ∞". Lemma 5.4: subsequences converge smoothly, up to diffeomorphisms and translations, to an embedded round sphere. Lemma 5.5 and p. 438: exponential decay of A° and all derivatives, "from this one obtains smooth convergence". **Match**, stronger than what we use. Their W is 2(∫H² - 4π) on a sphere, a different normalisation from the 2004 paper; it only matters for "small".
 - **Bryant 1984:** (4.2)-(4.4), p. 47: d embedded flat ends give ∫H² = 4πd, crediting Osserman, so 16π for d = 4. Theorems E and F with the converse, pp. 44-49: inverted minimal spheres with simple poles are smooth critical surfaces. Section 5: no critical sphere between 4π and 16π, and a 4-parameter family at 16π. **Match**; Jorge-Meeks is no longer needed on its own.
 - **Li-Yau's H:** Bryant (4.5) quotes their Theorem 6 as ∫H² ≥ 4πk with H the average curvature (his H² - K vanishes at umbilics). The normalisation question is settled.

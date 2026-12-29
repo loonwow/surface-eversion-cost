@@ -1,0 +1,5 @@
+exec(open('common.py').read())
+P,F=mesh(6); S=psi(P); M=mono(P)
+for s in (-1,-.5,0,.5,1): print('cubic',s,vol(S+M@cub(s),F), np.linalg.norm(S+M@cub(s),axis=1).max())
+for a in range(5): print('leg',a,vol(S+M@leg(a),F),np.linalg.norm(S+M@leg(a),axis=1).max())
+X=S; print('Psi box',X.min(0),X.max(0))

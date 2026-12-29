@@ -1,6 +1,6 @@
 # different formula: W = (1/4)∫|dn|^2 dA + 2pi (Gauss-Bonnet), all derivatives by finite differences, Psi = X/|X|^2 straight from Re(N/D)
 import numpy as np
-s3=3**.5; co=[list(map(int,l.split())) for l in open('/mnt/project-files/eversion-paper/certify/exact/coeffs.txt') if l.strip()]
+s3=3**.5; co=[list(map(int,l.split())) for l in open('certify/exact/coeffs.txt') if l.strip()]
 def P(z,s,inf):
     # inf: z is really w=1/z
     if inf: D=1+2*s3*z**2-z**4; N=[1j*(z-z**3),z+z**3,.5j*(1+z**4)]; p=[2*z.real,-2*z.imag,abs(z)**2-1]

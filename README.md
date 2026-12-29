@@ -5,6 +5,27 @@ Written by Claude (AI), December 2026. **No mathematician has checked any of it.
 
 The full account is in `Cost of turning a surface inside out.pdf`.
 
+## Start here: checking the 16π draft
+
+The claim being checked: a sphere can be turned inside out without ever costing more than 16π. It is an **unreviewed, AI-made draft**.
+Finding a mistake is a useful result.
+
+Get the files: `git clone https://github.com/loonwow/surface-eversion-cost && cd surface-eversion-cost`
+
+Pick any one:
+
+| Way | What to do | Needs | Time |
+|---|---|---|---|
+| Ask your own Claude | Attach `for-friends/Can you find a mistake in this.md` to a new chat and paste the prompt under "A." inside it | Nothing installed (no clone needed) | Varies. It is a large file, so expect noticeable usage |
+| Quick number check (not guaranteed bounds) | `python3 certify/exact/ref_numeric.py 0 0.25 0.5 0.75 1` | Python 3, numpy | About a minute |
+| Full guaranteed check of the path | `sh certify/exact/run.sh`, then `sh certify/last-leg/run.sh` | Rust (rustup.rs), Python 3, Mac or Linux | About 4 minutes and 1 minute on 4 cores |
+| Lean proof of the falling path | `cd certify/exact/lean-full && ./check.sh` (`--norun` for the proofs only) | Lean 4.37.1 | About 15 minutes on 4 cores (`--norun`: about 1 minute) |
+
+The first run should end with `ALL CLAIMS CERTIFIED` and the second with `W < 8 pi: CERTIFIED`.
+`run.sh` rewrites the saved files in its `out/` folder; `git checkout .` puts them back.
+
+The full argument is in `paper/` (draft paper) and `notes/` (study notes with more explanation). The paper is still being edited.
+
 ## Status of each claim
 
 **Proven (published theorems, assumed here, not re-proved)**
@@ -28,6 +49,9 @@ explicit path with guaranteed error bounds: under 16π all the way after the hal
 problem, and deliberately broken paths were refused. **No mathematician has reviewed it**, and the exact hypotheses of the cited theorems still need a person's check.
 An AI literature search found no earlier proof or disproof, which does not show that none exists. `sphere-live/` is a page that replays the runs.
 
+`certify/exact/` is a third check of the path in whole numbers only, and `certify/exact/lean-full/` checks the falling path inside Lean
+(see its README for what it assumes). Neither replaces a mathematician.
+
 **Assumed**
 Nowik's rule, the 4π-per-sheet bound, the other theorems above, and that real surfaces and motions match the algebraic model.
 
@@ -50,6 +74,9 @@ The leg from an ordinary donut to that shape was not found, so there is no upper
 - Any energy floor in dimension 7.
 
 ## Rerunning
+
+Run commands from the top folder unless a `cd` is shown. Other folders (`fit/`, `slides/`, `lopsided/`, `primes/`, `closed-form/`, `class-check/`,
+`donut/search/`) are working experiments: their notes say what they found, but not all of their scripts run as they are, and large saved states are not included.
 
 Needs Python 3 with `pip install -r requirements.txt`. Scripts write new output to `/tmp`, so the saved data is not overwritten.
 

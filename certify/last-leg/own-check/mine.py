@@ -1,7 +1,7 @@
 # independent: own formulas, spherical (theta,phi) grids via z charts, autodiff by mpmath-free truncated jets in numpy
 import numpy as np, sys
 s3=np.sqrt(3)
-co=[list(map(int,l.split())) for l in open('/mnt/project-files/eversion-paper/certify/exact/coeffs.txt') if l.strip()]
+co=[list(map(int,l.split())) for l in open('certify/exact/coeffs.txt') if l.strip()]
 class J: # 2-var second order jets, complex allowed
     def __init__(s,*v): s.v=v
     def __add__(a,b):

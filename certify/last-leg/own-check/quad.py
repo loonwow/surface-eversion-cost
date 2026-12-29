@@ -1,7 +1,7 @@
 # is the four-sheet crossing at Psi transverse in space-time along the falling path?
 from fractions import Fraction as F
 import numpy as np
-s3=3**.5; co=[list(map(int,l.split())) for l in open('/mnt/project-files/eversion-paper/certify/exact/coeffs.txt') if l.strip()]
+s3=3**.5; co=[list(map(int,l.split())) for l in open('certify/exact/coeffs.txt') if l.strip()]
 def C1(z):
     p=np.array([2*z.real,2*z.imag,1-abs(z)**2])/(1+abs(z)**2)
     return sum(np.array(c)/65536*p[0]**i*p[1]**j*p[2]**l for k,i,j,l,*c in co if k==1)

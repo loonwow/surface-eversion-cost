@@ -1,6 +1,6 @@
 # consistency of our enclosures of W at piece centres with the other program's piece bounds; coverage check
 import re,glob
-o=[l for l in open('/mnt/project-files/eversion-paper/certify/out/full.log') if l.startswith('leg ') and 'W/pi' in l]
+o=[l for l in open('certify/out/full.log') if l.startswith('leg ') and 'W/pi' in l]
 O=[(int(m[1]),float(m[2]),float(m[3]),float(m[4])) for m in (re.match(r'leg (\d) \[([\d.]+),([\d.]+)\] W/pi <= ([\d.]+)',l) for l in o)]
 U=[]
 for f in glob.glob('out/*.txt'):

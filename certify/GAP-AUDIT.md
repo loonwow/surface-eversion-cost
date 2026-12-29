@@ -18,7 +18,7 @@ By Claude (AI). Not a mathematician's review. No step is known to be wrong or mi
 
 Steps 8a-8d matter only for "no flip can do better". They do not affect "16π is enough".
 
-## Fixed after Max sent three more papers
+## Fixed after the owner sent three more papers
 - Hughes 1985 replaces Max-Banchoff 1981 in step 8b. The unread paper and its word "generic" are no longer needed, and the long genericity proof is gone.
 - Apéry 1992, with Morin's appendix: calls the density of generic flips "well-known" and defines "generic" as we did; the quarter-turn symmetry is Morin's; credits updated. One mismatch, not used by us: Morin says flips form two classes, while Rivière's figures give infinitely many.
 - Sullivan 1999: describes the same route (Kusner's surface, downhill, repeat with a quarter turn), computed on triangle meshes without error bounds. He says there is not enough theory to know in advance that the surface stays smooth. Our draft would add guaranteed bounds, if it holds.

@@ -1,0 +1,43 @@
+
+hidden centre ['7/2', '1/10', '9/5'] (size up to 10), primes from 11
+    11: 1 four-fold points, centre (9, 10, 4) -> guess ['-2', '-1', 'None']
+    23: 1 four-fold points, centre (15, 7, 11) -> guess ['7/2', '1/10', '9/5']
+    47: 5 four-fold points, centre (27, 33, 30) -> guess ['7/2', '1/10', '9/5']
+  recovered: True with 3 primes, the last one only confirming; 0.0s
+
+hidden centre ['7/2', '1/10', '9/5'] (size up to 10), primes from 500
+    503: 49 four-fold points, centre (255, 151, 203) -> guess ['7/2', '1/10', '9/5']
+    563: 53 four-fold points, centre (285, 169, 227) -> guess ['7/2', '1/10', '9/5']
+  recovered: True with 2 primes, the last one only confirming; 0.4s
+
+hidden centre ['-823/523', '899/353', '-98/213'] (size up to 1000), primes from 500
+    503: 49 four-fold points, centre (487, 440, 94) -> guess ['None', '-1/8', 'None']
+    563: 53 four-fold points, centre (288, 111, 248) -> guess ['-3/346', 'None', '-98/213']
+    587: 41 four-fold points, centre (554, 390, 333) -> guess ['-823/523', '899/353', '-98/213']
+    599: 57 four-fold points, centre (66, 28, 382) -> guess ['-823/523', '899/353', '-98/213']
+  recovered: True with 4 primes, the last one only confirming; 0.8s
+
+hidden centre ['-240221/8479', '-260819/296195', '-67390/683879'] (size up to 1000000), primes from 500
+    503: 49 four-fold points, centre (18, 346, 60) -> guess ['None', 'None', 'None']
+    563: 53 four-fold points, centre (204, 27, 311) -> guess ['-225/239', '249/322', 'None']
+    587: 41 four-fold points, centre (519, 556, 176) -> guess ['3003/586', 'None', '-7393/3490']
+    599: 57 four-fold points, centre (573, 395, 82) -> guess ['None', 'None', 'None']
+    647: bad prime (divides a hidden denominator)
+    659: 49 four-fold points, centre (281, 46, 90) -> guess ['-240221/8479', '-260819/296195', '-67390/683879']
+    683: 73 four-fold points, centre (452, 472, 151) -> guess ['-240221/8479', '-260819/296195', '-67390/683879']
+  recovered: True with 6 primes, the last one only confirming; 1.6s
+
+hidden centre ['766197099792/91695690181', '95211249291/595315872569', '420024121703/111090303249'] (size up to 1000000000000), primes from 500
+    503: 49 four-fold points, centre (273, 340, 159) -> guess ['-15/11', '14/3', 'None']
+    563: 53 four-fold points, centre (496, 30, 89) -> guess ['338/121', 'None', 'None']
+    587: 41 four-fold points, centre (510, 229, 218) -> guess ['6023/2994', '17/1333', '-8267/1128']
+    599: 57 four-fold points, centre (330, 295, 569) -> guess ['19834/147857', 'None', '-151218/40741']
+    647: 49 four-fold points, centre (230, 460, 632) -> guess ['None', 'None', 'None']
+    659: 49 four-fold points, centre (224, 269, 140) -> guess ['7212502/114010997', '51761246/98459059', 'None']
+    683: 73 four-fold points, centre (23, 371, 626) -> guess ['3553076413/3187921406', '-1458991984/2146012585', 'None']
+    719: 41 four-fold points, centre (703, 707, 429) -> guess ['-101450689813/15069472857', '38644871180/22656228153', '-52511259083/85385722609']
+    743: 41 four-fold points, centre (625, 13, 686) -> guess ['766197099792/91695690181', '95211249291/595315872569', '420024121703/111090303249']
+    827: 61 four-fold points, centre (473, 314, 188) -> guess ['766197099792/91695690181', '95211249291/595315872569', '420024121703/111090303249']
+  recovered: True with 10 primes, the last one only confirming; 2.7s
+
+Direct route: the four preimages are the roots of D(z)=z^4+2 sqrt3 z^2-1, where A=0, so the point IS the centre. One step, no primes.

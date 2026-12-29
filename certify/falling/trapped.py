@@ -1,4 +1,4 @@
-# Max's question: how much space is sealed off from the outside? Voxel flood fill, surfaces scaled to area 4pi (round sphere of radius 1 has 4.18879).
+# The owner's question: how much space is sealed off from the outside? Voxel flood fill, surfaces scaled to area 4pi (round sphere of radius 1 has 4.18879).
 import vol, sys, numpy as np
 from vol import *
 def trapped(c,n):

@@ -12,5 +12,5 @@ page=open(D+'floor-16pi.html').read()
 svgs=re.findall(r'<svg.*?</svg>',page,flags=re.S)
 V=dict(a='#2f6fb0',b='#c2603a',c='#3f8a5b',d='#8a55a8',fg='#1d1d1f')
 svgs=[re.sub(r'var\(--(\w+)\)',lambda m:V[m.group(1)],s) for s in svgs]
-html=open(D+'pdf-body.html').read().replace('{{S1}}',svgs[0]).replace('{{S2}}',svgs[1]).replace('{{GRAPH}}',graph).replace('{{IMG}}',img).replace('{{DONUT}}',base64.b64encode(open(D+'donut/selfflip.png','rb').read()).decode()).replace('{{PEAK}}',f"{max(A.max(),B.max(),16.0027):.3f}")
+html=open(D+'pdf-body.html').read().replace('{{S1}}',svgs[0]).replace('{{S2}}',svgs[1]).replace('{{GRAPH}}',graph).replace('{{IMG}}',img).replace('{{FLIP}}',base64.b64encode(open(D+'donut/flip.png','rb').read()).decode()).replace('{{DONUT}}',base64.b64encode(open(D+'donut/selfflip.png','rb').read()).decode()).replace('{{PEAK}}',f"{max(A.max(),B.max(),16.0027):.3f}")
 open(sys.argv[1],'w').write(html)

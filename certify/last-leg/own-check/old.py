@@ -1,7 +1,7 @@
 import sys;sys.argv=['x','90'];sys.path.insert(0,'/tmp/w')
 import mine
 from mine import *
-d=np.load('/mnt/project-files/eversion-paper/certify/nodes.npz')['c']
+d=np.load('certify/nodes.npz')['c']
 m=[(i,j,k) for k in(0,1) for i in range(6) for j in range(6) if i+j+k<=5]
 def path(A,B): # Psi + A + t(B-A): put as C1=A-part const
     mine.co[:]=[[k,*m[q],*(X[q]*65536)] for k,X in ((1,B-A),(2,A)) for q in range(36) if X[q].any()]
