@@ -70,11 +70,11 @@ a{color:#2f6fb0}.big{font-size:14pt;text-align:center;margin:5pt 0}
 <p>A second helper turned the computer run into an attempted proof. Do not read it as proven.</p>
 <ul>
 <li><b>What it does:</b> it fixes one explicit path of shapes, from the exact halfway shape down to a shape under 8π. Instead of sampling points, two separately written programs compute the energy with guaranteed error margins and report it stays under 16π all the way after the halfway shape, ending at most 7.53π. The published under-8π theorem covers the rest, and the mirror image gives the other side.</li>
-<li><b>Checks so far, all by AI:</b> one helper tried to break the checking program, one rebuilt the energy check in a different language, one attacked the logic. None found a fatal flaw.</li>
-<li><b>Why it is still not a proof:</b> no person has read it. The margins rest on ordinary computer arithmetic with a safety allowance, not on a formally verified library. The exact conditions of two published theorems it leans on (Kuwert and Schätzle; Max and Banchoff) were read only through summaries. A search found no earlier proof of the 16π claim, which does not show none exists.</li>
+<li><b>Checks so far, all by AI:</b> one helper tried to break the checking program, one rebuilt the energy check in a different language, one attacked the logic. None found a fatal flaw. A fourth check since then found none either, and deliberately bad test paths were all refused by the checker.</li>
+<li><b>Why it is still not a proof:</b> no person has read it. Two of the three checking programs rest on ordinary computer arithmetic with a safety allowance. A third, which rounds every single operation outwards, agrees (ending at most 7.4964π), but none of the three is a formally verified library. The exact conditions of two published theorems it leans on (Kuwert and Schätzle; Max and Banchoff) were read only through summaries. A search found no earlier proof of the 16π claim, which does not show none exists.</li>
 <li><b>If it holds up</b> it would settle Kusner's 1984 conjecture, which is a strong reason to doubt it until an expert has looked.</li>
 </ul>
-<p class="sub">Text: eversion-paper/certify/PROOF.md.</p>
+<p class="sub">Full draft paper: eversion-paper/paper (paper.tex and its PDF).</p>
 <div class="box"><b>Exactly where the proof gap sits.</b> Floor: proven. A 16π halfway shape: exists. Below 8π: proven safe. In print, the gap is the stretch <b>between 16π and 8π</b>: nobody has published a proof the downhill slide from the halfway shape cannot pinch or tear there. The 2025 preprint says that extending its 12π result to 16π (with "no four-sheet crossings" in place of "no triple crossings") would finish the proof.</div>
 
 <h2>4. Donuts and more holes: is the four-sheet moment forced?</h2>
