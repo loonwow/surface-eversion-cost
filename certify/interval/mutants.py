@@ -12,7 +12,9 @@ M=[('none',None,None),
 ('smoothness test ignored',"*res=R; if(","if(R>.5)R=.5; *res=R; if("),
 ('low and high ends swapped in one multiplication case',"else if(c==1){oh[o+j2]+=VM(p*BL,q*BL);ol[o+j2]+=VM(p*BH,q*BH);}","else if(c==1){oh[o+j2]+=VM(p*BH,q*BH);ol[o+j2]+=VM(p*BL,q*BL);}"),
 ('rounding left at the usual nearest mode',"if(fesetround(FE_UPWARD))return 1;","if(fesetround(FE_TONEAREST))return 1;")]
-def sh(*a): return subprocess.run(a,capture_output=True,text=True).stdout
+def sh(*a):
+    try: return subprocess.run(a,capture_output=True,text=True,timeout=90).stdout
+    except subprocess.TimeoutExpired: return ''
 J=json.load(open('sab/jobs.json')); get=lambda c,q:next(j for j in J if j[0]==c and j[1]==q)
 def go(i):
     n,a,b=M[i]; s=src
@@ -25,9 +27,10 @@ def go(i):
     m=re.search(r'bound = ([\d.e+-]+|-?nan|inf)',sh(f,'nodes.txt','3','self','600')); r['error terms']=bool(m) and float(m[1])<=1
     j=get('B',3); c=ctr(sh(f,'sab/B3.txt','0',str(j[2]),str(j[2]+1),'16','1e-6')); r['steep path']=bool(c) and c[0]>=max(j[5])-2e-3
     j=get('A',1); c=ctr(sh(f,'sab/A1.txt','0',str(j[2]),str(j[2]+1),'16','1e-6','0')); r['hidden break']=c is None
-    o=sh(f,'nodes.txt','0','4','32','32','-1') if 0 else ''
+    # accuracy limit switched off (1e300): now ONLY the immersion test can refuse a broken path
+    r['hidden break, accuracy limit off']=all('immersion not proven' in (o:=sh(f,f'sab/A{q}.txt','0',str(get('A',q)[2]),str(get('A',q)[2]+1),'16','1e300','0' if q<8 else '1')) and 'immersed, W' not in o for q in (0,2,3,6,9))
     ff=f+'f'; subprocess.run(['gcc',*fl,'-DN=4','-o',ff,f+'.c','-lm'],check=True); q=subprocess.run([sys.executable,'fuzz.py',ff],capture_output=True,text=True).stdout; r['rounding']=' 0 outside' in q
     bad=[k for k,v in r.items() if not v]; return f"{'PASS all tests' if not bad else 'caught by: '+', '.join(bad)}  <- {n}"
 if __name__=="__main__":
     with Pool(4) as p:
-        for x in p.imap(go,range(len(M))): print(x,flush=True)
+        for x in p.imap(go,[int(x) for x in sys.argv[1:]] or range(len(M))): print(x,flush=True)

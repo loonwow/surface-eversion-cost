@@ -1,0 +1,12 @@
+first A 0 caught (refused) after 1 of 192 chunks, 9 s
+first A 1 caught (refused) after 1 of 192 chunks, 7 s
+first A 2 caught (refused) after 2 of 192 chunks, 6 s
+first A 3 caught (refused) after 2 of 192 chunks, 7 s
+first A 4 caught (refused) after 4 of 192 chunks, 7 s
+first A 5 caught (refused) after 8 of 192 chunks, 8 s
+first A 6 caught (refused) after 8 of 192 chunks, 9 s
+first A 7 caught (refused) after 4 of 192 chunks, 8 s
+first A 8 caught (refused) after 2 of 192 chunks, 7 s
+first A 9 caught (refused) after 8 of 192 chunks, 8 s
+first A 10 caught (refused) after 2 of 192 chunks, 5 s
+first A 11 caught (refused) after 6 of 192 chunks, 7 s

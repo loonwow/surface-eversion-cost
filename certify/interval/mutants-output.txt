@@ -8,3 +8,7 @@ caught by: steep path  <- only half of each stretch covered
 PASS all tests  <- smoothness test ignored
 caught by: start = 16pi, sphere = 4pi, ellipsoid, error terms, steep path, rounding  <- low and high ends swapped in one multiplication case
 caught by: start = 16pi, sphere = 4pi, ellipsoid, error terms, steep path  <- rounding left at the usual nearest mode
+
+Added later (accuracy limit switched off, run on: none / immersion test ignored)
+PASS all tests  <- none
+caught by: hidden break, accuracy limit off  <- smoothness test ignored

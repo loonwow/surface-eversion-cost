@@ -50,6 +50,8 @@ Immersions are $C^\infty$ unless stated. A \emph{regular homotopy} is a path of 
 We use $z\in\C\cup\{\infty\}$ for the stereographic coordinate on $\Sp$ and $p=(x,y,\zeta)$ for the point of the sphere itself, with $x+iy=2z/(1+|z|^2)$ and $\zeta=(1-|z|^2)/(1+|z|^2)$. $K$ is the Gauss curvature.
 
 \section{The halfway surface}\label{half}
+The surface in this section is not ours. It has the shape of Morin's halfway model \cite{MP,Apery,Sul}. Bryant \cite{Bryant} classified the critical spheres of $\W$ as inverted minimal surfaces with flat ends, found a $4$-parameter family at $16\pi$, and showed that no critical sphere has energy strictly between $4\pi$ and $16\pi$.
+Kusner \cite{Kusner} picked out symmetric ones by explicit formulas and proposed using them for eversions. The formula below is, as far as we can tell from a poor scan, his with $p=2$ (coefficients $\sqrt{2p-1}=\sqrt3$ and $2\sqrt{2p-1}/(p-1)=2\sqrt3$).
 Put $D=z^4+2\sqrt3z^2-1$, $D^*=z^4-2\sqrt3z^2-1$ and $N=\big(i(z^3-z),\,z^3+z,\,\tfrac i2(z^4+1)\big)$,
 \[ X=\re\frac ND+(0,0,\tfrac12),\qquad \Ps=\frac{X}{|X|^2}. \]
 \begin{lemma}\label{alg} The following identities hold exactly.
@@ -63,10 +65,10 @@ $|\re\Phi|^2=\tfrac12|\Phi|^2+\tfrac12\re(\Phi\cdot\Phi)$; multiply by $|D|^2$. 
 \end{proof}
 After division by $(1+|z|^2)^4$, $A$ and $C$ are polynomials on $\Sp$. The programs of \S\ref{comp} certify $C>0$ on all of $\Sp$ and that $\Ps$ is an immersion. So $\Ps$ is real-analytic.
 \begin{lemma}\label{sixteen} $\W(\Ps)=16\pi$, and the first variation of $\W$ at $\Ps$ vanishes in every smooth direction.\end{lemma}
-\begin{proof} By Lemma \ref{alg}(1), $X$ is a conformal minimal immersion of $\Sp$ minus four points. (It is regular because $\Ps$ is.) A simple pole of $\Phi$ gives an embedded flat end. The formula
-of Jorge and Meeks \cite{JM} for genus $0$ and $n=4$ embedded ends gives $\int K_X\,dA_X=-4\pi(n-1)=-12\pi$. The form $(H^2-K)\,dA$ is unchanged by inversion, so with $\int K_\Ps\,dA=4\pi$,
-\[ \W(\Ps)=\int(0-K_X)\,dA_X+4\pi=16\pi. \]
-Away from the four ends $\Ps$ is an inverted minimal surface, so it solves $\Delta H+2H(H^2-K)=0$. The left side is continuous on $\Sp$, hence zero everywhere.\end{proof}
+\begin{proof} By Lemma \ref{alg}(1), $X$ is a conformal minimal immersion of $\Sp$ minus four points. (It is regular because $\Ps$ is.) $\Phi$ is rational with simple poles, so there are no logarithms and the four ends are embedded and flat. For $d$ such ends Bryant \cite[(4.2)--(4.4)]{Bryant}, using a theorem of
+Osserman, gives $\int(-K_X)\,dA_X=2\pi(2d-\chi(\Sp))=4\pi(d-1)$, which is $12\pi$ for $d=4$; see also Jorge and Meeks \cite{JM} and \cite{HK}. The form $(H^2-K)\,dA$ is unchanged by inversion (\cite{White}, \cite[\S1]{Bryant}), so with $\int K_\Ps\,dA=4\pi$,
+\[ \W(\Ps)=\int(0-K_X)\,dA_X+4\pi=16\pi=4\pi d. \]
+Away from the four ends $\Ps$ is an inverted minimal surface, so it solves $\Delta H+2H(H^2-K)=0$. The left side is continuous on $\Sp$, hence zero everywhere. This is the converse part of Bryant's Theorems E and F \cite[pp.~47--49]{Bryant}.\end{proof}
 The programs enclose $\W(\Ps)$ separately, in $[15.99985,16.00026]\,\pi$ and in $16\pi\pm0.00001\pi$. All four ends go to one point, where four sheets of $\Ps$ meet.
 
 \begin{figure}[t]\includegraphics[width=\textwidth]{shapes.png}
@@ -119,7 +121,8 @@ Immersion is proved cell by cell. With $g=|f_u\times f_v|^2$ the programs exhibi
 \begin{table}[h]\small\begin{tabular}{p{.52\textwidth}p{.42\textwidth}}\toprule Test&Result\\\midrule
 Rounding: random interval operations compared with exact fractions&51\,750 of 51\,750 inside the interval. With the rounding mode set wrongly on purpose, 13\,485 or more fall outside\\[2pt]
 Known answers: round sphere $4\pi$; an ellipsoid, estimate $4.88850\pi$&both enclosed by Programs 2 and 3\\[2pt]
-12 paths on which the surface loses its tangent plane at one instant and one point. For two of them the energy at $t=0,\frac14,\frac12,\frac34,1$ is below $11\pi$, so sampling there would see nothing wrong&all 12 refused by Programs 2 and 3\\[2pt]
+12 paths on which the surface loses its tangent plane at one instant and one point. For two of them the energy at $t=0,\frac14,\frac12,\frac34,1$ is below $11\pi$, so sampling there would see nothing wrong&all 12 refused by Programs 1, 2 and 3\\[2pt]
+Control: the first sixteenth of the paths above whose start is the round sphere, where nothing is wrong yet&accepted by all three programs. Program 1 first refused one of the eight and accepted its first half\\[2pt]
 12 stretches whose estimate exceeds $16\pi$, one by only $0.04\pi$&none passed as below $16\pi$ by Programs 2 and 3: 11 bounds above $16\pi$, 1 refused\\[2pt]
 28 other stretches with estimates from $7.48\pi$ to $15.99\pi$&28 bounds consistent with the estimates\\[2pt]
 The same 40 stretches in Program 1&none of the 12 passed as below $16\pi$ (10 bounds above, 2 refused); the other 28 consistent\\
@@ -137,12 +140,13 @@ one eighth of the sphere never visited&start value, sphere, ellipsoid, steep pat
 half of each time interval skipped&steep path\\
 interval ends swapped in one case of the product&start value, sphere, ellipsoid, error terms, steep path, rounding test\\
 rounding left at ``nearest''&the program's own start-up test (it stops)\\
-immersion test ignored&\textbf{not noticed}: the broken path was still refused, but by the accuracy limit\\
-\bottomrule\end{tabular}\caption{Planted mistakes in Program 3. ``Start value'' means that $\W(\Ps)=16\pi$ and $\W'=0$ must lie inside the enclosures; ``error terms'' compares models with tiny cells at 600 random points; ``steep path'' compares a bound with the estimates at the ends of a stretch. ``Rounding test'' is the first row of Table \ref{tab:tests}. The last row means that the tests do not show the immersion test working by itself.}\label{tab:mut}\end{table}
+immersion test ignored&hidden break with the accuracy limit switched off\\
+\bottomrule\end{tabular}\caption{Planted mistakes in Program 3. ``Start value'' means that $\W(\Ps)=16\pi$ and $\W'=0$ must lie inside the enclosures; ``error terms'' compares models with tiny cells at 600 random points; ``steep path'' compares a bound with the estimates at the ends of a stretch. ``Rounding test'' is the first row of Table \ref{tab:tests}. The last mistake was missed by our first set of tests: the accuracy limit still refused the broken path. The test named in the last row was then added. With that limit switched off, only the immersion test can refuse, and it refused the five broken paths tried.}\label{tab:mut}\end{table}
 
 \section{Completing the eversion}
 \begin{fact}[Kuwert--Schätzle {\cite[Theorem 5.2]{KS04}}]\label{KS} If $f_0\colon\Sp\to\R^3$ is a smooth immersion with $\W(f_0)\le8\pi$, the Willmore flow starting at $f_0$ exists smoothly for all times and converges to a round sphere.\end{fact}
-Their energy is $\frac14\int|\mathrm{tr}\,h|^2$, which equals ours. The statement does not name the mode of convergence. The proof refers to \cite{KS01}, which we could not open; later papers describe it as smooth. We use less: for some finite $T$ there are a diffeomorphism $\varphi$ and a round embedding $\rho$ with $f_T\circ\varphi$ as close to $\rho$ in $C^2$ as we like.
+Their energy is $\frac14\int|\mathrm{tr}\,h|^2$, which equals ours. The statement does not name the mode of convergence. It rests on \cite[Theorem 5.1]{KS01}, which we have now read in the original: for small energy the flow ``exists smoothly for all times and converges exponentially to a round sphere''. Lemma 5.4 there gives smooth convergence of subsequences up to diffeomorphisms and translations, and the proof ends with
+exponential decay of $A^\circ$ and of all derivatives of the curvature, from which smooth convergence follows. The proof of \cite[Theorem 5.2]{KS04} also uses that non-round critical spheres have $\W\ge16\pi$, which is in \cite[\S5]{Bryant}. We use less: for some finite $T$ there are a diffeomorphism $\varphi$ and a round embedding $\rho$ with $f_T\circ\varphi$ as close to $\rho$ in $C^2$ as we like.
 \begin{lemma}\label{finish} $S_4$ can be joined to $\rho\circ\psi$, with $\rho$ a round embedding and $\psi$ a diffeomorphism, through immersions with $\W<8\pi$.\end{lemma}
 \begin{proof} $\W(S_4)<8\pi$ and $\W$ does not increase along the flow. Follow it to time $T$, then use $(1-s)f_T+s\,\rho\circ\varphi^{-1}$, $0\le s\le1$. Composed with $\varphi$ this is a segment in a small $C^2$ ball around $\rho$, so it consists of immersions with energy near $4\pi$. Put $\psi=\varphi^{-1}$.\end{proof}
 Call the whole path so far $f_t$, $0\le t\le1$, from $f_0=\Ps$ to $f_1=\rho\circ\psi$.
@@ -157,38 +161,87 @@ The immersions $\iota\circ\delta_s\circ a$ are round spheres joining $\iota\circ
 \section{The lower bound}\label{lower}
 \begin{fact}[Max--Banchoff \cite{MB}, as stated by Nowik \cite{Nowik}]\label{MBf} Every generic eversion of the sphere has an odd number of quadruple points.\end{fact}
 \begin{fact}[Li--Yau {\cite[Theorem 6]{LY}}]\label{LYf} If an immersion of a compact surface sends $k$ distinct points to one point, then $\W\ge4\pi k$.\end{fact}
+Bryant quotes this theorem \cite[(4.5)]{Bryant} with the same $H$ as ours: his $\int(H^2-K)\,dA$ vanishes exactly for round spheres.
+Here an eversion $F\colon\Sp\times[0,1]\to\R^3$ is \emph{generic} if it is smooth, all double and triple points are transverse except at finitely many times, and at each of these times there is exactly one of the following events, crossed with non-zero speed: a non-degenerate tangency of two sheets (elliptic or hyperbolic),
+a non-degenerate tangency of one sheet to the double curve of two others, or a quadruple point with any three sheets in general position. This is the usual notion; see \cite{IM}, which also quotes Theorem \ref{MBf}. Nowik gives no formal definition and refers to \cite{MB}.
+\begin{lemma}[generic eversions are dense]\label{dense} Let $F$ be an eversion continuous in the $C^1$ topology. For every $\varepsilon>0$ there is a generic eversion with the same ends that is $\varepsilon$-close to $F$ in $C^1$, uniformly in $t$.\end{lemma}
+\begin{proof} \emph{Smoothing.} Replace $F_t$ by $F_{\tau(t)}$ with $\tau$ continuous, constant near $0$ and near $1$, and $|\tau(t)-t|\le\eta$. For small $\eta$ this is $C^1$-close to $F$, uniformly in $t$, by uniform continuity. Mollifying in $\Sp$ and in $t$ gives smooth maps $C^1$-close to $F$, uniformly in $t$. Embeddings are open in $C^1$ and the ends are smooth embeddings. So near the ends of the time interval we can interpolate linearly, by a cutoff in $t$, back to the exact ends, and all surfaces there stay embedded.
+So assume that $F$ is smooth and that $F_t$ is an embedding for $t\notin[\delta,1-\delta]$.
+
+\emph{Perturbation.} Let $\mathcal N=\Sp\times(0,1)$, of dimension $3$. By Mather's multijet transversality theorem \cite{Mather}, \cite[Thm.~II.4.13]{GG}, a residual, hence dense, set of maps $\mathcal N\to\R^3$ has multijets transverse to any given countable family of submanifolds of the multijet spaces. For $s$ points $(x_i,t_i)$ of $\mathcal N$, a space of dimension $3s$, the conditions $t_1=\dots=t_s$ and $F(x_1,t_1)=\dots=F(x_s,t_s)$ are $4(s-1)$ independent equations.
+Further conditions on the sheets are equations on normals, second derivatives and normal speeds, which are independent coordinates of the jets of immersions. The sets they define are finite unions of submanifolds whose extra strata have higher codimension; the theorem is applied to each:
+\begin{center}\footnotesize\begin{tabular}{clcc}\toprule $s$&condition at the common point&equations&dimension $3s$\\\midrule
+2&the two sheets are tangent&$4+2=6$&6\\ 2&also degenerate contact, or zero relative normal speed&$\ge7$&6\\
+3&the three normals are linearly dependent&$8+1=9$&9\\ 3&also two sheets tangent, degenerate contact with the double curve, or zero speed&$\ge10$&9\\
+4&four sheets meet&$12$&12\\ 4&also three normals dependent, or zero speed&$\ge13$&12\\ 5&five sheets meet&$16$&15\\\bottomrule\end{tabular}\end{center}
+Conditions with more equations than the dimension do not occur after a perturbation, and those with equally many occur only at isolated tuples. Two separate events at one time need one equation more than the two together allow, so they do not occur either. (If two events share a point, all their points have one common image, and the table covers them.) The perturbed map can be taken so close to $F$ that all its surfaces are immersions, uniformly one-to-one on discs of a fixed radius (see the next proof).
+Hence tuples of points with a common image stay away from the diagonals, and a limit of event tuples with $t\in[\delta,1-\delta]$ satisfies the same closed conditions. The degenerate strata are not met, so the limit is itself an isolated event tuple. So there are finitely many events.
+
+\emph{Ends.} Use a cutoff in $t$ to return to $F$ for $t$ near $0$ and $1$, with the transition inside the time where $F_t$ is an embedding. All surfaces in the transition are $C^1$-close to embeddings, so they are embeddings, and every condition in the table needs a double point. No event is created.\end{proof}
 \begin{lemma}\label{quadlem} Every eversion continuous in the $C^1$ topology passes through an immersion that sends four distinct points to one point.\end{lemma}
-\begin{proof} Let $(F_t)_{t\in[0,1]}$ be such an eversion. \emph{Approximation.} The ends are embeddings, and embeddings are open in $C^1$. Hence generic eversions $F^n$ with the same ends can be chosen with $F^n\to F$ in $C^1$, uniformly in $t$. (Smooth the path, then perturb it. We take density of generic paths from standard transversality theory. We have not found a source that writes out this case.)
-\emph{Quadruple points.} By Theorem \ref{MBf} there are times $t_n$ and distinct points $x_n^1,\dots,x_n^4$ with one common image under $F^n_{t_n}$. \emph{They do not merge.} The set $\{F_t\}$ is compact in the $C^1$ immersions, so there is an $r>0$ such that every $F_t$, and every $F^n_t$ with $n$ large, is one-to-one on each disc of radius $r$.
-So the $x_n^i$ are pairwise at least $r$ apart. A convergent subsequence gives four distinct points with a common image under some $F_t$.\end{proof}
+\begin{proof} Let $F$ be such an eversion and take generic eversions $F^n\to F$ from Lemma \ref{dense}. By Theorem \ref{MBf} there are times $t_n$ and distinct points $x_n^1,\dots,x_n^4$ with one common image under $F^n_{t_n}$.
+\emph{They do not merge.} The surfaces $F_t$, $t\in[0,1]$, form a compact set of $C^1$ immersions. So $|dF_t(v)|\ge2m|v|$ for some $m>0$, and the $dF_t$ have a common modulus of continuity. Hence there is $r>0$ with $|F_t(x)-F_t(y)|\ge m\,|x-y|$ whenever $|x-y|\le r$, and the same with $m/2$ for $F^n_t$ when $n$ is large.
+So the $x_n^i$ are pairwise more than $r$ apart. A convergent subsequence gives four distinct points with a common image under some $F_t$.\end{proof}
 Claim \ref{sharp} follows: an eversion continuous in $C^2$ has such a moment by Lemma \ref{quadlem}, and there $\W\ge16\pi$ by Theorem \ref{LYf}. Claim \ref{main} gives the other direction.
+
+\section{What a proof assistant has checked}\label{lean}
+Two files were checked by Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) and by its separate \texttt{leanchecker}. Four versions with a planted error were rejected.
+\begin{itemize}
+\item \texttt{Halfway.lean}: the polynomial identities of Lemma \ref{alg}, with denominators cleared (nullity of $\Phi'$, simple zeros, $N\cdot N=-\frac14DD^*$, $|A|^2=|D|^2C$, both symmetries); the algebra of Lemma \ref{c}; and the count $12+4=16$.
+\item \texttt{Assembly.lean}: the way the steps are joined. With Propositions \ref{start} and \ref{path}, Lemma \ref{finish}, Smale's theorem and elementary facts about paths as \emph{hypotheses}, Lean derives an eversion with energy at most $16\pi$ (strictness away from $t=0$ is not included). With Lemma \ref{quadlem} and Theorem \ref{LYf} as hypotheses it derives Claim \ref{sharp}.
+\end{itemize}
+Not checked by Lean: the three programs and Propositions \ref{start} and \ref{path}, every step of geometry or analysis, and every quoted theorem.
 
 \section{Limitations}
 \begin{itemize}
 \item \textbf{No human has reviewed any part.} All argument, code and checks come from one AI system and its helpers (one of which refereed this text and Program 3 and found no fatal error), so they may share a blind spot. The three programs share the same definition of the surface and the same overall argument.
-\item \textbf{Trust in software.} Program 3 relies on directed rounding in the processor and on the compiler respecting it (\texttt{gcc -frounding-math}). None of the programs is formally verified. The path data are fixed by the file \texttt{nodes.npz}, whose SHA-256 is in the appendix.
-\item \textbf{Papers not opened:} \cite{MB}, \cite{KS01}, \cite{JM}, \cite{SmaleImm}, \cite{FSKBHC} and \cite{Bryant} (used inside \cite{KS04}). Others were read through an automated reader, partly from poor scans. A person should check the exact hypotheses, first of all the convergence in Theorem \ref{KS} and the meaning of ``generic'' in Theorem \ref{MBf}.
+\item \textbf{Trust in software.} Program 3 relies on directed rounding in the processor and on the compiler respecting it (\texttt{gcc -frounding-math}). None of the programs is formally verified, and Lean checks only what Section \ref{lean} lists. The path data are fixed by the file \texttt{nodes.npz}, whose SHA-256 is in the appendix.
+\item \textbf{Papers not read in the original:} \cite{MB}, \cite{JM}, \cite{SmaleImm}, \cite{FSKBHC}, \cite{GG}, \cite{Mather}. Of these the argument needs only \cite{MB} and the theorem of \cite{GG,Mather}, whose number and statement we took from \cite{Movie}. We read \cite{KS01} and \cite{Bryant} directly. \cite{KS04}, \cite{LY}, \cite{Nowik}, \cite{Kusner} and most others were read through an automated reader, partly from poor scans.
+A person should check the exact hypotheses, first of all whether ``generic'' in \cite{MB} means what it means in Section \ref{lower}.
 \item \textbf{Homotopy class.} Rivière's minmax number \cite{Riv} is defined for paths homotopic to the Froissart--Morin eversion. We have not determined the class of our path, so nothing is claimed about that number.
 \item \textbf{Weaker paths.} The lower bound is argued for paths continuous in $C^1$ and says nothing about $W^{2,2}$ paths.
 \item \textbf{Novelty.} We rely on a limited literature search. Bibliographic details should be checked before any use.
 \end{itemize}
 
+\section*{Credits}
+\emph{Ideas and theorems.} The question and the plan (start from a critical halfway surface and go downhill on both sides, using symmetry) are Kusner's; the plan was carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell \cite{FSKBHC} with Brakke's Surface Evolver \cite{Brakke}. The halfway shape goes back to Morin. The classification of critical spheres is Bryant's, the explicit formulas Kusner's.
+The lower bound is due to Max and Banchoff together with Li and Yau, with later proofs by Hughes and Nowik. The descent below $8\pi$ is the theorem of Kuwert and Sch\"atzle. The downhill direction and the $r^2\log r$ variation come from Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}. The end of the construction uses Smale \cite{SmaleDiff}, and the density argument uses Mather \cite{Mather}. The energy is named after Willmore \cite{Willmore}.
+\emph{Methods.} Interval arithmetic \cite{Moore,Rump} and Taylor models \cite{MakBerz} are standard tools; the programs here are new implementations of them.
+\emph{Software.} Python and NumPy, the GNU C compiler, Lean 4, Wolfram (for the number $c$) and \LaTeX.
+\emph{Who did the work.} The argument beyond the cited results, the programs, the checks and this text were produced by Claude, an AI system made by Anthropic, at the request of a person who set the direction and supplied two of the papers. None of the people named here has seen or endorsed it.
+
 \begin{thebibliography}{99}\small
+\bibitem{Apery} F. Ap\'ery, \emph{An algebraic halfway model for the eversion of the sphere}, Tohoku Math. J. 44 (1992), 103--150.
+\bibitem{Brakke} K. A. Brakke, \emph{The Surface Evolver}, Experiment. Math. 1 (1992), 141--165.
 \bibitem{Bryant} R. L. Bryant, \emph{A duality theorem for Willmore surfaces}, J. Differential Geom. 20 (1984), 23--53.
 \bibitem{FSKBHC} G. Francis, J. M. Sullivan, R. B. Kusner, K. A. Brakke, C. Hartman, G. Chappell, \emph{The minimax sphere eversion}, in: Visualization and Mathematics, Springer, 1997, 3--20.
+\bibitem{GG} M. Golubitsky, V. Guillemin, \emph{Stable mappings and their singularities}, Graduate Texts in Mathematics 14, Springer, 1973.
 \bibitem{HMB} J. Hirsch, E. Mäder-Baumdicker, \emph{On the index of Willmore spheres}, arXiv:1905.04185.
 \bibitem{HKMB} J. Hirsch, R. Kusner, E. Mäder-Baumdicker, \emph{Geometry of complete minimal surfaces at infinity and the Willmore index of their inversions}, arXiv:2110.14367.
+\bibitem{HK} D. Hoffman, H. Karcher, \emph{Complete embedded minimal surfaces of finite total curvature}, arXiv:math/9508213.
 \bibitem{Hughes} J. F. Hughes, \emph{Another proof that every eversion of the sphere has a quadruple point}, Amer. J. Math. 107 (1985), 501--505.
+\bibitem{IM} N. Ito, H. Mizuno, \emph{Arnold strangeness of surface immersions}, arXiv:2506.10457.
 \bibitem{JM} L. P. Jorge, W. H. Meeks III, \emph{The topology of complete minimal surfaces of finite total Gaussian curvature}, Topology 22 (1983), 203--221.
 \bibitem{KS01} E. Kuwert, R. Schätzle, \emph{The Willmore flow with small initial energy}, J. Differential Geom. 57 (2001), 409--441.
 \bibitem{KS04} E. Kuwert, R. Schätzle, \emph{Removability of point singularities of Willmore surfaces}, Ann. of Math. 160 (2004), 315--357.
+\bibitem{Kusner} R. Kusner, \emph{Conformal geometry and complete minimal surfaces}, Bull. Amer. Math. Soc. 17 (1987), 291--295.
+\bibitem{Lean} L. de Moura, S. Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: CADE 28, Springer, 2021, 625--635.
 \bibitem{LY} P. Li, S.-T. Yau, \emph{A new conformal invariant and its applications to the Willmore conjecture and the first eigenvalue of compact surfaces}, Invent. Math. 69 (1982), 269--291.
+\bibitem{MakBerz} K. Makino, M. Berz, \emph{Taylor models and other validated functional inclusion methods}, Int. J. Pure Appl. Math. 4 (2003), 379--456.
+\bibitem{Mather} J. N. Mather, \emph{Stability of $C^\infty$ mappings. V. Transversality}, Adv. Math. 4 (1970), 301--336.
 \bibitem{MBS} E. Mäder-Baumdicker, J. Seidel, \emph{The Willmore energy landscape of spheres and avoidable singularities of the Willmore flow}, arXiv:2506.23359; doi:10.1017/fms.2026.10282.
 \bibitem{MB} N. Max, T. Banchoff, \emph{Every sphere eversion has a quadruple point}, in: Contributions to Analysis and Geometry, Johns Hopkins Univ. Press, 1981, 191--209.
+\bibitem{Moore} R. E. Moore, \emph{Interval analysis}, Prentice-Hall, 1966.
+\bibitem{MP} B. Morin, J.-P. Petit, \emph{Le retournement de la sph\`ere}, 1980, as cited in \cite{Sul}.
+\bibitem{Movie} H. Queffelec, K. Walker, \emph{Movie moves for framed foams from multijet transversality}, arXiv:2205.14947.
 \bibitem{Nowik} T. Nowik, \emph{Quadruple points of regular homotopies of surfaces in 3-manifolds}, arXiv:math/9808046.
 \bibitem{Riv} T. Rivière, \emph{Willmore minmax surfaces and the cost of the sphere eversion}, J. Eur. Math. Soc. 23 (2021), 349--423; arXiv:1512.08918.
+\bibitem{Rump} S. M. Rump, \emph{Verification methods: rigorous results using floating-point arithmetic}, Acta Numer. 19 (2010), 287--449.
 \bibitem{SmaleImm} S. Smale, \emph{A classification of immersions of the two-sphere}, Trans. Amer. Math. Soc. 90 (1959), 281--290.
 \bibitem{SmaleDiff} S. Smale, \emph{Diffeomorphisms of the 2-sphere}, Proc. Amer. Math. Soc. 10 (1959), 621--626.
+\bibitem{Sul} J. M. Sullivan, \emph{``The Optiverse'' and other sphere eversions}, arXiv:math/9905020.
+\bibitem{White} J. H. White, \emph{A global invariant of conformal mappings in space}, Proc. Amer. Math. Soc. 38 (1973), 162--164.
+\bibitem{Willmore} T. J. Willmore, \emph{Note on embedded surfaces}, An. \c{S}ti. Univ. ``Al. I. Cuza'' Ia\c{s}i Sec\c{t}. I a Mat. 11 (1965), 493--496.
 \end{thebibliography}
 
 \appendix

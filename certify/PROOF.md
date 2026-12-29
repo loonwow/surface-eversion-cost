@@ -17,14 +17,14 @@ With the known floor (Max-Banchoff and Li-Yau) the least possible peak is then e
    solves the Willmore equation, because inversion preserves it. The Willmore expression is continuous and vanishes on a dense set, so it vanishes
    everywhere, and the first-order term of W at Psi is 0 in every smooth direction.
 2. **W(Psi) = 16π exactly.** (H²-K)dA is unchanged by inversion and ∫K = 4π on a sphere, so W(Psi) = -∫K_X dA + 4π = 4π·deg(Gauss map) + 4π. The degree is 3
-   (Jorge-Meeks: total curvature -4π(n-1) for n = 4 embedded ends). Separately, the certified value 16π ± 0.00001π leaves only this multiple of 4π.
+   (Bryant 1984, (4.2)-(4.4), after Osserman; also Jorge-Meeks: total curvature -4π(n-1) for n = 4 embedded ends). Separately, the certified value 16π ± 0.00001π leaves only this multiple of 4π.
 3. **Leaving Psi.** Let N1 be the first node and h_t = Psi + t·0.1·N1, 0 ≤ t ≤ 1. The checker certifies that the complexified area factor stays off the branch cut
    for complex |t| ≤ 4, so W(h_t) is analytic there and equals its Taylor series on [0,1]. Hence W ≤ 16π + (a2 + Σ_{k≥3}|a_k|) t², and the bracket is
    certified negative. Immersion on this segment is certified by the same test. The second program covers this start too, up to 0.1875 of the first piece.
 4. **The long stretch.** The path goes on in straight pieces to N1, N2, N3, N4 (nodes.npz; surfaces are Psi + polynomial of degree 5 on the sphere).
    Both programs certify that every surface on them is an immersion with W < 16π, and that the last has W < 8π.
 5. **Below 8π.** Kuwert-Schätzle (Annals 160, 2004, Theorem 5.2): from a smooth immersed sphere with W ≤ 8π the Willmore flow exists smoothly for all time and
-   converges to a round sphere. That the convergence is smooth comes from their 2001 paper (Theorem 5.1), which we could not open; later papers confirm it. Their W is ¼∫|trace|², the same as ours, and it decreases along the flow. We use convergence only up to reparametrisation: at some
+   converges to a round sphere. That the convergence is smooth comes from their 2001 paper (Theorem 5.1 with Lemmas 5.4 and 5.5), now read in the original. Their W is ¼∫|trace|², the same as ours, and it decreases along the flow. We use convergence only up to reparametrisation: at some
    finite time T there are a diffeomorphism phi and a round embedding rho with f_T∘phi so close to rho in C² that (1-s)f_T + s·rho∘phi^-1, 0 ≤ s ≤ 1,
    consists of immersions with W < 16π. This line starts at f_T itself.
 6. **The other side.** Call the whole path so far f_t, from f_0 = Psi to f_1 = rho∘psi, rho a round embedding, psi a diffeomorphism. Let sigma(z) = i/zbar, which reverses
@@ -36,7 +36,7 @@ With the known floor (Max-Banchoff and Li-Yau) the least possible peak is then e
    A continuous path of immersions is already a regular homotopy; corners in time can be smoothed by slowing to a stop there.
 8. **The floor holds for every flip.** Max-Banchoff, as Nowik states it, covers generic flips. For any flip continuous in C¹, keep the embedded ends fixed (embeddings are open in C¹) and approximate by generic flips:
    nearby immersions are one-to-one on small discs of a uniform size (compact time interval), so the four points that meet cannot merge in the limit.
-   Density of generic flips is assumed here. Li-Yau then gives W ≥ 16π at that moment (the sheets need not cross transversally).
+   Density of generic flips is proved in the paper (Section 7) with Mather's multijet transversality theorem. Li-Yau then gives W ≥ 16π at that moment (the sheets need not cross transversally).
 
 ## How the checker gets guaranteed bounds
 See the docstrings in ball.py (numbers with guaranteed error radius) and certify.py (explicit error bound for Gauss quadrature of an analytic function,
@@ -47,6 +47,6 @@ run_all.py does the sums, full.sh runs everything, summary.py checks that the pi
 - IEEE double arithmetic in numpy and its linear algebra library, with a safety allowance of about 18 roundoffs per operation. Not a formally verified interval library.
 - numpy's complex square root and cos/sin being accurate to about 1e-15 and 1e-14.
 - The published theorems named above.
-- Not opened: the original papers of Max-Banchoff, Li-Yau, Bryant, Jorge-Meeks and Smale. Kuwert-Schätzle's theorem was read through an automated reader. A person should
+- Read directly: Bryant 1984, Kuwert-Schätzle 2001. Not opened: Max-Banchoff, Jorge-Meeks. The rest, including Kuwert-Schätzle 2004 and Li-Yau, only through an automated reader. See GAP-AUDIT.md; lean/ holds the Lean checks. A person should
   check the exact hypotheses, above all of Kuwert-Schätzle and Max-Banchoff.
 - Earlier work: an AI search on 29 December 2026 found no proof, disproof or rigorous computation of the 16π claim. That is not proof that none exists.

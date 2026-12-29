@@ -1,0 +1,10 @@
+first A 0 first sixteenth: REFUSED
+first A 1 first sixteenth: accepted, bound 4.0944
+first A 2 first sixteenth: accepted, bound 4.0762
+first A 3 first sixteenth: accepted, bound 4.3236
+first A 4 first sixteenth: accepted, bound 4.1018
+first A 5 first sixteenth: accepted, bound 4.0357
+first A 6 first sixteenth: accepted, bound 4.0737
+first A 7 first sixteenth: accepted, bound 4.2658
+first A 0 first thirty-second: accepted, bound 4.0492
+Programs 2 and 3, first sixteenth of A0..A7: all 8 certified, bounds 4.02 to 4.12 pi
