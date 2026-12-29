@@ -100,16 +100,16 @@ theorem Strict.eversion_strict (S : Strict) : ∃ h, S.Q h S.iota ∧ S.Q h (S.a
   exact ⟨_, e1, S.Q_L e2 h6⟩
 #print axioms Strict.eversion_strict
 
-/-- Claim 1.2. Energies are measured in whole units of π only at the point where Li-Yau is used.
-    `peak` of a path is any upper bound of its energies; `E` is the set of eversions. -/
-theorem least_peak {Path Moment : Type} (E : Path → Prop) (on : Moment → Path → Prop)
-    (W : Moment → Int) (sheets : Moment → Nat → Prop)
-    (quad : ∀ p, E p → ∃ m, on m p ∧ sheets m 4)        -- Lemma 7.4 (Max-Banchoff + density + limit)
-    (liyau : ∀ m k, sheets m k → 4 * (k:Int) ≤ W m)      -- Li-Yau, Theorem 6
-    (claim : ∃ p, E p ∧ ∀ m, on m p → W m ≤ 16) :        -- Claim 1.1
-    (∀ p b, E p → (∀ m, on m p → W m ≤ b) → 16 ≤ b) ∧ ∃ p, E p ∧ ∀ m, on m p → W m ≤ 16 := by
-  refine ⟨fun p b hp hb => ?_, claim⟩
-  obtain ⟨m, hm, h4⟩ := quad p hp
-  have := liyau m 4 h4; have := hb m hm; omega
+/-- Claim 1.2, from Claim 1.1. Energies live in any type `E` with a transitive relation `le`
+    (real numbers with ≤ in the application); `c` is 16π. `quad m`: four sheets meet at moment m. -/
+theorem least_peak {Path Moment E : Type} (le : E → E → Prop) (c : E)
+    (le_trans : ∀ {x y z}, le x y → le y z → le x z)
+    (evert : Path → Prop) (on : Moment → Path → Prop) (W : Moment → E) (quad : Moment → Prop)
+    (hquad : ∀ p, evert p → ∃ m, on m p ∧ quad m)       -- Lemma 7.4 (Hughes + density + limit)
+    (liyau : ∀ m, quad m → le c (W m))                  -- Li-Yau, Theorem 6, for four sheets
+    (claim : ∃ p, evert p ∧ ∀ m, on m p → le (W m) c) : -- Claim 1.1
+    (∀ p b, evert p → (∀ m, on m p → le (W m) b) → le c b) ∧
+      ∃ p, evert p ∧ ∀ m, on m p → le (W m) c :=
+  ⟨fun p _ hp hb => let ⟨m, hm, h4⟩ := hquad p hp; le_trans (liyau m h4) (hb m hm), claim⟩
 #print axioms Setup.eversion
 #print axioms least_peak

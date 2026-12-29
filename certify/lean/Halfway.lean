@@ -106,7 +106,7 @@ theorem on_circle (i s c t : R) (hi : i^2 = -1) (h : c^2 + t^2 = 1) :
     ((c + i*t)^2 + 1) * (c - i*t) = 2*c := by
   constructor <;> grind
 /-- so Re Φ₃ = Re( i c / (2(√3 + i t)) ) = c t / (2(3 + t²)), and Re Φ₃ + 1/2 has the sign of
-    2(c t + 3 + t²) = (c + t)² + t² + 5 > 0 -/
+    2(c t + 3 + t²) = (c + t)² + 2t² + 5 > 0 -/
 theorem re_phi3 (i s c t : R) (hi : i^2 = -1) (hs : s^2 = 3) :
     i*c*(s - i*t) = c*t + i*(s*c) ∧ (s + i*t)*(s - i*t) = 3 + t^2 := by constructor <;> grind
 theorem positive_form (c t : R) (h : c^2 + t^2 = 1) :

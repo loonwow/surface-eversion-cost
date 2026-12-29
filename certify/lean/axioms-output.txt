@@ -18,4 +18,4 @@
 'hughes_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Strict.eversion_strict' does not depend on any axioms
 'Setup.eversion' does not depend on any axioms
-'least_peak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'least_peak' does not depend on any axioms

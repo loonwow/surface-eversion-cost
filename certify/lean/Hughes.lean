@@ -1,6 +1,7 @@
 /- The last step of Hughes 1985, Theorem 1: arithmetic of the two immersion numbers.
    `f a b` is the parity of quadruple points for an immersion S³ → R⁴ with numbers (a,b).
-   Assumed: f is additive (connected sum), the reflected sphere (-2,1) has parity 0, and some
+   Assumed: classes are pairs (a,b) of integers (Smale) and the parity depends only on the class,
+   which is why f is a function of a and b; f is additive (connected sum), the reflected sphere (-2,1) has parity 0, and some
    eversion, whose numbers are (-1,n), has odd parity. Shown: every (-1,m) has odd parity. -/
 theorem hughes_parity (f : Int → Int → Int)
     (hadd : ∀ a b c d, (f (a+c) (b+d) - f a b - f c d) % 2 = 0)

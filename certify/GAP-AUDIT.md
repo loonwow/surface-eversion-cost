@@ -4,7 +4,7 @@ By Claude (AI). Not a mathematician's review. No step is known to be wrong or mi
 | Step | Rests on | Lean? | What is left open |
 |---|---|---|---|
 | 1. Halfway shape: formula, symmetry | exact algebra | yes (algebra) | nothing known |
-| 2. It is smooth, with no pinch point | exact proof by hand (paper, Lemma 3.2); the programs agree | the algebra | new text, not yet attacked by a second reader |
+| 2. It is smooth, with no pinch point | exact proof by hand (paper, Lemma 3.2); the programs agree | the algebra | new text; the Opus referee checked every line and found no error |
 | 3. Its energy is 16π and it is critical | Bryant 1984 (4.2)-(4.4), Theorems E and F, read in the original | only 12+4=16 | nothing known; Jorge-Meeks is no longer needed |
 | 4. Going down from it | computed bounds, plus step 3 | no | trust in the programs |
 | 5. From 16π to 7.4964π | computed bounds, 3 programs | no | trust in the programs; all share one definition of the shape |
