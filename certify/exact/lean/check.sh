@@ -5,7 +5,8 @@ set -e
 cd "$(dirname "$0")"; PATH="$PWD/toolchain/lean-4.37.1-linux/bin:$PATH"; export PATH LEAN_PATH="$PWD/build"
 rm -rf build; mkdir build
 lean --version
-cmp data/main.txt ../out/main.txt && cmp data/plan.txt ../plan.txt && echo "data files equal those of .."
+n() { sed 's/secs [0-9 ]*//' "$1" | sort; }; n data/main.txt > build/a; n ../out/main.txt > build/b
+cmp build/a build/b && cmp data/plan.txt ../plan.txt && echo "data files equal those of the program (apart from timings)"
 if grep -nwE "sorry|native_decide|axiom|unsafe|implemented_by|extern" src/*.lean; then echo "forbidden word found"; exit 1; else echo "no sorry / native_decide / axiom / unsafe / implemented_by / extern in the sources"; fi
 c() { echo "checking $1"; (cd src; lean -o ../build/$1.olean -c ../build/$1.c $1.lean); }
 for m in Basic0 TM Geo Cell Lagrange Q Interp Assemble KCheck; do c $m; done

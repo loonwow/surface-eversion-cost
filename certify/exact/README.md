@@ -1,5 +1,5 @@
 # Exact-arithmetic checker for the claims of ../SPEC.md
-Run everything: `./run.sh` (3-4 minutes on 3 threads, 8-10 core-minutes; delete `out/main.txt` for a fresh run). Exit code 0 only if all claims are certified.
+Run everything: `sh run.sh` (3-4 minutes on 3 threads, 8-10 core-minutes; delete `out/main.txt` for a fresh run). Exit code 0 only if all claims are certified.
 Tests (after a run): `python3 tests/test_arith.py`, `python3 tests/test_geometry.py` (some minutes).
 Proof: METHOD.md. Output: `out/main.txt` (one line per disc), `out/result.txt`. `plan.py` regenerates jobs.txt/plan.txt (untrusted, floats).
 

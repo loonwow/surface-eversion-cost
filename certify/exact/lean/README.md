@@ -1,5 +1,5 @@
 # Lean 4 check of parts of ../METHOD.md
-Lean 4.37.1, core library only (no Mathlib). Run: `./check.sh` (about 4 min) or `./check.sh full` (about 6 min; also needs python3 and ../cert).
+Lean 4.37.1, core library only (no Mathlib). Run: `sh check.sh` (about 4 min) or `sh check.sh full` (about 6 min; also needs python3 and ../cert).
 The Lean release is not included: unpack lean-4.37.1-linux from github.com/leanprover/lean4 into `toolchain/`.
 Output of the last full run: `check.log`. Altered input is rejected: `tamper.log`.
 No `sorry`, no added axioms, no `native_decide`. Every main theorem uses only Lean's standard axioms propext, Classical.choice, Quot.sound (listed in check.log).
