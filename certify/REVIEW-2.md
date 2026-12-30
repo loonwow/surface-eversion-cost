@@ -59,4 +59,6 @@ It read all Lean files in batches, some of them twice, and found no error in the
 | "28-bit" comment, last stretch, `qM` against `L_end` | Answered in `TRUST.md`, section 5 | - |
 | Its own numbers for the energy at nine times (16.0000, 15.9997, 15.3068, 11.2011, 6.6201, 4.0448, 4.0000 ...) | **Agree** with our separate script to every digit it printed, up to rounding | - |
 
+**Follow-up (20:27).** Does Lean prove the condition for the capped shift, or assume it? For the checker that runs in Lean: proved (`rshift_sound`); it has no cap and tests its condition itself. For the Rust program: Lean proves the rule and that the numbers are small enough, but not that the Rust code equals the model. The trust report now starts with a table "what Lean checks, what it takes from elsewhere", and its list of hypotheses includes those of `price_is_16pi`.
+
 **Still outside Lean:** the geometry behind 16π, standard calculus, and the theorems of Hughes, Smale and Li-Yau with the limit argument.
