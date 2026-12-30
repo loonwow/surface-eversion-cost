@@ -74,4 +74,16 @@ It reran the Rust program, wrote its own energy code and derived the hand argume
 | "30 Dec" in a file dated 29 December | **Right.** Those were dates in universal time | All local dates; the Lean log keeps its UTC times and says so |
 | Sauvaget 2022 and Apery 1994 not cited at Lemma 6.5 | **Right.** Sauvaget's note read in full (text, not figures). It claims a unique quadruple point, argues partly by figures and does not discuss transversality; it calls Apery's proof simplicial with the smoothing left to the reader | Both cited, with the reason why they do not replace our example. Apery's preprint was not seen |
 
-**Still outside Lean:** the geometry behind 16π, standard calculus, and the theorems of Hughes, Smale and Li-Yau with the limit argument.
+## A second audit, by an AI model that reran the Rust program (30 Dec 2026)
+It derived the hand arguments again, wrote its own energy code, reran the Rust program (identical output) and found no error that breaks the claim. It could not check the Lean part. It lists six gaps. (Lemma numbers above this section are those of the 29 December version. Old 6.3, 6.4, 6.5 are now 6.8, 6.6, 6.9.)
+
+| Gap | Verdict | What was done |
+|---|---|---|
+| 1. The lower bound uses the computed path, and need not | **Right.** An eversion below 16π can be moved slightly, still below 16π, to one that meets the conditions of the published theorem | New main argument, Lemmas 6.3 to 6.5, written out in full. The old route is kept as a remark on which nothing rests |
+| 2. Our version of Hughes's count is a sketch | **Right** | Now called a sketch in the text, one step added, and no longer used. The published theorem is quoted instead |
+| 3. The smoothing paragraph in old Lemma 6.4 is a sketch | **Right.** The step was sound but terse | Replaced by a complete short proof without mollifiers (Lemma 6.3) |
+| 4. The Lean theorems are conditional, and the kernel replay leaves out the `Run` files | **Right.** The conditions were already listed; the point about the replay was not said clearly | Said in the paper and in TRUST.md |
+| 5. No independent rigorous check with a standard interval library | **Right.** Both programs have the same author and share the definition of the surface | Open |
+| 6. Three short steps are not written down | **Right** | New Lemma 4.3 with proof: whole sphere, negative s, two-sided derivatives |
+
+**Still outside Lean:** the geometry behind 16π, standard calculus, and the theorems of Max-Banchoff (Hughes, Nowik) and Li-Yau with the argument that extends them to every eversion.

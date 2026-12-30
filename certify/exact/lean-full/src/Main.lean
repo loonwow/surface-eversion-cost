@@ -41,7 +41,7 @@ theorem whole_flip
     rw [mirror] at this; exact ⟨this.1, fun h => by have := this.2 h; grind⟩
 
 /-- 16π is the exact price. `Path` is the type of eversions, E p t the energy of p at time t, `four p t`: four sheets of p meet at time t.
-    `fourSheets`: every eversion has such a time (paper, Section 6: Hughes, with Smale's classification and the example F).
+    `fourSheets`: every eversion has such a time (paper, Section 6: the theorem of Max and Banchoff as Hughes and Nowik state it, and Lemma 6.6).
     `liYau`: four sheets through a point cost 16π (Li and Yau 1982, Theorem 6).
     This is pure logic: `Path`, `E`, `four` and `F` are arbitrary here. That `F` is the flip, that it is an eversion, and that `cost` is the conclusion of
     `whole_flip` is the intended reading and is not stated in Lean. -/

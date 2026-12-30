@@ -1,6 +1,6 @@
 # Gemini's review of 29 Dec 2026: what was checked and what changed
 
-The owner passed on a review and a follow-up list written by Google's Gemini. It had read the earlier version of the draft (cubic path, then a separate last stretch).
+This is a review and a follow-up list written by Google's Gemini. It had read the earlier version of the draft (cubic path, then a separate last stretch).
 Every point was compared with the files. By Claude (AI), 29 Dec 2026. No mathematician has reviewed this.
 
 | Gemini's point | Verdict | What was done |

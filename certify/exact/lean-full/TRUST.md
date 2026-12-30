@@ -12,7 +12,7 @@
 | Mirror half (s < 0), both ends, four sheets meeting at s = 0 | yes | - | that the energy ignores a turn and a relabelling (`turn`, `relabel`) |
 | Halfway surface costs 16π | only its algebra (`Halfway.lean`, a separate file) | - | pen and paper, Lemma 3.3 (`half`) |
 | Four sheets through a point cost 16π | no | - | Li and Yau 1982 (`liYau`) |
-| Every eversion has such a moment | no | - | Hughes, Smale, a limit argument (`hughes`) |
+| Every eversion has such a moment | no | - | Max and Banchoff, Hughes, Nowik, and a limit argument (`hughes`) |
 
 "No `sorry` and no extra axioms" therefore does not mean "nothing left to trust".
 
@@ -23,7 +23,7 @@ Energy at some times, in units of π (ordinary numerics, not guaranteed bounds):
 | W/π | 16 | 15.3069 | 11.2012 | 6.6202 | 4.0449 | 4 |
 
 ## 1. Proved by Lean's kernel, for every ordered field α
-Axioms used: only `propext`, `Classical.choice`, `Quot.sound` (printed by `check.sh`; and `check.sh` also runs `leanchecker`, which replays all 40 files in the kernel; that would catch a proof that skipped the kernel, which a list of axioms alone might not show).
+Axioms used: only `propext`, `Classical.choice`, `Quot.sound` (printed by `check.sh`; and `check.sh` also runs `leanchecker`, which replays all 40 proof files in the kernel, but not the three `Run` files, whose results rest on the compiler (section 2); that would catch a proof that skipped the kernel, which a list of axioms alone might not show).
 These theorems say "if the checker answers yes and the hypotheses of section 3 hold, then ...".
 
 | Theorem | Content |
@@ -73,7 +73,7 @@ Not relevant: the unbounded `Int` models in `TM.lean`. The running checker does 
 | `mirror`; in `price_is_16pi` instead `turn`, `relabel` | W(-s) = W(s); there derived from: the energy ignores a quarter turn of space and a relabelling of the sphere | `flip_mirror`; the energy is defined by the shape alone |
 | `half` | W(0) = 16π | paper, Lemma 3.3, by hand; its algebra in `Halfway.lean` (separate file) |
 | `reg` | the immersion statement makes the flip a regular homotopy (`Regular` itself is not defined in Lean) | F_s is a polynomial in s; chart gluing; mirror half |
-| `fourSheets`, `hughes` | every eversion has four sheets through a point at some time | paper, Section 6: Hughes, Smale, our example, a limit argument |
+| `fourSheets`, `hughes` | every eversion has four sheets through a point at some time | paper, Section 6: the published theorem (Max and Banchoff, Hughes, Nowik) and Lemma 6.6 |
 | `liYau` | that costs at least 16π | Li and Yau 1982, Theorem 6 |
 
 **Smoothness.** `PartialsOf` and `Analysis` speak only about the flip itself, which is given by polynomials and quotients with nonzero denominators, so it has all derivatives, also a little beyond s = 0 and s = 1. Other eversions enter only through `Regular`, `hughes` and `liYau`; no derivative in time is asked of them.

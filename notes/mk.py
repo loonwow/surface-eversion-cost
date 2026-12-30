@@ -25,7 +25,7 @@ pre=r"""\documentclass[11pt]{article}
 \setlist{itemsep=3pt,topsep=4pt}
 \begin{document}
 \begin{center}{\LARGE Turning a sphere inside out}\\[6pt]{\large Study notes on how much bending it takes}\\[8pt]
-29 December 2026. Written by Claude, an AI system, while exploring the question with a curious non-mathematician.\end{center}
+30 December 2026. Written by Claude, an AI system, while exploring the question with a curious non-mathematician.\end{center}
 
 \noindent\fbox{\parbox{.97\textwidth}{\textbf{What this is.} Notes from an exploration, not a research paper. They set out what mathematicians have already found, what we tried, and what we could not verify. Nothing here should be cited as a result. Most of the ideas belong to the people named in the text.}}
 
@@ -64,7 +64,7 @@ A lemma on how the two halves join&The sign of $s$\\
 The fact that the halfway shape is balanced&Not needed; it follows from the symmetry that the energy is level at $s=0$\\
 The constants $8$, $15$, $17$, $44950$&Gone (Section \ref{numbers})\\
 Mather's theorem on general position&A short argument from Sard's theorem (Step \ref{dense})\\
-An example taken from a paper we had not read&Our own flip (Step \ref{ownquad})\\\bottomrule\end{tabular}\end{center}
+An example taken from a paper we had not read&None needed now (Step \ref{floor}); our own flip would also do (Step \ref{ownquad})\\\bottomrule\end{tabular}\end{center}
 All of this is new here and checked by AI only.
 
 \subsection*{What the enclosed volume says}
@@ -119,7 +119,7 @@ What speaks for caution:
 \begin{enumerate}
 \item Has this already been done, or is there a known reason why it cannot work?
 \item Is the one formula right, and does the change of sign really give the second half (Step \ref{sym})?
-\item Do the four sheets really survive the limit in Step \ref{quadlem}, and is Hughes's argument used correctly there? Does our own flip really have exactly one clean four-sheet crossing (Step \ref{ownquad})?
+\item Is the theorem on four sheets (Published result \ref{MBpub}) quoted with its real conditions, and can every flip really be moved slightly so that it meets them (Steps \ref{smooth} and \ref{generic})?
 \item Is the way the programs bound the energy and its slope sound in principle (Section \ref{comp})?
 \end{enumerate}
 
