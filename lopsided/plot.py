@@ -1,7 +1,7 @@
 import json,sys
 exec(open('common.py').read())
 d=json.load(open('curves.json')); G=geom.FloatGrid(64)
-wp=[l.split() for l in open('/mnt/project-files/sphere-shapes/whole-path.txt') if l[0]!='#']
+wp=[l.split() for l in open('sphere-shapes/whole-path.txt') if l[0]!='#']
 orig=[(float(r[3]),float(r[1])) for r in wp]
 legs=[(100*v,e) for v,e in zip(d['legs']['V'],d['legs']['E'])]
 P,F=mesh(7);S=psi(P);M=mono(P)

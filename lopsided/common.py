@@ -9,8 +9,8 @@ def psi(P):
         q=P[sel].T; A,Cc=geom.psi_num_den(face,list(q),1.0,geom.S3); out[sel]=np.stack([a/Cc for a in A],1).real
     return out
 def mono(P): return np.stack([P[:,0]**i*P[:,1]**j*P[:,2]**k for i,j,k in geom.MON],1)
-# icosphere
-src=open('/mnt/project-files/sphere-shapes/prep.py').read(); ico=src[src.index('t=(1+5**.5)/2'):src.index('P=np.array(V)')]
+# icosphere (needs sphere-shapes/, which is not included)
+src=open('sphere-shapes/prep.py').read(); ico=src[src.index('t=(1+5**.5)/2'):src.index('P=np.array(V)')]
 def mesh(lv):
     g={'np':np}; exec(ico.replace('range(5)',f'range({lv})'),g); return np.array(g['V']),np.array(g['F'])
 def vol(X,F):

@@ -55,14 +55,14 @@ a{color:#2f6fb0}.big{font-size:14pt;text-align:center;margin:5pt 0}
 <li><b>What it cannot show:</b> a computer checks finitely many points to limited precision. A crease or pinch could hide between them. The run used a helper term to keep the grid tidy at lower energies; the energy plotted is the true bending energy alone.</li>
 </ul>
 <h3>Taylor series at the halfway shape <span class="tag">second helper's work; rests on a published formula; no human check</span></h3>
-<p>Your Taylor idea, carried out. Write the energy near the halfway shape as value + slope + bend. Push the shape by a small amount <i>e</i>, mixing a uniform push (amount <i>s</i>) with one special direction (amount <i>t</i>):</p>
+<p>The Taylor expansion, carried out. Write the energy near the halfway shape as value + slope + bend. Push the shape by a small amount <i>e</i>, mixing a uniform push (amount <i>s</i>) with one special direction (amount <i>t</i>):</p>
 <p class="big">energy = 16π + π e² (92.69 s² + 16 s t) + terms of size e⁴</p>
 <ul>
 <li><b>Slope: zero.</b> The halfway shape is a balance point.</li>
 <li><b>Bend:</b> the uniform push alone goes up (that was my 16.003π). The special direction alone is flat. The right mix (s = −0.086 for t = 1) goes down, by 0.69π e², equally on both sides.</li>
 <li><b>Exactly one downhill direction.</b> This is a published theorem (Hirsch, Kusner and Mäder-Baumdicker) <span class="tag">proven</span>, and both the expansion and my own computer count agree with it. It is not new.</li>
 <li><b>The 16 is exact</b> (4π × four sheets), given the published formula. 92.69 is computed.</li>
-<li><b>Your clock trick was used and it worked as a filter:</b> twelve exact identities were tested on clocks 5, 7, 11, 13, 101 and 10007. It caught a real sign mistake and threw out six wrong formulas. On the small mod 5 clock a few wrong ones slipped past at some test points; on the big clocks none did.</li>
+<li><b>Clock arithmetic was used as a filter:</b> twelve exact identities were tested on clocks 5, 7, 11, 13, 101 and 10007. It caught a real sign mistake and threw out six wrong formulas. On the small mod 5 clock a few wrong ones slipped past at some test points; on the big clocks none did.</li>
 <li><b>Limit:</b> this covers only a tiny neighbourhood of the halfway shape. It shows the flip can leave 16π downhill on both sides. It says nothing about the long stretch after that.</li>
 </ul>
 <p class="sub">Full write-up: eversion-paper/taylor/RESULT.md.</p>
@@ -121,7 +121,7 @@ a{color:#2f6fb0}.big{font-size:14pt;text-align:center;margin:5pt 0}
 <li><b>Is the eight-sheet moment forced in 7D?</b> The 3D argument does not carry over: Eccles showed the count there is always even, so the odd-count argument forces nothing. <span class="tag">proven, as cited in Akhmetiev–Melikhov</span> Whether something else forces it, I do not know.</li>
 <li><b>Is there a cost floor?</b> I found none. In higher dimensions there is no single agreed bending energy. One natural candidate for 4-dimensional surfaces can go to minus infinity, so it gives no floor at all. <span class="tag">2025 survey, preprint; I read most of it</span> I found no "4π per sheet" rule above two dimensions.</li>
 </ul>
-<p><b>Your addition and multiplication picture</b> <span class="tag">analogy</span>. Adding holes really is a kind of addition: surfaces with more holes are made by joining donuts, and the rules stay the same. Going up in dimension is harsher than multiplication. It changes the rules: flipping becomes impossible except in three special cases, and the 16π argument loses both of its legs.</p>
+<p><b>The addition and multiplication picture</b> <span class="tag">analogy</span>. Adding holes really is a kind of addition: surfaces with more holes are made by joining donuts, and the rules stay the same. Going up in dimension is harsher than multiplication. It changes the rules: flipping becomes impossible except in three special cases, and the 16π argument loses both of its legs.</p>
 
 <h2>Sources I opened</h2>
 <ul class="sub">
