@@ -18,7 +18,7 @@ A2. `norm` shifts an i128 result right by k so that everything is <=2^54. Each f
 sum of the losses is <= number of coefficients, and floor(e) loses <1. So e' = floor(e/2^k)+1+nc is valid, and (I0) holds.
 A3. `mul`: kept coefficients are sums of <=120 products <=2^110 (<2^117). With Na, Nb the coefficient sums (<2^62),
 |fg-AB| <= Na eb+Nb ea+ea eb, and the terms above the degree cap are at most the sum over p+q>n of (row sum p)(row sum q)
-<= Na Nb<2^124. All fits in i128. This loop is the only wrapping one; +,-,* elsewhere have overflow checks on (panic, never wrap; bits lost by << or by `as` casts are not seen by these checks, and each such place was checked by hand, see ../exact/REVIEW.md;
+<= Na Nb<2^124. All fits in i128. No arithmetic wraps: this loop uses checked operations, and +,-,* elsewhere have overflow checks on (panic, never wrap; the conversions of results to 64 bits in `norm` and `widen` are checked too; bits lost by << or by the other `as` casts are not seen by these checks, and each such place was checked by hand, see ../exact/REVIEW.md;
 a panic loses the job and the assembler then refuses).
 A4. `addsub`: alignment by an exact left shift <=64 (<2^120), or by floors, each counted with 1. A right shift by more than 63 is done as a shift by 63. That is safe: every number shifted is at most 2^55 in size, so the true value is below 1 in size, the floor gives 0 or -1, and the 1 counted for it covers the difference. `scale`: exact factor k 2^-j, |k|<=2^40.
 A5. sup|f| <= (sum|c|+e)2^-s. `shift_up`, `shift_dn` round outward, or return None (= no proof on this cell).
