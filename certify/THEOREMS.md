@@ -2,6 +2,12 @@
 
 29 December 2026, by Claude (AI). Citation check only; it does not check the computation. Not reviewed by a mathematician.
 
+## UPDATE, evening of 29 December 2026: the one-formula version needs fewer theorems
+The current argument (one-formula/, ../paper/) no longer uses rows on Kuwert-Schaetzle, Smale's Diff(S^2), Mather, Osserman or Jorge-Meeks. It rests on Li-Yau, on Hughes with Smale's classification as Hughes states it,
+on Sard's theorem and on Gauss-Bonnet; Bryant is used for the halfway surface. Li-Yau, Hughes and Bryant were read in the original. Smale's paper was read only through an automated reader.
+Morin-Petit 1979 has now been read in the original (all 14 pages): exactly one quadruple point in their model (p. 49); they say they illustrate a proof and do not give one (p. 49). Nothing rests on it.
+Still not seen: Max-Banchoff 1981, Jorge-Meeks 1983. Nothing rests on them. The rest of this file describes earlier versions.
+
 ## UPDATE, later on 29 December 2026: two originals read directly
 The owner supplied the PDFs. This replaces what is said below about them.
 - **Kuwert-Schätzle 2001, Theorem 5.1 (p. 435):** if W(f0) = ∫|A°|² < ε0 then the flow "exists smoothly for all times and converges exponentially to a round sphere as t → ∞". Lemma 5.4: subsequences converge smoothly, up to diffeomorphisms and translations, to an embedded round sphere. Lemma 5.5 and p. 438: exponential decay of A° and all derivatives, "from this one obtains smooth convergence". **Match**, stronger than what we use. Their W is 2(∫H² - 4π) on a sphere, a different normalisation from the 2004 paper; it only matters for "small".

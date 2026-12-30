@@ -7,6 +7,12 @@ a third program (interval/) redid the whole path with every operation rounded ou
 that program and found nothing fatal. Citations were compared with the sources in THEOREMS.md and CONNECTOR-CHECKS.md.
 W(f) = ∫ H² dA with H = (k1+k2)/2, so a round sphere has W = 4π. Surfaces are smooth immersed spheres in space.
 
+## Read this first: the current version is one formula (29 Dec 2026, evening)
+F_s = (1-s^2) P_{3s/2} + 6 s^5 (Y,X,-Z), -1 <= s <= 1, with P_u = Psi + u C1 + u^2 C2 + u^3 C3. F_0 = Psi (16pi), F_1 = 6(Y,X,-Z) (a round sphere, 4pi), F_{-1} = -F_1,
+and F_{-s}(i/conj z) = R F_s(z), so negative s is the mirrored half. Hence W is even in s and level at s = 0. Checked with guaranteed bounds: every F_s is an immersion and W falls strictly on (0,1),
+by one-formula/ (Rust and exact fractions). Separately, exact/lean-full/ (inside Lean, theorem `flip_path`) checks the immersions, that W falls for 0 < s <= .98, and that W <= 7.71pi from there to s = 1. With W(Psi) = 16pi this gives the claim; steps 3 to 7 below, the flow, the last stretch
+and Smale's theorem are not needed any more. The lower bound (step 8) uses this flip as its example and Sard's theorem for general position. Everything below is the history of the argument.
+
 **Claim** (smooth regular homotopies; Rivière's class of paths homotopic to Froissart-Morin is not settled). There is a sphere eversion (regular homotopy) along which W ≤ 16π, with equality only at the halfway shape Psi.
 With the known floor (Max-Banchoff and Li-Yau) the least possible peak is then exactly 16π. This is Kusner's 16π conjecture.
 
@@ -44,9 +50,9 @@ Files: falling/ (Program 3 extended, run_cubic.sh, out/, tests/) and ../fit/cert
 Signed volume along it (falling/vol.py, ordinary numerics): zero exactly at Psi by symmetry, then steadily away from zero.
 
 ## A simpler ending and the lower bound (added later on 29 Dec 2026, AI-checked only)
-- **Ending.** S'_t = (1-t)P_1 + tQ, Q(p) = (44950/65536)(8x+15y, 15x-8y, -17z), is a line to an exactly round sphere. last-leg/ certifies immersion and W < 8pi on it. This replaces steps 5 and 7's use of Kuwert-Schätzle and Smale. Certified below 8pi, not certified falling. Lean has not checked it.
+- **Ending.** S'_t = (1-t)P_1 + tQ, Q(p) = (44950/65536)(8x+15y, 15x-8y, -17z), is a line to an exactly round sphere. last-leg/ certifies immersion and W < 8pi on it. This replaces steps 5 and 7's use of Kuwert-Schätzle and Smale. Certified below 8pi, not certified falling. Now also checked by Lean (`line_path`).
 - **One formula.** R∘P_s∘sigma^-1 = P_{-s} exactly, so the middle of the flip is P_s for -1 <= s <= 1.
-- **Lower bound.** Hughes's count needs one flip with one clean four-sheet crossing. This flip can serve, instead of Morin and Petit's, which was never read here. The lower bound then also rests on the computed bounds. Details: paper, Lemma 7.5, and REFEREE-2.md.
+- **Lower bound.** Hughes's count needs one flip with one clean four-sheet crossing. This flip can serve, instead of Morin and Petit's (since read: it illustrates and does not prove). The lower bound then also rests on the computed bounds. Details: paper, Lemma 7.5, and REFEREE-2.md.
 
 ## How the checker gets guaranteed bounds
 See the docstrings in ball.py (numbers with guaranteed error radius) and certify.py (explicit error bound for Gauss quadrature of an analytic function,

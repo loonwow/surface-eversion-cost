@@ -2,7 +2,35 @@
 
 Plain Lean 4 (version 4.37.1), no Mathlib, no other packages.
 
-## What is proved
+**Three theorems, one method.** `flip_path` (added last, the one the paper now uses) is about the single formula for the whole flip. `line_path` and
+`willmore_path` are about two earlier versions of the route. The statements are in `src/Statement2.lean` and `src/Statement.lean`.
+
+## The one formula (`src/Statement2.lean`)
+
+`Spec.Flip` is F_s = (1 - s²) P_(3s/2) + 6 s⁵ (Y, X, -Z), with P as below. Under the assumptions below, with W'(0) = 0:
+
+- `flip_path`: every F_s with 0 ≤ s ≤ 1 is an immersion on the four rectangles; W'(s) < 0 for 0 < s ≤ 0.98; W is strictly decreasing on [0, 0.98];
+  W ≤ 7.71 π for 0.98 ≤ s ≤ 1, where the surface is already nearly round;
+- `flip_ends`: F_0 = Psi, F_1 = 6 (Y, X, -Z), F_(-1) = -F_1 (no assumptions);
+- `flip_mirror`: F_(-s)(i/conj z) is F_s(z) turned by 90 degrees (no assumptions).
+
+W'(0) = 0 is not deep here: by `flip_mirror` W is an even function of s. It is a hypothesis in Lean.
+The program shows W'' < 0 on 3 stretches at the start, W' < 0 on 36 stretches up to s = 0.98875, and W ≤ 7.71 π on 2 stretches from s = 0.9775 to 1.
+(An earlier version tried W'' > 0 at the end. The program answered "no": the error allowance was too large to tell. That the energy falls there too is checked only by ../../one-formula/.)
+
+`src/Bridge.lean`, no assumptions beyond t^(-5/2):
+- `integrand_is_H2dA`: `Spec.h` is ((k1+k2)/2)² times the area element, with k1, k2 the principal curvatures defined by the two fundamental forms;
+- `flip_half`: F_s(-z) = diag(-1,-1,1) F_s(z); `flip_depends_on_z`: F_s depends only on z = a/b.
+
+`src/Cross.lean`: the four zeros of D, the normals there, the exact speeds v, v, -v, -v with v > 4, and `clean_crossing`: the four normals in space-time are linearly independent.
+
+`src/Main.lean` joins the pieces:
+- `whole_flip`: with W(0) = 16 π and W(-s) = W(s) as hypotheses, W ≤ 16 π on [-1,1], with equality only at s = 0. `result_flip` in `src/RunFlip.lean` is this with the computation plugged in;
+- `exact_cost`: if also every eversion has four sheets through a point at some time, and that costs 16 π (hypotheses), then 16 π is the least possible peak.
+
+`line_path`: the straight line (1-t) P_1 + t Q from P_1 to a round sphere consists of immersions with W ≤ 7.71 π (13 stretches).
+
+## The cubic path (`src/Statement.lean`)
 
 `src/Spec.lean` defines an explicit family of surfaces P_s, 0 ≤ s ≤ 1: P_s = Psi + s·C1 + s²·C2 + s³·C3, with exact coefficients.
 W(s) is the energy, the integral of H² dA (H = average of the principal curvatures). The theorem `willmore_path` in
@@ -41,25 +69,28 @@ proved in Lean here.
 `Analysis` is assumed only after (I): the theorem first proves (I), then uses it. At s = 0 and s = 1 the derivatives are two-sided;
 this is harmless because P_s is defined for all s and stays an immersion slightly beyond [0,1].
 
-Read on paper, not stated in Lean: H² dA equals the formula `Spec.h`; P_s depends only on z = a/b, not on a and b; and immersion
+Read on paper, not stated in Lean: immersion
 on the rectangles together with the cover gives an immersion of the whole sphere.
 
 ## What has to be trusted
 
-- `src/Spec.lean` and `src/Statement.lean` say what is meant. The other files need not be read.
+- `src/Spec.lean`, `src/Main.lean`, `src/Statement2.lean` and `src/Statement.lean` say what is meant. The other files need not be read.
 - Lean's kernel, for `willmore_path`. It uses only Lean's three usual axioms (propext, Classical.choice, Quot.sound).
-- For the numerical part, `computed : checkAll 30 = true` in `src/Run.lean`: also Lean's compiler and runtime and the C compiler that
-  comes with Lean. The check is run as compiled code (`native_decide`, one extra axiom), not by the kernel.
+- For the numerical part, `computed`, `computedFlip` and `computedLine` in the three `Run` files: also Lean's compiler and runtime and the C compiler that
+  comes with Lean. The check is run as compiled code (`native_decide`, one extra axiom), not by the kernel. What is evaluated is
+  `instDecidableEqBool (Cert.checkOne 30) true`. The kernel alone would be far too slow: about 0.6 ms for one fixed-point multiplication step, by estimate 10^5 times
+  as long as compiled code, for a run that takes more than an hour of processor time.
   `result` is `willmore_path` with `computed` put in.
 
 ## How to run
 
     ./check.sh            # everything
     ./check.sh --norun    # proofs only
+    ONLY=RunFlip ./check.sh    # proofs and the computation for the one formula
 
 Lean is taken from `./toolchain` if present, otherwise from PATH. The script builds in a temporary folder, looks for `sorry`, axioms and
 similar words, compiles all files, prints the axioms and runs the computation. `check.log` is the output of one full run.
-Time on 4 cores: about 1 minute for the proofs, 13 to 16 minutes for the computation (about 1 hour of CPU time).
+Time on 4 cores: about 45 minutes on 4 cores, of which the one-formula flip takes 20 minutes.
 
 ## How it works
 
@@ -68,6 +99,7 @@ others it shows W' < 0 directly. (E) is one more integral at s = 1. Each rectang
 integrand is enclosed by a polynomial with integer coefficients plus an error bound, and integrated exactly.
 Order of the files: `Basic0 TM Geo Cell` (basics), `Fast Check` (the program), `PA … FR` (its arithmetic is sound), `GR … SE`
 (surfaces and derivatives), `HI CT IN SW` (integrand, cells, subdivision), `JB FI` (stretches, conclusion).
+`Line LP` belong to the straight line, `One OP OF Bridge Cross Main` to the one formula.
 Comments with labels such as "METHOD A2" refer to steps of a written derivation that is not needed for the check.
 
 ## Changes since the first version of statement and program

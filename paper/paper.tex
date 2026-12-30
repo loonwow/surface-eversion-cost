@@ -1,5 +1,5 @@
 \documentclass[11pt]{amsart}
-\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=1in]{geometry}\usepackage{microtype,amssymb,booktabs,caption,graphicx,pgfplots,xcolor,listings}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=1in]{geometry}\usepackage{microtype,amssymb,booktabs,caption,graphicx,pgfplots,xcolor,listings,longtable}
 \usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}\pgfplotsset{compat=1.17}
 \newtheorem{claim}{Claim}[section]\newtheorem{lemma}[claim]{Lemma}\newtheorem{prop}[claim]{Computed proposition}\newtheorem{fact}[claim]{Published theorem}
 \theoremstyle{definition}\newtheorem{defn}[claim]{Definition}\theoremstyle{remark}\newtheorem{rem}[claim]{Remark}
@@ -11,9 +11,7 @@
 \emergencystretch=3em\captionsetup[table]{skip=6pt}\begin{document}
 \begin{abstract}
 We give a computer-assisted argument for Kusner's $16\pi$ conjecture: there is a regular homotopy of the round sphere in $\R^3$ to the same sphere with reversed
-orientation along which the Willmore energy $\int H^2\,dA$ never exceeds $16\pi$. The value $16\pi$ is reached only at a known, explicit halfway surface. From there an explicit
-path of polynomial perturbations is followed down to an energy below $8\pi$, and from there a straight line leads to a round sphere. The energy bounds on the explicit path are computed
-with guaranteed error bounds by separate programs. Together with the known lower bound this would make $16\pi$ the exact cost among smooth eversions.
+orientation along which the Willmore energy $\int H^2\,dA$ never exceeds $16\pi$. The whole eversion is one explicit formula, a polynomial in the time $s\in[-1,1]$. At $s=0$ it passes through a known halfway surface with energy exactly $16\pi$, and from there the energy falls at every moment to the value $4\pi$ of a round sphere. That it falls, and that every surface is smooth, is computed with guaranteed error bounds by two programs. One of them is run and proved sound inside the proof assistant Lean, relative to stated hypotheses; for the last $2\,\%$ of the time it shows only that the energy stays below $7.71\,\pi$. Together with the known lower bound this would make $16\pi$ the exact cost among smooth eversions.
 \textbf{Status:} the argument, the programs and the checks were all produced by an AI system. No mathematician has reviewed them, and the result should not be cited as proved.
 \end{abstract}
 \maketitle
@@ -21,40 +19,46 @@ with guaranteed error bounds by separate programs. Together with the known lower
 \section{Introduction}
 Smale \cite{SmaleImm} showed that the sphere can be turned inside out through immersions. For an immersion $f\colon\Sp\to\R^3$ with principal curvatures $\kappa_1,\kappa_2$ let
 \[ \W(f)=\int_{\Sp}H^2\,dA,\qquad H=\tfrac12(\kappa_1+\kappa_2), \]
-so round spheres have $\W=4\pi$, the least possible value. How large must $\W$ become during an eversion? Every eversion has a moment with four sheets through one point \cite{MB,Hughes,Nowik}, and
-four sheets through one point cost at least $16\pi$ \cite{LY}. Kusner conjectured in 1984 that $16\pi$ is enough; see \cite{FSKBHC} for the numerical minimax eversion, \cite{Riv} for the minmax approach, and
+so round spheres have $\W=4\pi$, the least possible value. How large must $\W$ become during an eversion? Every eversion has a moment with four sheets through one point (Max and Banchoff; proofs in \cite{Hughes,Nowik}), and
+four sheets through one point cost at least $16\pi$ \cite{LY}. Kusner conjectured in 1984 that $16\pi$ is enough; see \cite{Sul} for the numerical eversion, \cite{Riv} for the minmax approach, and
 \cite{MBS}, where the conjecture is stated as: there exists a sphere eversion with energy at most $16\pi$ throughout.
 
 \begin{claim}[computer-assisted, unreviewed]\label{main}
-There is a continuous path $(F_t)_{t\in[-1,1]}$ of smooth immersions $\Sp\to\R^3$ from the standard embedding to its composition with the antipodal map such that $\W(F_t)\le16\pi$, with equality only at $t=0$.
+There is a continuous path $(E_s)_{s\in[-1,1]}$ of smooth immersions $\Sp\to\R^3$ from the antipodal map $p\mapsto-p$ to the inclusion $p\mapsto p$ such that $\W(E_s)\le16\pi$, with equality only at $s=0$.
 \end{claim}
 \begin{claim}[conditional on Claim \ref{main}]\label{sharp}
-The least possible value of $\max_t\W(F_t)$ over all eversions by paths continuous in the $C^2$ topology is exactly $16\pi$.
+The least possible value of $\max_s\W(E_s)$ over all eversions by paths continuous in the $C^2$ topology is exactly $16\pi$.
 \end{claim}
 
-\subsection*{What is computed, what is argued by hand, what is quoted}
-\begin{center}\footnotesize\begin{tabular}{p{.34\textwidth}p{.22\textwidth}p{.36\textwidth}}\toprule Step&Where&Kind\\\midrule
-Halfway surface has energy $16\pi$ and is critical&\S\ref{half}&hand, with exact algebra by computer; no computed bounds\\
-Leaving it downhill&Prop.\ \ref{start}&\textbf{computed} with error bounds\\
-From just under $16\pi$ to below $8\pi$&Props.\ \ref{fall}, \ref{exactprop} (older route: \ref{path})&\textbf{computed} with error bounds\\
-From below $8\pi$ to a round sphere&Prop.\ \ref{line}&\textbf{computed} with error bounds (new); or quoted theorem \cite{KS04}, Lemma \ref{finish}\\
-The other half, and why it is an eversion&Lemmas \ref{sym}, \ref{evert}&hand, with exact algebra\\
-Lower bound&\S\ref{lower}&quoted theorems, with a limit argument by hand, and an example taken from our own path or from \cite{MP}\\\bottomrule\end{tabular}\end{center}
+\begin{figure}[h]\includegraphics[width=\textwidth]{flip.png}\\[-2pt]
+{\footnotesize\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ccccccc}$s=-1$&$-0.6$&$-0.3$&$0$&$0.3$&$0.6$&$1$\end{tabular*}}
+\begin{tikzpicture}\begin{axis}[width=\textwidth,height=5cm,xmin=-1,xmax=1,ymin=3,ymax=17.5,xlabel={time $s$},ytick={4,8,12,16},yticklabel={$\pgfmathprintnumber{\tick}\pi$},ylabel={bending energy $\W$}]
+\addplot[thick,blue!70!black] table{flip.dat};\addplot[dashed,black!70,domain=-1:1]{16};\addplot[dashed,black!40,domain=-1:1]{4};\end{axis}\end{tikzpicture}
+\caption{The whole flip. \emph{Top:} the surfaces at seven times, computed from the formula. One side is blue, the other orange. \emph{Middle:} the same surfaces with the front half cut away, so the inside shows. Each picture is scaled to fill its frame. \emph{Bottom:} the energy, from ordinary numerics at $201$ times. What the programs check, with error bounds, is that this curve falls on the whole right half. The left half is its mirror image, exactly.}\label{fig:flip}\end{figure}
 
-\subsection*{What is not new} The halfway surface, its energy, the lower bound, the existence of exactly one downhill direction \cite{HMB,HKMB} and a numerical eversion \cite{FSKBHC} were known. In \cite{MBS} spheres are studied up to energy $12\pi$.
-Sullivan \cite{Sul} describes the same route as ours: push off Kusner's surface downhill, flow to the round sphere, and repeat with a quarter turn. In \cite{FSKBHC,Sul} this was \emph{computed} on surfaces made of a few thousand triangles, without error bounds, and Sullivan notes that ``there's not enough theory'' to know in advance that the surface stays smooth.
+\subsection*{What is computed, what is argued by hand, what is quoted}
+\begin{center}\footnotesize\begin{tabular}{p{.36\textwidth}p{.18\textwidth}p{.40\textwidth}}\toprule Step&Where&Kind\\\midrule
+Halfway surface: smooth, energy $16\pi$&\S\ref{half}&hand, with exact algebra by computer, and one quoted fact on conformal invariance\\
+The energy falls from $16\pi$ to $4\pi$ and no surface has a crease&Prop.\ \ref{fall}&\textbf{computed} with error bounds, by two programs (the fall after $s=0.98$ by one)\\
+The second half, and why it is an eversion&Lemma \ref{sym}&hand, exact algebra (also checked by Lean)\\
+Every eversion has four sheets through a point&\S\ref{lower}&quoted: Hughes's counting argument and Smale's classification; the example it needs is our own path, and a limit argument is by hand\\
+Four sheets cost $16\pi$&Thm.\ \ref{LYf}&quoted: Li and Yau\\\bottomrule\end{tabular}\end{center}
+
+\subsection*{What is not new} The halfway surface, its energy, the lower bound, the existence of exactly one downhill direction \cite{HMB,HKMB} and a numerical eversion \cite{Sul} were known. In \cite{MBS} spheres are studied up to energy $12\pi$.
+Sullivan \cite{Sul} describes the same route as ours: push off Kusner's surface downhill, flow to the round sphere, and repeat with a quarter turn. He reports that Francis, Kusner, Brakke, Hartman, Chappell and he \emph{computed} this on surfaces made of a few thousand triangles, without error bounds, and notes that ``there's not enough theory'' to know in advance that the surface stays smooth.
 What the present argument would add, if it holds, is guaranteed bounds: every surface on an explicit path is smooth and below $16\pi$, all the way to a round sphere. An AI-run literature search found no proof, disproof or rigorous computation for the range up to $16\pi$. That does not show that none exists.
 
 \section{Definitions}
-Immersions are $C^\infty$ unless stated. A \emph{regular homotopy} is a path of immersions continuous in the $C^2$ topology. All paths built below are continuous in $C^\infty$ on each piece; corners in time do no harm and can be removed by slowing to a stop.
-\begin{defn} An \emph{eversion} is a regular homotopy from $\iota$ to $\iota\circ a$, where $\iota\colon\Sp\to\R^3$ is the inclusion and $a$ the antipodal map.\end{defn}
+Immersions are $C^\infty$ unless stated. A \emph{regular homotopy} is a path of immersions continuous in the $C^2$ topology.
+\begin{defn} An \emph{eversion} is a regular homotopy from $\iota$ to $\iota\circ a$, or back, where $\iota\colon\Sp\to\R^3$ is the inclusion and $a(p)=-p$ the antipodal map.\end{defn}
 We use $z\in\C\cup\{\infty\}$ for the stereographic coordinate on $\Sp$ and $p=(x,y,\zeta)$ for the point of the sphere itself, with $x+iy=2z/(1+|z|^2)$ and $\zeta=(1-|z|^2)/(1+|z|^2)$. $K$ is the Gauss curvature.
 
 \section{The halfway surface}\label{half}
-The surface in this section is not ours. It is a version of Morin's halfway model \cite{Morin,MP,Sul}; Ap\'ery \cite{Apery} gave algebraic versions by other formulas. Bryant \cite{Bryant} classified the critical spheres of $\W$ as inverted minimal surfaces with flat ends, found a $4$-parameter family at $16\pi$, and showed that no critical sphere has energy strictly between $4\pi$ and $16\pi$.
-Kusner \cite{Kusner} found among them ones with the symmetry of the halfway models of Francis and Morin, by explicit formulas \cite{Sul}, for use in eversions. The formula below is his with $p=2$: his $\Phi_p$ \cite[p.~324]{Kusner89} has the coefficient $2\sqrt{2p-1}/(p-1)=2\sqrt3$ and third component $\frac i2(z^{2p}+1)$ there.
+The surface in this section is not ours. It is a version of Morin's halfway model \cite{MP,Sul}; Ap\'ery \cite{Apery} gave algebraic versions by other formulas. Bryant \cite{Bryant} classified the critical spheres of $\W$ as inverted minimal surfaces with flat ends, found a $4$-parameter family at $16\pi$, and showed that no critical sphere has energy strictly between $4\pi$ and $16\pi$.
+Kusner \cite{Kusner} found among them ones with the symmetry of the halfway models of Francis and Morin, by explicit formulas \cite{Sul}, for use in eversions. The formula below is his with $p=2$: his $\Phi_p$ \cite[p.~324]{Kusner89} has the coefficient $2\sqrt{2p-1}/(p-1)=2\sqrt3$ and third component $\frac i2(z^{2p}+1)$ there. We compared the formula with that page.
 Put $D=z^4+2\sqrt3z^2-1$, $D^*=z^4-2\sqrt3z^2-1$ and $N=\big(i(z^3-z),\,z^3+z,\,\tfrac i2(z^4+1)\big)$,
 \[ X=\re\frac ND+(0,0,\tfrac12),\qquad \Ps=\frac{X}{|X|^2}. \]
+$X$ is a minimal surface with four flat ends going to infinity. The inversion $X\mapsto X/|X|^2$ brings the four ends to the single point $0$, and that is how four sheets come to meet there.
 \begin{lemma}\label{alg} The following identities hold exactly.
 \begin{enumerate}
 \item $\Phi=N/D$ satisfies $\Phi'\cdot\Phi'=0$, and $D$ has four simple zeros $z^2=-\sqrt3\pm2$, at none of which $N$ vanishes.
@@ -73,17 +77,12 @@ By Lemma \ref{alg}(3) the point $z=\infty$ is like $z=0$. After division by $(1+
 \emph{Immersion.} $D^2\,(z/D)'=-(\sqrt3z^2+1)^2$ and $D^2\,(z^3/D)'=-z^2(z^2-\sqrt3)^2$ have no common zero, so $\Phi'\ne0$ where $D\ne0$. As $\Phi'\cdot\Phi'=0$, $\re\Phi$ is then an immersion, and so is its inversion. Near a zero $z_0$ of $D$, with $\zeta=z-z_0$, $\Phi=a/\zeta+O(1)$ with $a\ne0$, $a\cdot a=0$, so $\re a$ and $\operatorname{Im}a$ are orthogonal of equal length, and
 $\Ps=2|a|^{-2}\re(a\bar\zeta)+O(|\zeta|^2)$ has injective derivative at $z_0$. The point $\infty$ follows from $0$ by symmetry.\end{proof}
 The programs of \S\ref{comp} find both facts again, separately.
-\begin{lemma}\label{sixteen} $\W(\Ps)=16\pi$, and the first variation of $\W$ at $\Ps$ vanishes in every smooth direction.\end{lemma}
-\begin{proof} By Lemma \ref{alg}(1), $X$ is a conformal minimal immersion of $\Sp$ minus four points. $\Phi$ is rational with simple poles, so there are no logarithms and the four ends are embedded and flat. For $d$ such ends Bryant \cite[(4.2)--(4.4)]{Bryant}, using a theorem of
-Osserman, gives $\int(-K_X)\,dA_X=2\pi(2d-\chi(\Sp))=4\pi(d-1)$, which is $12\pi$ for $d=4$; see also Jorge and Meeks \cite{JM} and \cite{HK}. The form $(H^2-K)\,dA$ is unchanged by inversion (\cite{White}, \cite[\S1]{Bryant}), so with $\int K_\Ps\,dA=4\pi$,
-\[ \W(\Ps)=\int(0-K_X)\,dA_X+4\pi=16\pi=4\pi d. \]
-Away from the four ends $\Ps$ is an inverted minimal surface, so it solves $\Delta H+2H(H^2-K)=0$. The left side is continuous on $\Sp$, hence zero everywhere. This is the converse part of Bryant's Theorems E and F \cite[pp.~47--49]{Bryant}.\end{proof}
-The programs enclose $\W(\Ps)$ separately, in $[15.99985,16.00026]\,\pi$ and in $16\pi\pm0.00001\pi$. All four ends go to one point, where four sheets of $\Ps$ meet.
+\begin{lemma}\label{sixteen} $\W(\Ps)=16\pi$.\end{lemma}
+\begin{proof} By Lemma \ref{alg}(1), $X$ is a conformal minimal immersion of $\Sp$ minus four points. $\Phi$ is rational with simple poles, so there are no logarithms and the four ends are embedded and flat. Near such an end $X$ is close to a plane, so cutting it off along a large circle leaves a boundary of total geodesic curvature tending to $2\pi$. Gauss--Bonnet on the sphere with four discs removed gives $\int K_X\,dA_X+4\cdot2\pi=2\pi(2-4)$, so $\int(-K_X)\,dA_X=12\pi$. This is a case of a theorem of Osserman; compare \cite[(4.2)--(4.4)]{Bryant} and \cite{HK}. The form $(H^2-K)\,dA$ is unchanged by inversion (\cite{White}, \cite[\S1]{Bryant}), so with $\int K_\Ps\,dA=4\pi$ and $H_X=0$,
+\[ \W(\Ps)=\int(0-K_X)\,dA_X+4\pi=12\pi+4\pi=16\pi.\qedhere \]\end{proof}
+The older programs of \S\ref{earlier} enclose $\W(\Ps)$ separately, in $16\pi\pm0.00001\pi$. $\Ps$ is also a critical point of $\W$ (the converse part of Bryant's Theorems E and F \cite[pp.~47--49]{Bryant}). Earlier versions of this argument needed that; the present one does not, by Lemma \ref{sym}(3).
 
-\begin{figure}[t]\includegraphics[width=\textwidth]{shapes.png}
-\caption{Surfaces $\Ps=S_0,S_1,S_2,S_3,S_4$ at the corners of the computed path. Blue is one side of the surface, orange the other. Lower row: the same surfaces with the front half cut away. Not to a common scale. $S_4$ has energy below $7.5\pi$ and is not round.}\label{fig:shapes}\end{figure}
-
-\subsection{Why one can go down: the second-order picture}\label{second} This subsection explains the start of the path. The argument does not use it.
+\subsection{Why one can go down: the second-order picture}\label{second} This subsection explains why the path can start downhill. The argument does not use it.
 Push $\Ps$ along its unit normal $n$ by $\epsilon(s+t\,v_0)$, where $s$ is a uniform push and $v_0$ is an explicit function with $r^2\log r$ behaviour at the crossing point, following \cite{HMB}. Then
 \begin{equation}\label{quad} \W=16\pi+\pi\epsilon^2\big(c\,s^2+16\,s\,t\big)+O(\epsilon^3),\qquad c=92.6859\ldots \end{equation}
 \begin{lemma}\label{c} For any closed immersed surface the coefficient of $\epsilon^2$ in $\W(\Ps+\epsilon n)$ is
@@ -91,7 +90,7 @@ Push $\Ps$ along its unit normal $n$ by $\epsilon(s+t\,v_0)$, where $s$ is a uni
 \begin{proof} $\Ps+\epsilon n$ is a parallel surface: $dA_\epsilon=(1-2\epsilon H+\epsilon^2K)\,dA$ and $H_\epsilon=(H-\epsilon K)/(1-2\epsilon H+\epsilon^2K)$. So $\W(\Ps+\epsilon n)=\int (H-\epsilon K)^2/(1-2\epsilon H+\epsilon^2K)\,dA$.
 Expand to second order: $K^2-4H^2K+H^2(4H^2-K)=(4H^2-K)(H^2-K)$, and insert $H=\frac12(\kappa_1+\kappa_2)$, $K=\kappa_1\kappa_2$.\end{proof}
 \begin{rem} \emph{Where 92.69 comes from, and why it is no obstacle.} By Lemma \ref{c} the number $c$ is a total of curvature over the halfway surface. It is a steepness, not an energy, and not a universal constant: it has units of $1/\text{length}^2$, so drawing the surface twice as large divides it by $4$.
-It is positive because pushing every point the same distance along the normal costs energy. (This is not the same as scaling the surface, which leaves $\W$ unchanged.) But \eqref{quad} has no $t^2$ term, so its determinant is $-64<0$ \emph{whatever the value of $c$}, and there is always a mix that goes down: $s=1$, $t=-10$ gives $92.69-160<0$.
+It is positive because pushing every point the same distance along the normal costs energy. (This is not the same as scaling the surface, which leaves $\W$ unchanged.) But \eqref{quad} has no $t^2$ term, so its determinant is $c\cdot0-8^2=-64<0$ \emph{whatever the value of $c$}, and there is always a mix that goes down: $s=1$, $t=-10$ gives $92.69-160<0$.
 \end{rem}
 \begin{lemma}\label{cint} Let $\lambda=\frac12|\Phi'|^2$ and $\kappa=-K_X\lambda=2\,(|\Phi'|^2|\Phi''|^2-|\Phi''\cdot\overline{\Phi'}|^2)/|\Phi'|^4$. Then
 \[ c=\frac1\pi\int_{|z|<1}\Big(\frac{2\kappa^2|X|^4}{\lambda}+8\kappa|X|^2\Big)dx\,dy. \]\end{lemma}
@@ -101,135 +100,157 @@ There is no contribution from the ends, because $|h|=|H_\Ps|/2$ is bounded there
 \emph{Checks of the two numbers.} Lemma \ref{cint} gives $c=92.68593795456\ldots$, evaluated in Wolfram with 30-digit arithmetic and separately in Python. Lemma \ref{c} evaluated by finite differences gives $92.68594$, and an expansion in power series that uses neither formula gives $92.68593795$. For the cross term, the series gives $16.00000000$, and differentiating the first variation along parallel surfaces gives $16.000$.
 These are ordinary numerical checks without error bounds.
 
-\section{The computed path}\label{comp}
-Let $Q_1,\dots,Q_4$ be the four polynomial maps $\R^3\to\R^3$ of degree at most $5$ in $p$ stored in \texttt{nodes.npz} (54 double-precision coefficients each, compatible with the half-turn of Lemma \ref{alg}(3); monomials $x^iy^j\zeta^k$ with $k\in\{0,1\}$ and $i+j+k\le5$, ordered by $k$, then $i$, then $j$), $Q_0=0$, and
-$S_k=\Ps+Q_k|_{\Sp}$. The path runs through $S_0,\dots,S_4$ in straight lines, called legs $0$ to $3$. The coefficients came from numerical optimisation. How they were found plays no role.
-\begin{prop}\label{start} For $0<t\le0.1875$ the surface $\Ps+tQ_1$ is an immersion with $\W<16\pi$. More precisely $\W\le16\pi-0.728\,t^2$.\end{prop}
-\begin{prop}\label{path} Every surface on legs $0$ to $3$ is an immersion. For all of them except $\Ps$, $\W<16\pi$. The last surface has $\W(S_4)\le7.4964\,\pi<8\pi$.\end{prop}
-\begin{table}[h]\footnotesize\begin{tabular}{lccc}\toprule Largest bound, units of $\pi$&Program 1&Program 2&Program 3\\\midrule
+\section{One formula for the whole flip}\label{comp}
+Let $C_1,C_2,C_3$ be the three polynomial maps of degree at most $3$ in $p$ listed in Table \ref{tab:coef}, and
+\[ P_u=\Ps+(u\,C_1+u^2C_2+u^3C_3)|_{\Sp}. \]
+This path leaves the halfway surface downhill. The flip is
+\begin{equation}\label{flip} F_s(p)=(1-s^2)\,P_{\frac32s}(p)+6\,s^5\,(y,x,-\zeta),\qquad -1\le s\le1. \end{equation}
+The first term follows $P_u$ and fades out; the second fades in and is a round sphere. $M(x,y,\zeta)=(y,x,-\zeta)$ is a half turn (about the axis $x=y$, $\zeta=0$), so it only relabels a round sphere by a rotation. Put $E_s=\frac16M\circ F_s$, the same surface turned and shrunk. As $M^2=1$, $E_1(p)=p$.
+\begin{lemma}\label{sym}\begin{enumerate}
+\item $F_0=\Ps$, $F_1=6M$ and $F_{-1}=-6M$. So $E_{-1}(p)=-p$ and $E_1(p)=p$.
+\item $F_{-s}\circ\sigma=R\circ F_s$ for all $s$, with $\sigma,R$ from Lemma \ref{alg}. So $F_{-s}$ is the surface $F_s$ after a quarter turn, and $\W(F_{-s})=\W(F_s)$.
+\item $\frac{d}{ds}\W(F_s)=0$ at $s=0$ and at $s=1$.
+\end{enumerate}\end{lemma}
+\begin{proof} (1) is read off from \eqref{flip}. (2) On the sphere $\sigma(x,y,\zeta)=(-y,x,-\zeta)$. For $\Ps$ this is Lemma \ref{alg}(3). $C_k\circ\sigma=(-1)^kR\circ C_k$ holds coefficient by coefficient: $x^iy^j\zeta^l$ turns into $(-1)^{j+l}x^jy^i\zeta^l$, and the $42$ stored lines match exactly. Finally $M\circ\sigma=(x,-y,\zeta)=-R\circ M$. As $\sigma$ is a diffeomorphism and $R$ an isometry, the energies agree. (3) At $s=0$ the energy is an even function by (2). At $s=1$ the surface is a round sphere, where $\W$ takes its least value $4\pi$.\end{proof}
+Building the second half from the first by a quarter turn is not new: Morin and Petit \cite[p.~38]{MP} explain it for the central model, where a quarter turn exchanges the two colours, it is the symmetry $f_{-t}=\rho_{\pi/2}\circ f_t\circ\rho'$ of Morin's eversions \cite[\S3]{Apery}, and it is the plan described in \cite{Sul}. Here it becomes the sign of $s$.
+
+\begin{prop}\label{fall} For $0\le s\le1$ every $F_s$ is an immersion, and $\frac{d}{ds}\W(F_s)<0$ for $0<s<1$.\end{prop}
+\begin{proof}[Derivation of Claim \ref{main}] $\W(F_0)=16\pi$ by Lemma \ref{sixteen}. By Proposition \ref{fall} $\W(F_s)<16\pi$ for $0<s\le1$, and by Lemma \ref{sym}(2) also for $-1\le s<0$, where the surfaces are immersions as well. $E_s$ has the same energy as $F_s$, and by Lemma \ref{sym}(1) it runs from $a$ to $\iota$. It is a polynomial in $s$, so it has no corner in time.\end{proof}
+Apart from the conformal invariance used in Lemma \ref{sixteen} this uses no published theorem, only exact algebra and Proposition \ref{fall}.
+
+\subsection{Where every number comes from}\label{numbers}
+Only the numbers marked \emph{forced} are needed as they stand. The others were chosen, and many other choices work, because Proposition \ref{fall} consists of strict inequalities. Statements about freedom marked (n) come from ordinary numerics on a grid, without error bounds.
+\begin{center}\footnotesize\begin{longtable}{p{.15\textwidth}p{.80\textwidth}}\toprule Number&Origin and freedom\\\midrule\endhead
+$16\pi$&\emph{Forced.} Four sheets, each costing $4\pi$, the energy of a round sphere (Theorem \ref{LYf}). For the surface itself: $4\pi$ for each of its four flat ends (Lemma \ref{sixteen}).\\[2pt]
+$2\sqrt3$&\emph{Forced} by the choice of surface. Kusner's family has the coefficient $2\sqrt{2p-1}/(p-1)$; four ends means $p=2$. It is the value that makes $\Phi'\cdot\Phi'=0$, so that the surface before inversion is minimal.\\[2pt]
+$\frac12$ in $X$&The inversion must be centred on the axis, or the quarter-turn symmetry is lost, and off the surface. The height $\frac12$ is our choice. Other heights give other halfway surfaces, also with $16\pi$.\\[2pt]
+$C_1,C_2,C_3$&Found by numerical optimisation: a search for a cubic path on which the energy falls from $16\pi$ to well below $8\pi$. They have no further meaning and are not unique. What is needed is that the computation succeeds with them.\\[2pt]
+$65536=2^{16}$&The coefficients were rounded to multiples of $1/65536$. A power of $2$ is exact in a computer, so the checked path is exactly the stated one.\\[2pt]
+$\frac32$&How far $P_u$ is followed before it has faded out. At $u=1$ its energy is $7.707\,\pi$. With $\frac54$ and $\frac43$ in place of $\frac32$ the energy also falls all the way (n).\\[2pt]
+$1-s^2$, $s^5$&The first factor must be even and the second odd in $s$, or the symmetry of Lemma \ref{sym}(2) is lost; the first must vanish and the second be $1$ at $s=1$. $s^3$ also works with smaller spheres (n). $s^5$ is so flat near $0$ that it leaves the start alone.\\[2pt]
+$6$&The radius of the final sphere, close to the size of the surfaces on the way. With $\frac32$ and $s^5$, all of $2,3,4,6,8$ work (n).\\[2pt]
+$(y,x,-\zeta)$&A half turn. The final sphere must be turned roughly the way $P_1$ already lies. The best fit of $P_1$ by a linear map is a stretched version of such a turn, at angle $65^\circ$ in place of $90^\circ$. Turning by $25^\circ$ from there is harmless (Figure \ref{fig:turn}), and $90^\circ$ needs no constants at all.\\\bottomrule
+\end{longtable}\end{center}
+\begin{figure}[h]\begin{minipage}{.48\textwidth}\begin{tikzpicture}\begin{axis}[width=\textwidth,height=5cm,xmin=0,xmax=1,ymin=3,ymax=8.8,xlabel={$t$},ytick={4,6,8},yticklabel={$\pgfmathprintnumber{\tick}\pi$},ylabel={energy}]
+\addplot[thick,blue!70!black] table{line.dat};\addplot[dashed,black!70,domain=0:1]{8};\addplot[dashed,black!40,domain=0:1]{4};\end{axis}\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}{.48\textwidth}\begin{tikzpicture}\begin{axis}[width=\textwidth,height=5cm,xmin=0,xmax=130,ymin=7,ymax=16.5,xlabel={angle of the final sphere (degrees)},ytick={8,12,16},yticklabel={$\pgfmathprintnumber{\tick}\pi$},ylabel={highest energy},restrict y to domain=0:16.5]
+\addplot[thick,mark=*,mark size=1pt,blue!70!black] table{turn.dat};\addplot[dashed,black!70,domain=0:130]{8};\addplot[only marks,mark=o,mark size=3pt,red!80!black] coordinates{(61.93,7.7073)(90,7.7073)};\end{axis}\end{tikzpicture}\end{minipage}
+\caption{The last stretch as a straight line from $P_1$ to a round sphere (an earlier version, \S\ref{earlier}). \emph{Left:} the energy along the line. \emph{Right:} the highest energy on the line, against the angle of the final sphere. The bottom is flat from about $22^\circ$ to $102^\circ$: there the line starts at its highest point, so the angle does not matter. Red circles: the old choice, $61.9^\circ$, and the present one, $90^\circ$. Ordinary numerics.}\label{fig:turn}\end{figure}
+\emph{The numbers $8$, $15$, $17$ and $44950$ of earlier versions.} The first version of the last stretch ended at $\frac{44950}{65536}(8x+15y,\,15x-8y,\,-17\zeta)$. A turn by an angle $\theta$ has $\cos\theta$ and $\sin\theta$ in it, and for exact arithmetic these should be fractions. $8^2+15^2=17^2$ gives the fractions $\frac8{17},\frac{15}{17}$ and the angle $61.9^\circ$, near the best fit of $65^\circ$. The factor $44950/65536$ made the radius $11.660$; the best-fit radius is $11.661$. The records do not say how it was found, but this fits to all the digits it has. It turns out not to matter: for any $q>0$ the lines from $P_1$ to $Q$ and to $qQ$ pass through the same shapes, since
+\[ (1-t)P_1+t\,qQ=\lambda\big((1-t')P_1+t'Q\big),\qquad \lambda=1-t+tq,\quad t'=tq/\lambda, \]
+and $\W$ ignores the size $\lambda$. All four numbers are gone from \eqref{flip}.
+\begin{table}[h]\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}[t]{lrrr}\toprule $C_1$&1st&2nd&3rd\\\midrule
+$y$ & $326986$ & $-165492$ & $0$ \\
+$y^{2}$ & $0$ & $0$ & $-102621$ \\
+$y^{3}$ & $-179674$ & $21280$ & $0$ \\
+$x$ & $165492$ & $326986$ & $0$ \\
+$xy$ & $0$ & $0$ & $-196302$ \\
+$xy^{2}$ & $-289105$ & $-258214$ & $0$ \\
+$x^{2}$ & $0$ & $0$ & $102621$ \\
+$x^{2}y$ & $-258214$ & $289105$ & $0$ \\
+$x^{3}$ & $-21280$ & $-179674$ & $0$ \\
+$\zeta $ & $0$ & $0$ & $-163951$ \\
+$y\zeta $ & $-87566$ & $26055$ & $0$ \\
+$y^{2}\zeta $ & $0$ & $0$ & $356746$ \\
+$x\zeta $ & $26055$ & $87566$ & $0$ \\
+$x^{2}\zeta $ & $0$ & $0$ & $356746$\\\bottomrule\end{tabular}\hfill
+\begin{tabular}[t]{lrrr}\toprule $C_2$&1st&2nd&3rd\\\midrule
+$1$ & $0$ & $0$ & $627305$ \\
+$y$ & $215210$ & $26714$ & $0$ \\
+$y^{2}$ & $0$ & $0$ & $-1018306$ \\
+$y^{3}$ & $1212$ & $-24461$ & $0$ \\
+$x$ & $26714$ & $-215210$ & $0$ \\
+$xy^{2}$ & $-475$ & $380205$ & $0$ \\
+$x^{2}$ & $0$ & $0$ & $-1018306$ \\
+$x^{2}y$ & $-380205$ & $-475$ & $0$ \\
+$x^{3}$ & $-24461$ & $-1212$ & $0$ \\
+$y\zeta $ & $-1024947$ & $-208950$ & $0$ \\
+$y^{2}\zeta $ & $0$ & $0$ & $116527$ \\
+$x\zeta $ & $208950$ & $-1024947$ & $0$ \\
+$xy\zeta $ & $0$ & $0$ & $-155853$ \\
+$x^{2}\zeta $ & $0$ & $0$ & $-116527$\\\bottomrule\end{tabular}\hfill
+\begin{tabular}[t]{lrrr}\toprule $C_3$&1st&2nd&3rd\\\midrule
+$y$ & $760802$ & $-80765$ & $0$ \\
+$y^{2}$ & $0$ & $0$ & $18897$ \\
+$y^{3}$ & $-327017$ & $-132043$ & $0$ \\
+$x$ & $80765$ & $760802$ & $0$ \\
+$xy$ & $0$ & $0$ & $-189736$ \\
+$xy^{2}$ & $353266$ & $-203451$ & $0$ \\
+$x^{2}$ & $0$ & $0$ & $-18897$ \\
+$x^{2}y$ & $-203451$ & $-353266$ & $0$ \\
+$x^{3}$ & $132043$ & $-327017$ & $0$ \\
+$\zeta $ & $0$ & $0$ & $-374506$ \\
+$y\zeta $ & $180925$ & $-41700$ & $0$ \\
+$y^{2}\zeta $ & $0$ & $0$ & $127496$ \\
+$x\zeta $ & $-41700$ & $-180925$ & $0$ \\
+$x^{2}\zeta $ & $0$ & $0$ & $127496$\\\bottomrule\end{tabular}
+\caption{The coefficients, times $65536$. A row means that the monomial contributes these three numbers to the three components of $C_k$. $C_1$ and $C_3$ change sign under the quarter turn of Lemma \ref{sym}(2) and $C_2$ does not, which is why the entries come in pairs.}\label{tab:coef}\end{table}
+
+\subsection{How the bounds are guaranteed}
+Sampling the energy at many times, as in Figure \ref{fig:flip}, proves nothing about the times in between. Both programs cut the sphere into small cells and the time interval into short stretches, and bound the energy or its slope on a whole cell and a whole stretch at once (Figure \ref{fig:bound}).
+\begin{figure}[h]\centering\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{scope}\draw[->](0,0)--(5.4,0)node[below]{$s$};\draw[->](0,0)--(0,2.7)node[left]{$\W$};\draw[thick,blue!70!black]plot[smooth,domain=0.2:5](\x,{2.3-.33*\x+.09*sin(200*\x)});
+\foreach \x in {.4,1.4,2.4,3.4,4.4}\fill[red!80!black](\x,{2.3-.33*\x+.09*sin(200*\x)})circle(2pt);\node at(2.7,-.75){\small samples: nothing known in between};\end{scope}
+\begin{scope}[xshift=7.6cm]\draw[->](0,0)--(5.4,0)node[below]{$s$};\draw[->](0,0)--(0,2.7)node[left]{$\W$};
+\foreach \a in {0,1,2,3}{\fill[blue!15](.2+1.2*\a,{2.5-.396*\a})--(1.4+1.2*\a,{2.5-.396*(\a+1)+.08})--(1.4+1.2*\a,{2.12-.396*(\a+1)-.08})--(.2+1.2*\a,{2.12-.396*\a})--cycle;\draw[black!50](.2+1.2*\a,0)--(.2+1.2*\a,.12);}
+\draw[thick,blue!70!black]plot[smooth,domain=0.2:5](\x,{2.3-.33*\x+.09*sin(200*\x)});\node at(2.7,-.75){\small guaranteed bands: the curve cannot leave them};\end{scope}\end{tikzpicture}
+\caption{Schematic, not data. A picture samples; the programs bound whole stretches.}\label{fig:bound}\end{figure}
+
+\emph{Program A} runs inside the proof assistant Lean 4. Every quantity is a polynomial in the two surface variables, with whole-number coefficients and a whole-number error bound. On $41$ stretches it bounds $\W''<0$ for $s\le0.04$, $\W'<0$ from there to $s=0.988$, and $\W\le7.71\,\pi$ for $0.978\le s\le1$. Lean proves that a ``yes'' of this program implies the following, under the hypotheses of Section \ref{lean}: every $F_s$ is an immersion, the energy falls from $s=0$ to $s=0.98$, and after that it stays below $7.71\,\pi$. That is enough for Claim \ref{main}. That the energy also falls during the last $2\,\%$, where the surface is already nearly round, is shown by Program B only: the slope tends to $0$ there, and with Program A's method its sign would cost far too many cells.
+
+\emph{Program B} was written separately, in Rust and Python, by a different method. It uses whole numbers and exact fractions only. On $32$ overlapping complex discs $|s-c|\le r$ it encloses the surface and shows $|gq^2-1|\le\frac{63}{64}$, where $g=|f_u\times f_v|^2$ and $q$ is an explicit polynomial. So $F_s$ is an immersion for real $s$ in the disc, and $\W$ extends analytically with an explicit bound $|\W|\le B$. At $16$ real times per disc it encloses $\W$. Exact interpolation through these values, with Cauchy's estimate for the remainder, bounds the slope. At the two ends it uses $\W(F_0)=16\pi$, $\W(F_1)=4\pi$ and Lemma \ref{sym}(3). The written justification is \texttt{exact/METHOD.md}.
+
+Programs A and B share no code. They share the definition of the surface, the formula \eqref{flip}, and their author, an AI system. The numbers of stretches and discs, the $16$ times per disc and the limit $\frac{63}{64}$ are choices about running time. A bad choice makes a program refuse; it cannot make it accept something false.
+
+
+\emph{Results.} Program A answered ``yes'' on all $41$ stretches. Program B accepted all $32$ discs: $\frac1s\W'\le-15.28$ for $0<s\le0.0123$, $\W'\le-0.236$ for $0.0123\le s\le0.9971$ and $\frac1{1-s}\W'\le-683$ for $0.9967\le s<1$ (Figure \ref{fig:slope}).
+\begin{figure}[h]\begin{tikzpicture}\begin{axis}[width=.95\textwidth,height=5.2cm,xmin=0,xmax=1,ymin=-31,ymax=4,xlabel={time $s$},yticklabel={$\pgfmathprintnumber{\tick}\pi$},ylabel={slope of the energy},unbounded coords=jump,legend pos=south west,legend style={font=\small},legend cell align=left]
+\addplot[thick,blue!70!black] table{slope.dat};\addplot[very thick,red!75!black] table{bound.dat};\addplot[dashed,black!60,domain=0:1]{0};\legend{slope (ordinary numerics),guaranteed ceiling (Program B)}\end{axis}\end{tikzpicture}
+\caption{The slope $\frac{d}{ds}\W(F_s)$. The red steps are ceilings that Program B guarantees for whole stretches. They stay below $0$, so the energy falls. The first and the last short stretch use the bounds on $\frac1s\W'$ and $\frac1{1-s}\W'$ given in the text, because the slope itself is $0$ at both ends.}\label{fig:slope}\end{figure}
+
+\subsection{Earlier versions of the path}\label{earlier} The formula \eqref{flip} is the fourth version. The others remain in the repository with their programs and their own tests, and they do not enter the argument any more.
+\begin{enumerate}
+\item \emph{Four straight legs}, with energy below $16\pi$ and an end at $7.4964\,\pi$, checked by three programs (Table \ref{tab}). The energy climbs back twice on the way, by about $0.10\,\pi$ and $0.39\,\pi$ (ordinary numerics). From there the Willmore flow leads to a round sphere by a theorem of Kuwert and Sch\"atzle \cite[Theorem 5.2]{KS04}, and Smale's theorem on diffeomorphisms of the sphere was needed to join the halves.
+\item \emph{The cubic path} $P_u$, $0\le u\le1$, with falling energy and $\W(P_1)\le7.7073\,\pi$, checked by three programs and by Lean, followed by the same flow.
+\item \emph{A straight line} from $P_1$ to a round sphere in place of the flow (Figure \ref{fig:turn}), with energy below $8\pi$, checked by the ancestor of Program B and now also by Lean.
+\end{enumerate}
+\begin{table}[h]\footnotesize\begin{tabular}{lccc}\toprule Largest bound on version 1, units of $\pi$&Program 1&Program 2&Program 3\\\midrule
 Method&Gauss quadrature&Taylor models&Taylor models\\
 Rounding&allowance&directed, plus allowance&directed throughout\\\midrule
-Leg 0, after the start&15.99893&15.99623&15.99623\\ Leg 1&15.85922&15.82522&15.82522\\ Leg 2&13.27952&13.25173&13.25173\\ Leg 3&8.49298&8.47090&8.47089\\
-Last surface $S_4$&7.5272&7.49632&7.49632\\\bottomrule\end{tabular}
-\caption{Bounds for whole stretches of the path, not samples. Program 1 starts leg 0 at $t=0.075$, Programs 2 and 3 at $t=0.125$; each overlaps its own start interval ($t\le0.1$, $t\le0.1875$). Figures are rounded up. The entry for Program 1 in the last row is its bound for the last stretch.}\label{tab}\end{table}
-\begin{figure}[h]\begin{tikzpicture}\begin{axis}[width=.92\textwidth,height=6.2cm,xmin=0,xmax=4,ymin=6.5,ymax=17,xtick={0,1,2,3,4},xticklabels={$\Ps$,$S_1$,$S_2$,$S_3$,$S_4$},ytick={8,10,12,14,16},yticklabel={$\pgfmathprintnumber{\tick}\pi$},ylabel={bound on $\W$},legend pos=south west,legend style={font=\small},legend cell align=left]
-\addplot[only marks,mark=*,mark size=.7pt,orange!90!black] table{p1.dat};\addplot[only marks,mark=*,mark size=1pt,blue!70!black] table{p3.dat};
-\addplot[dashed,black,domain=0:4]{16};\addplot[dashed,black!60,domain=0:4]{8};\legend{Program 1,Program 3}\end{axis}\end{tikzpicture}
-\caption{Guaranteed upper bounds, one mark per stretch. The upper line must not be crossed; the path must end below the lower one. Bumps in between do not matter for this limit; Section \ref{falling} describes a path without them.}\label{fig:plot}\end{figure}
-
-\subsection{How a bound is guaranteed} All programs cover the sphere by small cells and the path by short time intervals, and bound the energy on cell $\times$ time interval as a whole.
-\emph{Program 1} (Python) encloses the integrand on complex neighbourhoods of the cells. Gauss quadrature then has an explicit error bound, and the energy is analytic in $t$, so its Taylor coefficients follow from values on a circle with explicit aliasing and tail bounds.
-\emph{Program 2} (C) was written separately, without reading Program 1. It represents every quantity by a polynomial in two surface variables and time plus a bound on the remainder, and integrates the polynomial exactly.
-\emph{Program 3} is Program 2 with every polynomial coefficient replaced by an interval and every operation rounded outwards, so no allowance for rounding is assumed. It is independent of Program 2 only in its arithmetic.
-
-Immersion is proved cell by cell. With $g=|f_u\times f_v|^2$ the programs exhibit an explicit polynomial $q$ and prove $|1-gq^2|<0.9$ on the cell (Programs 2, 3) or that $g$ stays in the right half plane on a complex neighbourhood (Program 1). Either gives $g>0$. If this fails on a cell of the smallest size, the program refuses the stretch.
-
-\emph{Proof of Proposition \ref{start} from the computation.} Program 3 encloses, on a complex disc $|t|\le0.25$, the function $e(t)=\W(\Ps+tQ_1)$, which is analytic there. By Lemma \ref{sixteen}, $e(0)=16\pi$ and $e'(0)=0$. The computed enclosures of the higher Taylor coefficients give $(e(t)-16\pi)/t^2\le-0.728$ on $0<t\le0.1875$. \qed
-
-\subsection{A second path, on which the energy only falls}\label{falling}
-Ordinary numerics show that $\W$ is not monotone on the four legs: it climbs back by about $0.10\,\pi$ on leg $1$ and $0.39\,\pi$ on leg $2$. This does not affect Proposition \ref{path}, but a path without bumps is simpler to trust and to describe. There is one given by a single formula,
-\[ P_s=\Ps+(s\,C_1+s^2C_2+s^3C_3)|_{\Sp},\qquad 0\le s\le1, \]
-with three polynomial maps $C_k$ of degree at most $3$ in $p$ (\texttt{cubic.npz}; multiples of $2^{-16}$, stored exactly).
-\begin{prop}\label{fall} Every $P_s$ is an immersion, $\frac{d}{ds}\W(P_s)<0$ for $0<s\le1$, and $\W(P_1)\le7.7074\,\pi$.\end{prop}
-\begin{table}[h]\footnotesize\begin{tabular}{lcc}\toprule &Program 1, extended&Program 3, extended\\\midrule
-Stretches covering $[0,1]$&127&34\\ Stretches refused&0&0\\ Start, by $\W(\Ps)=16\pi$, $\W'=0$&$0<s\le1/64$&$0<s\le3/256$\\ Bound for $\W(P_1)$&$7.70730\,\pi$&$7.70731\,\pi$\\\bottomrule\end{tabular}
-\caption{The falling path, checked by two programs that were written separately. Both had to be extended from straight legs to cubics and from energies to slopes.}\label{tab:fall}\end{table}
-\begin{figure}[h]\begin{tikzpicture}\begin{axis}[width=.92\textwidth,height=5.2cm,xmin=0,xmax=1,ymin=6.5,ymax=17,xlabel={$s$},ytick={8,10,12,14,16},yticklabel={$\pgfmathprintnumber{\tick}\pi$},ylabel={$\W(P_s)$}]
-\addplot[thick,blue!70!black] table{cubic.dat};\addplot[dashed,black,domain=0:1]{16};\addplot[dashed,black!60,domain=0:1]{8};\end{axis}\end{tikzpicture}
-\caption{Energy along the falling path (ordinary numerics). That it falls on every stretch is what the programs check with error bounds.}\label{fig:fall}\end{figure}
-\emph{How Program 3 bounds a slope.} On a stretch with centre $m$ and half-width $h$ it uses its model on twice the width, $s=m+2h\tau$. It gives $\W=\sum_{q<8}w_q\tau^q+E(\tau)$ with intervals $w_q$ and an error $E$ that is analytic with $|E|\le e$ for $|\tau|<1$. By the Schwarz--Pick inequality $|E'(\tau)|\le e/(1-|\tau|^2)\le\frac43e$ for $|\tau|\le\frac12$, so $\frac{d\W}{d\tau}\le\max\sum q\,w_q\tau^{q-1}+\frac43e$. At the start, $w_0=16\pi$ and $w_1=0$ exactly, and $\frac1\tau\frac{d\W}{d\tau}$ is bounded instead. Program 1 differentiates its Taylor expansion in the same spirit.
-
-\emph{Tests of the slope check.} Program 3 accepted three healthy falling stretches. It refused a healthy stretch of the old leg $2$ on which it found the slope to lie in $[1.14,1.41]\,\pi$, so this one is certain to rise. It refused all 12 paths with a hidden crease, rewritten as cubics (one of them had given no verdict after eight minutes with the usual accuracy limit, and was refused with a looser one). At 87 points the slope from ordinary numerics lay inside the computed range. Wolfram, run separately from the formulas alone, gives the same energies at 11 times and the same slopes at 10; its energies fall at every one of 200 steps, and with 30-digit arithmetic it gives $\W=15.9999999999996\,\pi$, $13.9334373\,\pi$ and $7.7072736\,\pi$ at $s=0,\frac12,1$. These are ordinary numerics. The first version of the hidden-crease test was useless because of a mistake in reading the options: it refused healthy paths too. The healthy controls exposed that, and it was corrected and repeated. The option had no effect on the runs of Table \ref{tab:fall}.
-
-\emph{What follows the path.} Section \ref{lastline} joins $P_1$ to a round sphere by a straight line. One can also follow the Willmore flow from $P_1$, on which $\W$ never increases (Section \ref{flow}). By the end of the proof of \cite[Theorem 5.1]{KS01} the flow converges smoothly to a round sphere, so it can be run to $t=\infty$ in finite parameter time. With the mirrored half the energy then climbs from $4\pi$ to $16\pi$ and falls back to $4\pi$ without a bump. For the straight line we have bounds below $8\pi$ but not a proof that the energy falls, although ordinary numerics show it falling.
-
-
-\subsection{A check in whole numbers}\label{exact}
-Program 4 repeats the check of the falling path without any floating-point number in the certifying steps. It was written by a separate AI helper from the statement alone, without sight of Programs 1 to 3, and it uses another method. Its written proof is \texttt{exact/METHOD.md}.
-\begin{itemize}
-\item \emph{Arithmetic.} Taylor models in two surface variables whose coefficients are integers times a power of $2$; every division is rounded in a stated direction and its loss is added to the error. $\sqrt3$ enters as an integer square root and $\pi$ through Machin's formula.
-\item \emph{Charts.} The sphere is cut into squares around $z=0$ and $z=\infty$ and four strips $z=i^k\rho(1+iu)$, $|u|\le1$. Here $u$ is the tangent of the angle, so sines and cosines disappear and everything is rational.
-\item \emph{Time.} On $27$ overlapping complex discs $|s-c|\le r$ it encloses the surface and shows $|gq^2-1|\le\frac{63}{64}$, where $g=|f_u\times f_v|^2$ and $q$ is an explicit polynomial. So $f_s$ is an immersion for real $s$ in the disc, and $\W$ extends analytically with an explicit bound $|\W|\le B$. At $16$ real times per disc it encloses $\W$ to within about $10^{-6}$.
-\item \emph{Slope.} Exact polynomial interpolation through these values, with Cauchy's estimate for the remainder, bounds $\frac{d}{ds}\W$ in rational arithmetic. At $s=0$ it uses $\W(\Ps)=16\pi$ and $\W'=0$ from Lemma \ref{sixteen}.
-\end{itemize}
-\begin{prop}\label{exactprop} The statement of Computed proposition \ref{fall} holds again, with $\frac1s\frac{d\W}{ds}\le-6.57$ for $0<s\le0.0202$, $\frac{d\W}{ds}\le-0.177$ for $0.0202\le s\le1$, and $7.70727354\,\pi\le\W(P_1)\le7.70727368\,\pi$.\end{prop}
-A full run takes about four minutes. Two runs from scratch in different folders gave the same integers.
-
-\emph{Review of Program 4.} A further AI helper, asked to break it, rederived each step of the written proof, read the code and found no error that affects the result. It made $26$ one-line changes to the code. In a shortened run the tests supplied with the program caught only $9$ of them; the helper wrote two more tests, and together they catch $24$. Of the other two, one is harmless, since the result is still refused, and one changes a bound by about $2^{-60}$ per cell and is hidden by a safety margin. The helper's own computation of $\W$ and its slope lay inside the bounds.
-
-\subsection{The last stretch: a straight line to a round sphere}\label{lastline}
-This ending is a later addition. It was proposed by one AI helper, and its code and output were read and rerun by a second one and once more for this text. Lean has not checked it. Put
-\[ Q(p)=\tfrac{44950}{65536}\,(8x+15y,\;15x-8y,\;-17\zeta),\qquad S'_t=(1-t)\,P_1+t\,Q|_{\Sp},\quad 0\le t\le1. \]
-The matrix with rows $(8,15,0)$, $(15,-8,0)$, $(0,0,-17)$ is $17$ times a rotation, because $8^2+15^2=17^2$ and its determinant is $17^3>0$. So $S'_1$ is an exactly round sphere.
-\begin{prop}\label{line} Every $S'_t$, $0\le t\le1$, is an immersion, and $\W(S'_t)\le7.7073\,\pi<8\pi$.\end{prop}
-\begin{table}[h]\footnotesize\begin{tabular}{lcccccccccc}\toprule $t$ up to&.1&.2&.3&.4&.5&.6&.7&.8&.9&1\\\midrule
-$\W(S'_t)/\pi\le$&7.7073&7.3675&7.0068&6.5844&5.9772&5.2607&4.6754&4.3084&4.1150&4.0263\\\bottomrule\end{tabular}
-\caption{Bounds for the last stretch, in ten steps.}\label{tab:line}\end{table}
-This is Program 4 with four more lines, which replace the cubic path by the line, and the same interpolation step applied to $\W$ itself instead of its slope (\texttt{last-leg/}, under a minute). At $40$ times, energies from separately written code lie inside the computed ranges. With $-Q$ in place of $Q$ the program refused all ten stretches.
+Leg 0, after the start&15.99893&15.99623&15.99623\\ Leg 1&15.85922&15.82522&15.82522\\ Leg 2&13.27952&13.25173&13.25173\\ Leg 3&8.49298&8.47090&8.47089\\\bottomrule\end{tabular}
+\caption{The first version of the path. Programs 1 and 2 were written separately; Program 3 is Program 2 with interval coefficients and outward rounding. Close to the start all three use $\W(\Ps)=16\pi$ and $\W'=0$, as here.}\label{tab}\end{table}
 
 \section{Attempts to break the computation}\label{tests}
-\begin{table}[h]\small\begin{tabular}{p{.52\textwidth}p{.42\textwidth}}\toprule Test&Result\\\midrule
-Rounding: random interval operations compared with exact fractions&51\,750 of 51\,750 inside the interval. With the rounding mode set wrongly on purpose, 13\,485 or more fall outside\\[2pt]
-Known answers: round sphere $4\pi$; an ellipsoid, estimate $4.88850\pi$&both enclosed by Programs 2 and 3\\[2pt]
-12 paths on which the surface loses its tangent plane at one instant and one point. For two of them the energy at $t=0,\frac14,\frac12,\frac34,1$ is below $11\pi$, so sampling there would see nothing wrong&all 12 refused by Programs 1, 2 and 3\\[2pt]
-Control: the first sixteenth of the paths above whose start is the round sphere, where nothing is wrong yet&accepted by all three programs. Program 1 first refused one of the eight and accepted its first half\\[2pt]
-12 stretches whose estimate exceeds $16\pi$, one by only $0.04\pi$&none passed as below $16\pi$ by Programs 2 and 3: 11 bounds above $16\pi$, 1 refused\\[2pt]
-28 other stretches with estimates from $7.48\pi$ to $15.99\pi$&28 bounds consistent with the estimates\\[2pt]
-The same 40 stretches in Program 1&none of the 12 passed as below $16\pi$ (10 bounds above, 2 refused); the other 28 consistent\\
-\bottomrule\end{tabular}\caption{Tests of the programs. ``Estimate'' means a separate floating-point computation of $\W$ on a fine grid.}\label{tab:tests}\end{table}
-Four of the stretches first drawn as ``must exceed $16\pi$'' did not exceed it by the estimate. They are counted among the 28, and eight new ones were drawn.
+\emph{Program B on the one formula.} It encloses the energy at $512$ times. We compared $64$ of these with separately written code for ordinary numerics, and all $64$ values agree with the enclosures to $2\cdot10^{-6}$. Four wrong formulas were tried on four of the $32$ stretches: the final sphere replaced by its negative, $C_1$ replaced by $-C_1$, the final sphere replaced by an ellipsoid, and one coefficient of $C_1$ tripled. All four were refused. In each case there was a stretch on which the program could not rule out a crease, and in the last two the energy also came out wrong at the end or rising.
 
-Table \ref{tab:mut} shows what happens when one mistake at a time is planted in the code of Program 3.
-\begin{table}[h]\small\begin{tabular}{p{.47\textwidth}p{.43\textwidth}}\toprule Planted mistake&Noticed by\\\midrule
-none&passes all tests\\
-$\sqrt3$ replaced by $1.732$&the program's own check of $\sqrt3$ (it stops). With that check also removed, the start-value test does \textbf{not} notice so small an error\\
-a sign in the halfway surface&start value, steep path\\
-a factor $2$ in the bending formula&start value\\
-truncation error left out of products&error terms\\
-one eighth of the sphere never visited&start value, sphere, ellipsoid, steep path\\
-half of each time interval skipped&steep path\\
-interval ends swapped in one case of the product&start value, sphere, ellipsoid, error terms, steep path, rounding test\\
-rounding left at ``nearest''&the program's own start-up test (it stops)\\
-immersion test ignored&hidden break with the accuracy limit switched off\\
-\bottomrule\end{tabular}\caption{Planted mistakes in Program 3. ``Start value'' means that $\W(\Ps)=16\pi$ and $\W'=0$ must lie inside the enclosures; ``error terms'' compares models with tiny cells at 600 random points; ``steep path'' compares a bound with the estimates at the ends of a stretch. ``Rounding test'' is the first row of Table \ref{tab:tests}. The last mistake was missed by our first set of tests: the accuracy limit still refused the broken path. The test named in the last row was then added. With that limit switched off, only the immersion test can refuse, and it refused the five broken paths tried.}\label{tab:mut}\end{table}
+\emph{The Lean files.} We changed one coefficient of the final sphere by $1/65536$ inside the program, left out one stretch, claimed falling energy up to $s=0.99$, and changed a factor in the statement that the integrand is $H^2\,dA$. All four were rejected: three proofs fail, and the missing stretch makes the program answer ``no''. The unchanged files pass.
 
-\section{Completing the eversion}
-Let $f_t$, $0\le t\le1$, be the path $P_s$, $0\le s\le1$, followed by $S'_t$, $0\le t\le1$. It goes from $f_0=\Ps$ to $f_1=c\,A|_{\Sp}$ with $c>0$ and a rotation $A$.
-\begin{lemma}\label{sym} $g_t=R\circ f_t\circ\sigma^{-1}$ is a path of immersions with $\W(g_t)=\W(f_t)$ and $g_0=\Ps$. Moreover $R\circ P_s\circ\sigma^{-1}=P_{-s}$ for all $s$.\end{lemma}
-\begin{proof} $R$ is an isometry and $\sigma$ a diffeomorphism, so energies agree. $g_0=R\circ\Ps\circ\sigma^{-1}=\Ps$ by Lemma \ref{alg}(3). On the sphere $\sigma(x,y,\zeta)=(-y,x,-\zeta)$, and $R\circ C_k\circ\sigma^{-1}=(-1)^kC_k$ for $k=1,2,3$ holds coefficient by coefficient: $x^iy^j\zeta^l$ turns into $(-1)^{j+l}x^jy^i\zeta^l$, and the $42$ stored coefficient lines match exactly.\end{proof}
-So the middle of the eversion is the single formula $P_s$, $-1\le s\le1$, and there is no corner in time at the halfway surface.
-\begin{lemma}\label{evert} Running $g$ backwards, then $f$ forwards, and adding paths of round spheres at the ends gives an eversion.\end{lemma}
-\begin{proof} $\sigma$ is an orthogonal map of determinant $-1$. So the joined path goes from $g_1=c\,RA\sigma^{-1}|_{\Sp}=c\,B\circ a$ to $f_1=c\,A|_{\Sp}$, where $B=-RA\sigma^{-1}$ is a rotation. Scale $c$ to $1$ and turn $B$ and $A$ back to the identity through rotations. All these surfaces are round, and the extended path goes from $\iota\circ a$ to $\iota$. Reverse time.\end{proof}
-Building the second half from the first by a quarter turn is not new: it is the symmetry $f_{-t}=\rho_{\pi/2}\circ f_t\circ\rho'$ of Morin's eversions \cite[\S3]{Apery} and the plan of \cite{FSKBHC,Sul}.
-\begin{proof}[Derivation of Claim \ref{main}] Combine Lemma \ref{sixteen}, Propositions \ref{fall} and \ref{line}, and Lemmas \ref{sym} and \ref{evert}. The energy is $16\pi$ at $\Ps$ and smaller everywhere else.\end{proof}
-Apart from Lemma \ref{sixteen}, which uses the classical formula for the total curvature, this uses no deep theorem, only the computed bounds.
+\emph{A failure on the way.} The first full Lean run answered ``no''. Near $s=1$ it tried to bound $\W''$ with an error allowance that was too large, so it could not tell the sign. It did not find a rising energy, and Program B had certified that stretch. The last stretches were then replaced by the test described above, and one hypothesis, $\W'=0$ at $s=1$, was no longer needed.
 
-\subsection{Another ending, by the Willmore flow}\label{flow} This was our first ending. It uses two deep theorems and either path, and we keep it as an independent alternative to Proposition \ref{line}.
-\begin{fact}[Kuwert--Schätzle {\cite[Theorem 5.2]{KS04}}]\label{KS} If $f_0\colon\Sp\to\R^3$ is a smooth immersion with $\W(f_0)\le8\pi$, the Willmore flow starting at $f_0$ exists smoothly for all times and converges to a round sphere.\end{fact}
-We checked this against the original (p.~347 of \cite{KS04}). Their energy is $\frac14\int|\mathrm{tr}\,h|^2$, which equals ours. The statement does not name the mode of convergence. Its proof reduces to \cite[Theorem 5.1]{KS01}, also read in the original: for small energy the flow ``exists smoothly for all times and converges exponentially to a round sphere''. Lemma 5.4 there gives smooth convergence of subsequences up to diffeomorphisms and translations, and Lemma 5.5 gives
-exponential decay of $A^\circ$ and of all derivatives of the curvature, from which the authors conclude smooth convergence to a round sphere. The proof of \cite[Theorem 5.2]{KS04} also uses that non-round critical spheres have $\W\ge16\pi$, which is in \cite[\S5]{Bryant}. For Claim \ref{main} we use less: for some finite $T$ there are a diffeomorphism $\varphi$ and a round embedding $\rho$ with $f_T\circ\varphi$ as close to $\rho$ in $C^2$ as we like.
-\begin{lemma}\label{finish} $S_4$ can be joined to $\rho\circ\psi$, with $\rho$ a round embedding and $\psi$ a diffeomorphism, through immersions with $\W<8\pi$.\end{lemma}
-\begin{proof} $\W(S_4)<8\pi$ and $\W$ does not increase along the flow. Follow it to time $T$, then use $(1-s)f_T+s\,\rho\circ\varphi^{-1}$, $0\le s\le1$. Composed with $\varphi$ this is a segment in a small $C^2$ ball around $\rho$, so it consists of immersions with energy near $4\pi$. Put $\psi=\varphi^{-1}$.\end{proof}
-The same proof applies to $P_1$ in place of $S_4$. With this ending the last surface is $\rho\circ\psi$, and $\psi$ need not be a rotation, so Lemma \ref{evert} needs the following longer argument. Let $f$ now denote the path of Propositions \ref{start} and \ref{path} (or \ref{fall}) followed by Lemma \ref{finish}, and $g$ its mirror image as in Lemma \ref{sym}.
-\begin{proof}[Lemma \ref{evert} for this ending] The joined path goes from $R\circ\rho\circ\psi\circ\sigma^{-1}$ to $\rho\circ\psi$. Turning $R$ back to the identity through rotations extends it, through round spheres, to start at $h\circ\sigma^{-1}$, where $h=\rho\circ\psi$. Move and scale space so that the image of $\rho$ is $\Sp$ (this leaves $\W$ unchanged);
-then $h=\iota\circ k$ with $k$ a diffeomorphism of $\Sp$. Compose the whole path with $k^{-1}$. It now goes from $\iota\circ\tau$ to $\iota$ with $\tau=k\sigma^{-1}k^{-1}$. Since $\sigma$ reverses orientation, so does $\tau$. So $\tau\circ a$ preserves orientation, and by Smale \cite{SmaleDiff} it is joined to the identity through diffeomorphisms $\delta_s$.
-The immersions $\iota\circ\delta_s\circ a$ are round spheres joining $\iota\circ\tau$ to $\iota\circ a$. Reverse time.\end{proof}
+\emph{A separate script.} \texttt{audit\_independent.py} uses only Python's standard library and none of the programs' code. It compares the tables of coefficients in the three places where they are stored, checks the two symmetries and the speeds of Lemma \ref{ownquad} exactly, and computes with ordinary numerics $\W(F_0)=16.000000\,\pi$, $\W(F_{1/2})=11.2012\,\pi$, $\W(F_1)=4.000000\,\pi$ and $\W''(0)=-7.0\,\pi$, starting from the definition of the principal curvatures. At about $47\,000$ sample points it finds no crease. This script was suggested by a review that another AI system, Google's Gemini, wrote of an earlier version of this draft.
+
+
+\emph{Older programs.} The programs of \S\ref{earlier} were tested more widely. We list this because Program B and the Lean program descend from the same definitions. Programs 1 to 3 were given $12$ paths on which the surface loses its tangent plane at one instant and one point; all three refused all $12$. They accepted the healthy controls. Of $12$ stretches whose energy exceeds $16\pi$, one by only $0.04\,\pi$, none passed as below $16\pi$. $51\,750$ random interval operations of Program 3 all contained the exact value. Of nine mistakes planted in Program 3 the first tests caught eight, and a test added later caught the ninth. In the ancestor of Program B a second AI helper planted $26$ one-line mistakes; the tests catch $24$, one of the others is harmless, and one changes a bound by about $2^{-60}$ per cell. Details are in the folders of the programs.
 
 \section{The lower bound}\label{lower}
 An eversion $F$ that is smooth in $(x,t)$ and constant near $t=0$ and $t=1$ has a track $(x,t)\mapsto(F_t(x),t)$ in $\R^3\times[0,1]$, which is an immersion. Its ends are round spheres, so it can be closed by a lower and an upper hemisphere, smoothly joined and outside $\R^3\times[0,1]$, to an immersion $\hat F\colon\mathbb S^3\to\R^4$, the \emph{capped-off} eversion.
 An immersion $\mathbb S^3\to\R^4$ has \emph{normal crossings} if the sheets through each multiple point are in general position.
 \begin{fact}[by the argument of Hughes {\cite[Theorem 1]{Hughes}}]\label{MBf} An immersion $\mathbb S^3\to\R^4$ with normal crossings that is regularly homotopic to a capped-off eversion has an odd number of quadruple points.\end{fact}
-Hughes states less than this, so we give the steps. \emph{Invariance:} make the track in $\R^4\times[0,1]$ of a regular homotopy of immersions $\mathbb S^3\to\R^4$ have normal crossings, keeping its ends. Its quadruple points form a compact $1$-manifold bounded by those of the ends, so their number mod $2$ is the same at both ends.
-\emph{Additivity:} for a connected sum, move the images apart and join them by a thin tube along an arc that misses all double points; no quadruple point is created. So the number mod $2$ is a homomorphism on the group $\mathbb Z\times\mathbb Z$ of regular homotopy classes (Smale \cite{SmaleSph}). It vanishes on the class $(-2,1)$ of the reflected standard sphere, so it does not depend on the second number. It is not zero, because some capped-off eversion can be moved slightly to have normal crossings and exactly one quadruple point: Lemma \ref{ownquad} gives one, and Morin and Petit \cite{MP} describe another. So it is the first number mod $2$, which is $-1$ for every capped-off eversion \cite[Lemma 4]{Hughes}. The theorem that every eversion has a quadruple point is due to Max and Banchoff \cite{MB}; see also Nowik \cite{Nowik} and Morin \cite[Appendix]{Apery}. Hughes states it for every eversion, but his proof counts generic quadruple points.
+Hughes states less than this, so we give the steps. \emph{Invariance:} make the track in $\R^4\times[0,1]$ of a regular homotopy of immersions $\mathbb S^3\to\R^4$ have normal crossings, keeping its ends (as in Lemma \ref{dense}, with a perturbation that is switched off near the ends). Its quadruple points form a compact $1$-manifold bounded by those of the ends, so their number mod $2$ is the same at both ends.
+\emph{Additivity:} for a connected sum, move the images apart and join them by a thin tube along an arc that misses all double points; no quadruple point is created. So the number mod $2$ is a homomorphism on the group $\mathbb Z\times\mathbb Z$ of regular homotopy classes (Smale \cite{SmaleSph}). It vanishes on the class $(-2,1)$ of the reflected standard sphere, so it does not depend on the second number. It is not zero, because some capped-off eversion can be moved slightly to have normal crossings and exactly one quadruple point, by Lemma \ref{ownquad}. So it is the first number mod $2$, which is $-1$ for every capped-off eversion \cite[Lemma 4]{Hughes}. The theorem that every eversion has a quadruple point is due to Max and Banchoff; see also Nowik \cite{Nowik} and Morin \cite[Appendix]{Apery}. Hughes states it for every eversion, but his proof counts generic quadruple points.
 Lemma \ref{quadlem} supplies the passage to all eversions.
 \begin{fact}[Li--Yau {\cite[Theorem 6]{LY}}]\label{LYf} If an immersion of a compact surface sends $k$ distinct points to one point, then $\W\ge4\pi k$.\end{fact}
 Checked against the original (p.~286). Their $H$ is the average of the principal curvatures, as here: their (5.3) reads $m^2\int|H|^2=\sum\int(\Delta X_i)^2$ with $m$ the dimension. (On p.~270 they also report Willmore's computation that $\int H^2\ge2\pi^2$ for circular tori, with equality only for the Clifford torus.)
 
 Bryant quotes this theorem \cite[(4.5)]{Bryant} with the same $H$ as ours: his $\int(H^2-K)\,dA$ vanishes exactly for round spheres.
 
-\begin{lemma}\label{dense} Immersions with normal crossings are dense, in the $C^1$ topology, among the smooth immersions $\mathbb S^3\to\R^4$.\end{lemma}
-\begin{proof} This is standard; we give the count. By Mather's multijet transversality theorem \cite{Mather}, \cite[Thm.~II.4.13]{GG}, a dense set of maps has multijets transverse to any given countable family of submanifolds of the multijet spaces. For $s$ points, which form a space of dimension $3s$, a common image is $4(s-1)$ equations.
-Dependence of the $s$ normals in $\R^4$ is $3$, $2$, $1$ further equations for $s=2,3,4$ (on finitely many strata; smaller strata have more). The totals $7$, $10$, $13$ exceed $6$, $9$, $12$, so dependent normals do not occur. For $s=5$, $16$ exceeds $15$. A map close to an immersion is an immersion.\end{proof}
+\begin{lemma}\label{dense} Every smooth immersion $f\colon\mathbb S^3\to\R^4$ can be moved as little as we like, in the $C^1$ topology, to one with normal crossings.\end{lemma}
+\begin{proof} Earlier versions quoted Mather's multijet transversality theorem here. Sard's theorem is enough. Regard $\mathbb S^3$ as the unit sphere in $\R^4$, and let $V$ be the finite-dimensional space of polynomial maps $q\colon\R^4\to\R^4$ of degree at most $4$. For small $q$ the map $f_q=f+q$ is an immersion close to $f$.
+
+Let $2\le m\le5$, let $T_m$ be the manifold of $m$-tuples of distinct points of $\mathbb S^3$, of dimension $3m$, and let $\Delta\subset(\R^4)^m$ be the set of $m$-tuples of equal points, of codimension $4(m-1)$. The map $e(x_1,\dots,x_m,q)=(f_q(x_1),\dots,f_q(x_m))$ is a submersion on $T_m\times V$, already in the direction of $V$: for distinct $x_1,\dots,x_m$ the product of $m-1$ affine functions, each zero at one $x_j$ and $1$ at $x_i$, is a polynomial of degree at most $4$ that is $1$ at $x_i$ and $0$ at the others.
+So $e^{-1}(\Delta)$ is a manifold. By Sard's theorem almost every $q\in V$ is a regular value of its projection to $V$, and for these $q$ the map $(x_1,\dots,x_m)\mapsto(f_q(x_1),\dots,f_q(x_m))$ is transversal to $\Delta$. Choose one small $q$ that is good for $m=2,3,4,5$.
+
+For $m=5$ the dimension $15$ is less than the codimension $16$, so no five points have the same image. For $m\le4$ let $x_1,\dots,x_m$ have the same image, with unit normals $n_i$. Transversality says that the products of the $m$ tangent hyperplanes together with $\Delta$ span $(\R^4)^m$. A linear form that vanishes on both is $(a_1n_1,\dots,a_mn_m)$ with $\sum a_in_i=0$. So the normals are linearly independent, which is normal crossing.\end{proof}
 \begin{lemma}\label{quadlem} Every eversion continuous in the $C^1$ topology passes through an immersion that sends four distinct points to one point.\end{lemma}
 \begin{proof} \emph{Points do not merge.} Let $f$ run through a family of $C^1$ immersions of a compact manifold that is compact in the $C^1$ topology. Then $|df(v)|\ge2m|v|$ for some $m>0$, and the $df$ have a common modulus of continuity. So there is $r>0$ with $|f(x)-f(y)|\ge m\,|x-y|$ whenever $|x-y|\le r$, and the same with $m/2$ for all maps close enough to the family in $C^1$.
 Hence distinct points with a common image under such a map are more than $r$ apart.
@@ -240,8 +261,8 @@ Outside $\R^3\times[0,1]$ $\hat F$ is one-to-one, so the image is some $(q,t)$ w
 \emph{All eversions.} Replace $F_t$ by $F_{\tau(t)}$ with $\tau$ continuous, constant near $0$ and near $1$, and $|\tau(t)-t|\le\eta$; for small $\eta$ this is $C^1$-close to $F$, uniformly in $t$. Mollify in $\Sp$ and $t$, and near the ends interpolate linearly, by a cutoff in $t$, back to the exact ends. All this stays $C^1$-close to $F$, uniformly in $t$, hence consists of immersions.
 This gives smooth eversions $F^n\to F$, constant near the ends. Each has a time $t_n$ and four distinct points with one image under $F^n_{t_n}$. The surfaces $F_t$ form a compact family, so these points are more than $r$ apart, and a convergent subsequence gives four distinct points with a common image under some $F_t$.\end{proof}
 \begin{lemma}\label{ownquad} There is an immersion $\mathbb S^3\to\R^4$ with normal crossings and exactly one quadruple point that is regularly homotopic to a capped-off eversion.\end{lemma}
-This lemma is a later addition, checked by AI only. It relies on the computed bounds of Section \ref{comp}. If one prefers the lower bound not to depend on them, the eversion of Morin and Petit \cite{MP} can be used instead; we have not read that paper, and it must be taken from there that the four sheets cross transversally in space-time.
-\begin{proof} Take the eversion of Claim \ref{main} built in Section \ref{lastline} and Lemma \ref{evert}. Remove its corners in time, none of which is at $\Ps$, by slowing to a stop there, and cap it off. Call the result $\hat F$.
+This lemma supplies the example that the parity count needs. A reader who accepts the theorem of \cite{Hughes} as published, for every generic eversion, can skip it. It relies on the computed bounds of Section \ref{comp}, so the lower bound does too. We know no way around that without a published eversion whose single quadruple point is proved to be clean; Morin and Petit \cite{MP} describe such a one but, in their words, do not prove it.
+\begin{proof} Take the eversion $E_s$ of Claim \ref{main}. Slow it to a stop near $s=\pm1$ only, so that it is constant there, and cap it off. Call the result $\hat F$. The factor $\frac16M$ between $E_s$ and $F_s$ does not affect crossings, so we compute with $F_s$.
 
 \emph{Only the halfway moment matters.} At all other times $\W<16\pi$, so no four points have a common image by Theorem \ref{LYf}.
 
@@ -250,120 +271,126 @@ Up to a similarity $Y$ is also the inversion of $X$ about $c=q/|q|^2$. As $X$ is
 
 \emph{The crossing is transversal in space-time.} At a zero $z_0$ of $D$ the tangent plane of $\Ps$ is spanned by the real and imaginary parts of $N(z_0)$ (proof of Lemma \ref{regular}). At $z^2=2-\sqrt3$ and $z^2=-2-\sqrt3$ this gives the unit normals
 \[ n_{1,2}=\big(\pm\sqrt{2/3},\,0,\,1/\sqrt3\big),\qquad n_{3,4}=\big(0,\,\pm\sqrt{2/3},\,1/\sqrt3\big), \]
-whose only linear relation is $n_1+n_2-n_3-n_4=0$. Near $s=0$ the path is $P_s$, so the sheets move with normal speeds $v_j=C_1(p_j)\cdot n_j$. Inserting the coefficients of $C_1$ gives $v_1=v_2=v$ and $v_3=v_4=-v$ with
-\[ v=\frac1{65536}\Big(\frac{1129471}9+\frac{85784}{\sqrt3}\Big)=2.6706\ldots \]
-The four sheets of the track have normals proportional to $(n_j,-v_j)$ in $\R^4$. They are linearly independent, since $v_1+v_2-v_3-v_4=4v\ne0$.
+whose only linear relation is $n_1+n_2-n_3-n_4=0$. By \eqref{flip}, $\frac{d}{ds}F_s=\frac32C_1$ at $s=0$, so the sheets move with normal speeds $v_j=\frac32\,C_1(p_j)\cdot n_j$, where $p_j$ is the point of the sphere that belongs to the $j$-th zero.
+
+\emph{Where the number comes from.} At $z^2=2-\sqrt3$ the point is $p_1=(\sqrt{2/3},\,0,\,1/\sqrt3)$, the same three numbers as $n_1$. So $v_1$ only needs the six entries of $C_1$ in Table \ref{tab:coef} that do not contain $y$, with $x^2=\frac23$ and $\zeta^2=\frac13$:
+\[ 65536\;C_1(p_1)\cdot n_1=\underbrace{\tfrac23\,165492-\tfrac49\,21280-\tfrac13\,163951+\tfrac29\,356746}_{=\,1129471/9}+\underbrace{\tfrac1{\sqrt3}\big(\tfrac23\,102621+\tfrac23\,26055\big)}_{=\,85784/\sqrt3}. \]
+So this number has no meaning of its own. It is the speed that our coefficients happen to give, and all that matters is that it is not $0$. (Lean checks this number too, see \texttt{Cross.lean} in Section \ref{lean}.) The second zero $-z$ gives the same value, and the other two give its negative by Lemma \ref{sym}(2). Hence $v_1=v_2=v$ and $v_3=v_4=-v$ with
+\[ v=\frac32\cdot\frac1{65536}\Big(\frac{1129471}9+\frac{85784}{\sqrt3}\Big)=4.0059\ldots \]
+The four sheets of the track have normals proportional to $(n_j,-v_j)$ in $\R^4$. They are linearly independent, since $v_1+v_2-v_3-v_4=4v\ne0$. In plain words (Figure \ref{fig:four}): two sheets move one way and two the other, so they really cross and do not just touch.
+
+\begin{figure}[h]\centering\begin{tikzpicture}[scale=.95]
+\foreach \k/\o/\l in {0/-.45/{just before},1/0/{halfway},2/.45/{just after}}{\begin{scope}[xshift=4.6cm*\k]
+\draw[thick,blue!70!black](-1.5,{-1.06+\o})--(1.5,{1.06+\o});\draw[thick,blue!70!black](-1.5,{1.06+\o})--(1.5,{-1.06+\o});
+\draw[thick,orange!90!black](-1.5,{-.42-\o})--(1.5,{.42-\o});\draw[thick,orange!90!black](-1.5,{.42-\o})--(1.5,{-.42-\o});
+\node at(0,-1.95){\small\l};\end{scope}}
+\draw[->,blue!70!black](1.9,-.35)--(1.9,.35);\draw[->,orange!90!black](2.4,.35)--(2.4,-.35);\end{tikzpicture}
+\caption{Schematic, not data, and one dimension down: four lines instead of four sheets. Two move up and two move down. They have one common point at exactly one moment. Four sheets through one point cost at least $4\cdot4\pi=16\pi$, which is why that moment sets the price.}\label{fig:four}\end{figure}
 
 \emph{Normal crossings elsewhere.} By Lemma \ref{dense} choose $G$ with normal crossings as $C^1$-close to $\hat F$ as we like; then $G$ is regularly homotopic to $\hat F$. Distinct points with a common image stay a fixed distance apart (first part of the proof of Lemma \ref{quadlem}). So quadruple points of $G$ can only occur close to the one of $\hat F$, and there four transversal sheets meet in exactly one point, also after a $C^1$-small change. Hence $G$ has exactly one.
 Hughes's count uses only the regular homotopy class, so $G$ serves as the example.\end{proof}
 Claim \ref{sharp} follows: an eversion continuous in $C^2$ has such a moment by Lemma \ref{quadlem}, and there $\W\ge16\pi$ by Theorem \ref{LYf}. Claim \ref{main} gives the other direction.
 
 \section{What a proof assistant has checked}\label{lean}
-Three files on the argument as a whole were checked by Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) and by its separate \texttt{leanchecker}. Eight versions with a planted error were rejected.
-\begin{itemize}
-\item \texttt{Halfway.lean}: the polynomial identities of Lemma \ref{alg}, with denominators cleared (nullity of $\Phi'$, simple zeros, $N\cdot N=-\frac14DD^*$, $|A|^2=|D|^2C$, both symmetries); the algebra in the proof of Lemma \ref{regular}; the algebra of Lemma \ref{c}; and the count $12+4=16$.
-\item \texttt{Hughes.lean}: the parity argument after Theorem \ref{MBf}, from Smale's classification, invariance, additivity, the reflected sphere and one odd eversion as \emph{hypotheses}.
-\item \texttt{Assembly.lean}: the way the steps are joined. With the symmetry of Lemma \ref{alg}(3), Propositions \ref{start} and \ref{path}, Lemma \ref{finish}, Smale's theorem and elementary facts about paths as \emph{hypotheses}, Lean derives Claim \ref{main}, including that $16\pi$ is reached only once. This is the first version of the route, with the flow at the end. With Claim \ref{main}, Lemma \ref{quadlem} and Theorem \ref{LYf} as hypotheses it derives Claim \ref{sharp}.
-\end{itemize}
-A second set of files (\texttt{exact/lean/}) concerns Program 4. It works in an arbitrary ordered field and uses only Lean's standard axioms. Lean accepts:
-\begin{itemize}
-\item that every arithmetic operation of the Taylor models, including truncation, rounding and inversion from a guess, keeps the true value enclosed;
-\item the inequalities that turn these enclosures into a bound of the integrand and into $g\ne0$, also for complex $s$;
-\item the last step: \emph{if} each line printed by Program 4 is true (the bounds $B$, the enclosures of $\W$, the immersion statements), and $\W(\Ps)=16\pi$, $\W'=0$, \emph{then} the slope is negative on all of $(0,1]$, $\W(P_1)\le7.71\pi$ and every $P_s$ is an immersion. Lean's kernel evaluated this on the actual output.
-\end{itemize}
-A third set (\texttt{exact/lean-full/}) checks the computation itself. It contains a further program for the falling path, written inside Lean, with a simpler scheme: on $27$ stretches of $[0,1]$ and about $10^5$ cells it bounds $\W''<0$ for $s\le0.06$ and $\W'<0$ after that, in whole numbers. Lean proves that whenever this program answers ``yes'', the following holds for the surfaces $P_s$ as defined in one short file from the formulas of Section \ref{half} and the coefficients of $C_1,C_2,C_3$:
-\begin{itemize}
-\item every $P_s$, $0\le s\le1$, is an immersion on four rectangles, which together cover the sphere up to $z\mapsto-z$ (also proved);
-\item $\W$ is strictly decreasing on $[0,1]$, with $\W'<0$ on $(0,1]$, and $\W(P_1)\le7.71\pi$.
-\end{itemize}
-The program was run in Lean and answered ``yes'' (about 14 minutes on four cores). The running time forces the use of compiled code (\texttt{native\_decide}), so for this one step Lean's compiler is trusted as well as its kernel. Everything else uses only Lean's three standard axioms.
+Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof only if every step follows from its axioms. It says nothing about whether the statement is the one we want, nor about hypotheses.
 
-What this theorem assumes is written out as hypotheses: that $\sqrt3$, $t^{-5/2}$ and an integral with the usual properties exist, $\pi\ge3.14159265$, the mean value theorem, that $\W'$ and $\W''$ are the integrals of the $s$-derivatives of the integrand, and $\W'(0)=0$ (Lemma \ref{sixteen}). Two things are read on paper: that $H^2\,dA$ is the stated formula, and that $P_s$ depends only on $z$. A second AI helper compared the Lean definitions with the formulas here and found no difference that matters.
+\emph{The path} (\texttt{exact/lean-full/}). One short file defines $\Ps$, the coefficients of Table \ref{tab:coef} and $F_s$. For the surfaces so defined Lean accepts:
+\begin{itemize}
+\item every $F_s$, $0\le s\le1$, is an immersion on four rectangles, which together cover the sphere up to $z\mapsto-z$ (the covering is proved in Lean too);
+\item $\W'<0$ for $0<s\le0.98$, $\W$ is strictly decreasing on $[0,0.98]$, and $\W\le7.71\,\pi$ for $0.98\le s\le1$;
+\item the integrand is $H^2\,dA$: with $k_1,k_2$ the solutions of $\det(\mathrm{II}-k\,\mathrm{I})=0$ and $w$ the area element, it equals $(\frac{k_1+k_2}2)^2w$;
+\item $F_s$ depends only on the point $z$, $F_s(-z)=\mathrm{diag}(-1,-1,1)F_s(z)$, $F_0=\Ps$, $F_1=6M$, $F_{-1}=-F_1$ and $F_{-s}\circ\sigma=R\circ F_s$, for all $s$;
+\item (\texttt{Main.lean}) the pieces join: if in addition $\W(F_0)=16\pi$ and $\W(F_{-s})=\W(F_s)$, then $\W(F_s)\le16\pi$ on $[-1,1]$, with equality only at $s=0$. If moreover every eversion has four sheets through a point at some time, and that costs $16\pi$, then $16\pi$ is the least possible peak;
+\item (\texttt{Cross.lean}) the exact numbers of Lemma \ref{ownquad}: the four zeros of $D$, the normals there, the speeds $v,v,-v,-v$ with $v>4$, and that the four normals in space-time are linearly independent;
+\item the same kind of statement for the earlier versions 2 and 3 of \S\ref{earlier}: $\W$ falls along $P_u$ to at most $7.71\,\pi$, and stays at most $7.71\,\pi$ on the straight line.
+\end{itemize}
+Lean proves that whenever Program A answers ``yes'' the first two statements hold, and then runs it. For the runs Lean's compiler is trusted as well as its kernel. Everything else uses only Lean's three standard axioms, and the build script prints the axioms of every theorem.
 
-Not checked by Lean: Programs 1 to 4 as programs, the last stretch (Proposition \ref{line}), Lemma \ref{ownquad}, Propositions \ref{start} and \ref{path} (the older route, not needed if the falling path is used), all other steps of geometry or analysis, and every quoted theorem.
+\emph{Why the compiler is trusted.} The one place is the theorem \texttt{computedFlip : Cert.checkOne 30 = true}, proved by \texttt{native\_decide}. It evaluates the instance \texttt{instDecidableEqBool (Cert.checkOne 30) true}: it runs the program and compares its answer with \texttt{true}. The kernel alone could not do this. In a test it needed about $0.6$ milliseconds for one fixed-point multiplication step, by our estimate some $10^5$ times as long as compiled code, and the compiled run takes more than an hour of processor time. The subdivision into cells is already adaptive, so fewer cells would not close that gap.
+
+\emph{What this assumes}, written out as hypotheses: that $\sqrt3$, $t^{-5/2}$ and an integral with the usual properties exist, $\pi\ge3.14159265$ (for the bounds $7.71\,\pi$ only), the mean value theorem, that $\W'$ and $\W''$ are the integrals of the $s$-derivatives of the integrand, and $\W'=0$ at $s=0$ (Lemma \ref{sym}(3)). \texttt{Main.lean} assumes further that $\W$ ignores a relabelling of the sphere and a rotation of space, the value $16\pi$ (Lemma \ref{sixteen}), and the theorems of Section \ref{lower}. A second AI helper compared the definitions of the earlier path with the formulas here; the definitions of $F_s$ were compared only by the AI that wrote them.
+
+\emph{Smaller files.} \texttt{Halfway.lean}: the polynomial identities of Lemma \ref{alg} with denominators cleared, the algebra in the proof of Lemma \ref{regular}, and the algebra of Lemma \ref{c}. \texttt{Hughes.lean}: the parity argument after Theorem \ref{MBf}, from Smale's classification, invariance, additivity, the reflected sphere and one odd eversion as \emph{hypotheses}. \texttt{Assembly.lean}: how the steps of version 1 fit together, with every step as a hypothesis. For the present route \texttt{Main.lean} replaces it, without the Willmore flow and without Smale's theorem on diffeomorphisms. \texttt{exact/lean/}: the arithmetic rules of the ancestor of Program B and its last step.
+
+\emph{Not checked by Lean:} Program B; Lemma \ref{sixteen}, that is, the value $16\pi$; Section \ref{lower}, except the parity count and the exact numbers of Lemma \ref{ownquad}; that the energy falls between $s=0.98$ and $s=1$; and every quoted theorem.
 
 \section{Limitations}
 \begin{itemize}
-\item \textbf{No human has reviewed any part.} All argument, code and checks come from one AI system and its helpers (one of which refereed this text and Program 3 and found no fatal error), so they may share a blind spot. The four programs share the same definition of the surface and the same overall argument.
-\item \textbf{Trust in software.} Program 3 relies on directed rounding in the processor and on the compiler respecting it (\texttt{gcc -frounding-math}). Program 4 avoids this but relies on the Rust compiler, Python's integers and the processor. The program inside Lean is proved correct relative to the hypotheses listed in Section \ref{lean}; Programs 1 to 4 are not formally verified. The path data are fixed by the file \texttt{nodes.npz}, whose SHA-256 is in the appendix.
-\item \textbf{Papers not read in the original:} \cite{MB}, \cite{JM}, \cite{SmaleImm}, \cite{FSKBHC}, \cite{SmaleSph}, \cite{MP}, \cite{Morin}, \cite{GG}, \cite{Mather}. The argument no longer needs the first four. \cite{MP} is needed only if Lemma \ref{ownquad} is not used; \cite[\S3]{Apery} and \cite{Sul} also report that this eversion has a single quadruple point. The number and statement of the theorem of \cite{GG,Mather} we took from \cite{Movie}.
-We read \cite{KS01}, \cite{Bryant}, \cite{Hughes}, \cite{Apery} (in part), \cite{Sul}, and the parts of \cite{KS04} and \cite{LY} that we use directly. The formula was compared with p.~324 of \cite{Kusner89}. \cite{Nowik}, \cite{Kusner} and most others were read through an automated reader, partly from poor scans. A person should check the exact hypotheses, first of all the use made of \cite{Hughes}.
-\item \textbf{Homotopy class.} Rivière's minmax number \cite{Riv} is defined for paths homotopic to the Froissart--Morin eversion. An ordinary numerical computation of a degree suggests that our path is in that class or its mirror image, but this is not established, so nothing is claimed about that number.
+\item \textbf{No human has reviewed any part.} All argument, code and checks come from one AI system and its helpers, so they may share a blind spot. The one-formula path, Lemma \ref{dense} in its present form and Lemma \ref{ownquad} are recent, as are the Lean files \texttt{Bridge}, \texttt{Cross} and \texttt{Main}, and no second helper has read them.
+\item \textbf{Trust in software.} Program B relies on the Rust compiler, Python's integers and the processor. Program A is proved correct relative to the hypotheses listed in Section \ref{lean} and relies on Lean's kernel and compiler. The data are fixed by the files whose SHA-256 is in the appendix.
+\item \textbf{Homotopy class.} Rivière's minmax number \cite{Riv} is defined for paths homotopic to the Froissart--Morin eversion. An ordinary numerical computation of a degree, done for the earlier cubic path, suggests that it is in that class or its mirror image. This is not established and was not repeated for \eqref{flip}, so nothing is claimed about that number.
 \item \textbf{Weaker paths.} The lower bound is argued for paths continuous in $C^1$ and says nothing about $W^{2,2}$ paths.
 \item \textbf{Novelty.} We rely on a limited literature search. Bibliographic details should be checked before any use.
 \end{itemize}
 
+\section{Which sources were read, and what rests on them}\label{sources}
+``Read'' here means read by an AI system. A person should check the exact hypotheses of the quoted results, first of all the use made of \cite{Hughes}.
+\begin{itemize}
+\item \textbf{The argument rests on these.} \cite{LY} (pp.~269--291), \cite{Hughes} (all) and \cite{Bryant} (all) were read in the original. \cite{SmaleSph} was read only through an automated reader that summarises scanned pages, and its classification is used as Hughes states and uses it.
+\item \textbf{Read in the original; for the formula, history or comparison.} \cite{Kusner89}, \cite{Sul}, \cite{KS04}, \cite{MP}, and \cite{Apery} (the text; its algebra was not checked).
+\item \textbf{Read through an automated reader only; nothing rests on them.} \cite{HK}, \cite{HMB}, \cite{HKMB}, \cite{Kusner}, \cite{Lean}, \cite{MBS}, \cite{Nowik}, \cite{Riv}, \cite{SmaleImm}, and in part \cite{Rump,MakBerz}. Of \cite{White} we saw only the abstract; the invariance it is cited for is also in \cite[\S1]{Bryant}.
+\end{itemize}
+\emph{What Morin and Petit say.} Their article describes an eversion in $14$ elementary steps, of which exactly one is a quadruple point, at the central model (p.~49), and states that every eversion has at least one (p.~45). They stress that they ``proved nothing'' there and only illustrate an existing proof (p.~49). So the article supports the picture, and we do not use it as a proof.
+
+\emph{Credited but not seen.} The following works are part of the history. We could not open them, take their content from the source named, and rest nothing on them.
+\begin{itemize}
+\item N. Max and T. Banchoff, \emph{Every sphere eversion has a quadruple point} (1981): the first proof, as reported by \cite{Hughes}.
+\item G. Francis, J. M. Sullivan, R. B. Kusner, K. A. Brakke, C. Hartman and G. Chappell, \emph{The minimax sphere eversion} (1997): the numerical eversion, as reported by \cite{Sul}. 
+\item B. Morin, \emph{\'Equations du retournement de la sph\`ere} (1978): the first equations, as reported by \cite{Apery}.
+\item T. J. Willmore, \emph{Note on embedded surfaces} (1965): the energy, as reported by \cite{LY}. R. E. Moore, \emph{Interval analysis} (1966), as reported by \cite{Rump}. The theorem of R. Osserman on total curvature, as reported by \cite{Bryant}.
+\end{itemize}
+
 \section*{Credits}
-\emph{Ideas and theorems.} The question and the plan (start from a critical halfway surface and go downhill on both sides, using symmetry) are Kusner's; the plan was carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell \cite{FSKBHC} with Brakke's Surface Evolver \cite{Brakke}. Sullivan \cite{Sul} describes the plan and notes that theory did not guarantee in advance that the descent stays smooth. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul}; Froissart simplified the one by Phillips, and deforming his led to the halfway models of the type used here \cite[p.~136]{Apery}. The classification of critical spheres is Bryant's, the explicit formulas Kusner's.
-The lower bound is due to Max and Banchoff together with Li and Yau, with later proofs by Hughes and Nowik and a formal version of the original by Morin; we use the one by Hughes. The alternative descent below $8\pi$ is the theorem of Kuwert and Sch\"atzle. The downhill direction and the $r^2\log r$ variation come from Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}. The end of the construction uses Smale \cite{SmaleDiff}, the lower bound also \cite{SmaleSph}, and the density of normal crossings uses Mather \cite{Mather}. The energy is named after Willmore \cite{Willmore}.
-\emph{Methods.} Interval arithmetic \cite{Moore,Rump} and Taylor models \cite{MakBerz} are standard tools; the programs here are new implementations of them.
-\emph{Software.} Python and NumPy, the GNU C compiler, Rust, Lean 4, Wolfram (for the number $c$ and a recheck of the falling path) and \LaTeX.
-\emph{Who did the work.} The argument beyond the cited results, the programs, the checks and this text were produced by Claude, an AI system made by Anthropic, at the request of a person who set the direction and supplied eight of the papers. None of the people named here has seen or endorsed it.
+\emph{Ideas and theorems.} The question and the plan (start from a critical halfway surface and go downhill on both sides, using symmetry) are Kusner's; the plan was carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell with Brakke's Surface Evolver \cite{Sul}. Sullivan notes that theory did not guarantee in advance that the descent stays smooth. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul,MP}; Froissart simplified the one by Phillips, and a symmetric version of his led to the halfway models of the type used here (\cite[pp.~38--42]{MP}, \cite[p.~136]{Apery}). The classification of critical spheres is Bryant's, the explicit formulas Kusner's.
+The lower bound is due to Max and Banchoff together with Li and Yau, with later proofs of the first part by Hughes and Nowik and a formal version of the original by Morin in \cite{Apery}; we use the one by Hughes. The downhill direction and the $r^2\log r$ variation come from Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}. The energy is named after Willmore.
+\emph{Methods.} Interval arithmetic \cite{Rump} and Taylor models \cite{MakBerz} are standard tools; the programs here are new implementations of them.
+\emph{Software.} Python and NumPy, the GNU C compiler, Rust, Lean 4, Wolfram (for the number $c$ and a recheck of the earlier cubic path) and \LaTeX. Google's Gemini reviewed an earlier version; its questions led to \texttt{Bridge.lean}, \texttt{Cross.lean}, \texttt{Main.lean} and the separate script.
+\emph{Who did the work.} The argument beyond the cited results, the programs, the checks and this text were produced by Claude, an AI system made by Anthropic, at the request of a person who set the direction, asked for the simplifications and for the origin of every number, and supplied nine of the papers. None of the people named here has seen or endorsed it.
 
 \begin{thebibliography}{99}\small
 \bibitem{Apery} F. Ap\'ery, \emph{An algebraic halfway model for the eversion of the sphere}, with an appendix by B. Morin, Tohoku Math. J. 44 (1992), 103--150.
-\bibitem{Brakke} K. A. Brakke, \emph{The Surface Evolver}, Experiment. Math. 1 (1992), 141--165.
 \bibitem{Bryant} R. L. Bryant, \emph{A duality theorem for Willmore surfaces}, J. Differential Geom. 20 (1984), 23--53.
-\bibitem{FSKBHC} G. Francis, J. M. Sullivan, R. B. Kusner, K. A. Brakke, C. Hartman, G. Chappell, \emph{The minimax sphere eversion}, in: Visualization and Mathematics, Springer, 1997, 3--20.
-\bibitem{GG} M. Golubitsky, V. Guillemin, \emph{Stable mappings and their singularities}, Graduate Texts in Mathematics 14, Springer, 1973.
 \bibitem{HMB} J. Hirsch, E. Mäder-Baumdicker, \emph{On the index of Willmore spheres}, arXiv:1905.04185.
 \bibitem{HKMB} J. Hirsch, R. Kusner, E. Mäder-Baumdicker, \emph{Geometry of complete minimal surfaces at infinity and the Willmore index of their inversions}, arXiv:2110.14367.
 \bibitem{HK} D. Hoffman, H. Karcher, \emph{Complete embedded minimal surfaces of finite total curvature}, arXiv:math/9508213.
 \bibitem{Hughes} J. F. Hughes, \emph{Another proof that every eversion of the sphere has a quadruple point}, Amer. J. Math. 107 (1985), 501--505.
-\bibitem{JM} L. P. Jorge, W. H. Meeks III, \emph{The topology of complete minimal surfaces of finite total Gaussian curvature}, Topology 22 (1983), 203--221.
-\bibitem{KS01} E. Kuwert, R. Schätzle, \emph{The Willmore flow with small initial energy}, J. Differential Geom. 57 (2001), 409--441.
 \bibitem{KS04} E. Kuwert, R. Schätzle, \emph{Removability of point singularities of Willmore surfaces}, Ann. of Math. 160 (2004), 315--357.
 \bibitem{Kusner} R. Kusner, \emph{Conformal geometry and complete minimal surfaces}, Bull. Amer. Math. Soc. 17 (1987), 291--295.
 \bibitem{Kusner89} R. Kusner, \emph{Comparison surfaces for the Willmore problem}, Pacific J. Math. 138 (1989), 317--345.
 \bibitem{Lean} L. de Moura, S. Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: CADE 28, Springer, 2021, 625--635.
 \bibitem{LY} P. Li, S.-T. Yau, \emph{A new conformal invariant and its applications to the Willmore conjecture and the first eigenvalue of compact surfaces}, Invent. Math. 69 (1982), 269--291.
 \bibitem{MakBerz} K. Makino, M. Berz, \emph{Taylor models and other validated functional inclusion methods}, Int. J. Pure Appl. Math. 4 (2003), 379--456.
-\bibitem{Mather} J. N. Mather, \emph{Stability of $C^\infty$ mappings. V. Transversality}, Adv. Math. 4 (1970), 301--336.
 \bibitem{MBS} E. Mäder-Baumdicker, J. Seidel, \emph{The Willmore energy landscape of spheres and avoidable singularities of the Willmore flow}, arXiv:2506.23359; doi:10.1017/fms.2026.10282.
-\bibitem{MB} N. Max, T. Banchoff, \emph{Every sphere eversion has a quadruple point}, in: Contributions to Analysis and Geometry, Johns Hopkins Univ. Press, 1981, 191--209.
-\bibitem{Moore} R. E. Moore, \emph{Interval analysis}, Prentice-Hall, 1966.
-\bibitem{Morin} B. Morin, \emph{\'Equations du retournement de la sph\`ere}, C. R. Acad. Sci. Paris S\'er. A 287 (1978), 879--882.
 \bibitem{MP} B. Morin, J.-P. Petit, \emph{Le retournement de la sph\`ere}, Pour la Science 15 (1979), 34--49; reprinted in: Les progr\`es des math\'ematiques, Belin, Paris, 1980, 32--45.
-\bibitem{Movie} H. Queffelec, K. Walker, \emph{Movie moves for framed foams from multijet transversality}, arXiv:2205.14947.
 \bibitem{Nowik} T. Nowik, \emph{Quadruple points of regular homotopies of surfaces in 3-manifolds}, arXiv:math/9808046.
 \bibitem{Riv} T. Rivière, \emph{Willmore minmax surfaces and the cost of the sphere eversion}, J. Eur. Math. Soc. 23 (2021), 349--423; arXiv:1512.08918.
 \bibitem{Rump} S. M. Rump, \emph{Verification methods: rigorous results using floating-point arithmetic}, Acta Numer. 19 (2010), 287--449.
 \bibitem{SmaleImm} S. Smale, \emph{A classification of immersions of the two-sphere}, Trans. Amer. Math. Soc. 90 (1959), 281--290.
 \bibitem{SmaleSph} S. Smale, \emph{The classification of immersions of spheres in Euclidean spaces}, Ann. of Math. 69 (1959), 327--344.
-\bibitem{SmaleDiff} S. Smale, \emph{Diffeomorphisms of the 2-sphere}, Proc. Amer. Math. Soc. 10 (1959), 621--626.
 \bibitem{Sul} J. M. Sullivan, \emph{``The Optiverse'' and other sphere eversions}, in: Bridges 1999, 265--274; arXiv:math/9905020.
 \bibitem{White} J. H. White, \emph{A global invariant of conformal mappings in space}, Proc. Amer. Math. Soc. 38 (1973), 162--164.
-\bibitem{Willmore} T. J. Willmore, \emph{Note on embedded surfaces}, An. \c{S}ti. Univ. ``Al. I. Cuza'' Ia\c{s}i Sec\c{t}. I a Mat. 11 (1965), 493--496.
 \end{thebibliography}
 
 \appendix
 \section{Code and data}
 The files are in the folder \texttt{certify/} of the project repository. SHA-256 of the files that fix the statement:
 \begin{lstlisting}
-nodes.npz        bf6756372e4496daa012039fd17ba44fa7ef28bca104eaf3acecf3bc0b346e4c
-second/nodes.txt 704eac0146953b54b42df20c122f790605ca16bbaf1ef8e2d3bf48236219325b   (same numbers in hexadecimal, used by Programs 2 and 3)
-interval/w3.c    807e7a2186f61a1689a3742124175e38fbc1c0a9b4c73fee6bbe0dfc8427f4c8   (Program 3)
-second/w2.c      9635ddd59b500334d5a89d1268e6d4cef1b2403ffb7a1fe41f8c8d8effc014e1   (Program 2)
-falling/cubic.npz 41f82a87bd5811cb04c112ba955ba3b9f3cba9f9517da2a1da8ea896486e3e82   (the falling path)
-falling/w3c.c    9ca2adb66080bda98af46ad440aa1c0e3936b30757c2925922567df42b727f22   (Program 3, extended)
-exact/coeffs.txt fcbb5b59207315790b958fe1e6d231a814af45fe9a128c75c2934dab3ac67a10   (the falling path in whole numbers)
-exact/src/main.rs c540eb144977a54c680f93353e96f9afe780200dba048d61d57dcd1f0ee0b63d   (Program 4)
-exact/src/tm.rs   b317374940cf5d6d78077fbf22a6ae9ab0372cbad9d5d7c74f7fa0177493f9a2   (Program 4, arithmetic)
-last-leg/src/main.rs cfcfdb643cbff870539d7994977e6a7cb1c896776ab2bdfcf10c279eb08ce2b9   (Program 4 for the last stretch)
-last-leg/coeffs.txt  f5c6b40ae9a06194f88f2531dcfb409bfb32ce7d8fe25b4c18679ee1587e4e6c   (P_1 and Q in whole numbers)
+one-formula/coeffs.txt
+  d9a9309d72431e43b172866ca009b18407e680deb544c04a31ef15613de49dc9
+one-formula/src/main.rs
+  fa6815b04c06dca78dacd8fb4aeecccdc979bf278b1da7b1b653e4eee0d4e8de
+one-formula/src/tm.rs
+  b317374940cf5d6d78077fbf22a6ae9ab0372cbad9d5d7c74f7fa0177493f9a2
+one-formula/onepath.py
+  2a0f4489e01ab751e8f2c05ec5b859cdc2b7b9cf9b299462d28a5058f501e899
+exact/lean-full/src/Spec.lean
+  e1a03be106c08c94afbc88f288430efbfa14067a75e76c25fcf8eddd9c747436
+exact/lean-full/src/Statement2.lean
+  efd98a26fb5ffd3b8ea4bc601ce347d2841203dc1ef511b57019e768ad693213
+exact/lean-full/src/Main.lean
+  fd1ee9256e14f574a678c088d3bcd2bf5522b84438d7a7601434da2f450f4989
+exact/lean-full/src/One.lean
+  6cc09f823bdf65b668253a70ff4e4c5872c309b7823de0dd7408d9a60c2e1e0b
 \end{lstlisting}
-\sloppy To repeat everything: \texttt{sh full.sh} (Program 1, about 20 to 30 minutes on four cores), \texttt{second/build.sh} and \texttt{second/run.sh} (Program 2, 3 minutes), \texttt{interval/build.sh} and \texttt{interval/run.sh} (Program 3, 7 minutes), \texttt{exact/run.sh} (Program 4, 4 minutes on any processor), \texttt{last-leg/run.sh} (under a minute), \texttt{exact/lean/check.sh} (4 minutes), \texttt{exact/lean-full/check.sh} (about 15 minutes on four cores). (Programs 2 and 3 need an AVX-512 processor),
-\texttt{interval/check\_nodes.py} (symmetry and order of the coefficients), \texttt{interval/sabrun.py} and \texttt{interval/mutants.py} (the tests of Section \ref{tests}).
-
-\subsection*{The interval product in Program 3} A coefficient is stored as $(-\mathrm{lo},\mathrm{hi})$, so rounding both parts upwards rounds the interval outwards.
-\begin{lstlisting}[language=C]
-    double al=a->l[IX(i,j)][k],ah=a->h[IX(i,j)][k]; if(al==0&&ah==0)continue;
-    /* a in [-al,ah], b in [-bl,bh]. three sign cases of a; each product rounded up, then the larger is added, rounded up */
-    int m=N-i-j,c=al<=0?0:ah<=0?1:2; V p=splat(c==0?ah:c==1?al:ah),q=splat(c==0?-al:c==1?-ah:al);
-    for(int i2=0;i2<=m;i2++){int o=IX(i+i2,j),z=IX(i2,0),l=m-i2;
-      for(int j2=0;j2<=l;j2++){V BL=bl[k][z+j2],BH=bh[k][z+j2];
-        if(c==0){oh[o+j2]+=VM(p*BH,q*BH);ol[o+j2]+=VM(p*BL,q*BL);}
-        else if(c==1){oh[o+j2]+=VM(p*BL,q*BL);ol[o+j2]+=VM(p*BH,q*BH);}
-        else{oh[o+j2]+=VM(p*BH,q*BL);ol[o+j2]+=VM(p*BL,q*BH);}}}}
-\end{lstlisting}
+\sloppy To repeat the argument's computation: \texttt{one-formula/run.sh} (Program B, about 5 minutes on 4 cores) and \texttt{exact/lean-full/check.sh} (Program A and all Lean theorems on the path, about 45 minutes on 4 cores). The earlier versions: \texttt{full.sh}, \texttt{second/run.sh}, \texttt{interval/run.sh}, \texttt{falling/}, \texttt{exact/run.sh}, \texttt{last-leg/run.sh}; their hashes are in the folders.
 \end{document}

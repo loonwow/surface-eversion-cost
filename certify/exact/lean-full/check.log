@@ -1,24 +1,61 @@
+### 1. The one formula, with the final files (30 Dec 2026 UTC)
 Lean version 4.37.1
 == words that could hide a gap
-none, except the one native_decide in Run.lean
+none, except the native_decide in Run.lean, RunFlip.lean and RunLine.lean (one each)
 == build
 all files compiled
+'whole_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'exact_cost' does not depend on any axioms
+'integrand_is_H2dA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_depends_on_z' depends on axioms: [propext, Classical.choice, Quot.sound]
+'speed_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'speed_imag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'speed_big' depends on axioms: [propext, Classical.choice, Quot.sound]
+'zero_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'zero_imag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'clean_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_mirror' depends on axioms: [propext, Classical.choice, Quot.sound]
+'line_path' depends on axioms: [propext, Classical.choice, Quot.sound]
 'willmore_path' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cert.chart_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cert.chart_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cert.P_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
 == computation
-Tue Dec 29 20:38:28 UTC 2026
+Wed Dec 30 00:32:39 UTC 2026
+-- RunFlip
+'whole_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'computedFlip' depends on axioms: [propext, Classical.choice, Quot.sound, computedFlip._native.native_decide.ax_1_1]
+'result_flip' depends on axioms: [propext, Classical.choice, Quot.sound, computedFlip._native.native_decide.ax_1_1]
+
+real	19m55.686s
+user	75m47.572s
+sys	0m0.287s
+Wed Dec 30 00:52:41 UTC 2026
+OK: everything checked
+
+### 2. The straight line (29 Dec 2026). The files this computation uses have not changed since.
+== computation
+Tue Dec 29 23:17:05 UTC 2026
+-- RunLine
+'computedLine' depends on axioms: [propext, Classical.choice, Quot.sound, computedLine._native.native_decide.ax_1_1]
+
+real	5m46.180s
+user	17m23.360s
+sys	0m0.351s
+
+### 3. The cubic path (29 Dec 2026). The files this computation uses have not changed since.
+== computation
+Tue Dec 29 23:50:52 UTC 2026
+-- Run
 'willmore_path' depends on axioms: [propext, Classical.choice, Quot.sound]
 'computed' depends on axioms: [propext, Classical.choice, Quot.sound, computed._native.native_decide.ax_1_1]
 'result' depends on axioms: [propext, Classical.choice, Quot.sound, computed._native.native_decide.ax_1_1]
 
-real	12m58.260s
-user	50m58.471s
-sys	0m0.208s
-Tue Dec 29 20:51:32 UTC 2026
+real	26m15.821s
+user	49m20.928s
+sys	0m0.228s
+Wed Dec 30 00:17:13 UTC 2026
 OK: everything checked
-
-real	13m49.528s
-user	52m19.757s
-sys	0m3.963s

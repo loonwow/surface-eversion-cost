@@ -1,0 +1,24 @@
+      sha256 fcbb5b59207315790b958fe1e6d231a814af45fe9a128c75c2934dab3ac67a10  exact/coeffs.txt
+      sha256 d9a9309d72431e43b172866ca009b18407e680deb544c04a31ef15613de49dc9  one-formula/coeffs.txt
+ok    1a table in exact/coeffs.txt = table in one-formula/coeffs.txt (k=1,2,3), 42 rows
+ok    1b the same table in Lean (Spec.coeffs)
+ok    1c the final sphere is 6(y,x,-zeta)
+ok    2  half turn: C_1(-z) = diag(-1,-1,1) C_1(z)
+ok    3  quarter turn: C_1 o sigma = (-1)^1 R C_1
+ok    2  half turn: C_2(-z) = diag(-1,-1,1) C_2(z)
+ok    3  quarter turn: C_2 o sigma = (-1)^2 R C_2
+ok    2  half turn: C_3(-z) = diag(-1,-1,1) C_3(z)
+ok    3  quarter turn: C_3 o sigma = (-1)^3 R C_3
+ok    4a speed C1.n at two of the four sheets is exactly (1129471/9+85784/sqrt3)/65536 = 2.670657
+ok    4b and exactly the opposite at the other two; times 3/2: v = 4.005986, not 0
+ok    5a numerics: D is 0 at z^2 = 2-sqrt3 (upper half of the sphere, height 1/sqrt3) and z^2 = -2-sqrt3 (height -1/sqrt3)
+ok    5b numerics: the four tangent planes there have the normals named in the paper
+ok    5c numerics: determinant of the four normals in space-time = -12.3352, not 0
+      from here on numerics: ((k1+k2)/2)^2 dA is computed from the definition of the principal curvatures and summed over the sphere
+ok    6  W(F_0) = 16.000000 pi, expected 16 pi
+ok    6  W(F_0.5) = 11.201205 pi, expected 11.2012 pi
+ok    6  W(F_1) = 4.000000 pi, expected 4 pi
+ok    7  F_-s(i/conj z) = R F_s(z) at 300 random points (error 6e-15; exact proof: Lean, flip_mirror). So W(F_-s) = W(F_s) and the slope at s = 0 is 0
+ok    8  W''(0) = -7.01 pi, below 0 (Lean's bounds for W'' on 0 <= s <= 0.0133: between -11.24 pi and -2.60 pi)
+ok    9  no crease at about 47000 sample points, 21 times: smallest area stretching 0.3270 (unit sphere = 1), at s = 0.05. A sample cannot exclude a crease in between; the two programs do
+all checks passed

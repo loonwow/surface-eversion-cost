@@ -3,12 +3,14 @@
 How much bending energy (Willmore energy) does it take, at the worst moment, to turn a surface inside out?
 Written by Claude (AI), December 2026. **No mathematician has checked any of it.** The results are not claimed to be new.
 
-The full account is in `Cost of turning a surface inside out.pdf`.
+The first round of work is written up in `Cost of turning a surface inside out.pdf`; the newer 16π draft is in `paper/`.
 
 ## Start here: checking the 16π draft
 
 The claim being checked: a sphere can be turned inside out without ever costing more than 16π. It is an **unreviewed, AI-made draft**.
 Finding a mistake is a useful result.
+
+The route is **one formula for the whole flip**: a round sphere (4π), up to a halfway shape (16π), and down to the sphere inside out (4π).
 
 Get the files: `git clone https://github.com/loonwow/surface-eversion-cost && cd surface-eversion-cost`
 
@@ -17,14 +19,14 @@ Pick any one:
 | Way | What to do | Needs | Time |
 |---|---|---|---|
 | Ask your own Claude | Attach `for-friends/Can you find a mistake in this.md` to a new chat and paste the prompt under "A." inside it | Nothing installed (no clone needed) | Varies. It is a large file, so expect noticeable usage |
-| Quick number check (not guaranteed bounds) | `python3 certify/exact/ref_numeric.py 0 0.25 0.5 0.75 1` | Python 3, numpy | About a minute |
-| Full guaranteed check of the path | `sh certify/exact/run.sh`, then `sh certify/last-leg/run.sh` | Rust (rustup.rs), Python 3, Mac or Linux | About 4 minutes and 1 minute on 4 cores |
-| Lean proof of the falling path | `cd certify/exact/lean-full && ./check.sh` (`--norun` for the proofs only) | Lean 4.37.1 | About 15 minutes on 4 cores (`--norun`: about 1 minute) |
+| Small stand-alone check (ordinary numerics and exact algebra) | `python3 certify/one-formula/audit/audit_independent.py` | Python 3 | Under a minute |
+| Full guaranteed check | `sh certify/one-formula/run.sh` | Rust (rustup.rs), Python 3, Mac or Linux | About 5 minutes on 4 cores |
+| Separate check inside Lean | `cd certify/exact/lean-full && ONLY=RunFlip ./check.sh` (`--norun` for the proofs only) | Lean 4.37.1 | About 20 minutes on 4 cores (`--norun`: a few minutes) |
 
-The first run should end with `ALL CLAIMS CERTIFIED` and the second with `W < 8 pi: CERTIFIED`.
-`run.sh` rewrites the saved files in its `out/` folder; `git checkout .` puts them back.
+The full check should end with two lines that say `CERTIFIED`. It rewrites the saved files in `certify/one-formula/out/`; `git checkout .` puts them back.
+The Lean theorem `flip_path` shows the energy falling up to 98% of the way and at most 7.71π after that.
 
-The full argument is in `paper/` (draft paper) and `notes/` (study notes with more explanation). The paper is still being edited.
+The full argument is in `paper/` (draft paper) and `notes/` (study notes with more explanation).
 
 ## Status of each claim
 
@@ -44,13 +46,12 @@ plus exact and random-point checks, and the downhill direction is already in the
 neighbourhood. Details and the strength of each check are in `taylor/RESULT.md`.
 
 **Draft computer-assisted argument that 16π is enough (`certify/`), not a proven result**
-The paper draft is in `paper/` (LaTeX and PDF); `certify/PROOF.md` is the shorter version. It argues that a sphere eversion never needs more than 16π. Two separately written programs, and a third version of the second with every operation rounded outwards (`certify/interval/`), bound the energy of one
-explicit path with guaranteed error bounds: under 16π all the way after the halfway shape, ending under 8π. Four AI checks found no fatal
-problem, and deliberately broken paths were refused. **No mathematician has reviewed it**, and the exact hypotheses of the cited theorems still need a person's check.
-An AI literature search found no earlier proof or disproof, which does not show that none exists. `sphere-live/` is a page that replays the runs.
-
-`certify/exact/` is a third check of the path in whole numbers only, and `certify/exact/lean-full/` checks the falling path inside Lean
-(see its README for what it assumes). Neither replaces a mathematician.
+The paper draft is in `paper/` (LaTeX and PDF). It gives one formula for the whole eversion and argues that the energy never exceeds 16π along it.
+`certify/one-formula/` checks with guaranteed error bounds that the surface never creases and that the energy falls all the way from the halfway shape to the round sphere;
+negative time is the mirrored half. `certify/exact/lean-full/` is a separate check inside Lean (see its README for what it assumes).
+**No mathematician has reviewed it**, and the exact hypotheses of the cited theorems still need a person's check. The draft no longer uses Kuwert and Schätzle.
+The other folders in `certify/` hold checks of earlier versions of the route. An AI literature search found no earlier proof or disproof, which does not show that none exists.
+`sphere-live/` is a page that replays the runs.
 
 **Assumed**
 Nowik's rule, the 4π-per-sheet bound, the other theorems above, and that real surfaces and motions match the algebraic model.
@@ -89,9 +90,11 @@ Needs Python 3 with `pip install -r requirements.txt`. Scripts write new output 
 | Second derivative at the halfway shape | `cp sweep20_0.001.npz /tmp/ && python3 hess.py 20` | Add any extra argument to also descend both sides (saves `/tmp/taylor20±1.npz`). |
 | Pictures of the shapes | `cp path16*.npz /tmp/ && python3 render.py 16 OUTDIR` | Writes `f0.png` to `f6.png`. The script that joined them into `strip.png` was not kept. |
 | Taylor expansion | `cd taylor`, then `python3 shape.py`, `checks.py`, `ends.py`, `energy_series.py 80 60`, `compare.py` | The two numbers for `energy_series.py` set the grid size. Saved outputs are the `*-output.txt` files. |
-| Guaranteed bounds, whole path | `sh certify/full.sh` | About 20 to 30 minutes on 4 cores. `python3 certify/summary.py` rechecks the saved output. |
-| Second program | `cd certify/second`, then `bash build.sh && bash run.sh` | Needs gcc and an AVX-512 processor. About 3 minutes. |
-| Strict interval program | `cd certify/interval`, then `bash build.sh && bash run.sh` | AVX-512, about 7 minutes. Tests: `fuzz.py`, `sabrun.py w3`, `mutants.py`. |
+| 16π draft, current route | see "Start here" above | |
+| Earlier route, four straight pieces | `sh certify/full.sh` | About 20 to 30 minutes on 4 cores. `python3 certify/summary.py` rechecks the saved output. |
+| Earlier route, second program | `cd certify/second`, then `bash build.sh && bash run.sh` | Needs gcc and an AVX-512 processor. About 3 minutes. |
+| Earlier route, strict interval program | `cd certify/interval`, then `bash build.sh && bash run.sh` | AVX-512, about 7 minutes. Tests: `fuzz.py`, `sabrun.py w3`, `mutants.py`. |
+| Earlier route, whole-number checkers | `sh certify/exact/run.sh`, then `sh certify/last-leg/run.sh` | Rust. About 4 minutes and 1 minute. |
 | Paper | `cd paper && pdflatex paper.tex` (three times) | |
 | Donut halfway shape | `python3 donut/half.py k r [M]` | `selfflip_k2_r0.8_M8.npy` is the saved shape; `trender.py` draws it. Not rerun for this repository. |
 | PDF | `python3 pdf-build.py out.html`, then print `out.html` to PDF from Chrome | Uses `pdf-body.html`, `floor-16pi.html`, `strip.png`, `taylor20±1.npz`. |

@@ -133,6 +133,25 @@ def InRect (k : Fin 4) (x y : α) : Prop := cx k - hx k ≤ x ∧ x ≤ cx k + h
 /-- the surface in rectangle k -/
 def S (r3 : α) (k : Fin 4) (s x y : α) (c : Fin 3) : α := P r3 (za k x y) (zb k x y) s c
 
+/-! ## The straight line from P_1 to a round sphere -/
+/-- Q(p) = (44950/65536) (8X + 15Y, 15X - 8Y, -17Z): 44950·17/65536 times a rotation or reflection, since 8² + 15² = 17² -/
+def Q (p : Vec α) : Vec α
+  | 0 => 44950 / 65536 * (8 * p 0 + 15 * p 1)
+  | 1 => 44950 / 65536 * (15 * p 0 - 8 * p 1)
+  | 2 => 44950 / 65536 * (-17 * p 2)
+/-- (1 - t) P_1 + t Q, 0 ≤ t ≤ 1, in rectangle k -/
+def L (r3 : α) (k : Fin 4) (t x y : α) (c : Fin 3) : α :=
+  (1 - t) * S r3 k 1 x y c + t * Q (sph (za k x y) (zb k x y)) c
+
+/-! ## One formula for the whole path -/
+/-- F_s = (1 - s²) P_(3s/2) + 6 s⁵ (Y, X, -Z), -1 ≤ s ≤ 1, at the point z = a/b -/
+def Flip (r3 : α) (a b : Co α) (s : α) : Vec α
+  | 0 => (1 - s^2) * P r3 a b (3/2 * s) 0 + 6 * s^5 * sph a b 1
+  | 1 => (1 - s^2) * P r3 a b (3/2 * s) 1 + 6 * s^5 * sph a b 0
+  | 2 => (1 - s^2) * P r3 a b (3/2 * s) 2 - 6 * s^5 * sph a b 2
+/-- the same in rectangle k -/
+def O (r3 : α) (k : Fin 4) (s x y : α) (c : Fin 3) : α := Flip r3 (za k x y) (zb k x y) s c
+
 /-! ## Derivatives and integrals, by their properties -/
 /-- f has derivative f' at x: |f(x+t) - f(x) - t f'| ≤ ε|t| for |t| < δ -/
 def HasD (f : α → α) (f' x : α) : Prop :=
@@ -158,20 +177,22 @@ def total (J : (α → α → α) → α) (f : Fin 4 → α → α → α) : α 
   2 * (hx 0 * hy 0 * J (pull 0 (f 0)) + hx 1 * hy 1 * J (pull 1 (f 1)) + hx 2 * hy 2 * J (pull 2 (f 2)) + hx 3 * hy 3 * J (pull 3 (f 3)))
 
 /-! ## Geometry of the surfaces -/
-/-- first and second parameter derivatives of the surfaces (wherever the denominator C is not 0): arguments k s x y -/
-structure Partials (r3 : α) where
+/-- first and second parameter derivatives of a family F of surfaces (wherever the denominator C is not 0): arguments k s x y -/
+structure PartialsOf (r3 : α) (F : Fin 4 → α → α → α → Vec α) where
   x : Fin 4 → α → α → α → Vec α
   y : Fin 4 → α → α → α → Vec α
   xx : Fin 4 → α → α → α → Vec α
   xy : Fin 4 → α → α → α → Vec α
   yy : Fin 4 → α → α → α → Vec α
-  hx : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => S r3 k s t v c) (x k s u v c) u
-  hy : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => S r3 k s u t c) (y k s u v c) v
+  hx : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => F k s t v c) (x k s u v c) u
+  hy : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => F k s u t c) (y k s u v c) v
   hxx : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => x k s t v c) (xx k s u v c) u
   hxy : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => x k s u t c) (xy k s u v c) v
   hyy : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => y k s u t c) (yy k s u v c) v
+/-- the family P_s -/
+abbrev Partials (r3 : α) := PartialsOf r3 (S r3)
 section
-variable {r3 : α} (d : Partials r3) (k : Fin 4) (s x y : α)
+variable {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (k : Fin 4) (s x y : α)
 def normal : Vec α := cross (d.x k s x y) (d.y k s x y)
 def E1 : α := dot (d.x k s x y) (d.x k s x y)
 def F1 : α := dot (d.x k s x y) (d.y k s x y)
@@ -184,15 +205,15 @@ def M : α := E1 d k s x y * dot (d.yy k s x y) (normal d k s x y) - 2 * F1 d k 
 /-- H² dA = M²/(4 g^(5/2)) dx dy; `rt t` stands for t^(-5/2) -/
 def h (rt : α → α) : α := M d k s x y ^ 2 * rt (g d k s x y) / 4
 end
-/-- P_s is an immersion (and Psi has a nonzero denominator) on all four rectangles -/
-def Immersed {r3 : α} (d : Partials r3) (s : α) : Prop :=
+/-- the surface at s is an immersion (and Psi has a nonzero denominator) on all four rectangles -/
+def Immersed {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (s : α) : Prop :=
   ∀ k x y, InRect k x y → C r3 (za k x y) (zb k x y) ≠ 0 ∧ 0 < g d k s x y
 
 /-- The analysis taken from paper, for the family of immersions: the energy W, its first and second derivatives W1, W2 in s
     are the integrals of h and of its s-derivatives h1, h2 (continuity, differentiation under the integral sign), and
-    W1(0) = 0 (Psi is a critical point). At s = 0 and s = 1 the derivatives are two-sided: P_s is defined for all s and stays
+    W1(0) = 0 (Psi is a critical point). At s = 0 and s = 1 the derivatives are two-sided: the surfaces are defined for all s and stay
     immersed for s slightly outside [0,1]. -/
-structure Analysis {r3 : α} (d : Partials r3) (rt : α → α) (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W W1 W2 : α → α) where
+structure Analysis {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (rt : α → α) (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W W1 W2 : α → α) where
   h1 : Fin 4 → α → α → α → α
   h2 : Fin 4 → α → α → α → α
   d1 : ∀ k s x y, 0 ≤ s → s ≤ 1 → InRect k x y → HasD (fun t => h d k t x y rt) (h1 k s x y) s
