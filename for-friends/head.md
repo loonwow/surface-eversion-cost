@@ -50,9 +50,9 @@ After unpacking as in B, on Mac or Linux with the Rust compiler (rustup.rs) inst
 ### D. With Lean (optional): the strongest check of the computed part
 Lean is a free program that checks proofs. The separate zip `Lean check.zip` holds a second version of the check, written inside Lean, together with a Lean proof that it can be trusted. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip, and run `ONLY=RunFlip ./check.sh` (20 minutes on four cores; without `ONLY=RunFlip` it also checks two earlier versions of the route).
 
-- **You only need to read two short files,** `Spec.lean` and `Statement2.lean`. They say exactly what is proved: along the formula the surface never creases, the energy strictly falls from s = 0 to s = 0.98 and stays below 7.71π from there to s = 1 (the program of route C shows that it falls there too), and negative s gives the mirrored half. `Bridge.lean` proves that the formula used is the bending energy, and `Main.lean` joins the pieces.
+- **You only need to read two short files,** `Spec.lean` and `Statement2.lean`. They say exactly what is proved: along the formula the surface never creases, the energy strictly falls from s = 0 to s = 0.98 and stays below 7.71π from there to s = 1 (the program of route C shows that it falls there too), and negative s gives the mirrored half. `Bridge.lean` proves that the formula used is the bending energy. `Price.lean` states the whole claim in one theorem, with everything it takes from elsewhere as a named assumption.
 - **It takes some things as given,** listed in its README: standard calculus (integrals, the mean value theorem, differentiating under an integral), that the energy is level at s = 0 (by symmetry), and that Lean's compiler ran the long computation correctly.
-- **It does not cover** the published theorems, the energy 16π of the halfway shape, or the lower bound.
+- **It does not cover** the published theorems, the energy 16π of the halfway shape, or the lower bound: they are assumptions of `Price.lean`.
 
 A Lean user could help most by checking that `Spec.lean` really describes this surface and this energy.
 

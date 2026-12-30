@@ -16,6 +16,18 @@ for f in ('exact/coeffs.txt','one-formula/coeffs.txt'): print('      sha256 %s  
 ok('1a table in exact/coeffs.txt = table in one-formula/coeffs.txt (k=1,2,3), 42 rows',sorted(old)==sorted(r for r in one if r[0]<4) and len(old)==42)
 ok('1b the same table in Lean (Spec.coeffs)',sorted(lean)==sorted(old))
 ok('1c the final sphere is 6(y,x,-zeta)',sorted(r for r in one if r[0]==4)==sorted([(4,0,1,0,393216,0,0),(4,1,0,0,0,393216,0),(4,0,0,1,0,0,-393216)]))
+def printed(f):         # the table as printed in the paper (LaTeX source)
+    rows=[];k=0
+    for l in open(f):
+        m=re.search(r'\\toprule \$C_(\d)\$',l); k=int(m[1]) if m else k
+        m=re.match(r'\$(.*?)\$((?: & \$-?\d+\$){3})',l)
+        if m and k:
+            e={v:0 for v in ('x','y','zeta')}
+            for v,_,p in re.findall(r'(x|y|\\zeta)\s*(\^\{?(\d)\}?)?',m[1]): e[v.strip('\\')]+=int(p or 1)
+            rows.append((k,e['x'],e['y'],e['zeta'],*map(int,re.findall(r'\$(-?\d+)\$',m[2]))))
+        if 'tab:coef' in l and 'label' in l: break
+    return rows
+ok('1d the table printed in the paper (paper.tex)',sorted(printed(here+'/../paper/paper.tex'))==sorted(old))
 def poly(k,c): return {r[1:4]:r[4+c] for r in old if r[0]==k and r[4+c]}
 def sub(p,sig):          # substitute variable i -> sign * variable j, sig[i]=(sign,j)
     q={}

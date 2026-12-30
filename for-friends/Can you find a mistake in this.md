@@ -50,9 +50,9 @@ After unpacking as in B, on Mac or Linux with the Rust compiler (rustup.rs) inst
 ### D. With Lean (optional): the strongest check of the computed part
 Lean is a free program that checks proofs. The separate zip `Lean check.zip` holds a second version of the check, written inside Lean, together with a Lean proof that it can be trusted. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip, and run `ONLY=RunFlip ./check.sh` (20 minutes on four cores; without `ONLY=RunFlip` it also checks two earlier versions of the route).
 
-- **You only need to read two short files,** `Spec.lean` and `Statement2.lean`. They say exactly what is proved: along the formula the surface never creases, the energy strictly falls from s = 0 to s = 0.98 and stays below 7.71π from there to s = 1 (the program of route C shows that it falls there too), and negative s gives the mirrored half. `Bridge.lean` proves that the formula used is the bending energy, and `Main.lean` joins the pieces.
+- **You only need to read two short files,** `Spec.lean` and `Statement2.lean`. They say exactly what is proved: along the formula the surface never creases, the energy strictly falls from s = 0 to s = 0.98 and stays below 7.71π from there to s = 1 (the program of route C shows that it falls there too), and negative s gives the mirrored half. `Bridge.lean` proves that the formula used is the bending energy. `Price.lean` states the whole claim in one theorem, with everything it takes from elsewhere as a named assumption.
 - **It takes some things as given,** listed in its README: standard calculus (integrals, the mean value theorem, differentiating under an integral), that the energy is level at s = 0 (by symmetry), and that Lean's compiler ran the long computation correctly.
-- **It does not cover** the published theorems, the energy 16π of the halfway shape, or the lower bound.
+- **It does not cover** the published theorems, the energy 16π of the halfway shape, or the lower bound: they are assumptions of `Price.lean`.
 
 A Lean user could help most by checking that `Spec.lean` really describes this surface and this energy.
 
@@ -141,7 +141,7 @@ $X$ is a minimal surface with four flat ends going to infinity. The inversion $X
 \item $\Ps(-z)=\mathrm{diag}(-1,-1,1)\Ps(z)$, and $\Ps(\sigma z)=R\,\Ps(z)$ for $\sigma(z)=i/\bar z$ and the quarter turn $R(x_1,x_2,x_3)=(-x_2,x_1,x_3)$.
 \end{enumerate}\end{lemma}
 \begin{proof} (1) and the identity $N\cdot N=-\tfrac14DD^*$ are polynomial identities over $\mathbb Q(\sqrt3,i)$, expanded exactly by computer (\texttt{second/exact.py}). For (2), $|X|^2=|\re\Phi|^2+\re\Phi_3+\tfrac14$ and
-$|\re\Phi|^2=\tfrac12|\Phi|^2+\tfrac12\re(\Phi\cdot\Phi)$; multiply by $|D|^2$. (3), and (2) once more in homogeneous coordinates, are identities of degree at most $8$ in each of $z,\bar z$, verified exactly at $10\times10$ values of $(z,\bar z)$ treated as independent (\texttt{exact\_start.py}).
+$|\re\Phi|^2=\tfrac12|\Phi|^2+\tfrac12\re(\Phi\cdot\Phi)$; multiply by $|D|^2$. (3), and (2) once more in homogeneous coordinates, are identities of degree at most $8$ in each of $z,\bar z$, checked exactly at $10\times10$ values of $(z,\bar z)$ treated as independent (\texttt{exact\_start.py}). That is a proof and not a sample: a polynomial of degree at most $9$ in each of two variables that vanishes on a $10\times10$ grid is $0$. Lean has the same identities for all $z$, without a grid (\texttt{Halfway.lean} and \texttt{OF.lean}, Section \ref{lean}).
 \end{proof}
 \begin{lemma}\label{regular} $C>0$ on all of $\Sp$, and $\Ps$ is a real-analytic immersion.\end{lemma}
 \begin{proof} \emph{$C>0$.} Where $D=0$, $C=\frac12|N|^2>0$. Elsewhere $C=|D|^2|X|^2$, so suppose $X(z)=0$. Then $\Phi_1=ip$, $\Phi_2=iq$ with $p,q$ real, that is $z^3-z=pD$ and $z^3+z=iqD$. So $2z^3=(p+iq)D$ and $2z=-(p-iq)D$, hence $|z|^3=|z|$. If $z=0$ then $\Phi_3=-\frac i2$ and $X_3=\frac12$.
@@ -386,6 +386,7 @@ Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof
 \item the integrand is $H^2\,dA$: with $k_1,k_2$ the solutions of $\det(\mathrm{II}-k\,\mathrm{I})=0$ and $w$ the area element, it equals $(\frac{k_1+k_2}2)^2w$;
 \item $F_s$ depends only on the point $z$, $F_s(-z)=\mathrm{diag}(-1,-1,1)F_s(z)$, $F_0=\Ps$, $F_1=6M$, $F_{-1}=-F_1$ and $F_{-s}\circ\sigma=R\circ F_s$, for all $s$;
 \item (\texttt{Main.lean}) the pieces join: if in addition $\W(F_0)=16\pi$ and $\W(F_{-s})=\W(F_s)$, then $\W(F_s)\le16\pi$ on $[-1,1]$, with equality only at $s=0$. If moreover every eversion has four sheets through a point at some time, and that costs $16\pi$, then $16\pi$ is the least possible peak;
+\item (\texttt{Price.lean}) the same as one theorem about $F_s$ itself, not about abstract objects: that $F_0$ sends four different points of the sphere to one point and that $F_{\pm1}$ are round spheres with opposite points is proved, and $\W$ is a function of the surface;
 \item (\texttt{Cross.lean}) the exact numbers of Lemma \ref{ownquad}: the four zeros of $D$, the normals there, the speeds $v,v,-v,-v$ with $v>4$, and that the four normals in space-time are linearly independent;
 \item the same kind of statement for the earlier versions 2 and 3 of \S\ref{earlier}: $\W$ falls along $P_u$ to at most $7.71\,\pi$, and stays at most $7.71\,\pi$ on the straight line.
 \end{itemize}
@@ -393,7 +394,7 @@ Lean proves that whenever Program A answers ``yes'' the first two statements hol
 
 \emph{Why the compiler is trusted.} The one place is the theorem \texttt{computedFlip : Cert.checkOne 30 = true}, proved by \texttt{native\_decide}. It evaluates the instance \texttt{instDecidableEqBool (Cert.checkOne 30) true}: it runs the program and compares its answer with \texttt{true}. The kernel alone could not do this. In a test it needed about $0.6$ milliseconds for one fixed-point multiplication step, by our estimate some $10^5$ times as long as compiled code, and the compiled run takes more than an hour of processor time. The subdivision into cells is already adaptive, so fewer cells would not close that gap.
 
-\emph{What this assumes}, written out as hypotheses: that $\sqrt3$, $t^{-5/2}$ and an integral with the usual properties exist, $\pi\ge3.14159265$ (for the bounds $7.71\,\pi$ only), the mean value theorem, that $\W'$ and $\W''$ are the integrals of the $s$-derivatives of the integrand, and $\W'=0$ at $s=0$ (Lemma \ref{sym}(3)). The derivatives are two-sided also at $s=0$ and $s=1$. That is justified on paper: being an immersion is an open condition on a compact surface, so $F_s$ is still one for $s$ slightly outside $[0,1]$; Program B certifies it for $-0.024\le s\le1.006$. \texttt{Main.lean} assumes further that $\W$ ignores a relabelling of the sphere and a rotation of space, the value $16\pi$ (Lemma \ref{sixteen}), and the theorems of Section \ref{lower}. A second AI helper compared the definitions of the earlier path with the formulas here; the definitions of $F_s$ were compared only by the AI that wrote them.
+\emph{What this assumes}, written out as hypotheses: that $\sqrt3$, $t^{-5/2}$ and an integral with the usual properties exist, $\pi\ge3.14159265$ (for the bounds $7.71\,\pi$ only), the mean value theorem, that $\W'$ and $\W''$ are the integrals of the $s$-derivatives of the integrand, and $\W'=0$ at $s=0$ (Lemma \ref{sym}(3)). The derivatives are two-sided also at $s=0$ and $s=1$. That is justified on paper: being an immersion is an open condition on a compact surface, so $F_s$ is still one for $s$ slightly outside $[0,1]$; Program B certifies it for $-0.024\le s\le1.006$. \texttt{Main.lean} and \texttt{Price.lean} assume further that $\W$ ignores a relabelling of the sphere and a rotation of space, the value $16\pi$ (Lemma \ref{sixteen}), and the theorems of Section \ref{lower}. A second AI helper compared the definitions of the earlier path with the formulas here; the definitions of $F_s$ were compared only by the AI that wrote them.
 
 \emph{Smaller files.} \texttt{Halfway.lean}: the polynomial identities of Lemma \ref{alg} with denominators cleared, the three products in the proof of Lemma \ref{sixteen} and that $g$ there has no common zero, the algebra in the proof of Lemma \ref{regular}, and the algebra of Lemma \ref{c}. \texttt{Hughes.lean}: the parity argument after Theorem \ref{MBf}, from Smale's classification, invariance, additivity, the reflected sphere and one odd eversion as \emph{hypotheses}. \texttt{Assembly.lean}: how the steps of version 1 fit together, with every step as a hypothesis. For the present route \texttt{Main.lean} replaces it, without the Willmore flow and without Smale's theorem on diffeomorphisms. \texttt{exact/lean/}: the arithmetic rules of the ancestor of Program B and its last step.
 
@@ -401,7 +402,7 @@ Lean proves that whenever Program A answers ``yes'' the first two statements hol
 
 \section{Limitations}
 \begin{itemize}
-\item \textbf{No human has reviewed any part.} All argument, code and checks come from one AI system and its helpers, so they may share a blind spot. The one-formula path, Lemma \ref{dense} in its present form and Lemma \ref{ownquad} are recent, as are the Lean files \texttt{Bridge}, \texttt{Cross} and \texttt{Main}, and no second helper has read them.
+\item \textbf{No human has reviewed any part.} All argument, code and checks come from one AI system and its helpers, so they may share a blind spot. The one-formula path, Lemma \ref{dense} in its present form and Lemma \ref{ownquad} are recent, as are the Lean files \texttt{Bridge}, \texttt{Cross}, \texttt{Main} and \texttt{Price}, and no second helper has read them.
 \item \textbf{Trust in software.} Program B relies on the Rust compiler, Python's integers and the processor. Program A is proved correct relative to the hypotheses listed in Section \ref{lean} and relies on Lean's kernel and compiler. The data are fixed by the files whose SHA-256 is in the appendix.
 \item \textbf{Homotopy class.} Rivière's minmax number \cite{Riv} is defined for paths homotopic to the Froissart--Morin eversion. An ordinary numerical computation of a degree, done for the earlier cubic path, suggests that it is in that class or its mirror image. This is not established and was not repeated for \eqref{flip}, so nothing is claimed about that number.
 \item \textbf{Weaker paths.} The lower bound is argued for paths continuous in $C^1$ and says nothing about $W^{2,2}$ paths.
@@ -429,7 +430,7 @@ Lean proves that whenever Program A answers ``yes'' the first two statements hol
 \emph{Ideas and theorems.} The question and the plan (start from a critical halfway surface and go downhill on both sides, using symmetry) are Kusner's; the plan was carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell with Brakke's Surface Evolver \cite{Sul}. Sullivan notes that theory did not guarantee in advance that the descent stays smooth. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul,MP}; Froissart simplified the one by Phillips, and a symmetric version of his led to the halfway models of the type used here (\cite[pp.~38--42]{MP}, \cite[p.~136]{Apery}). The classification of critical spheres is Bryant's, the explicit formulas Kusner's.
 The lower bound is due to Max and Banchoff together with Li and Yau, with later proofs of the first part by Hughes and Nowik and a formal version of the original by Morin in \cite{Apery}; we use the one by Hughes. The downhill direction and the $r^2\log r$ variation come from Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}. The energy is named after Willmore.
 \emph{Methods.} Interval arithmetic \cite{Rump} and Taylor models \cite{MakBerz} are standard tools; the programs here are new implementations of them.
-\emph{Software.} Python and NumPy, the GNU C compiler, Rust, Lean 4, Wolfram (for the number $c$ and a recheck of the earlier cubic path) and \LaTeX. Google's Gemini reviewed an earlier version; its questions led to \texttt{Bridge.lean}, \texttt{Cross.lean}, \texttt{Main.lean} and the separate script.
+\emph{Software.} Python and NumPy, the GNU C compiler, Rust, Lean 4, Wolfram (for the number $c$ and a recheck of the earlier cubic path) and \LaTeX. Google's Gemini reviewed an earlier version; its questions led to \texttt{Bridge.lean}, \texttt{Cross.lean}, \texttt{Main.lean} and the separate script; a later AI review led to \texttt{Price.lean}.
 \emph{Who did the work.} The argument beyond the cited results, the programs, the checks and this text were produced by Claude, an AI system made by Anthropic, at the request of a person who set the direction, asked for the simplifications and for the origin of every number, and supplied nine of the papers. None of the people named here has seen or endorsed it.
 
 \begin{thebibliography}{99}\small
@@ -465,7 +466,7 @@ one-formula/coeffs.txt
 one-formula/src/main.rs
   7a431aaa73eced3229238d45a95baa1b02178ec9ccb74706c6c63c7e72382566
 one-formula/src/tm.rs
-  b317374940cf5d6d78077fbf22a6ae9ab0372cbad9d5d7c74f7fa0177493f9a2
+  2271f9a2acf555b16376fded233339c3bce90bfce0433432ce5e814f0a26a725
 one-formula/onepath.py
   43732444142630702a2fe510bb8e6f4cbeb4c846b5e957965f386a0c71b82989
 one-formula/assemble.py
@@ -476,6 +477,8 @@ exact/lean-full/src/Statement2.lean
   efd98a26fb5ffd3b8ea4bc601ce347d2841203dc1ef511b57019e768ad693213
 exact/lean-full/src/Main.lean
   d477a61233c7514fb0609349c1626ea4878a346932f121b73448b1aa911e8091
+exact/lean-full/src/Price.lean
+  a1f1a1b52452ce26d2441e3c595330984d29c2a7a3edb1d100dd6c48c381c022
 exact/lean-full/src/One.lean
   3cd67c9346b998cf715872c0a9a8a9c88405de53109f72254cf3ddb9167434f0
 \end{lstlisting}
@@ -853,6 +856,7 @@ impl T {
     }
     /// enlarge the error by x*2^-sx (x>=0), rounding up
     pub fn widen(&self, x: i128, sx: i32) -> T {
+        assert!(x >= 0);
         let mut z = T::zero(); z.s = sx; let k = (blen(x as u128) - 54).max(0);
         z.e = (x >> k) as i64 + if k > 0 { 1 } else { 0 }; z.s = sx - k;
         if x == 0 { self.clone() } else { self.add(&z) } }

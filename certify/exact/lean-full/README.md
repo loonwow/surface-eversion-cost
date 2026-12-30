@@ -26,7 +26,14 @@ The program shows W'' < 0 on 3 stretches at the start, W' < 0 on 36 stretches up
 
 `src/Main.lean` joins the pieces:
 - `whole_flip`: with W(0) = 16 π and W(-s) = W(s) as hypotheses, W ≤ 16 π on [-1,1], with equality only at s = 0. `result_flip` in `src/RunFlip.lean` is this with the computation plugged in;
-- `exact_cost`: if also every eversion has four sheets through a point at some time, and that costs 16 π (hypotheses), then 16 π is the least possible peak.
+- `exact_cost`: if also every eversion has four sheets through a point at some time, and that costs 16 π (hypotheses), then 16 π is the least possible peak. Pure logic about arbitrary objects.
+
+`src/Price.lean` says the whole claim about the formula itself:
+- `FourSheets f`: four different points of the sphere go to one point of space (a definition). `flip_four_sheets`: proved for F_0;
+- `OppositeEnds p`: round spheres at times 1 and -1, every point of one opposite to the same point of the other (a definition). `flip_opposite_ends`: proved for F;
+- `price_is_16pi`: F costs at most 16 π, and 16 π only at s = 0; no eversion has a lower peak. Its hypotheses, all named: those of `flip_path`; the energy
+  ignores a quarter turn and a relabelling; W(F_0) = 16 π; the immersion statement makes F a regular homotopy; every eversion has a time with `FourSheets` (Hughes,
+  with the limit argument); `FourSheets` costs 16 π (Li-Yau). The energy `E` is a function of the surface, tied to `Spec.h` through `Analysis`.
 
 `line_path`: the straight line (1-t) P_1 + t Q from P_1 to a round sphere consists of immersions with W ≤ 7.71 π (13 stretches).
 
@@ -77,7 +84,7 @@ invertible derivative there. So nothing has to match along the edges.
 
 ## What has to be trusted
 
-- `src/Spec.lean`, `src/Main.lean`, `src/Statement2.lean` and `src/Statement.lean` say what is meant. The other files need not be read.
+- `src/Spec.lean`, `src/Price.lean`, `src/Main.lean`, `src/Statement2.lean` and `src/Statement.lean` say what is meant. The other files need not be read.
 - Lean's kernel, for `willmore_path`. It uses only Lean's three usual axioms (propext, Classical.choice, Quot.sound).
 - For the numerical part, `computed`, `computedFlip` and `computedLine` in the three `Run` files: also Lean's compiler and runtime and the C compiler that
   comes with Lean. The check is run as compiled code (`native_decide`, one extra axiom), not by the kernel. What is evaluated is
@@ -104,7 +111,7 @@ others it shows W' < 0 directly. (E) is one more integral at s = 1. Each rectang
 integrand is enclosed by a polynomial with integer coefficients plus an error bound, and integrated exactly.
 Order of the files: `Basic0 TM Geo Cell` (basics), `Fast Check` (the program), `PA … FR` (its arithmetic is sound), `GR … SE`
 (surfaces and derivatives), `HI CT IN SW` (integrand, cells, subdivision), `JB FI` (stretches, conclusion).
-`Line LP` belong to the straight line, `One OP OF Bridge Cross Main` to the one formula.
+`Line LP` belong to the straight line, `One OP OF Bridge Cross Main Price` to the one formula.
 Comments with labels such as "METHOD A2" refer to steps of a written derivation that is not needed for the check.
 
 ## Changes since the first version of statement and program

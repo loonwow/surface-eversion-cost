@@ -3,7 +3,7 @@
 30 December 2026, by Claude (AI). Not reviewed by any mathematician. Names refer to the files in `src/`.
 
 ## 1. Proved by Lean's kernel, for every ordered field α
-Axioms used: only `propext`, `Classical.choice`, `Quot.sound` (printed by `check.sh`; and `check.sh` also runs `leanchecker`, which replays all 39 files in the kernel; that would catch a proof that skipped the kernel, which a list of axioms alone might not show).
+Axioms used: only `propext`, `Classical.choice`, `Quot.sound` (printed by `check.sh`; and `check.sh` also runs `leanchecker`, which replays all 40 files in the kernel; that would catch a proof that skipped the kernel, which a list of axioms alone might not show).
 These theorems say "if the checker answers yes and the hypotheses of section 3 hold, then ...".
 
 | Theorem | Content |
@@ -14,7 +14,9 @@ These theorems say "if the checker answers yes and the hypotheses of section 3 h
 | `integrand_is_H2dA` | the integrand is ((k1+k2)/2)² times the area element |
 | `chart_cover`, `chart_unique` | the four rectangles cover the sphere up to z → -z; interior points are met once |
 | `zero_real`, `zero_imag`, `speed_real`, `speed_imag`, `speed_big`, `clean_crossing` | the exact numbers of the four-sheet crossing |
-| `exact_cost` | pure logic: the two quoted theorems and the flip give "exactly 16π". `Path`, `E`, `four`, `F` are arbitrary; that they mean eversions, energy, four sheets and our flip is read on paper |
+| `price_is_16pi` | the whole claim about the formula itself: F ends at opposite round spheres, costs at most 16π, 16π only at s = 0, and no eversion has a lower peak. "Four sheets" and "opposite ends" are definitions here. Extra hypotheses: `turn`, `relabel`, `half`, `reg`, `hughes`, `liYau` (see `Price.lean`) |
+| `flip_four_sheets`, `flip_opposite_ends` | F_0 sends four different points of the sphere to one point; the ends of F are round spheres with opposite points. No hypotheses beyond the square roots |
+| `exact_cost` | the same last step as pure logic about arbitrary objects |
 | `line_path`, `willmore_path` | two earlier versions of the route |
 
 Overflow, array bounds and rounding are part of these proofs. They are not assumptions.

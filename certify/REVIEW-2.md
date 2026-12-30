@@ -32,4 +32,17 @@ It read the updated text files, found no error, and named four small points.
 
 **Tests of the new step near s = 0:** energies turned upside down, constant energies, and a disc bound made 10 000 times larger were all refused; unequal values at s and -s stop the program; for a known function the bound was right (-5.78 for a true -5.97).
 
+## A referee-style review (evening of 29 Dec, 20:00)
+| Point | Verdict | What was done |
+|---|---|---|
+| `exact_cost` is about arbitrary objects, not about the flip | **Right.** The best point of this review | New `Price.lean`: one theorem about F_s itself. Four sheets and opposite ends are definitions; that F_0 has four sheets at a point and that F ends at opposite round spheres is proved; Hughes, Li-Yau, 16π and the calculus stay named hypotheses |
+| Nothing shows that the data files are the table in the paper | **Half right.** The script already compared the Rust table with the Lean table | It now also reads the table printed in the paper: same 42 rows. `jobs.txt` and `plan.txt` only steer the search: the last step works out from the program's own output what is covered |
+| "Exactly at 10 × 10 values" is not a proof | **Wrong.** The identities are polynomials of degree at most 8 in each variable, and such a polynomial that vanishes on a 10 × 10 grid is 0. Lean also has them without a grid | Reason written into the proof |
+| `endcheck` assumes that W(1) = 4π is the minimum | **It does, and both parts are proved.** F_1 is exactly a round sphere (Lean: `flip_one`), so W(1) = 4π; that is the least possible energy (Willmore), and the path goes on past s = 1, so W'(1) = 0 | - |
+| `norm` and `widen` should be tried with extreme inputs | **Fair.** Done: 22,500 cases with coefficients and errors up to 2^55, zero and one included, compared with exact fractions; no error bound was too small. Compiled with overflow checks | `widen` now also refuses a negative number. It never fired |
+| Lemma 6.3 needs surjectivity on jets | **Wrong.** Normal crossings concern only the values at different points, not derivatives. The proof shows directly that polynomials of degree at most 4 can move up to five values independently | - |
+| Test shapes (`psi` values) in the same program | **Harmless.** `run.sh` fixes the value, and the program prints a label for any other | - |
+| Lean files, runs and hashes not checked in that chat | **A limit of that chat** | - |
+| 16π by hand, Hughes's parity count, calculus, C¹ paths, novelty | **Right, and the draft says so** | - |
+
 **Still outside Lean:** the geometry behind 16π, standard calculus, and the theorems of Hughes, Smale and Li-Yau with the limit argument.

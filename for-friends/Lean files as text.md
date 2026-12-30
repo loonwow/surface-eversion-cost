@@ -3,7 +3,7 @@
 30 December 2026. For chats that cannot open `Lean check.zip`. AI-made, not reviewed by any mathematician.
 These are the files that say what is claimed and that connect it with the geometry, copied unchanged. The zip holds the rest: the program inside Lean and the proof that it is correct (about 30 files).
 
-**What to check:** does `Spec.lean` describe the surface and the energy of the draft? Do `Statement2.lean` and `Main.lean` say what the draft says they say, with every assumption visible as a hypothesis?
+**What to check:** does `Spec.lean` describe the surface and the energy of the draft? Do `Statement2.lean`, `Main.lean` and `Price.lean` say what the draft says they say, with every assumption visible as a hypothesis?
 
 # FILE TRUST.md
 
@@ -13,7 +13,7 @@ These are the files that say what is claimed and that connect it with the geomet
 30 December 2026, by Claude (AI). Not reviewed by any mathematician. Names refer to the files in `src/`.
 
 ## 1. Proved by Lean's kernel, for every ordered field α
-Axioms used: only `propext`, `Classical.choice`, `Quot.sound` (printed by `check.sh`; and `check.sh` also runs `leanchecker`, which replays all 39 files in the kernel; that would catch a proof that skipped the kernel, which a list of axioms alone might not show).
+Axioms used: only `propext`, `Classical.choice`, `Quot.sound` (printed by `check.sh`; and `check.sh` also runs `leanchecker`, which replays all 40 files in the kernel; that would catch a proof that skipped the kernel, which a list of axioms alone might not show).
 These theorems say "if the checker answers yes and the hypotheses of section 3 hold, then ...".
 
 | Theorem | Content |
@@ -24,7 +24,9 @@ These theorems say "if the checker answers yes and the hypotheses of section 3 h
 | `integrand_is_H2dA` | the integrand is ((k1+k2)/2)² times the area element |
 | `chart_cover`, `chart_unique` | the four rectangles cover the sphere up to z → -z; interior points are met once |
 | `zero_real`, `zero_imag`, `speed_real`, `speed_imag`, `speed_big`, `clean_crossing` | the exact numbers of the four-sheet crossing |
-| `exact_cost` | pure logic: the two quoted theorems and the flip give "exactly 16π". `Path`, `E`, `four`, `F` are arbitrary; that they mean eversions, energy, four sheets and our flip is read on paper |
+| `price_is_16pi` | the whole claim about the formula itself: F ends at opposite round spheres, costs at most 16π, 16π only at s = 0, and no eversion has a lower peak. "Four sheets" and "opposite ends" are definitions here. Extra hypotheses: `turn`, `relabel`, `half`, `reg`, `hughes`, `liYau` (see `Price.lean`) |
+| `flip_four_sheets`, `flip_opposite_ends` | F_0 sends four different points of the sphere to one point; the ends of F are round spheres with opposite points. No hypotheses beyond the square roots |
+| `exact_cost` | the same last step as pure logic about arbitrary objects |
 | `line_path`, `willmore_path` | two earlier versions of the route |
 
 Overflow, array bounds and rounding are part of these proofs. They are not assumptions.
@@ -122,7 +124,14 @@ The program shows W'' < 0 on 3 stretches at the start, W' < 0 on 36 stretches up
 
 `src/Main.lean` joins the pieces:
 - `whole_flip`: with W(0) = 16 π and W(-s) = W(s) as hypotheses, W ≤ 16 π on [-1,1], with equality only at s = 0. `result_flip` in `src/RunFlip.lean` is this with the computation plugged in;
-- `exact_cost`: if also every eversion has four sheets through a point at some time, and that costs 16 π (hypotheses), then 16 π is the least possible peak.
+- `exact_cost`: if also every eversion has four sheets through a point at some time, and that costs 16 π (hypotheses), then 16 π is the least possible peak. Pure logic about arbitrary objects.
+
+`src/Price.lean` says the whole claim about the formula itself:
+- `FourSheets f`: four different points of the sphere go to one point of space (a definition). `flip_four_sheets`: proved for F_0;
+- `OppositeEnds p`: round spheres at times 1 and -1, every point of one opposite to the same point of the other (a definition). `flip_opposite_ends`: proved for F;
+- `price_is_16pi`: F costs at most 16 π, and 16 π only at s = 0; no eversion has a lower peak. Its hypotheses, all named: those of `flip_path`; the energy
+  ignores a quarter turn and a relabelling; W(F_0) = 16 π; the immersion statement makes F a regular homotopy; every eversion has a time with `FourSheets` (Hughes,
+  with the limit argument); `FourSheets` costs 16 π (Li-Yau). The energy `E` is a function of the surface, tied to `Spec.h` through `Analysis`.
 
 `line_path`: the straight line (1-t) P_1 + t Q from P_1 to a round sphere consists of immersions with W ≤ 7.71 π (13 stretches).
 
@@ -173,7 +182,7 @@ invertible derivative there. So nothing has to match along the edges.
 
 ## What has to be trusted
 
-- `src/Spec.lean`, `src/Main.lean`, `src/Statement2.lean` and `src/Statement.lean` say what is meant. The other files need not be read.
+- `src/Spec.lean`, `src/Price.lean`, `src/Main.lean`, `src/Statement2.lean` and `src/Statement.lean` say what is meant. The other files need not be read.
 - Lean's kernel, for `willmore_path`. It uses only Lean's three usual axioms (propext, Classical.choice, Quot.sound).
 - For the numerical part, `computed`, `computedFlip` and `computedLine` in the three `Run` files: also Lean's compiler and runtime and the C compiler that
   comes with Lean. The check is run as compiled code (`native_decide`, one extra axiom), not by the kernel. What is evaluated is
@@ -200,7 +209,7 @@ others it shows W' < 0 directly. (E) is one more integral at s = 1. Each rectang
 integrand is enclosed by a polynomial with integer coefficients plus an error bound, and integrated exactly.
 Order of the files: `Basic0 TM Geo Cell` (basics), `Fast Check` (the program), `PA … FR` (its arithmetic is sound), `GR … SE`
 (surfaces and derivatives), `HI CT IN SW` (integrand, cells, subdivision), `JB FI` (stretches, conclusion).
-`Line LP` belong to the straight line, `One OP OF Bridge Cross Main` to the one formula.
+`Line LP` belong to the straight line, `One OP OF Bridge Cross Main Price` to the one formula.
 Comments with labels such as "METHOD A2" refer to steps of a written derivation that is not needed for the check.
 
 ## Changes since the first version of statement and program
@@ -770,6 +779,112 @@ theorem exact_cost (pi : α) {Path : Type} (E : Path → α → α) (four : Path
   ⟨fun p b h => by obtain ⟨t, a, c, q⟩ := fourSheets p; exact Std.le_trans (liYau p t q) (h t a c), cost⟩
 ~~~~
 
+# FILE src/Price.lean
+
+~~~~text
+/- THE CLAIM IN ONE THEOREM, stated for the actual formula `Spec.Flip`.
+   `exact_cost` in Main.lean is pure logic about arbitrary objects. Here the objects are the real ones:
+   a surface is a map from points z = a/b of the sphere to space, the path is `Spec.Flip`, "four sheets meet" is a definition,
+   the two ends are a definition, and the four-sheet point of the flip at s = 0 is proved.
+   What Lean does not have (the energy as an integral over a surface, smoothness, Hughes, Li-Yau, the value 16π) stays a named hypothesis. -/
+import Main
+open Lean Lean.Grind Std Spec
+set_option linter.unusedSectionVars false
+universe w
+attribute [local instance] Semiring.natCast Ring.intCast
+variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
+
+/-- a map of the sphere to space, written in homogeneous coordinates z = a/b -/
+abbrev Surf (α : Type w) := Co α → Co α → Vec α
+/-- F_s as a surface -/
+def flipAt (r3 s : α) : Surf α := fun a b => Flip r3 a b s
+/-- a/b and c/d are different points of the sphere (this also excludes the meaningless pair a = b = 0) -/
+def Differ (z w : Co α × Co α) : Prop := z.1 * w.2 ≠ w.1 * z.2
+/-- four different points of the sphere are sent to the same point of space -/
+def FourSheets (f : Surf α) : Prop :=
+  ∃ z1 z2 z3 z4 : Co α × Co α, Differ z1 z2 ∧ Differ z1 z3 ∧ Differ z1 z4 ∧ Differ z2 z3 ∧ Differ z2 z4 ∧ Differ z3 z4 ∧
+    f z1.1 z1.2 = f z2.1 z2.2 ∧ f z1.1 z1.2 = f z3.1 z3.2 ∧ f z1.1 z1.2 = f z4.1 z4.2
+/-- the linear map with columns e0, e1, e2 -/
+def lin (e0 e1 e2 : Vec α) (p : Vec α) : Vec α := fun c => p 0 * e0 c + p 1 * e1 c + p 2 * e2 c
+/-- at time 1 the path is a round sphere (the standard one, enlarged by r and rotated or reflected), at time -1 the same with every point at the opposite place -/
+def OppositeEnds (p : α → Surf α) : Prop :=
+  ∃ (r : α) (e0 e1 e2 : Vec α), 0 < r ∧ dot e0 e0 = r^2 ∧ dot e1 e1 = r^2 ∧ dot e2 e2 = r^2 ∧ dot e0 e1 = 0 ∧ dot e0 e2 = 0 ∧ dot e1 e2 = 0 ∧
+    (∀ a b, p 1 a b = lin e0 e1 e2 (sph a b)) ∧ (∀ a b c, p (-1) a b c = - lin e0 e1 e2 (sph a b) c)
+
+theorem flip_opposite_ends (r3 : α) : OppositeEnds (flipAt r3) := by
+  refine ⟨6, (fun | 0 => 0 | 1 => 6 | 2 => 0), (fun | 0 => 6 | 1 => 0 | 2 => 0), (fun | 0 => 0 | 1 => 0 | 2 => -6), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · have := OrderedRing.zero_lt_one (R := α); grind
+  all_goals try (simp only [dot]; grind)
+  · intro a b; obtain ⟨_, ⟨h0, h1, h2⟩, _⟩ := flip_ends r3 a b
+    funext c; match c with | 0 | 1 | 2 => simp only [flipAt, lin, h0, h1, h2]; grind
+  · intro a b c; obtain ⟨_, ⟨h0, h1, h2⟩, h⟩ := flip_ends r3 a b
+    simp only [flipAt, h c]; match c with | 0 | 1 | 2 => simp only [lin, h0, h1, h2]; grind
+
+/-- where D = 0 the halfway surface passes through the origin -/
+theorem psi_origin (r3 : α) (a b : Co α) (h : D r3 a b = ⟨0, 0⟩) : flipAt r3 0 a b = fun _ => 0 := by
+  funext c
+  simp only [flipAt]; rw [(flip_ends r3 a b).1 c]
+  match c with | 0 | 1 | 2 => simp only [Psi, A, h, Co.reConj, Field.div_eq_mul_inv]; grind
+
+/-- At s = 0 four sheets of the flip pass through the origin. t and u are the square roots of 2 - √3 and 2 + √3. -/
+theorem flip_four_sheets (r3 t u : α) (h3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) (hu : u ^ 2 = 2 + r3) :
+    FourSheets (flipAt r3 0) := by
+  have pr : t ^ 2 * u ^ 2 = 1 := by have := h3.2; grind
+  have t0 : t ≠ 0 := by intro e; rw [e] at pr; grind
+  have u0 : u ≠ 0 := by intro e; rw [e] at pr; grind
+  have a := psi_origin r3 _ _ (zero_real r3 t h3 ht).1
+  have b := psi_origin r3 _ _ (zero_real r3 (-t) h3 (by grind)).1
+  have c := psi_origin r3 _ _ (zero_imag r3 u h3 hu).1
+  have d := psi_origin r3 _ _ (zero_imag r3 (-u) h3 (by grind)).1
+  refine ⟨(⟨t, 0⟩, Co.real 1), (⟨-t, 0⟩, Co.real 1), (⟨0, u⟩, Co.real 1), (⟨0, -u⟩, Co.real 1), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  case refine_7 => exact a.trans b.symm
+  case refine_8 => exact a.trans c.symm
+  case refine_9 => exact a.trans d.symm
+  all_goals
+    intro e
+    have e1 := congrArg Co.re e
+    have e2 := congrArg Co.im e
+    simp only [Cert.mul_re, Cert.mul_im, Co.real] at e1 e2
+    grind
+
+/-- THE CLAIM. E f is the energy of the surface f; `Regular p`: p is a regular homotopy (a C¹-continuous path of C² immersions of the sphere).
+    Hypotheses about the energy: `turn`, `relabel` (it ignores a quarter turn of space and the relabelling z ↦ i/conj z of the sphere),
+    `half` (the halfway surface costs 16π; paper, Section 3), `paper` (calculus, as in `flip_path`).
+    Hypotheses from topology and geometry: `reg` (Lean's immersion statement gives a regular homotopy), `hughes` (every eversion has four sheets
+    meeting at some time; paper, Section 6), `liYau` (that costs 16π; Li and Yau 1982).
+    Conclusions: the flip is an eversion; it costs at most 16π, and 16π only at s = 0, where four sheets meet; no eversion has a lower peak. -/
+theorem price_is_16pi
+    (check : Cert.checkOne 30 = true)
+    (r3 t u pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) (hu : u ^ 2 = 2 + r3) (hpi : 314159265 / 100000000 ≤ pi)
+    (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
+    (K : (α → α → α) → Prop) (J : (α → α → α) → α) (hJ : IsInt K J)
+    (d : PartialsOf r3 (O r3)) (E : Surf α → α) (W1 W2 : α → α)
+    (mvt : NegDeriv α)
+    (paper : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s) → Analysis d rt J K (fun s => E (flipAt r3 s)) W1 W2)
+    (turn : ∀ f, E (fun a b => Cert.quart (f a b)) = E f)
+    (relabel : ∀ f, E (fun a b => f (Cert.imul (Cert.conj b)) (Cert.conj a)) = E f)
+    (half : E (fun a b => Psi r3 a b) = 16 * pi)
+    (Regular : (α → Surf α) → Prop)
+    (reg : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s) → Regular (flipAt r3))
+    (hughes : ∀ p, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
+    (liYau : ∀ p s, Regular p → -1 ≤ s → s ≤ 1 → FourSheets (p s) → 16 * pi ≤ E (p s)) :
+    (Regular (flipAt r3) ∧ OppositeEnds (flipAt r3)) ∧
+    (∀ s, -1 ≤ s → s ≤ 1 → E (flipAt r3 s) ≤ 16 * pi ∧ (E (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧
+    FourSheets (flipAt r3 0) ∧
+    (∀ p, Regular p → OppositeEnds p → ∀ b, (∀ s, -1 ≤ s → s ≤ 1 → E (p s) ≤ b) → 16 * pi ≤ b) := by
+  have mirror : ∀ s, E (flipAt r3 (-s)) = E (flipAt r3 s) := fun s => by
+    rw [← relabel (flipAt r3 (-s)), ← turn (flipAt r3 s)]
+    congr 1; funext a b c; exact flip_mirror r3 a b s c
+  have h0 : E (flipAt r3 0) = 16 * pi := by
+    rw [← half]; congr 1; funext a b c; exact (flip_ends r3 a b).1 c
+  have imm := (flip_path check r3 pi hr3 hpi rt hrt K J hJ d _ W1 W2 mvt paper).1
+  have cost := whole_flip check r3 pi hr3 hpi rt hrt K J hJ d _ W1 W2 mvt paper mirror h0
+  refine ⟨⟨reg imm, flip_opposite_ends r3⟩, fun s a b => ⟨(cost s a b).1, (cost s a b).2, fun e => by rw [e]; exact h0⟩,
+    flip_four_sheets r3 t u hr3 ht hu, fun p rp ep b hb => ?_⟩
+  obtain ⟨s, a, c, q⟩ := hughes p rp ep
+  exact Std.le_trans (liYau p s rp a c q) (hb s a c)
+~~~~
+
 # FILE src/RunFlip.lean
 
 ~~~~text
@@ -1010,6 +1125,37 @@ all files compiled
 'Cert.P_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
 == kernel replay of all proofs (leanchecker)
 accepted
+
+### 5. All proofs once more after `Price.lean` was added (30 Dec 2026 UTC, ./check.sh --norun). No other file in src/ changed, so the computation was not repeated.
+Lean version 4.37.1
+== words that could hide a gap
+none, except the native_decide in Run.lean, RunFlip.lean and RunLine.lean (one each)
+== build
+all files compiled
+'price_is_16pi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_four_sheets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_opposite_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'whole_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'exact_cost' does not depend on any axioms
+'integrand_is_H2dA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_depends_on_z' depends on axioms: [propext, Classical.choice, Quot.sound]
+'speed_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'speed_imag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'speed_big' depends on axioms: [propext, Classical.choice, Quot.sound]
+'zero_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'zero_imag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'clean_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_mirror' depends on axioms: [propext, Classical.choice, Quot.sound]
+'line_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'willmore_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.chart_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.chart_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.P_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+== kernel replay of all proofs (leanchecker)
+accepted
 ~~~~
 
 # FILE check.sh
@@ -1024,7 +1170,7 @@ for b in "$here"/toolchain/bin "$here"/toolchain/*/bin; do [ -x "$b/lean" ] && e
 command -v lean >/dev/null && command -v leanc >/dev/null || { echo "lean/leanc not found"; exit 1; }
 lean --version | cut -d, -f1 | tr -d '('
 case "$(lean --version)" in *4.37.1*) ;; *) echo "note: written for Lean 4.37.1";; esac
-F="Basic0 TM Geo Cell Spec Fast PA EV FA FB FM FN FR GR GL HD SJ SK SV SP SE HI CT IN SW Check JB FI Statement Cover Line LP One OP OF Statement2 Bridge Cross Main"
+F="Basic0 TM Geo Cell Spec Fast PA EV FA FB FM FN FR GR GL HD SJ SK SV SP SE HI CT IN SW Check JB FI Statement Cover Line LP One OP OF Statement2 Bridge Cross Main Price"
 RUNS="RunLine RunFlip Run"
 O=$(mktemp -d) || exit 1; trap 'rm -r "$O"' EXIT
 for f in $F $RUNS; do cp "$here/src/$f.lean" "$O/" || exit 1; done
@@ -1037,7 +1183,7 @@ for f in $F; do
   lean -M 8000 -o $f.olean -c $f.c $f.lean > $f.log 2>&1 || { echo "$f FAILED"; head -c 3000 $f.log; exit 1; }
   if grep -q "declaration uses" $f.log; then echo "$f uses sorry"; exit 1; fi
 done; echo "all files compiled"
-printf 'import Statement\nimport Statement2\nimport Cover\nimport Main\n#print axioms whole_flip\n#print axioms exact_cost\n#print axioms integrand_is_H2dA\n#print axioms flip_half\n#print axioms flip_depends_on_z\n#print axioms speed_real\n#print axioms speed_imag\n#print axioms speed_big\n#print axioms zero_real\n#print axioms zero_imag\n#print axioms clean_crossing\n#print axioms flip_path\n#print axioms flip_ends\n#print axioms flip_mirror\n#print axioms line_path\n#print axioms willmore_path\n#print axioms Cert.chart_cover\n#print axioms Cert.chart_unique\n#print axioms Cert.P_neg\n' > Ax.lean
+printf 'import Statement\nimport Statement2\nimport Cover\nimport Main\nimport Price\n#print axioms price_is_16pi\n#print axioms flip_four_sheets\n#print axioms flip_opposite_ends\n#print axioms whole_flip\n#print axioms exact_cost\n#print axioms integrand_is_H2dA\n#print axioms flip_half\n#print axioms flip_depends_on_z\n#print axioms speed_real\n#print axioms speed_imag\n#print axioms speed_big\n#print axioms zero_real\n#print axioms zero_imag\n#print axioms clean_crossing\n#print axioms flip_path\n#print axioms flip_ends\n#print axioms flip_mirror\n#print axioms line_path\n#print axioms willmore_path\n#print axioms Cert.chart_cover\n#print axioms Cert.chart_unique\n#print axioms Cert.P_neg\n' > Ax.lean
 lean Ax.lean || exit 1
 if command -v leanchecker >/dev/null; then echo "== kernel replay of all proofs (leanchecker)"; leanchecker $F && echo "accepted" || exit 1; else echo "leanchecker not found: replay skipped"; fi
 [ "$1" = --norun ] && exit 0

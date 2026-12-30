@@ -3,6 +3,7 @@
 ok    1a table in exact/coeffs.txt = table in one-formula/coeffs.txt (k=1,2,3), 42 rows
 ok    1b the same table in Lean (Spec.coeffs)
 ok    1c the final sphere is 6(y,x,-zeta)
+ok    1d the table printed in the paper (paper.tex)
 ok    2  half turn: C_1(-z) = diag(-1,-1,1) C_1(z)
 ok    3  quarter turn: C_1 o sigma = (-1)^1 R C_1
 ok    2  half turn: C_2(-z) = diag(-1,-1,1) C_2(z)

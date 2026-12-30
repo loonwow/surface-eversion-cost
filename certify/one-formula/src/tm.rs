@@ -97,6 +97,7 @@ impl T {
     }
     /// enlarge the error by x*2^-sx (x>=0), rounding up
     pub fn widen(&self, x: i128, sx: i32) -> T {
+        assert!(x >= 0);
         let mut z = T::zero(); z.s = sx; let k = (blen(x as u128) - 54).max(0);
         z.e = (x >> k) as i64 + if k > 0 { 1 } else { 0 }; z.s = sx - k;
         if x == 0 { self.clone() } else { self.add(&z) } }
