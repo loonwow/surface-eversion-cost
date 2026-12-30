@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stand-alone audit (30 Dec 2026), after a review by Gemini passed on by the owner. Uses no code of the checkers.
+"""Stand-alone audit (29 Dec 2026), after a review by Gemini passed on by the owner. Uses no code of the checkers.
 Exact arithmetic (fractions, and numbers a+b*sqrt3) unless a line says "numerics".
 Run in the folder certify/:  python3 one-formula/audit/audit_independent.py"""
 import re,sys,math,cmath,hashlib
@@ -118,7 +118,7 @@ def energy(s,nr=36,nt=96):   # disc |z|<=1 at time s, plus the disc at time -s, 
 print('      from here on numerics: ((k1+k2)/2)^2 dA is computed from the definition of the principal curvatures and summed over the sphere')
 w0=energy(0)
 for s,e,x in ((0,16,w0),(.5,11.2012,energy(.5)),(1,4,energy(1))): ok('6  W(F_%s) = %.6f pi, expected %s pi'%(s,x,e),abs(x-e)<2e-4)
-hh=.02; wp=energy(hh); w2=2*(wp-w0)/hh**2
+hh=.0025; q1,q2=(2*(energy(h)-w0)/h**2 for h in (hh,2*hh)); w2=(4*q1-q2)/3   # step to 0; with a single step of 0.02 one gets -7.01, which is wrong
 import random; random.seed(1); e7=0
 for _ in range(300):
     z=complex(random.gauss(0,1),random.gauss(0,1)); s=random.uniform(-1,1); a_=surf(z,s); b_=surf(1j/z.conjugate(),-s); e7=max(e7,abs(b_[0]+a_[1]),abs(b_[1]-a_[0]),abs(b_[2]-a_[2]))

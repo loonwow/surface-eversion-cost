@@ -1,6 +1,6 @@
 # What Lean proves here, and what is trusted
 
-30 December 2026, by Claude (AI). Not reviewed by any mathematician. Names refer to the files in `src/`.
+29 December 2026, by Claude (AI). Not reviewed by any mathematician. Names refer to the files in `src/`.
 
 ## At a glance
 | Step | Lean's kernel | Lean's compiled run | Outside Lean |
@@ -86,7 +86,7 @@ Not relevant: the unbounded `Int` models in `TM.lean`. The running checker does 
 
 ## 5. Comments compared with definitions and proofs
 Every comment in the files that define or run the check was compared with the code; in the files that only contain proofs, the comments were read next to the statements they describe.
-No definition or theorem was wrong. These comments were wrong or too vague and were corrected on 30 December (the code without comments is unchanged, symbol for symbol):
+No definition or theorem was wrong. These comments were wrong or too vague and were corrected on 29 December (the code without comments is unchanged, symbol for symbol):
 
 | Place | Was | Now |
 |---|---|---|

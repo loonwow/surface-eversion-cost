@@ -1,6 +1,6 @@
 # Why the two lines "CERTIFIED" imply (I) and (M) of SPEC.md
 
-Written for the one formula F_s (30 Dec 2026). It replaces ../exact/METHOD.md, which is about the earlier cubic path.
+Written for the one formula F_s (29 Dec 2026). It replaces ../exact/METHOD.md, which is about the earlier cubic path.
 
 Files: `src/tm.rs` (Taylor models), `src/main.rs` (geometry), `onepath.py` with the tools in `assemble.py` (last step, `int`/`Fraction`).
 `plan.py`, `mkjobs.py` (floats) only propose `jobs.txt`, `plan.txt`; nothing they say is believed. In detail: the program `cert` prints the disc (c, r) and the times s
@@ -10,6 +10,7 @@ statement. `audit/audit_independent.py` compares it with the two other copies.
 Write F(s;.) = H^2 dA for the integrand and W(s)=W(F_s). The idea: do not carry s in the Taylor models.
 Enclose W at finitely many rational s, bound |W| on complex discs in s (this also gives the immersion property), and
 turn values + bound into a bound of W' by interpolation with an explicit error.
+Units: energies and slopes printed by the program are plain numbers unless the line says "/pi". The figures and tables of the paper are in units of pi: -20.05 is -6.38 pi.
 
 ## A. Arithmetic (`tm.rs`)
 A1. A model T is an integer polynomial c, scale s, error e: |f - 2^-s sum c_ij u^i v^j| <= e 2^-s on [-1,1]^2.
@@ -74,7 +75,7 @@ f' <= sup_J sum m_i l_i' + sum e_i sup_J|l_i'| + B T_J,  T_J = sum_{n<=k<=60} q^
 because |x_i|<=1. The last sum is q^61((Lam+63)/(1-q)+q/(1-q)^2). Rounding (`up`) is upward. W'=f'/h. Interpolation of f (convergence): the k-sum converges absolutely as q<1.
 C3. Disc at c=0. By F_{-s}(i/conj z)=R F_s(z), exact, W is even: W(hx)=sum_k a_{2k}x^{2k}=:g(y), y=x^2, coefficients |b_k|<=B Q^k, Q=q^2. The nodes come in pairs +-s_i; both
 enclosures hold for the same number, so they are intersected, which leaves 8 nodes y_i in (0,1]. dW/ds=(2s/h^2)g'(y). C2 with g, Q, and J in [0,1] bounds 2g'(y)/h^2, which is W'(s)/s,
-on (0,h]. Neither W(0)=16pi nor W'(0)=0 is put in. (Until 30 Dec 2026 this step divided W-16pi by s^2 and so used the value 16pi.)
+on (0,h]. Neither W(0)=16pi nor W'(0)=0 is put in. (Until 29 Dec 2026 this step divided W-16pi by s^2 and so used the value 16pi.)
 As a cross-check the same interpolation at y=0 gives an enclosure of W(0), with error sum e_i|l_i(0)| + B La Q^n/(1-Q), La=sum|l_i(0)|, because y^k is 0 at y=0 and |I y^k|<=La for k>=n.
 It has to contain 16pi. A second one comes from direct integration at s=0 and s=1, printed at the end.
 C3a. Disc at c=1. F_1 is an exactly round sphere, so W(1)=4pi, the least value of W, and W'(1)=0. With t=1-s, W=4pi+t^2V, V analytic, V=sum c_k x^k in x=t/h with |c_k|<=(B/r^2)q^k.

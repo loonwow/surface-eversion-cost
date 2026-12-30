@@ -1,6 +1,6 @@
 # The Lean files as text
 
-30 December 2026. For chats that cannot open `Lean check.zip`. AI-made, not reviewed by any mathematician.
+29 December 2026. For chats that cannot open `Lean check.zip`. AI-made, not reviewed by any mathematician.
 These are the files that say what is claimed and that connect it with the geometry, copied unchanged. The zip holds the rest: the program inside Lean and the proof that it is correct (about 30 files).
 
 **What to check:** does `Spec.lean` describe the surface and the energy of the draft? Do `Statement2.lean`, `Main.lean` and `Price.lean` say what the draft says they say, with every assumption visible as a hypothesis?
@@ -10,7 +10,7 @@ These are the files that say what is claimed and that connect it with the geomet
 ~~~~text
 # What Lean proves here, and what is trusted
 
-30 December 2026, by Claude (AI). Not reviewed by any mathematician. Names refer to the files in `src/`.
+29 December 2026, by Claude (AI). Not reviewed by any mathematician. Names refer to the files in `src/`.
 
 ## At a glance
 | Step | Lean's kernel | Lean's compiled run | Outside Lean |
@@ -96,7 +96,7 @@ Not relevant: the unbounded `Int` models in `TM.lean`. The running checker does 
 
 ## 5. Comments compared with definitions and proofs
 Every comment in the files that define or run the check was compared with the code; in the files that only contain proofs, the comments were read next to the statements they describe.
-No definition or theorem was wrong. These comments were wrong or too vague and were corrected on 30 December (the code without comments is unchanged, symbol for symbol):
+No definition or theorem was wrong. These comments were wrong or too vague and were corrected on 29 December (the code without comments is unchanged, symbol for symbol):
 
 | Place | Was | Now |
 |---|---|---|
@@ -1337,7 +1337,7 @@ theorem positive_form (c t : R) (h : c^2 + t^2 = 1) :
 
 /- The Gauss map of the minimal surface X = Re Φ, Φ = N/D: a second way to the energy 16π.
    With φ = Φ' the three numerators below are complete products, so g = φ₃/(φ₁ - iφ₂) = z(z²-√3)/(√3z²+1),
-   of degree 3. Added 30 Dec 2026. -/
+   of degree 3. Added 29 Dec 2026. -/
 /-- 2D²(φ₁ - iφ₂) = 4i(√3z²+1)² , with φ = Φ' -/
 theorem gauss_minus (i s z : R) (hi : i^2 = -1) (hs : s^2 = 3) :
     (M1' i z * D s z - M1 i z * D' s z) - i*(M2' z * D s z - M2 z * D' s z) = 4*i*(s*z^2 + 1)^2 := by

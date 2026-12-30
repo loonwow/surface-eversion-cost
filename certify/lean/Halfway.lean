@@ -114,7 +114,7 @@ theorem positive_form (c t : R) (h : c^2 + t^2 = 1) :
 
 /- The Gauss map of the minimal surface X = Re Φ, Φ = N/D: a second way to the energy 16π.
    With φ = Φ' the three numerators below are complete products, so g = φ₃/(φ₁ - iφ₂) = z(z²-√3)/(√3z²+1),
-   of degree 3. Added 30 Dec 2026. -/
+   of degree 3. Added 29 Dec 2026. -/
 /-- 2D²(φ₁ - iφ₂) = 4i(√3z²+1)² , with φ = Φ' -/
 theorem gauss_minus (i s z : R) (hi : i^2 = -1) (hs : s^2 = 3) :
     (M1' i z * D s z - M1 i z * D' s z) - i*(M2' z * D s z - M2 z * D' s z) = 4*i*(s*z^2 + 1)^2 := by

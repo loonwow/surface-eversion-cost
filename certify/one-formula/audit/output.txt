@@ -20,6 +20,6 @@ ok    6  W(F_0) = 16.000000 pi, expected 16 pi
 ok    6  W(F_0.5) = 11.201205 pi, expected 11.2012 pi
 ok    6  W(F_1) = 4.000000 pi, expected 4 pi
 ok    7  F_-s(i/conj z) = R F_s(z) at 300 random points (error 6e-15; exact proof: Lean, flip_mirror). So W(F_-s) = W(F_s) and the slope at s = 0 is 0
-ok    8  W''(0) = -7.01 pi, below 0 (Lean's bounds for W'' on 0 <= s <= 0.0133: between -11.24 pi and -2.60 pi)
+ok    8  W''(0) = -6.70 pi, below 0 (Lean's bounds for W'' on 0 <= s <= 0.0133: between -11.24 pi and -2.60 pi)
 ok    9  no crease at about 47000 sample points, 21 times: smallest area stretching 0.3270 (unit sphere = 1), at s = 0.05. A sample cannot exclude a crease in between; the two programs do
 all checks passed

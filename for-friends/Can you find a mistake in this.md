@@ -214,7 +214,7 @@ The first term follows $P_u$ and fades out; the second fades in and is a round s
 \item $F_{-s}\circ\sigma=R\circ F_s$ for all $s$, with $\sigma,R$ from Lemma \ref{alg}. So $F_{-s}$ is the surface $F_s$ after a quarter turn, and $\W(F_{-s})=\W(F_s)$.
 \item $\frac{d}{ds}\W(F_s)=0$ at $s=0$ and at $s=1$.
 \end{enumerate}\end{lemma}
-\begin{proof} (1) is read off from \eqref{flip}. (2) On the sphere $\sigma(x,y,\zeta)=(-y,x,-\zeta)$. For $\Ps$ this is Lemma \ref{alg}(3). $C_k\circ\sigma=(-1)^kR\circ C_k$ holds coefficient by coefficient: $x^iy^j\zeta^l$ turns into $(-1)^{j+l}x^jy^i\zeta^l$, and the $42$ stored lines match exactly. Finally $M\circ\sigma=(x,-y,\zeta)=-R\circ M$. As $\sigma$ is a diffeomorphism and $R$ an isometry, the energies agree. (3) At $s=0$ the energy is an even function by (2). At $s=1$ the surface is a round sphere, where $\W$ takes its least value $4\pi$.\end{proof}
+\begin{proof} (1) is read off from \eqref{flip}. (2) On the sphere $\sigma(x,y,\zeta)=(-y,x,-\zeta)$. For $\Ps$ this is Lemma \ref{alg}(3). $C_k\circ\sigma=(-1)^kR\circ C_k$ holds coefficient by coefficient: $x^iy^j\zeta^l$ turns into $(-1)^{i+l}x^jy^i\zeta^l$, and with this rule the $42$ stored lines match exactly. Finally $M\circ\sigma=(x,-y,\zeta)=-R\circ M$. As $\sigma$ is a diffeomorphism and $R$ an isometry, the energies agree. (3) At $s=0$ the energy is an even function by (2). At $s=1$ the surface is a round sphere, where $\W$ takes its least value $4\pi$.\end{proof}
 Building the second half from the first by a quarter turn is not new: Morin and Petit \cite[p.~38]{MP} explain it for the central model, where a quarter turn exchanges the two colours, it is the symmetry $f_{-t}=\rho_{\pi/2}\circ f_t\circ\rho'$ of Morin's eversions \cite[\S3]{Apery}, and it is the plan described in \cite{Sul}. Here it becomes the sign of $s$.
 
 \begin{prop}\label{fall} For $0\le s\le1$ every $F_s$ is an immersion, and $\frac{d}{ds}\W(F_s)<0$ for $0<s<1$.\end{prop}
@@ -306,7 +306,7 @@ Sampling the energy at many times, as in Figure \ref{fig:flip}, proves nothing a
 Programs A and B share no code. They share the definition of the surface, the formula \eqref{flip}, and their author, an AI system. The numbers of stretches and discs, the $16$ times per disc and the limit $\frac{63}{64}$ are choices about running time. A bad choice makes a program refuse; it cannot make it accept something false.
 
 
-\emph{Results.} Program A answered ``yes'' on all $41$ stretches. Program B accepted all $32$ discs: $\frac1s\W'\le-20.05$ for $0<s\le0.0123$, $\W'\le-0.236$ for $0.0123\le s\le0.9971$ and $\frac1{1-s}\W'\le-683$ for $0.9967\le s<1$ (Figure \ref{fig:slope}).
+\emph{Results.} Program A answered ``yes'' on all $41$ stretches. Program B accepted all $32$ discs: $\frac1s\W'\le-20.05$ for $0<s\le0.0123$, $\W'\le-0.236$ for $0.0123\le s\le0.9971$ and $\frac1{1-s}\W'\le-683$ for $0.9967\le s<1$ (Figure \ref{fig:slope}). These are plain numbers, as the program prints them. In units of $\pi$, as in the figures and tables, they are $-6.38\,\pi$, $-0.075\,\pi$ and $-217\,\pi$.
 \begin{figure}[h]\begin{tikzpicture}\begin{axis}[width=.95\textwidth,height=5.2cm,xmin=0,xmax=1,ymin=-31,ymax=4,xlabel={time $s$},yticklabel={$\pgfmathprintnumber{\tick}\pi$},ylabel={slope of the energy},unbounded coords=jump,legend pos=south west,legend style={font=\small},legend cell align=left]
 \addplot[thick,blue!70!black] table{slope.dat};\addplot[very thick,red!75!black] table{bound.dat};\addplot[dashed,black!60,domain=0:1]{0};\legend{slope (ordinary numerics),guaranteed ceiling (Program B)}\end{axis}\end{tikzpicture}
 \caption{The slope $\frac{d}{ds}\W(F_s)$. The red steps are ceilings that Program B guarantees for whole stretches. They stay below $0$, so the energy falls. The first and the last short stretch use the bounds on $\frac1s\W'$ and $\frac1{1-s}\W'$ given in the text, because the slope itself is $0$ at both ends.}\label{fig:slope}\end{figure}
@@ -330,7 +330,7 @@ Leg 0, after the start&15.99893&15.99623&15.99623\\ Leg 1&15.85922&15.82522&15.8
 
 \emph{A failure on the way.} The first full Lean run answered ``no''. Near $s=1$ it tried to bound $\W''$ with an error allowance that was too large, so it could not tell the sign. It did not find a rising energy, and Program B had certified that stretch. The last stretches were then replaced by the test described above, and one hypothesis, $\W'=0$ at $s=1$, was no longer needed.
 
-\emph{A separate script.} \texttt{audit\_independent.py} uses only Python's standard library and none of the programs' code. It compares the tables of coefficients in the three places where they are stored, checks the two symmetries and the speeds of Lemma \ref{ownquad} exactly, and computes with ordinary numerics $\W(F_0)=16.000000\,\pi$, $\W(F_{1/2})=11.2012\,\pi$, $\W(F_1)=4.000000\,\pi$ and $\W''(0)=-7.0\,\pi$, starting from the definition of the principal curvatures. At about $47\,000$ sample points it finds no crease. This script was suggested by a review that another AI system, Google's Gemini, wrote of an earlier version of this draft.
+\emph{A separate script.} \texttt{audit\_independent.py} uses only Python's standard library and none of the programs' code. It compares the tables of coefficients in the three places where they are stored, checks the two symmetries and the speeds of Lemma \ref{ownquad} exactly, and computes with ordinary numerics $\W(F_0)=16.000000\,\pi$, $\W(F_{1/2})=11.2012\,\pi$, $\W(F_1)=4.000000\,\pi$ and $\W''(0)=-6.70\,\pi$, starting from the definition of the principal curvatures. At about $47\,000$ sample points it finds no crease. This script was suggested by a review that another AI system, Google's Gemini, wrote of an earlier version of this draft.
 
 \emph{A later review.} Two more reviews by an AI system asked why Program B needed the value $16\pi$ near $s=0$. It does not need it any more. The new step was tested on energies turned upside down, on constant energies and with a bound $B$ that was $10\,000$ times too large: all were refused. For a known function its bound was correct.
 
@@ -366,7 +366,7 @@ Outside $\R^3\times[0,1]$ $\hat F$ is one-to-one, so the image is some $(q,t)$ w
 \emph{All eversions.} Replace $F_t$ by $F_{\tau(t)}$ with $\tau$ continuous, constant near $0$ and near $1$, and $|\tau(t)-t|\le\eta$; for small $\eta$ this is $C^1$-close to $F$, uniformly in $t$. Mollify in $\Sp$ and $t$, and near the ends interpolate linearly, by a cutoff in $t$, back to the exact ends. All this stays $C^1$-close to $F$, uniformly in $t$. The surfaces $F_t$, $0\le t\le1$, are a compact family, so the number $m$ above serves for all of them at once, and closer than $m$ means immersion. This covers the mollified surfaces and also the interpolated ones near the ends, because there both surfaces that are mixed are close to the same $F_t$: fix the cutoff first and then choose the mollification fine enough. Only derivatives along $\Sp$ matter here. The speed in $t$, with the derivative of the cutoff in it, may be large without harm. The track of a smooth family of immersions is an immersion, since time is one of its coordinates.
 This gives smooth eversions $F^n\to F$, constant near the ends. Each has a time $t_n$ and four distinct points with one image under $F^n_{t_n}$. The surfaces $F_t$ form a compact family, so these points are more than $r$ apart, and a convergent subsequence gives four distinct points with a common image under some $F_t$.\end{proof}
 \begin{lemma}\label{ownquad} There is an immersion $\mathbb S^3\to\R^4$ with normal crossings and exactly one quadruple point that is regularly homotopic to a capped-off eversion.\end{lemma}
-This lemma supplies the example that the parity count needs. A reader who accepts the theorem of \cite{Hughes} as published, for every generic eversion, can skip it. It relies on the computed bounds of Section \ref{comp}, so the lower bound does too. We know no way around that without a published eversion whose single quadruple point is proved to be clean; Morin and Petit \cite{MP} describe such a one but, in their words, do not prove it.
+This lemma supplies the example that the parity count needs. A reader who accepts the theorem of \cite{Hughes} as published, for every generic eversion, can skip it. It relies on the computed bounds of Section \ref{comp}, so the lower bound does too. We know no way around that without a published eversion whose single quadruple point is proved to be clean, meaning that the four sheets cross transversally in space-time. We found three candidates, and none settles this. Morin and Petit \cite{MP} describe such an eversion but, in their words, do not prove it. Sauvaget \cite{Sauv} constructs one with a unique quadruple point, partly by figures, and does not discuss whether the crossing is transversal. He reports that Ap\'ery proved uniqueness for the Froissart--Morin eversion in a preprint of 1994, by a simplicial argument whose smoothing is left to the reader; we could not see that preprint.
 \begin{proof} Take the eversion $E_s$ of Claim \ref{main}. Slow it to a stop near $s=\pm1$ only, so that it is constant there, and cap it off. Call the result $\hat F$. The factor $\frac16M$ between $E_s$ and $F_s$ does not affect crossings, so we compute with $F_s$.
 
 \emph{Only the halfway moment matters.} At all other times $\W<16\pi$, so no four points have a common image by Theorem \ref{LYf}.
@@ -433,7 +433,7 @@ Lean proves that whenever Program A answers ``yes'' the first two statements hol
 ``Read'' here means read by an AI system. A person should check the exact hypotheses of the quoted results, first of all the use made of \cite{Hughes}.
 \begin{itemize}
 \item \textbf{The argument rests on these.} \cite{LY} (pp.~269--291), \cite{Hughes} (all) and \cite{Bryant} (all) were read in the original. \cite{SmaleSph} was read only through an automated reader that summarises scanned pages, and its classification is used as Hughes states and uses it.
-\item \textbf{Read in the original; for the formula, history or comparison.} \cite{Kusner89}, \cite{Sul}, \cite{KS04}, \cite{MP}, and \cite{Apery} (the text; its algebra was not checked).
+\item \textbf{Read in the original; for the formula, history or comparison.} \cite{Kusner89}, \cite{Sul}, \cite{KS04}, \cite{MP}, \cite{Sauv} (its text without the figures), and \cite{Apery} (the text; its algebra was not checked).
 \item \textbf{Read through an automated reader only; nothing rests on them.} \cite{HK}, \cite{HMB}, \cite{HKMB}, \cite{Kusner}, \cite{Lean}, \cite{MBS}, \cite{Nowik}, \cite{Riv}, \cite{SmaleImm}, and in part \cite{Rump,MakBerz}. Of \cite{White} we saw only the abstract; the invariance it is cited for is proved here, in Lemma \ref{sixteen}.
 \end{itemize}
 \emph{What Morin and Petit say.} Their article describes an eversion in $14$ elementary steps, of which exactly one is a quadruple point, at the central model (p.~49), and states that every eversion has at least one (p.~45). They stress that they ``proved nothing'' there and only illustrate an existing proof (p.~49). So the article supports the picture, and we do not use it as a proof.
@@ -443,6 +443,7 @@ Lean proves that whenever Program A answers ``yes'' the first two statements hol
 \item N. Max and T. Banchoff, \emph{Every sphere eversion has a quadruple point} (1981): the first proof, as reported by \cite{Hughes}.
 \item G. Francis, J. M. Sullivan, R. B. Kusner, K. A. Brakke, C. Hartman and G. Chappell, \emph{The minimax sphere eversion} (1997): the numerical eversion, as reported by \cite{Sul}. 
 \item B. Morin, \emph{\'Equations du retournement de la sph\`ere} (1978): the first equations, as reported by \cite{Apery}.
+\item F. Ap\'ery, \emph{Le retournement du cubocta\`edre} (preprint IRMA 1994/003, Strasbourg): uniqueness of the quadruple point of the Froissart--Morin eversion, as reported by \cite{Sauv}.
 \item T. J. Willmore, \emph{Note on embedded surfaces} (1965): the energy, as reported by \cite{LY}. R. E. Moore, \emph{Interval analysis} (1966), as reported by \cite{Rump}. The theorem of R. Osserman on total curvature, as reported by \cite{Bryant}.
 \end{itemize}
 
@@ -450,7 +451,7 @@ Lean proves that whenever Program A answers ``yes'' the first two statements hol
 \emph{Ideas and theorems.} The question and the plan (start from a critical halfway surface and go downhill on both sides, using symmetry) are Kusner's; the plan was carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell with Brakke's Surface Evolver \cite{Sul}. Sullivan notes that theory did not guarantee in advance that the descent stays smooth. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul,MP}; Froissart simplified the one by Phillips, and a symmetric version of his led to the halfway models of the type used here (\cite[pp.~38--42]{MP}, \cite[p.~136]{Apery}). The classification of critical spheres is Bryant's, the explicit formulas Kusner's.
 The lower bound is due to Max and Banchoff together with Li and Yau, with later proofs of the first part by Hughes and Nowik and a formal version of the original by Morin in \cite{Apery}; we use the one by Hughes. The downhill direction and the $r^2\log r$ variation come from Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}. The energy is named after Willmore.
 \emph{Methods.} Interval arithmetic \cite{Rump} and Taylor models \cite{MakBerz} are standard tools; the programs here are new implementations of them.
-\emph{Software.} Python and NumPy, the GNU C compiler, Rust, Lean 4, Wolfram (for the number $c$ and a recheck of the earlier cubic path) and \LaTeX. Google's Gemini reviewed an earlier version; its questions led to \texttt{Bridge.lean}, \texttt{Cross.lean}, \texttt{Main.lean} and the separate script; a later AI review led to \texttt{Price.lean}.
+\emph{Software.} Python and NumPy, the GNU C compiler, Rust, Lean 4, Wolfram (for the number $c$ and a recheck of the earlier cubic path) and \LaTeX. Google's Gemini reviewed an earlier version; its questions led to \texttt{Bridge.lean}, \texttt{Cross.lean}, \texttt{Main.lean} and the separate script; later AI reviews led to \texttt{Price.lean}, and one by another Claude session, which wrote its own code and derivations, found two mistakes in the text (a sign in the proof of Lemma \ref{sym} and the number $\W''(0)$), now corrected.
 \emph{Who did the work.} The argument beyond the cited results, the programs, the checks and this text were produced by Claude, an AI system made by Anthropic, at the request of a person who set the direction, asked for the simplifications and for the origin of every number, and supplied nine of the papers. None of the people named here has seen or endorsed it.
 
 \begin{thebibliography}{99}\small
@@ -471,6 +472,7 @@ The lower bound is due to Max and Banchoff together with Li and Yau, with later 
 \bibitem{Nowik} T. Nowik, \emph{Quadruple points of regular homotopies of surfaces in 3-manifolds}, arXiv:math/9808046.
 \bibitem{Riv} T. Rivière, \emph{Willmore minmax surfaces and the cost of the sphere eversion}, J. Eur. Math. Soc. 23 (2021), 349--423; arXiv:1512.08918.
 \bibitem{Rump} S. M. Rump, \emph{Verification methods: rigorous results using floating-point arithmetic}, Acta Numer. 19 (2010), 287--449.
+\bibitem{Sauv} D. Sauvaget, \emph{A simple eversion of the $2$-sphere with a unique quadruple point}, arXiv:2209.01865 (2022).
 \bibitem{SmaleImm} S. Smale, \emph{A classification of immersions of the two-sphere}, Trans. Amer. Math. Soc. 90 (1959), 281--290.
 \bibitem{SmaleSph} S. Smale, \emph{The classification of immersions of spheres in Euclidean spaces}, Ann. of Math. 69 (1959), 327--344.
 \bibitem{Sul} J. M. Sullivan, \emph{``The Optiverse'' and other sphere eversions}, in: Bridges 1999, 265--274; arXiv:math/9905020.
@@ -510,7 +512,7 @@ exact/lean-full/src/One.lean
 
 ## Why the two lines "CERTIFIED" imply (I) and (M) of SPEC.md
 
-Written for the one formula F_s (30 Dec 2026). It replaces ../exact/METHOD.md, which is about the earlier cubic path.
+Written for the one formula F_s (29 Dec 2026). It replaces ../exact/METHOD.md, which is about the earlier cubic path.
 
 Files: `src/tm.rs` (Taylor models), `src/main.rs` (geometry), `onepath.py` with the tools in `assemble.py` (last step, `int`/`Fraction`).
 `plan.py`, `mkjobs.py` (floats) only propose `jobs.txt`, `plan.txt`; nothing they say is believed. In detail: the program `cert` prints the disc (c, r) and the times s
@@ -520,6 +522,7 @@ statement. `audit/audit_independent.py` compares it with the two other copies.
 Write F(s;.) = H^2 dA for the integrand and W(s)=W(F_s). The idea: do not carry s in the Taylor models.
 Enclose W at finitely many rational s, bound |W| on complex discs in s (this also gives the immersion property), and
 turn values + bound into a bound of W' by interpolation with an explicit error.
+Units: energies and slopes printed by the program are plain numbers unless the line says "/pi". The figures and tables of the paper are in units of pi: -20.05 is -6.38 pi.
 
 ### A. Arithmetic (`tm.rs`)
 A1. A model T is an integer polynomial c, scale s, error e: |f - 2^-s sum c_ij u^i v^j| <= e 2^-s on [-1,1]^2.
@@ -584,7 +587,7 @@ f' <= sup_J sum m_i l_i' + sum e_i sup_J|l_i'| + B T_J,  T_J = sum_{n<=k<=60} q^
 because |x_i|<=1. The last sum is q^61((Lam+63)/(1-q)+q/(1-q)^2). Rounding (`up`) is upward. W'=f'/h. Interpolation of f (convergence): the k-sum converges absolutely as q<1.
 C3. Disc at c=0. By F_{-s}(i/conj z)=R F_s(z), exact, W is even: W(hx)=sum_k a_{2k}x^{2k}=:g(y), y=x^2, coefficients |b_k|<=B Q^k, Q=q^2. The nodes come in pairs +-s_i; both
 enclosures hold for the same number, so they are intersected, which leaves 8 nodes y_i in (0,1]. dW/ds=(2s/h^2)g'(y). C2 with g, Q, and J in [0,1] bounds 2g'(y)/h^2, which is W'(s)/s,
-on (0,h]. Neither W(0)=16pi nor W'(0)=0 is put in. (Until 30 Dec 2026 this step divided W-16pi by s^2 and so used the value 16pi.)
+on (0,h]. Neither W(0)=16pi nor W'(0)=0 is put in. (Until 29 Dec 2026 this step divided W-16pi by s^2 and so used the value 16pi.)
 As a cross-check the same interpolation at y=0 gives an enclosure of W(0), with error sum e_i|l_i(0)| + B La Q^n/(1-Q), La=sum|l_i(0)|, because y^k is 0 at y=0 and |I y^k|<=La for k>=n.
 It has to contain 16pi. A second one comes from direct integration at s=0 and s=1, printed at the end.
 C3a. Disc at c=1. F_1 is an exactly round sphere, so W(1)=4pi, the least value of W, and W'(1)=0. With t=1-s, W=4pi+t^2V, V analytic, V=sum c_k x^k in x=t/h with |c_k|<=(B/r^2)q^k.
@@ -600,6 +603,8 @@ that `out/main.txt` was written by `cert` (`run.sh` deletes it and makes it anew
 No float is used in `src/`, `assemble.py`, `onepath.py`. Not trusted: `plan.py`, `mkjobs.py`, the polynomial guesses, the splitting rule, degrees and tolerances.
 
 # PART 4. What the program printed when we ran it
+
+Slopes here are plain numbers. Divide by pi to compare with the figures and tables of Part 2 (-20.05 is -6.38 pi).
 
 ~~~~text
 s in [0.00000,0.01231]  W'/s <= -20.0503  ok

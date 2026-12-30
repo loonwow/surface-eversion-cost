@@ -1,7 +1,7 @@
 # The later AI reviews of 29 Dec 2026: what was checked and what changed
 
 The owner passed on two more reviews written by an AI system. They had read the one-formula version (the text file for friends, then the two PDFs), without the Lean files.
-Every point was compared with the files. By Claude (AI), 30 Dec 2026. No mathematician has reviewed this.
+Every point was compared with the files. By Claude (AI), 29 Dec 2026. No mathematician has reviewed this.
 
 | Point | Verdict | What was done |
 |---|---|---|
@@ -62,5 +62,16 @@ It read all Lean files in batches, some of them twice, and found no error in the
 **Follow-up (20:27).** Does Lean prove the condition for the capped shift, or assume it? For the checker that runs in Lean: proved (`rshift_sound`); it has no cap and tests its condition itself. For the Rust program: Lean proves the rule and that the numbers are small enough, but not that the Rust code equals the model. The trust report now starts with a table "what Lean checks, what it takes from elsewhere", and its list of hypotheses includes those of `price_is_16pi`.
 
 **Overflow in the Rust program (20:41).** The product loop in `tm.rs` used wrapping arithmetic, protected only by a bound on paper (120 products of at most 2^110 stay below 2^117). The bound is right. The loop and the conversions to 64 bits now use checked arithmetic, so an overflow would stop the program. The full run gives the same numbers in every job. Sums in `disc` were already checked (the program is built with overflow checks). `String.Internal.append` in the list of trusted operations only builds error messages.
+
+## A review by a friend's Claude (evening of 29 Dec, 22:21)
+It reran the Rust program, wrote its own energy code and derived the hand arguments again. It found no error that affects the result, and five points in the text. All five are right.
+
+| Point | Verdict | What was done |
+|---|---|---|
+| Lemma 4.1(2): the sign rule for monomials should have i+l, not j+l | **Right, a real mistake in the text.** Rechecked on the 42 lines: i+l matches for C1, C2, C3, j+l for none. The identity itself is true (also proved in Lean, `flip_mirror`), so the lemma stands | Corrected |
+| W''(0) is -6.70π, not -7.0π | **Right, a real mistake.** The old value used one step of 0.02; smaller steps give -6.722, -6.706, and in the limit -6.70. Nothing used it | Corrected in the paper and the script |
+| Slopes in plain numbers next to figures in units of π | **Right** | Both now given |
+| "30 Dec" in a file dated 29 December | **Right.** Those were dates in universal time | All local dates; the Lean log keeps its UTC times and says so |
+| Sauvaget 2022 and Apery 1994 not cited at Lemma 6.5 | **Right.** Sauvaget's note read in full (text, not figures). It claims a unique quadruple point, argues partly by figures and does not discuss transversality; it calls Apery's proof simplicial with the smoothing left to the reader | Both cited, with the reason why they do not replace our example. Apery's preprint was not seen |
 
 **Still outside Lean:** the geometry behind 16π, standard calculus, and the theorems of Hughes, Smale and Li-Yau with the limit argument.
