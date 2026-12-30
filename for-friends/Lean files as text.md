@@ -41,7 +41,7 @@ Three theorems have one extra axiom each:
 | `computed` (earlier version) | `Cert.checkAll 30 = true` | `computed._native.native_decide.ax_1_1` |
 
 `result_flip` and `result` inherit them. The axiom says: the compiled program answered `true`, so the Lean definition equals `true`. This trusts Lean's compiler, the C compiler that comes with it, the processor, and
-the built-in versions of basic operations. `TrustedOps.lean` lists the latter for the 1004 definitions the three checks can reach:
+the built-in versions of basic operations. `TrustedOps.lean` lists the latter for the 1004 definitions the three checks can reach (its full output: `TrustedOps-output.txt`):
 
 - **Whole numbers:** `Nat` and `Int` (add, sub, mul, div, mod, pow, shifts, `land`, `log2`, comparisons, `natAbs`). They are exact and unbounded in Lean; the compiled code uses a big-number library.
 - **Machine words:** `Int64` and the `UInt` conversions. They wrap at 2^64 by definition; the proofs show that no wrap occurs where it would matter.
@@ -1126,7 +1126,7 @@ all files compiled
 == kernel replay of all proofs (leanchecker)
 accepted
 
-### 5. All proofs once more after `Price.lean` was added (30 Dec 2026 UTC, ./check.sh --norun). No other file in src/ changed, so the computation was not repeated.
+### 5. All proofs once more after `Price.lean` was added and the word scan in check.sh made longer (30 Dec 2026 UTC, ./check.sh --norun). No other file in src/ changed, so the computation was not repeated.
 Lean version 4.37.1
 == words that could hide a gap
 none, except the native_decide in Run.lean, RunFlip.lean and RunLine.lean (one each)
@@ -1176,7 +1176,7 @@ O=$(mktemp -d) || exit 1; trap 'rm -r "$O"' EXIT
 for f in $F $RUNS; do cp "$here/src/$f.lean" "$O/" || exit 1; done
 cd "$O" || exit 1; export LEAN_PATH=$O
 echo "== words that could hide a gap"
-bad=$(grep -nwE "sorry|sorryAx|axiom|admit|implemented_by|extern|unsafe|debug.skipKernelTC|csimp|opaque|native_decide" *.lean | grep -vE "^Run(Flip|Line)?.lean:.*theorem computed(Flip|Line)? .* := by native_decide$")
+bad=$(grep -nwE "sorry|sorryAx|axiom|admit|implemented_by|extern|unsafe|partial def|initialize|builtin_initialize|run_cmd|elab|reduceBool|ofReduceBool|debug.skipKernelTC|csimp|opaque|native_decide" *.lean | grep -vE "^Run(Flip|Line)?.lean:.*theorem computed(Flip|Line)? .* := by native_decide$")
 [ -z "$bad" ] && echo "none, except the native_decide in Run.lean, RunFlip.lean and RunLine.lean (one each)" || { echo "$bad"; exit 1; }
 echo "== build"
 for f in $F; do

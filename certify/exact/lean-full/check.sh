@@ -13,7 +13,7 @@ O=$(mktemp -d) || exit 1; trap 'rm -r "$O"' EXIT
 for f in $F $RUNS; do cp "$here/src/$f.lean" "$O/" || exit 1; done
 cd "$O" || exit 1; export LEAN_PATH=$O
 echo "== words that could hide a gap"
-bad=$(grep -nwE "sorry|sorryAx|axiom|admit|implemented_by|extern|unsafe|debug.skipKernelTC|csimp|opaque|native_decide" *.lean | grep -vE "^Run(Flip|Line)?.lean:.*theorem computed(Flip|Line)? .* := by native_decide$")
+bad=$(grep -nwE "sorry|sorryAx|axiom|admit|implemented_by|extern|unsafe|partial def|initialize|builtin_initialize|run_cmd|elab|reduceBool|ofReduceBool|debug.skipKernelTC|csimp|opaque|native_decide" *.lean | grep -vE "^Run(Flip|Line)?.lean:.*theorem computed(Flip|Line)? .* := by native_decide$")
 [ -z "$bad" ] && echo "none, except the native_decide in Run.lean, RunFlip.lean and RunLine.lean (one each)" || { echo "$bad"; exit 1; }
 echo "== build"
 for f in $F; do

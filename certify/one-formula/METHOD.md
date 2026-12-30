@@ -20,7 +20,7 @@ A3. `mul`: kept coefficients are sums of <=120 products <=2^110 (<2^117). With N
 |fg-AB| <= Na eb+Nb ea+ea eb, and the terms above the degree cap are at most the sum over p+q>n of (row sum p)(row sum q)
 <= Na Nb<2^124. All fits in i128. This loop is the only wrapping one; +,-,* elsewhere have overflow checks on (panic, never wrap; bits lost by << or by `as` casts are not seen by these checks, and each such place was checked by hand, see ../exact/REVIEW.md;
 a panic loses the job and the assembler then refuses).
-A4. `addsub`: alignment by an exact left shift <=64 (<2^120), or by floors, each counted with 1. `scale`: exact factor k 2^-j, |k|<=2^40.
+A4. `addsub`: alignment by an exact left shift <=64 (<2^120), or by floors, each counted with 1. A right shift by more than 63 is done as a shift by 63. That is safe: every number shifted is at most 2^55 in size, so the true value is below 1 in size, the floor gives 0 or -1, and the 1 counted for it covers the difference. `scale`: exact factor k 2^-j, |k|<=2^40.
 A5. sup|f| <= (sum|c|+e)2^-s. `shift_up`, `shift_dn` round outward, or return None (= no proof on this cell).
 A6. `inverse`: q is any polynomial. If d>=sup|1-fq| and d<1/4, then f has no zero and |1/f-q| = |q||t/(1-t)| <= |q| d/(1-d), t=1-fq. This is added to e.
 A7. sqrt3: r=floor(2^50 sqrt3), checked by r^2<=3*2^100<(r+1)^2 in `isqrt`; the model has error 1 unit.

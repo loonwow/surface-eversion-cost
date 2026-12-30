@@ -45,4 +45,18 @@ It read the updated text files, found no error, and named four small points.
 | Lean files, runs and hashes not checked in that chat | **A limit of that chat** | - |
 | 16π by hand, Hughes's parity count, calculus, C¹ paths, novelty | **Right, and the draft says so** | - |
 
+## A long chat with Gemini over all files (evening of 29 Dec, 20:18)
+It read all Lean files in batches, some of them twice, and found no error in the proofs or the argument. Points not answered above:
+
+| Point | Verdict | What was done |
+|---|---|---|
+| `addsub` in `tm.rs` stops a right shift at 63: "potential soundness bug" | **Wrong.** All numbers shifted are at most 2^55, so the true value is below 1, and 1 is added for each. The Lean version of this arithmetic proves the same rule (`clip_shift`) | 4000 cases with gaps from 62 to 1000 and the largest numbers, compared with exact fractions: every bound held. The reason is now in METHOD.md A4 |
+| `F.al` in `Fast.lean` turns a difference into a natural number without checking its sign | **Wrong.** The line before it splits on the sign; `al_sound` proves both cases | - |
+| `price_is_16pi` leaves the energy abstract | **Half right.** For the flip, `Analysis` ties it to the integral of H² dA. For all other eversions only the Li-Yau bound is needed, and it is a hypothesis | - |
+| Claim 1.2 speaks of C² paths, Lemma 6.4 of C¹ paths | **No mismatch.** Every C² path is a C¹ path, so the lemma covers more than the claim needs | - |
+| Output of `TrustedOps.lean` missing | **Right** | Added: `TrustedOps-output.txt` |
+| The word scan in `check.sh` is short | **Fair.** `leanchecker` and the printed axioms are the real check; the scan is an extra | Scan now also looks for `partial def`, `initialize`, `run_cmd`, `elab`, `reduceBool`: none |
+| "28-bit" comment, last stretch, `qM` against `L_end` | Answered in `TRUST.md`, section 5 | - |
+| Its own numbers for the energy at nine times (16.0000, 15.9997, 15.3068, 11.2011, 6.6201, 4.0448, 4.0000 ...) | **Agree** with our separate script to every digit it printed, up to rounding | - |
+
 **Still outside Lean:** the geometry behind 16π, standard calculus, and the theorems of Hughes, Smale and Li-Yau with the limit argument.

@@ -88,7 +88,7 @@ all files compiled
 == kernel replay of all proofs (leanchecker)
 accepted
 
-### 5. All proofs once more after `Price.lean` was added (30 Dec 2026 UTC, ./check.sh --norun). No other file in src/ changed, so the computation was not repeated.
+### 5. All proofs once more after `Price.lean` was added and the word scan in check.sh made longer (30 Dec 2026 UTC, ./check.sh --norun). No other file in src/ changed, so the computation was not repeated.
 Lean version 4.37.1
 == words that could hide a gap
 none, except the native_decide in Run.lean, RunFlip.lean and RunLine.lean (one each)
