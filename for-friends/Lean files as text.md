@@ -77,10 +77,13 @@ proved in Lean here.
 | `Analysis.crit` | W'(0) = 0 | Psi is a critical point of the energy; this is a fact about this surface, taken from outside |
 
 `Analysis` is assumed only after (I): the theorem first proves (I), then uses it. At s = 0 and s = 1 the derivatives are two-sided;
-this is harmless because P_s is defined for all s and stays an immersion slightly beyond [0,1].
+this is harmless. The surfaces are defined for all s. For s < 0 they are mirror images (`flip_mirror`), so immersions too. Beyond s = 1: C and g are continuous in (x, y, s) and
+not 0 on the compact set rectangles × {1}, so they are not 0 for s slightly above 1. This step is read on paper, not in Lean. (The separate program one-formula/ certifies immersions on -0.024 ≤ s ≤ 1.006.)
 
 Read on paper, not stated in Lean: immersion
-on the rectangles together with the cover gives an immersion of the whole sphere.
+on the rectangles together with the cover gives an immersion of the whole sphere. Reason: F_s is one map of the sphere, it depends only on the point z (`flip_depends_on_z`), and whether its
+derivative is injective at a point does not depend on the chart. Every point lies in a closed rectangle or is -z of such a point (`chart_cover`, `flip_half`), and the charts are smooth with
+invertible derivative there. So nothing has to match along the edges.
 
 ## What has to be trusted
 

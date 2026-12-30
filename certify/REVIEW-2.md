@@ -1,4 +1,4 @@
-# The second and third AI reviews of 29 Dec 2026: what was checked and what changed
+# The later AI reviews of 29 Dec 2026: what was checked and what changed
 
 The owner passed on two more reviews written by an AI system. They had read the one-formula version (the text file for friends, then the two PDFs), without the Lean files.
 Every point was compared with the files. By Claude (AI), 30 Dec 2026. No mathematician has reviewed this.
@@ -19,6 +19,16 @@ Every point was compared with the files. By Claude (AI), 30 Dec 2026. No mathema
 | Claim 1.2 covers only C² paths and rests on quoted theorems | **Right, and the draft says so** (Limitations) | - |
 | The 8π remark in the study notes is only a heuristic | **Wrong.** Zero signed volume means the surface is not embedded, so two different points meet; that is Li-Yau with k = 2. No further care is needed. It is a side remark in any case | One sentence added |
 | The Lean files were not available | **A limit of that chat.** They are in `Lean check.zip` | A text version of the main ones: `Lean files as text.md` |
+
+## The last review (evening of 29 Dec)
+It read the updated text files, found no error, and named four small points.
+
+| Point | Verdict | What was done |
+|---|---|---|
+| Lean assumes two-sided derivatives at s = 0 and 1, but shows immersions only on [0,1] | **Right, harmless.** Being an immersion is an open condition; Program B certifies -0.024 ≤ s ≤ 1.006 | Reason written into the paper and the Lean README |
+| Immersion on the four charts versus on the whole sphere is not in Lean | **Right, a short step on paper** | Reason written out |
+| Lemma 6.4: choose the smoothing after the cutoff | **Fair wording point.** Its condition on the derivative of the cutoff is not needed: a track is an immersion as soon as each surface is, whatever the speed in time | Two sentences added |
+| Unused old code in `assemble.py` | **Right** (there is no typo in `onepath.py`) | Removed; the last step gives the same output |
 
 **Tests of the new step near s = 0:** energies turned upside down, constant energies, and a disc bound made 10 000 times larger were all refused; unequal values at s and -s stop the program; for a known function the bound was right (-5.78 for a true -5.97).
 

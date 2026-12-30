@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-# Final step, exact rationals only (int / Fraction; no float anywhere). See METHOD.md, part C.
-import sys
+# Tools for the final step, onepath.py. Exact rationals only (int / Fraction; no float anywhere). See METHOD.md, part C.
 from fractions import Fraction as Fr
 D=1<<26; QI=1<<60; QB=1<<40
 TEST=False  # set only by tests/
@@ -67,15 +66,11 @@ def rule(xi,zero):
     k=(tuple(xi),zero)
     if k not in rules: rules[k]=Rule(xi,zero)
     return rules[k]
-def check(c,h,r,B,nodes,zero):
-    """nodes: list of (s,lo,hi) Fractions. Returns an upper bound of W' on [c-h,c+h] (zero: of W'(s)/s on (0,h])"""
+def check(c,h,r,B,nodes):
+    """nodes: list of (s,lo,hi) Fractions. Returns an upper bound of W' on [c-h,c+h]"""
     assert h>0 and r>h and B>=0
-    if zero: assert c==0
-    xi=[(s-c)/h for s,_,_ in nodes]; R=rule(xi,zero); q=h/r
-    if zero:
-        assert all(s!=0 for s,_,_ in nodes)
-        v=[((lo-16*PHI)/s**2,(hi-16*PLO)/s**2) for s,lo,hi in nodes]; B=B/r**2; sc=Fr(1)
-    else: v=[(lo,hi) for _,lo,hi in nodes]; sc=1/h
+    xi=[(s-c)/h for s,_,_ in nodes]; R=rule(xi,False); q=h/r
+    v=[(lo,hi) for _,lo,hi in nodes]; sc=1/h
     m=[(a+b)/2 for a,b in v]; e=[(b-a)/2 for a,b in v]; assert all(x>=0 for x in e)
     p=[sum(mi*l[k] for mi,l in zip(m,R.Lell)) for k in range(len(R.Lell[0]))]
     worst=None
@@ -102,34 +97,3 @@ def parse(path):
             assert all(a<=b for _,a,b in j['nodes'])
         J[int(w[1])]=j
     return J
-def main(plan,res,verbose=True):
-    """plan lines: 'id h' in units 2^-26 (interval [c-h,c+h] proved by job id), 'id 0': job holding the node s=1"""
-    J=parse(res); iv=[]; imm=[]; ok=True; E=None; cells=0
-    for l in open(plan):
-        i,h=map(int,l.split()); h=Fr(h,D)
-        if i not in J or 'bad' in J[i]: print('job',i,'missing or refused',J.get(i,{}).get('raw','')[-120:]); ok=False; continue
-        j=J[i]
-        if h==0:
-            for s,lo,hi in j['nodes']:
-                if s==1: E=hi; Elo=lo
-            continue
-        c=j['c']; w=check(c,h,j['r'],j['B'],j['nodes'],c==0)
-        good=w<0; ok&=good
-        if verbose: print('[%s,%s] sup %s < 0: %s'%(dec(max(c-h,Fr(0)),5),dec(c+h,5),("W'/s<=" if c==0 else "W'<=")+dec(w),good),flush=True)
-        if good: iv.append((max(c-h,Fr(0)),c+h))
-        imm.append((c-j['r'],c+j['r']))
-    def covers(I):
-        x=Fr(0)
-        for a,b in sorted(I):
-            if a>x: return False
-            x=max(x,b)
-        return x>=1
-    I=covers(imm); M=covers(iv) and ok
-    e=E is not None and E<=Fr(771,100)*PLO
-    print('(I) immersion for all s in [0,1]:','CERTIFIED' if I else 'NOT CERTIFIED')
-    print("(M) W'(s)<0 for all s in (0,1]:",'CERTIFIED' if M else 'NOT CERTIFIED')
-    if E is not None: print('    W(P_1) in pi*[%s,%s] (outward up to last digit)'%(dec(Elo/PHI-Fr(1,10**8),8),dec(E/PLO,8)))
-    print('(E) W(P_1)<=7.71 pi:','CERTIFIED' if e else 'NOT CERTIFIED')
-    print('ALL CLAIMS CERTIFIED' if I and M and e else 'REFUSED')
-    return I,M,e
-if __name__=='__main__': sys.exit(0 if all(main(sys.argv[1],sys.argv[2])) else 1)

@@ -2,7 +2,7 @@
 AI-made and AI-checked only. Statement: SPEC.md. Run: `sh run.sh` (Rust and Python 3, about 5 minutes on 4 cores). It must end with two lines `CERTIFIED`.
 
 - `src/` is Program 4 of `../exact/` with these changes: the surface is a polynomial of degree 5 in s instead of 3 (the array `Base`, its assembly at the end of `base`,
-  the evaluation in `node`, the re-centring in `disc`, and a check there that no factor is negative). `src/tm.rs` is unchanged; `assemble.py` has one new option (`even`).
+  the evaluation in `node`, the re-centring in `disc`, and a check there that no factor is negative). `src/tm.rs` is unchanged; `assemble.py` holds only the tools that `onepath.py` uses (the last step for the older path was taken out), with one new option (`even`).
 - `METHOD.md` says why the two lines `CERTIFIED` imply the statement. `onepath.py` is the last step in exact fractions (METHOD.md, part C).
 - The value W(0) = 16 pi is not put in; near s = 0 only the symmetry W(-s) = W(s) is used. Two enclosures of W(0) are printed as a cross-check, and one of W(1).
 - `plan.py`, `mkjobs.py` choose discs with ordinary numerics and are not trusted.

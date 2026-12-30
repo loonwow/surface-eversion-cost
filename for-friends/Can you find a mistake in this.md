@@ -343,7 +343,7 @@ Hence distinct points with a common image under such a map are more than $r$ apa
 \emph{Smooth eversions.} Let $F$ be smooth in $(x,t)$ and constant near the ends. By Lemma \ref{dense} there are $G_n\to\hat F$ in $C^1$ with normal crossings. For large $n$ the segment from $\hat F$ to $G_n$ consists of immersions, so $G_n$ is regularly homotopic to $\hat F$ and has a quadruple point by Theorem \ref{MBf}. Its four preimages are more than $r$ apart, so a subsequence converges to four distinct points of $\mathbb S^3$ with one common image under $\hat F$.
 Outside $\R^3\times[0,1]$ $\hat F$ is one-to-one, so the image is some $(q,t)$ with $t\in[0,1]$. All four points then have the same $t$, and $F_t$ sends four distinct points of $\Sp$ to $q$.
 
-\emph{All eversions.} Replace $F_t$ by $F_{\tau(t)}$ with $\tau$ continuous, constant near $0$ and near $1$, and $|\tau(t)-t|\le\eta$; for small $\eta$ this is $C^1$-close to $F$, uniformly in $t$. Mollify in $\Sp$ and $t$, and near the ends interpolate linearly, by a cutoff in $t$, back to the exact ends. All this stays $C^1$-close to $F$, uniformly in $t$. The surfaces $F_t$, $0\le t\le1$, are a compact family, so the number $m$ above serves for all of them at once, and closer than $m$ means immersion. This covers the mollified surfaces and also the interpolated ones near the ends, because there both surfaces that are mixed are close to the same $F_t$. The track of a smooth family of immersions is an immersion, since time is one of its coordinates.
+\emph{All eversions.} Replace $F_t$ by $F_{\tau(t)}$ with $\tau$ continuous, constant near $0$ and near $1$, and $|\tau(t)-t|\le\eta$; for small $\eta$ this is $C^1$-close to $F$, uniformly in $t$. Mollify in $\Sp$ and $t$, and near the ends interpolate linearly, by a cutoff in $t$, back to the exact ends. All this stays $C^1$-close to $F$, uniformly in $t$. The surfaces $F_t$, $0\le t\le1$, are a compact family, so the number $m$ above serves for all of them at once, and closer than $m$ means immersion. This covers the mollified surfaces and also the interpolated ones near the ends, because there both surfaces that are mixed are close to the same $F_t$: fix the cutoff first and then choose the mollification fine enough. Only derivatives along $\Sp$ matter here. The speed in $t$, with the derivative of the cutoff in it, may be large without harm. The track of a smooth family of immersions is an immersion, since time is one of its coordinates.
 This gives smooth eversions $F^n\to F$, constant near the ends. Each has a time $t_n$ and four distinct points with one image under $F^n_{t_n}$. The surfaces $F_t$ form a compact family, so these points are more than $r$ apart, and a convergent subsequence gives four distinct points with a common image under some $F_t$.\end{proof}
 \begin{lemma}\label{ownquad} There is an immersion $\mathbb S^3\to\R^4$ with normal crossings and exactly one quadruple point that is regularly homotopic to a capped-off eversion.\end{lemma}
 This lemma supplies the example that the parity count needs. A reader who accepts the theorem of \cite{Hughes} as published, for every generic eversion, can skip it. It relies on the computed bounds of Section \ref{comp}, so the lower bound does too. We know no way around that without a published eversion whose single quadruple point is proved to be clean; Morin and Petit \cite{MP} describe such a one but, in their words, do not prove it.
@@ -381,7 +381,7 @@ Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof
 
 \emph{The path} (\texttt{exact/lean-full/}). One short file defines $\Ps$, the coefficients of Table \ref{tab:coef} and $F_s$. For the surfaces so defined Lean accepts:
 \begin{itemize}
-\item every $F_s$, $0\le s\le1$, is an immersion on four rectangles, which together cover the sphere up to $z\mapsto-z$ (the covering is proved in Lean too);
+\item every $F_s$, $0\le s\le1$, is an immersion on four rectangles, which together cover the sphere up to $z\mapsto-z$ (the covering is proved in Lean too; that this gives an immersion of the whole sphere is read on paper: whether a derivative is injective does not depend on the chart);
 \item $\W'<0$ for $0<s\le0.98$, $\W$ is strictly decreasing on $[0,0.98]$, and $\W\le7.71\,\pi$ for $0.98\le s\le1$;
 \item the integrand is $H^2\,dA$: with $k_1,k_2$ the solutions of $\det(\mathrm{II}-k\,\mathrm{I})=0$ and $w$ the area element, it equals $(\frac{k_1+k_2}2)^2w$;
 \item $F_s$ depends only on the point $z$, $F_s(-z)=\mathrm{diag}(-1,-1,1)F_s(z)$, $F_0=\Ps$, $F_1=6M$, $F_{-1}=-F_1$ and $F_{-s}\circ\sigma=R\circ F_s$, for all $s$;
@@ -393,7 +393,7 @@ Lean proves that whenever Program A answers ``yes'' the first two statements hol
 
 \emph{Why the compiler is trusted.} The one place is the theorem \texttt{computedFlip : Cert.checkOne 30 = true}, proved by \texttt{native\_decide}. It evaluates the instance \texttt{instDecidableEqBool (Cert.checkOne 30) true}: it runs the program and compares its answer with \texttt{true}. The kernel alone could not do this. In a test it needed about $0.6$ milliseconds for one fixed-point multiplication step, by our estimate some $10^5$ times as long as compiled code, and the compiled run takes more than an hour of processor time. The subdivision into cells is already adaptive, so fewer cells would not close that gap.
 
-\emph{What this assumes}, written out as hypotheses: that $\sqrt3$, $t^{-5/2}$ and an integral with the usual properties exist, $\pi\ge3.14159265$ (for the bounds $7.71\,\pi$ only), the mean value theorem, that $\W'$ and $\W''$ are the integrals of the $s$-derivatives of the integrand, and $\W'=0$ at $s=0$ (Lemma \ref{sym}(3)). \texttt{Main.lean} assumes further that $\W$ ignores a relabelling of the sphere and a rotation of space, the value $16\pi$ (Lemma \ref{sixteen}), and the theorems of Section \ref{lower}. A second AI helper compared the definitions of the earlier path with the formulas here; the definitions of $F_s$ were compared only by the AI that wrote them.
+\emph{What this assumes}, written out as hypotheses: that $\sqrt3$, $t^{-5/2}$ and an integral with the usual properties exist, $\pi\ge3.14159265$ (for the bounds $7.71\,\pi$ only), the mean value theorem, that $\W'$ and $\W''$ are the integrals of the $s$-derivatives of the integrand, and $\W'=0$ at $s=0$ (Lemma \ref{sym}(3)). The derivatives are two-sided also at $s=0$ and $s=1$. That is justified on paper: being an immersion is an open condition on a compact surface, so $F_s$ is still one for $s$ slightly outside $[0,1]$; Program B certifies it for $-0.024\le s\le1.006$. \texttt{Main.lean} assumes further that $\W$ ignores a relabelling of the sphere and a rotation of space, the value $16\pi$ (Lemma \ref{sixteen}), and the theorems of Section \ref{lower}. A second AI helper compared the definitions of the earlier path with the formulas here; the definitions of $F_s$ were compared only by the AI that wrote them.
 
 \emph{Smaller files.} \texttt{Halfway.lean}: the polynomial identities of Lemma \ref{alg} with denominators cleared, the three products in the proof of Lemma \ref{sixteen} and that $g$ there has no common zero, the algebra in the proof of Lemma \ref{regular}, and the algebra of Lemma \ref{c}. \texttt{Hughes.lean}: the parity argument after Theorem \ref{MBf}, from Smale's classification, invariance, additivity, the reflected sphere and one odd eversion as \emph{hypotheses}. \texttt{Assembly.lean}: how the steps of version 1 fit together, with every step as a hypothesis. For the present route \texttt{Main.lean} replaces it, without the Willmore flow and without Smale's theorem on diffeomorphisms. \texttt{exact/lean/}: the arithmetic rules of the ancestor of Program B and its last step.
 
@@ -467,9 +467,9 @@ one-formula/src/main.rs
 one-formula/src/tm.rs
   b317374940cf5d6d78077fbf22a6ae9ab0372cbad9d5d7c74f7fa0177493f9a2
 one-formula/onepath.py
-  63cf7dbb2520378c35ef56ffe1641c5025e8aa9545f43504dc8476a1bb05e388
+  43732444142630702a2fe510bb8e6f4cbeb4c846b5e957965f386a0c71b82989
 one-formula/assemble.py
-  c456a52f47299f4cfd93aca40f39a35144ff27b7f3edcdbc2aaaa6f10323194c
+  97e9f24081c832367721106ebe8c3be9ef377cbb66419b823370d8ee4b011300
 exact/lean-full/src/Spec.lean
   e1a03be106c08c94afbc88f288430efbfa14067a75e76c25fcf8eddd9c747436
 exact/lean-full/src/Statement2.lean
@@ -1291,8 +1291,7 @@ cd "$(dirname "$0")" && rustc --edition 2021 -C opt-level=3 -C target-cpu=native
 <!-- FILE assemble.py -->
 ~~~~text
 #!/usr/bin/env python3
-# Final step, exact rationals only (int / Fraction; no float anywhere). See METHOD.md, part C.
-import sys
+# Tools for the final step, onepath.py. Exact rationals only (int / Fraction; no float anywhere). See METHOD.md, part C.
 from fractions import Fraction as Fr
 D=1<<26; QI=1<<60; QB=1<<40
 TEST=False  # set only by tests/
@@ -1359,15 +1358,11 @@ def rule(xi,zero):
     k=(tuple(xi),zero)
     if k not in rules: rules[k]=Rule(xi,zero)
     return rules[k]
-def check(c,h,r,B,nodes,zero):
-    """nodes: list of (s,lo,hi) Fractions. Returns an upper bound of W' on [c-h,c+h] (zero: of W'(s)/s on (0,h])"""
+def check(c,h,r,B,nodes):
+    """nodes: list of (s,lo,hi) Fractions. Returns an upper bound of W' on [c-h,c+h]"""
     assert h>0 and r>h and B>=0
-    if zero: assert c==0
-    xi=[(s-c)/h for s,_,_ in nodes]; R=rule(xi,zero); q=h/r
-    if zero:
-        assert all(s!=0 for s,_,_ in nodes)
-        v=[((lo-16*PHI)/s**2,(hi-16*PLO)/s**2) for s,lo,hi in nodes]; B=B/r**2; sc=Fr(1)
-    else: v=[(lo,hi) for _,lo,hi in nodes]; sc=1/h
+    xi=[(s-c)/h for s,_,_ in nodes]; R=rule(xi,False); q=h/r
+    v=[(lo,hi) for _,lo,hi in nodes]; sc=1/h
     m=[(a+b)/2 for a,b in v]; e=[(b-a)/2 for a,b in v]; assert all(x>=0 for x in e)
     p=[sum(mi*l[k] for mi,l in zip(m,R.Lell)) for k in range(len(R.Lell[0]))]
     worst=None
@@ -1394,37 +1389,6 @@ def parse(path):
             assert all(a<=b for _,a,b in j['nodes'])
         J[int(w[1])]=j
     return J
-def main(plan,res,verbose=True):
-    """plan lines: 'id h' in units 2^-26 (interval [c-h,c+h] proved by job id), 'id 0': job holding the node s=1"""
-    J=parse(res); iv=[]; imm=[]; ok=True; E=None; cells=0
-    for l in open(plan):
-        i,h=map(int,l.split()); h=Fr(h,D)
-        if i not in J or 'bad' in J[i]: print('job',i,'missing or refused',J.get(i,{}).get('raw','')[-120:]); ok=False; continue
-        j=J[i]
-        if h==0:
-            for s,lo,hi in j['nodes']:
-                if s==1: E=hi; Elo=lo
-            continue
-        c=j['c']; w=check(c,h,j['r'],j['B'],j['nodes'],c==0)
-        good=w<0; ok&=good
-        if verbose: print('[%s,%s] sup %s < 0: %s'%(dec(max(c-h,Fr(0)),5),dec(c+h,5),("W'/s<=" if c==0 else "W'<=")+dec(w),good),flush=True)
-        if good: iv.append((max(c-h,Fr(0)),c+h))
-        imm.append((c-j['r'],c+j['r']))
-    def covers(I):
-        x=Fr(0)
-        for a,b in sorted(I):
-            if a>x: return False
-            x=max(x,b)
-        return x>=1
-    I=covers(imm); M=covers(iv) and ok
-    e=E is not None and E<=Fr(771,100)*PLO
-    print('(I) immersion for all s in [0,1]:','CERTIFIED' if I else 'NOT CERTIFIED')
-    print("(M) W'(s)<0 for all s in (0,1]:",'CERTIFIED' if M else 'NOT CERTIFIED')
-    if E is not None: print('    W(P_1) in pi*[%s,%s] (outward up to last digit)'%(dec(Elo/PHI-Fr(1,10**8),8),dec(E/PLO,8)))
-    print('(E) W(P_1)<=7.71 pi:','CERTIFIED' if e else 'NOT CERTIFIED')
-    print('ALL CLAIMS CERTIFIED' if I and M and e else 'REFUSED')
-    return I,M,e
-if __name__=='__main__': sys.exit(0 if all(main(sys.argv[1],sys.argv[2])) else 1)
 ~~~~
 
 <!-- FILE onepath.py -->
@@ -1476,7 +1440,7 @@ def main(res,plan,ends=None):
         if i not in J or 'bad' in J[i]: print('job %d missing or refused: %s'%(i,J.get(i,{}).get('raw','')[-150:])); ok=False; continue
         j=J[i]; c,r=j['c'],j['r']
         if c==0: w,W0=evencheck(h,r,j['B'],j['nodes'])
-        else: w=endcheck(h,r,j['B'],j['nodes']) if c==1 else A.check(c,h,r,j['B'],j['nodes'],False)
+        else: w=endcheck(h,r,j['B'],j['nodes']) if c==1 else A.check(c,h,r,j['B'],j['nodes'])
         t="W'/s" if c==0 else "W'/(1-s)" if c==1 else "W'"
         print('s in [%.5f,%.5f]  %s <= %s  %s'%(max(c-h,0),min(c+h,1),t,A.dec(w),'ok' if w<0 else 'FAILS')); ok&=w<0
         if w<0: iv.append((max(c-h,F(0)),min(c+h,F(1))))

@@ -45,7 +45,7 @@ def main(res,plan,ends=None):
         if i not in J or 'bad' in J[i]: print('job %d missing or refused: %s'%(i,J.get(i,{}).get('raw','')[-150:])); ok=False; continue
         j=J[i]; c,r=j['c'],j['r']
         if c==0: w,W0=evencheck(h,r,j['B'],j['nodes'])
-        else: w=endcheck(h,r,j['B'],j['nodes']) if c==1 else A.check(c,h,r,j['B'],j['nodes'],False)
+        else: w=endcheck(h,r,j['B'],j['nodes']) if c==1 else A.check(c,h,r,j['B'],j['nodes'])
         t="W'/s" if c==0 else "W'/(1-s)" if c==1 else "W'"
         print('s in [%.5f,%.5f]  %s <= %s  %s'%(max(c-h,0),min(c+h,1),t,A.dec(w),'ok' if w<0 else 'FAILS')); ok&=w<0
         if w<0: iv.append((max(c-h,F(0)),min(c+h,F(1))))
