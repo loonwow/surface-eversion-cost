@@ -199,7 +199,7 @@ fn disc(b: &Base, c: &Cell, s: i64, r: i64, n: usize) -> Res<i128> {
     let p2 = p.mul(&p, n); let one = 1i128 << Q;
     let Some(d0) = T::cst(1, 0).sub(&g[0].mul(&p2, n)).sup_q(Q) else { return bad };
     if d0 >= one / 4 { return bad; }
-    let up = |a: i128, b: i128| -> Option<i128> { if a.leading_zeros() + b.leading_zeros() < 130 { None } else { Some(((a * b) >> Q) + 1) } };
+    let up = |a: i128, b: i128| -> Option<i128> { assert!(a >= 0 && b >= 0, "sign"); if a.leading_zeros() + b.leading_zeros() < 130 { None } else { Some(((a * b) >> Q) + 1) } };
     let rr = (r as i128) << (Q - SB);
     let f = || -> Option<i128> {
         let mut gsum = d0; let mut rk = one;

@@ -27,8 +27,8 @@ def shift_sup(p,x0,d):
     r=Fr(0);dk=Fr(1)
     for c in p[1:]: dk*=d; r+=abs(c)*dk
     return p[0],r
-def L(p,zero):  # the operator: p' or, at the disc centred at 0, 2p+x p'
-    if zero: return [(2+k)*c for k,c in enumerate(p)]
+def L(p,zero):  # the operator: p' or 2p+x p'. zero='even': p' again, but on [0,1]
+    if zero and zero!='even': return [(2+k)*c for k,c in enumerate(p)]
     return [k*c for k,c in enumerate(p)][1:] or [Fr(0)]
 class Rule:
     """interpolation at xi_i on [-1,1]; subintervals J=[x0-d,x0+d] of [-1,1] (or [0,1])"""

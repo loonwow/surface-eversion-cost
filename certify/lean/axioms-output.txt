@@ -15,6 +15,10 @@
 'on_circle' depends on axioms: [propext, Classical.choice, Quot.sound]
 're_phi3' depends on axioms: [propext, Classical.choice, Quot.sound]
 'positive_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'gauss_minus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'gauss_plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'gauss_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'gauss_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
 'hughes_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Strict.eversion_strict' does not depend on any axioms
 'Setup.eversion' does not depend on any axioms

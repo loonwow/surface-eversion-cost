@@ -4,7 +4,7 @@ By Claude (AI). Not a mathematician's review. No step is known to be wrong or mi
 | Step | Rests on | Lean? | What is left open |
 |---|---|---|---|
 | 1. Halfway shape: formula, symmetry, smoothness (Lemmas 3.1, 3.2) | exact algebra and a short proof by hand | the algebra | nothing known |
-| 2. Its energy is 16π (Lemma 3.3) | Gauss-Bonnet by hand, and that (H²-K)dA is unchanged by inversion (Bryant 1984, §1, read; White 1973, abstract only) | only 12+4=16 | nothing known |
+| 2. Its energy is 16π (Lemma 3.3) | the normal of the surface before inversion is z(z²-√3)/(√3z²+1), of degree 3, so its total curvature is -12π; that (H²-K)dA is unchanged by inversion is proved in three lines; Gauss-Bonnet for closed surfaces | the exact products behind the degree, and 12+4=16 | nothing known |
 | 3. The whole flip is one formula; negative s is the mirrored half; the ends are p and -p (Lemma 4.1) | exact algebra | yes | nothing known |
 | 4. No crease, and the energy falls from 16π to 4π (Prop. 4.2) | computed bounds, two programs that share no code (one-formula/, and exact/lean-full/ inside Lean) | yes, relative to listed hypotheses: falls up to s = 0.98, then at most 7.71π. The fall in the last 2 % is checked by one-formula/ only | the hypotheses in exact/lean-full/README.md (standard calculus), Lean's compiler. That the integrand is H²dA is now proved in Lean |
 | 5. Every flip has a moment with four sheets through a point (6.1, 6.3 to 6.5) | Hughes 1985 (read), Smale's classification (automated reader), Sard's theorem, our own flip as the example, a limit argument by hand | the parity count, and the exact numbers of 6.5 | two steps that Hughes leaves out are ours; 6.3 and 6.5 have had no second reader |

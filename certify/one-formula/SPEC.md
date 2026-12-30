@@ -14,5 +14,5 @@ Symmetries: F_s(-z)=diag(-1,-1,1)F_s(z), so half the sphere suffices. With sigma
    F_{-s}(sigma z) = R F_s(z), so W(F_{-s})=W(F_s) and 0<=s<=1 suffices.
 CLAIMS
  (I) F_s is an immersion for every s in [0,1].
- (M) d/ds W(F_s) < 0 for every s in (0,1). You may use W(F_0)=16*pi, W(F_1)=4*pi, and that dW/ds=0 at s=0 (W is even) and at s=1 (round sphere, the minimum).
-Then W(F_s) <= 16*pi for -1<=s<=1, with equality only at s=0, and the path goes from the sphere to the same sphere with every point sent to its opposite.
+ (M) d/ds W(F_s) < 0 for every s in (0,1). You may use that W is even in s, and W(F_1)=4*pi, dW/ds=0 at s=1 (round sphere, the minimum).
+With W(F_0)=16*pi (by hand, paper Lemma 3.3) W(F_s) <= 16*pi for -1<=s<=1, with equality only at s=0, and the path goes from the sphere to the same sphere with every point sent to its opposite.

@@ -72,7 +72,7 @@ A sphere has positive volume, and the same sphere inside out has negative volume
 \begin{itemize}
 \item At the halfway shape it is exactly zero, because the quarter-turn symmetry swaps inside and outside.
 \item On the earlier cubic route it moves steadily away from zero (ordinary numerics at 41 points): relative to a round sphere of the same area it is $0$, $0.24$, $0.51$, $0.69$, $0.78$, $0.83$ at $s=0,0.2,0.4,0.6,0.8,1$. So volume can serve as a clock for that route, and the halfway shape is the only moment on it, among those tried, where it is zero.
-\item It also gives a short argument for a weaker floor. A surface with zero signed volume cannot be free of self-contact, because then it would enclose a real positive volume. By Li and Yau \cite{LY} it costs at least $8\pi$. So \emph{every} flip costs at least $8\pi$ for this simple reason. The step from $8\pi$ to $16\pi$ needs the four-sheet theorem; volume alone does not give it. We expect this remark is known.
+\item It also gives a short argument for a weaker floor. A surface with zero signed volume cannot be free of self-contact, because then it would be embedded and enclose a real positive volume. So two different points of the sphere go to the same place. That is the theorem of Li and Yau \cite{LY} with $k=2$, and the cost is at least $8\pi$. So \emph{every} flip costs at least $8\pi$ for this simple reason. The step from $8\pi$ to $16\pi$ needs the four-sheet theorem; volume alone does not give it. We expect this remark is known.
 \end{itemize}
 
 \subsection*{The space sealed off from the outside}

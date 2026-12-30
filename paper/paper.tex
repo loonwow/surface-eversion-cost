@@ -38,7 +38,7 @@ The least possible value of $\max_s\W(E_s)$ over all eversions by paths continuo
 
 \subsection*{What is computed, what is argued by hand, what is quoted}
 \begin{center}\footnotesize\begin{tabular}{p{.36\textwidth}p{.18\textwidth}p{.40\textwidth}}\toprule Step&Where&Kind\\\midrule
-Halfway surface: smooth, energy $16\pi$&\S\ref{half}&hand, with exact algebra by computer, and one quoted fact on conformal invariance\\
+Halfway surface: smooth, energy $16\pi$&\S\ref{half}&hand, with exact algebra by computer\\
 The energy falls from $16\pi$ to $4\pi$ and no surface has a crease&Prop.\ \ref{fall}&\textbf{computed} with error bounds, by two programs (the fall after $s=0.98$ by one)\\
 The second half, and why it is an eversion&Lemma \ref{sym}&hand, exact algebra (also checked by Lean)\\
 Every eversion has four sheets through a point&\S\ref{lower}&quoted: Hughes's counting argument and Smale's classification; the example it needs is our own path, and a limit argument is by hand\\
@@ -78,9 +78,17 @@ By Lemma \ref{alg}(3) the point $z=\infty$ is like $z=0$. After division by $(1+
 $\Ps=2|a|^{-2}\re(a\bar\zeta)+O(|\zeta|^2)$ has injective derivative at $z_0$. The point $\infty$ follows from $0$ by symmetry.\end{proof}
 The programs of \S\ref{comp} find both facts again, separately.
 \begin{lemma}\label{sixteen} $\W(\Ps)=16\pi$.\end{lemma}
-\begin{proof} By Lemma \ref{alg}(1), $X$ is a conformal minimal immersion of $\Sp$ minus four points. $\Phi$ is rational with simple poles, so there are no logarithms and the four ends are embedded and flat. Near such an end $X$ is close to a plane, so cutting it off along a large circle leaves a boundary of total geodesic curvature tending to $2\pi$. Gauss--Bonnet on the sphere with four discs removed gives $\int K_X\,dA_X+4\cdot2\pi=2\pi(2-4)$, so $\int(-K_X)\,dA_X=12\pi$. This is a case of a theorem of Osserman; compare \cite[(4.2)--(4.4)]{Bryant} and \cite{HK}. The form $(H^2-K)\,dA$ is unchanged by inversion (\cite{White}, \cite[\S1]{Bryant}), so with $\int K_\Ps\,dA=4\pi$ and $H_X=0$,
+\begin{proof} \emph{Total curvature of $X$.} Write $\varphi=\Phi'$. Expanding gives three complete products:
+\[ \varphi_1-i\varphi_2=\frac{2i(\sqrt3z^2+1)^2}{D^2},\qquad \varphi_1+i\varphi_2=\frac{-2i\,z^2(z^2-\sqrt3)^2}{D^2},\qquad \varphi_3=\frac{2i\,z(z^2-\sqrt3)(\sqrt3z^2+1)}{D^2}. \]
+The unit normal of $X=\re\Phi+\mathrm{const}$, seen in the stereographic coordinate, is $g=\varphi_3/(\varphi_1-i\varphi_2)$ up to orientation, the usual formula for minimal surfaces. Here
+\[ g(z)=\frac{z\,(z^2-\sqrt3)}{\sqrt3\,z^2+1}, \]
+a rational function of degree $3$, since top and bottom have no common zero. So the normal covers the unit sphere exactly three times, always with the same sense, and $\int(-K_X)\,dA_X=3\cdot4\pi=12\pi$. (Gauss--Bonnet gives the same: near each of the four ends $X$ is close to a plane, so cutting off the ends leaves $\int K_X\,dA_X+4\cdot2\pi=2\pi(2-4)$. Compare \cite[(4.2)--(4.4)]{Bryant}.)
+
+\emph{Inversion.} Let $\nu$ be the normal of $X$, $h=X\cdot\nu$ and $\rho(v)=v-2X(X\cdot v)/|X|^2$. Then $d\Ps=|X|^{-2}\rho\,dX$, and $\nu'=\rho\nu=\nu-2hX/|X|^2$ is a unit normal of $\Ps$. If $d\nu=-k\,dX$ in a principal direction, then $d\nu'=-(k+2h/|X|^2)\,\rho\,dX=-(|X|^2k+2h)\,d\Ps$. So the principal curvatures $k_1,k_2$ become $|X|^2k_1+2h$ and $|X|^2k_2+2h$, while $dA_\Ps=|X|^{-4}dA_X$. Hence $H^2-K=\frac14(k_1-k_2)^2$ gives
+\[ (H^2-K)_\Ps\,dA_\Ps=(H^2-K)_X\,dA_X. \]
+This is a classical fact (\cite{White}, \cite[\S1]{Bryant}). With $\int K_\Ps\,dA=4\pi$ (Gauss--Bonnet on the smooth closed surface $\Ps$; the four points over $0$ do not matter for the integral) and $H_X=0$,
 \[ \W(\Ps)=\int(0-K_X)\,dA_X+4\pi=12\pi+4\pi=16\pi.\qedhere \]\end{proof}
-The older programs of \S\ref{earlier} enclose $\W(\Ps)$ separately, in $16\pi\pm0.00001\pi$. $\Ps$ is also a critical point of $\W$ (the converse part of Bryant's Theorems E and F \cite[pp.~47--49]{Bryant}). Earlier versions of this argument needed that; the present one does not, by Lemma \ref{sym}(3).
+The older programs of \S\ref{earlier} enclose $\W(\Ps)$ separately, in $16\pi\pm0.00001\pi$, and so does Program B (\S\ref{comp}), which integrates $H^2\,dA$ and does not use this lemma. $\Ps$ is also a critical point of $\W$ (the converse part of Bryant's Theorems E and F \cite[pp.~47--49]{Bryant}). Earlier versions of this argument needed that; the present one does not, by Lemma \ref{sym}(3).
 
 \subsection{Why one can go down: the second-order picture}\label{second} This subsection explains why the path can start downhill. The argument does not use it.
 Push $\Ps$ along its unit normal $n$ by $\epsilon(s+t\,v_0)$, where $s$ is a uniform push and $v_0$ is an explicit function with $r^2\log r$ behaviour at the crossing point, following \cite{HMB}. Then
@@ -116,7 +124,7 @@ Building the second half from the first by a quarter turn is not new: Morin and 
 
 \begin{prop}\label{fall} For $0\le s\le1$ every $F_s$ is an immersion, and $\frac{d}{ds}\W(F_s)<0$ for $0<s<1$.\end{prop}
 \begin{proof}[Derivation of Claim \ref{main}] $\W(F_0)=16\pi$ by Lemma \ref{sixteen}. By Proposition \ref{fall} $\W(F_s)<16\pi$ for $0<s\le1$, and by Lemma \ref{sym}(2) also for $-1\le s<0$, where the surfaces are immersions as well. $E_s$ has the same energy as $F_s$, and by Lemma \ref{sym}(1) it runs from $a$ to $\iota$. It is a polynomial in $s$, so it has no corner in time.\end{proof}
-Apart from the conformal invariance used in Lemma \ref{sixteen} this uses no published theorem, only exact algebra and Proposition \ref{fall}.
+This uses no published theorem beyond textbook geometry (Gauss--Bonnet and the normal of a minimal surface), only exact algebra and Proposition \ref{fall}.
 
 \subsection{Where every number comes from}\label{numbers}
 Only the numbers marked \emph{forced} are needed as they stand. The others were chosen, and many other choices work, because Proposition \ref{fall} consists of strict inequalities. Statements about freedom marked (n) come from ordinary numerics on a grid, without error bounds.
@@ -198,12 +206,12 @@ Sampling the energy at many times, as in Figure \ref{fig:flip}, proves nothing a
 
 \emph{Program A} runs inside the proof assistant Lean 4. Every quantity is a polynomial in the two surface variables, with whole-number coefficients and a whole-number error bound. On $41$ stretches it bounds $\W''<0$ for $s\le0.04$, $\W'<0$ from there to $s=0.988$, and $\W\le7.71\,\pi$ for $0.978\le s\le1$. Lean proves that a ``yes'' of this program implies the following, under the hypotheses of Section \ref{lean}: every $F_s$ is an immersion, the energy falls from $s=0$ to $s=0.98$, and after that it stays below $7.71\,\pi$. That is enough for Claim \ref{main}. That the energy also falls during the last $2\,\%$, where the surface is already nearly round, is shown by Program B only: the slope tends to $0$ there, and with Program A's method its sign would cost far too many cells.
 
-\emph{Program B} was written separately, in Rust and Python, by a different method. It uses whole numbers and exact fractions only. On $32$ overlapping complex discs $|s-c|\le r$ it encloses the surface and shows $|gq^2-1|\le\frac{63}{64}$, where $g=|f_u\times f_v|^2$ and $q$ is an explicit polynomial. So $F_s$ is an immersion for real $s$ in the disc, and $\W$ extends analytically with an explicit bound $|\W|\le B$. At $16$ real times per disc it encloses $\W$. Exact interpolation through these values, with Cauchy's estimate for the remainder, bounds the slope. At the two ends it uses $\W(F_0)=16\pi$, $\W(F_1)=4\pi$ and Lemma \ref{sym}(3). The written justification is \texttt{exact/METHOD.md}.
+\emph{Program B} was written separately, in Rust and Python, by a different method. It uses whole numbers and exact fractions only. On $32$ overlapping complex discs $|s-c|\le r$ it encloses the surface and shows $|gq^2-1|\le\frac{63}{64}$, where $g=|f_u\times f_v|^2$ and $q$ is an explicit polynomial. So $F_s$ is an immersion for real $s$ in the disc, and $\W$ extends analytically with an explicit bound $|\W|\le B$. At $16$ real times per disc it encloses $\W$. Exact interpolation through these values, with Cauchy's estimate for the remainder, bounds the slope. Near $s=0$ it uses only that $\W$ is an even function of $s$, Lemma \ref{sym}(2), so an error in the value $16\pi$ could not affect it. Near $s=1$ it uses that $F_1$ is a round sphere, with $\W=4\pi$, the least value. As a check it also integrates $H^2\,dA$ at both ends: the results are $16\pi$ and $4\pi$, each within $0.00001\,\pi$. The written justification is \texttt{one-formula/METHOD.md}.
 
 Programs A and B share no code. They share the definition of the surface, the formula \eqref{flip}, and their author, an AI system. The numbers of stretches and discs, the $16$ times per disc and the limit $\frac{63}{64}$ are choices about running time. A bad choice makes a program refuse; it cannot make it accept something false.
 
 
-\emph{Results.} Program A answered ``yes'' on all $41$ stretches. Program B accepted all $32$ discs: $\frac1s\W'\le-15.28$ for $0<s\le0.0123$, $\W'\le-0.236$ for $0.0123\le s\le0.9971$ and $\frac1{1-s}\W'\le-683$ for $0.9967\le s<1$ (Figure \ref{fig:slope}).
+\emph{Results.} Program A answered ``yes'' on all $41$ stretches. Program B accepted all $32$ discs: $\frac1s\W'\le-20.05$ for $0<s\le0.0123$, $\W'\le-0.236$ for $0.0123\le s\le0.9971$ and $\frac1{1-s}\W'\le-683$ for $0.9967\le s<1$ (Figure \ref{fig:slope}).
 \begin{figure}[h]\begin{tikzpicture}\begin{axis}[width=.95\textwidth,height=5.2cm,xmin=0,xmax=1,ymin=-31,ymax=4,xlabel={time $s$},yticklabel={$\pgfmathprintnumber{\tick}\pi$},ylabel={slope of the energy},unbounded coords=jump,legend pos=south west,legend style={font=\small},legend cell align=left]
 \addplot[thick,blue!70!black] table{slope.dat};\addplot[very thick,red!75!black] table{bound.dat};\addplot[dashed,black!60,domain=0:1]{0};\legend{slope (ordinary numerics),guaranteed ceiling (Program B)}\end{axis}\end{tikzpicture}
 \caption{The slope $\frac{d}{ds}\W(F_s)$. The red steps are ceilings that Program B guarantees for whole stretches. They stay below $0$, so the energy falls. The first and the last short stretch use the bounds on $\frac1s\W'$ and $\frac1{1-s}\W'$ given in the text, because the slope itself is $0$ at both ends.}\label{fig:slope}\end{figure}
@@ -229,6 +237,8 @@ Leg 0, after the start&15.99893&15.99623&15.99623\\ Leg 1&15.85922&15.82522&15.8
 
 \emph{A separate script.} \texttt{audit\_independent.py} uses only Python's standard library and none of the programs' code. It compares the tables of coefficients in the three places where they are stored, checks the two symmetries and the speeds of Lemma \ref{ownquad} exactly, and computes with ordinary numerics $\W(F_0)=16.000000\,\pi$, $\W(F_{1/2})=11.2012\,\pi$, $\W(F_1)=4.000000\,\pi$ and $\W''(0)=-7.0\,\pi$, starting from the definition of the principal curvatures. At about $47\,000$ sample points it finds no crease. This script was suggested by a review that another AI system, Google's Gemini, wrote of an earlier version of this draft.
 
+\emph{A later review.} Two more reviews by an AI system asked why Program B needed the value $16\pi$ near $s=0$. It does not need it any more. The new step was tested on energies turned upside down, on constant energies and with a bound $B$ that was $10\,000$ times too large: all were refused. For a known function its bound was correct.
+
 
 \emph{Older programs.} The programs of \S\ref{earlier} were tested more widely. We list this because Program B and the Lean program descend from the same definitions. Programs 1 to 3 were given $12$ paths on which the surface loses its tangent plane at one instant and one point; all three refused all $12$. They accepted the healthy controls. Of $12$ stretches whose energy exceeds $16\pi$, one by only $0.04\,\pi$, none passed as below $16\pi$. $51\,750$ random interval operations of Program 3 all contained the exact value. Of nine mistakes planted in Program 3 the first tests caught eight, and a test added later caught the ninth. In the ancestor of Program B a second AI helper planted $26$ one-line mistakes; the tests catch $24$, one of the others is harmless, and one changes a bound by about $2^{-60}$ per cell. Details are in the folders of the programs.
 
@@ -252,13 +262,13 @@ So $e^{-1}(\Delta)$ is a manifold. By Sard's theorem almost every $q\in V$ is a 
 
 For $m=5$ the dimension $15$ is less than the codimension $16$, so no five points have the same image. For $m\le4$ let $x_1,\dots,x_m$ have the same image, with unit normals $n_i$. Transversality says that the products of the $m$ tangent hyperplanes together with $\Delta$ span $(\R^4)^m$. A linear form that vanishes on both is $(a_1n_1,\dots,a_mn_m)$ with $\sum a_in_i=0$. So the normals are linearly independent, which is normal crossing.\end{proof}
 \begin{lemma}\label{quadlem} Every eversion continuous in the $C^1$ topology passes through an immersion that sends four distinct points to one point.\end{lemma}
-\begin{proof} \emph{Points do not merge.} Let $f$ run through a family of $C^1$ immersions of a compact manifold that is compact in the $C^1$ topology. Then $|df(v)|\ge2m|v|$ for some $m>0$, and the $df$ have a common modulus of continuity. So there is $r>0$ with $|f(x)-f(y)|\ge m\,|x-y|$ whenever $|x-y|\le r$, and the same with $m/2$ for all maps close enough to the family in $C^1$.
+\begin{proof} \emph{Points do not merge.} Let $f$ run through a family of $C^1$ immersions of a compact manifold that is compact in the $C^1$ topology. Then $|df(v)|\ge2m|v|$ for some $m>0$, and the $df$ have a common modulus of continuity. So there is $r>0$ with $|f(x)-f(y)|\ge m\,|x-y|$ whenever $|x-y|\le r$, and the same with $m/2$ for all maps close enough to the family in $C^1$: if $|df'-df|<m$ then $|df'(v)|\ge2m|v|-m|v|=m|v|$, so $f'$ is still an immersion, with the same kind of bound.
 Hence distinct points with a common image under such a map are more than $r$ apart.
 
 \emph{Smooth eversions.} Let $F$ be smooth in $(x,t)$ and constant near the ends. By Lemma \ref{dense} there are $G_n\to\hat F$ in $C^1$ with normal crossings. For large $n$ the segment from $\hat F$ to $G_n$ consists of immersions, so $G_n$ is regularly homotopic to $\hat F$ and has a quadruple point by Theorem \ref{MBf}. Its four preimages are more than $r$ apart, so a subsequence converges to four distinct points of $\mathbb S^3$ with one common image under $\hat F$.
 Outside $\R^3\times[0,1]$ $\hat F$ is one-to-one, so the image is some $(q,t)$ with $t\in[0,1]$. All four points then have the same $t$, and $F_t$ sends four distinct points of $\Sp$ to $q$.
 
-\emph{All eversions.} Replace $F_t$ by $F_{\tau(t)}$ with $\tau$ continuous, constant near $0$ and near $1$, and $|\tau(t)-t|\le\eta$; for small $\eta$ this is $C^1$-close to $F$, uniformly in $t$. Mollify in $\Sp$ and $t$, and near the ends interpolate linearly, by a cutoff in $t$, back to the exact ends. All this stays $C^1$-close to $F$, uniformly in $t$, hence consists of immersions.
+\emph{All eversions.} Replace $F_t$ by $F_{\tau(t)}$ with $\tau$ continuous, constant near $0$ and near $1$, and $|\tau(t)-t|\le\eta$; for small $\eta$ this is $C^1$-close to $F$, uniformly in $t$. Mollify in $\Sp$ and $t$, and near the ends interpolate linearly, by a cutoff in $t$, back to the exact ends. All this stays $C^1$-close to $F$, uniformly in $t$. The surfaces $F_t$, $0\le t\le1$, are a compact family, so the number $m$ above serves for all of them at once, and closer than $m$ means immersion. This covers the mollified surfaces and also the interpolated ones near the ends, because there both surfaces that are mixed are close to the same $F_t$. The track of a smooth family of immersions is an immersion, since time is one of its coordinates.
 This gives smooth eversions $F^n\to F$, constant near the ends. Each has a time $t_n$ and four distinct points with one image under $F^n_{t_n}$. The surfaces $F_t$ form a compact family, so these points are more than $r$ apart, and a convergent subsequence gives four distinct points with a common image under some $F_t$.\end{proof}
 \begin{lemma}\label{ownquad} There is an immersion $\mathbb S^3\to\R^4$ with normal crossings and exactly one quadruple point that is regularly homotopic to a capped-off eversion.\end{lemma}
 This lemma supplies the example that the parity count needs. A reader who accepts the theorem of \cite{Hughes} as published, for every generic eversion, can skip it. It relies on the computed bounds of Section \ref{comp}, so the lower bound does too. We know no way around that without a published eversion whose single quadruple point is proved to be clean; Morin and Petit \cite{MP} describe such a one but, in their words, do not prove it.
@@ -310,9 +320,9 @@ Lean proves that whenever Program A answers ``yes'' the first two statements hol
 
 \emph{What this assumes}, written out as hypotheses: that $\sqrt3$, $t^{-5/2}$ and an integral with the usual properties exist, $\pi\ge3.14159265$ (for the bounds $7.71\,\pi$ only), the mean value theorem, that $\W'$ and $\W''$ are the integrals of the $s$-derivatives of the integrand, and $\W'=0$ at $s=0$ (Lemma \ref{sym}(3)). \texttt{Main.lean} assumes further that $\W$ ignores a relabelling of the sphere and a rotation of space, the value $16\pi$ (Lemma \ref{sixteen}), and the theorems of Section \ref{lower}. A second AI helper compared the definitions of the earlier path with the formulas here; the definitions of $F_s$ were compared only by the AI that wrote them.
 
-\emph{Smaller files.} \texttt{Halfway.lean}: the polynomial identities of Lemma \ref{alg} with denominators cleared, the algebra in the proof of Lemma \ref{regular}, and the algebra of Lemma \ref{c}. \texttt{Hughes.lean}: the parity argument after Theorem \ref{MBf}, from Smale's classification, invariance, additivity, the reflected sphere and one odd eversion as \emph{hypotheses}. \texttt{Assembly.lean}: how the steps of version 1 fit together, with every step as a hypothesis. For the present route \texttt{Main.lean} replaces it, without the Willmore flow and without Smale's theorem on diffeomorphisms. \texttt{exact/lean/}: the arithmetic rules of the ancestor of Program B and its last step.
+\emph{Smaller files.} \texttt{Halfway.lean}: the polynomial identities of Lemma \ref{alg} with denominators cleared, the three products in the proof of Lemma \ref{sixteen} and that $g$ there has no common zero, the algebra in the proof of Lemma \ref{regular}, and the algebra of Lemma \ref{c}. \texttt{Hughes.lean}: the parity argument after Theorem \ref{MBf}, from Smale's classification, invariance, additivity, the reflected sphere and one odd eversion as \emph{hypotheses}. \texttt{Assembly.lean}: how the steps of version 1 fit together, with every step as a hypothesis. For the present route \texttt{Main.lean} replaces it, without the Willmore flow and without Smale's theorem on diffeomorphisms. \texttt{exact/lean/}: the arithmetic rules of the ancestor of Program B and its last step.
 
-\emph{Not checked by Lean:} Program B; Lemma \ref{sixteen}, that is, the value $16\pi$; Section \ref{lower}, except the parity count and the exact numbers of Lemma \ref{ownquad}; that the energy falls between $s=0.98$ and $s=1$; and every quoted theorem.
+\emph{Not checked by Lean:} Program B; the geometry in Lemma \ref{sixteen}, that is, the value $16\pi$; Section \ref{lower}, except the parity count and the exact numbers of Lemma \ref{ownquad}; that the energy falls between $s=0.98$ and $s=1$; and every quoted theorem.
 
 \section{Limitations}
 \begin{itemize}
@@ -328,7 +338,7 @@ Lean proves that whenever Program A answers ``yes'' the first two statements hol
 \begin{itemize}
 \item \textbf{The argument rests on these.} \cite{LY} (pp.~269--291), \cite{Hughes} (all) and \cite{Bryant} (all) were read in the original. \cite{SmaleSph} was read only through an automated reader that summarises scanned pages, and its classification is used as Hughes states and uses it.
 \item \textbf{Read in the original; for the formula, history or comparison.} \cite{Kusner89}, \cite{Sul}, \cite{KS04}, \cite{MP}, and \cite{Apery} (the text; its algebra was not checked).
-\item \textbf{Read through an automated reader only; nothing rests on them.} \cite{HK}, \cite{HMB}, \cite{HKMB}, \cite{Kusner}, \cite{Lean}, \cite{MBS}, \cite{Nowik}, \cite{Riv}, \cite{SmaleImm}, and in part \cite{Rump,MakBerz}. Of \cite{White} we saw only the abstract; the invariance it is cited for is also in \cite[\S1]{Bryant}.
+\item \textbf{Read through an automated reader only; nothing rests on them.} \cite{HK}, \cite{HMB}, \cite{HKMB}, \cite{Kusner}, \cite{Lean}, \cite{MBS}, \cite{Nowik}, \cite{Riv}, \cite{SmaleImm}, and in part \cite{Rump,MakBerz}. Of \cite{White} we saw only the abstract; the invariance it is cited for is proved here, in Lemma \ref{sixteen}.
 \end{itemize}
 \emph{What Morin and Petit say.} Their article describes an eversion in $14$ elementary steps, of which exactly one is a quadruple point, at the central model (p.~49), and states that every eversion has at least one (p.~45). They stress that they ``proved nothing'' there and only illustrate an existing proof (p.~49). So the article supports the picture, and we do not use it as a proof.
 
@@ -378,11 +388,13 @@ The files are in the folder \texttt{certify/} of the project repository. SHA-256
 one-formula/coeffs.txt
   d9a9309d72431e43b172866ca009b18407e680deb544c04a31ef15613de49dc9
 one-formula/src/main.rs
-  fa6815b04c06dca78dacd8fb4aeecccdc979bf278b1da7b1b653e4eee0d4e8de
+  7a431aaa73eced3229238d45a95baa1b02178ec9ccb74706c6c63c7e72382566
 one-formula/src/tm.rs
   b317374940cf5d6d78077fbf22a6ae9ab0372cbad9d5d7c74f7fa0177493f9a2
 one-formula/onepath.py
-  2a0f4489e01ab751e8f2c05ec5b859cdc2b7b9cf9b299462d28a5058f501e899
+  63cf7dbb2520378c35ef56ffe1641c5025e8aa9545f43504dc8476a1bb05e388
+one-formula/assemble.py
+  c456a52f47299f4cfd93aca40f39a35144ff27b7f3edcdbc2aaaa6f10323194c
 exact/lean-full/src/Spec.lean
   e1a03be106c08c94afbc88f288430efbfa14067a75e76c25fcf8eddd9c747436
 exact/lean-full/src/Statement2.lean

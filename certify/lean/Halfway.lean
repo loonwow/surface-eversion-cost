@@ -112,6 +112,25 @@ theorem re_phi3 (i s c t : R) (hi : i^2 = -1) (hs : s^2 = 3) :
 theorem positive_form (c t : R) (h : c^2 + t^2 = 1) :
     2*(c*t + 3 + t^2) = (c + t)^2 + 2*t^2 + 5 := by grind
 
+/- The Gauss map of the minimal surface X = Re Φ, Φ = N/D: a second way to the energy 16π.
+   With φ = Φ' the three numerators below are complete products, so g = φ₃/(φ₁ - iφ₂) = z(z²-√3)/(√3z²+1),
+   of degree 3. Added 30 Dec 2026. -/
+/-- 2D²(φ₁ - iφ₂) = 4i(√3z²+1)² , with φ = Φ' -/
+theorem gauss_minus (i s z : R) (hi : i^2 = -1) (hs : s^2 = 3) :
+    (M1' i z * D s z - M1 i z * D' s z) - i*(M2' z * D s z - M2 z * D' s z) = 4*i*(s*z^2 + 1)^2 := by
+  simp only [M1, M2, M1', M2', D, D']; grind
+/-- 2D²(φ₁ + iφ₂) = -4i z²(z²-√3)² -/
+theorem gauss_plus (i s z : R) (hi : i^2 = -1) (hs : s^2 = 3) :
+    (M1' i z * D s z - M1 i z * D' s z) + i*(M2' z * D s z - M2 z * D' s z) = -4*i*(z*(z^2 - s))^2 := by
+  simp only [M1, M2, M1', M2', D, D']; grind
+/-- 2D²φ₃ = 4iz(z²-√3)(√3z²+1) -/
+theorem gauss_three (i s z : R) (hs : s^2 = 3) :
+    M3' i z * D s z - M3 i z * D' s z = 4*i*(z*(z^2 - s))*(s*z^2 + 1) := by
+  simp only [M3, M3', D, D']; grind
+/-- numerator z(z²-√3) and denominator √3z²+1 have no common zero, so the degree of g is exactly 3 -/
+theorem gauss_degree (s z : R) (hs : s^2 = 3) (h1 : z*(z^2 - s) = 0) (h2 : s*z^2 + 1 = 0) : (4:R) = 0 := by
+  grind
+
 #print axioms N_dot_N
 #print axioms null_curve
 #print axioms no_common_zero
@@ -129,3 +148,7 @@ theorem positive_form (c t : R) (h : c^2 + t^2 = 1) :
 #print axioms on_circle
 #print axioms re_phi3
 #print axioms positive_form
+#print axioms gauss_minus
+#print axioms gauss_plus
+#print axioms gauss_three
+#print axioms gauss_degree

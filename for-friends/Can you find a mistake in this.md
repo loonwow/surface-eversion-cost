@@ -17,7 +17,7 @@ The whole route is one explicit formula with time s running from -1 to 1. At s =
 ## What rests on what
 | Step | Rests on |
 |---|---|
-| The halfway shape costs 16π | Pen-and-paper argument, Part 2 section 3 |
+| The halfway shape costs 16π | Pen-and-paper argument, Part 2 Lemma 3.3; the program also computes it directly, with error bounds |
 | Along the formula, from s = 0 to s = 1, the surface never creases and the energy only falls, from 16π to 4π | **The computer program** in Part 5, explained in Part 3; also a separate Lean check (route D) |
 | Negative s is the mirrored half, and the whole is a real inside-out turn | Exact algebra, Part 2 Lemma 4.1; also in Lean |
 | No route can do better than 16π | Published theorems (Max and Banchoff; Hughes; Li and Yau) plus a limit argument and one example, for which the draft uses its own route |
@@ -55,6 +55,8 @@ Lean is a free program that checks proofs. The separate zip `Lean check.zip` hol
 - **It does not cover** the published theorems, the energy 16π of the halfway shape, or the lower bound.
 
 A Lean user could help most by checking that `Spec.lean` really describes this surface and this energy.
+
+If your chat cannot open a zip, attach `Lean files as text.md` instead. It holds the files that say what is proved, the ones that match the formulas to the geometry, and the log of the run.
 
 ## Where a mistake is most likely to hide
 1. Part 3, section B8 and part C: going from finitely many computed values to a statement about every moment.
@@ -111,7 +113,7 @@ The least possible value of $\max_s\W(E_s)$ over all eversions by paths continuo
 
 \subsection*{What is computed, what is argued by hand, what is quoted}
 \begin{center}\footnotesize\begin{tabular}{p{.36\textwidth}p{.18\textwidth}p{.40\textwidth}}\toprule Step&Where&Kind\\\midrule
-Halfway surface: smooth, energy $16\pi$&\S\ref{half}&hand, with exact algebra by computer, and one quoted fact on conformal invariance\\
+Halfway surface: smooth, energy $16\pi$&\S\ref{half}&hand, with exact algebra by computer\\
 The energy falls from $16\pi$ to $4\pi$ and no surface has a crease&Prop.\ \ref{fall}&\textbf{computed} with error bounds, by two programs (the fall after $s=0.98$ by one)\\
 The second half, and why it is an eversion&Lemma \ref{sym}&hand, exact algebra (also checked by Lean)\\
 Every eversion has four sheets through a point&\S\ref{lower}&quoted: Hughes's counting argument and Smale's classification; the example it needs is our own path, and a limit argument is by hand\\
@@ -151,9 +153,17 @@ By Lemma \ref{alg}(3) the point $z=\infty$ is like $z=0$. After division by $(1+
 $\Ps=2|a|^{-2}\re(a\bar\zeta)+O(|\zeta|^2)$ has injective derivative at $z_0$. The point $\infty$ follows from $0$ by symmetry.\end{proof}
 The programs of \S\ref{comp} find both facts again, separately.
 \begin{lemma}\label{sixteen} $\W(\Ps)=16\pi$.\end{lemma}
-\begin{proof} By Lemma \ref{alg}(1), $X$ is a conformal minimal immersion of $\Sp$ minus four points. $\Phi$ is rational with simple poles, so there are no logarithms and the four ends are embedded and flat. Near such an end $X$ is close to a plane, so cutting it off along a large circle leaves a boundary of total geodesic curvature tending to $2\pi$. Gauss--Bonnet on the sphere with four discs removed gives $\int K_X\,dA_X+4\cdot2\pi=2\pi(2-4)$, so $\int(-K_X)\,dA_X=12\pi$. This is a case of a theorem of Osserman; compare \cite[(4.2)--(4.4)]{Bryant} and \cite{HK}. The form $(H^2-K)\,dA$ is unchanged by inversion (\cite{White}, \cite[\S1]{Bryant}), so with $\int K_\Ps\,dA=4\pi$ and $H_X=0$,
+\begin{proof} \emph{Total curvature of $X$.} Write $\varphi=\Phi'$. Expanding gives three complete products:
+\[ \varphi_1-i\varphi_2=\frac{2i(\sqrt3z^2+1)^2}{D^2},\qquad \varphi_1+i\varphi_2=\frac{-2i\,z^2(z^2-\sqrt3)^2}{D^2},\qquad \varphi_3=\frac{2i\,z(z^2-\sqrt3)(\sqrt3z^2+1)}{D^2}. \]
+The unit normal of $X=\re\Phi+\mathrm{const}$, seen in the stereographic coordinate, is $g=\varphi_3/(\varphi_1-i\varphi_2)$ up to orientation, the usual formula for minimal surfaces. Here
+\[ g(z)=\frac{z\,(z^2-\sqrt3)}{\sqrt3\,z^2+1}, \]
+a rational function of degree $3$, since top and bottom have no common zero. So the normal covers the unit sphere exactly three times, always with the same sense, and $\int(-K_X)\,dA_X=3\cdot4\pi=12\pi$. (Gauss--Bonnet gives the same: near each of the four ends $X$ is close to a plane, so cutting off the ends leaves $\int K_X\,dA_X+4\cdot2\pi=2\pi(2-4)$. Compare \cite[(4.2)--(4.4)]{Bryant}.)
+
+\emph{Inversion.} Let $\nu$ be the normal of $X$, $h=X\cdot\nu$ and $\rho(v)=v-2X(X\cdot v)/|X|^2$. Then $d\Ps=|X|^{-2}\rho\,dX$, and $\nu'=\rho\nu=\nu-2hX/|X|^2$ is a unit normal of $\Ps$. If $d\nu=-k\,dX$ in a principal direction, then $d\nu'=-(k+2h/|X|^2)\,\rho\,dX=-(|X|^2k+2h)\,d\Ps$. So the principal curvatures $k_1,k_2$ become $|X|^2k_1+2h$ and $|X|^2k_2+2h$, while $dA_\Ps=|X|^{-4}dA_X$. Hence $H^2-K=\frac14(k_1-k_2)^2$ gives
+\[ (H^2-K)_\Ps\,dA_\Ps=(H^2-K)_X\,dA_X. \]
+This is a classical fact (\cite{White}, \cite[\S1]{Bryant}). With $\int K_\Ps\,dA=4\pi$ (Gauss--Bonnet on the smooth closed surface $\Ps$; the four points over $0$ do not matter for the integral) and $H_X=0$,
 \[ \W(\Ps)=\int(0-K_X)\,dA_X+4\pi=12\pi+4\pi=16\pi.\qedhere \]\end{proof}
-The older programs of \S\ref{earlier} enclose $\W(\Ps)$ separately, in $16\pi\pm0.00001\pi$. $\Ps$ is also a critical point of $\W$ (the converse part of Bryant's Theorems E and F \cite[pp.~47--49]{Bryant}). Earlier versions of this argument needed that; the present one does not, by Lemma \ref{sym}(3).
+The older programs of \S\ref{earlier} enclose $\W(\Ps)$ separately, in $16\pi\pm0.00001\pi$, and so does Program B (\S\ref{comp}), which integrates $H^2\,dA$ and does not use this lemma. $\Ps$ is also a critical point of $\W$ (the converse part of Bryant's Theorems E and F \cite[pp.~47--49]{Bryant}). Earlier versions of this argument needed that; the present one does not, by Lemma \ref{sym}(3).
 
 \subsection{Why one can go down: the second-order picture}\label{second} This subsection explains why the path can start downhill. The argument does not use it.
 Push $\Ps$ along its unit normal $n$ by $\epsilon(s+t\,v_0)$, where $s$ is a uniform push and $v_0$ is an explicit function with $r^2\log r$ behaviour at the crossing point, following \cite{HMB}. Then
@@ -189,7 +199,7 @@ Building the second half from the first by a quarter turn is not new: Morin and 
 
 \begin{prop}\label{fall} For $0\le s\le1$ every $F_s$ is an immersion, and $\frac{d}{ds}\W(F_s)<0$ for $0<s<1$.\end{prop}
 \begin{proof}[Derivation of Claim \ref{main}] $\W(F_0)=16\pi$ by Lemma \ref{sixteen}. By Proposition \ref{fall} $\W(F_s)<16\pi$ for $0<s\le1$, and by Lemma \ref{sym}(2) also for $-1\le s<0$, where the surfaces are immersions as well. $E_s$ has the same energy as $F_s$, and by Lemma \ref{sym}(1) it runs from $a$ to $\iota$. It is a polynomial in $s$, so it has no corner in time.\end{proof}
-Apart from the conformal invariance used in Lemma \ref{sixteen} this uses no published theorem, only exact algebra and Proposition \ref{fall}.
+This uses no published theorem beyond textbook geometry (Gauss--Bonnet and the normal of a minimal surface), only exact algebra and Proposition \ref{fall}.
 
 \subsection{Where every number comes from}\label{numbers}
 Only the numbers marked \emph{forced} are needed as they stand. The others were chosen, and many other choices work, because Proposition \ref{fall} consists of strict inequalities. Statements about freedom marked (n) come from ordinary numerics on a grid, without error bounds.
@@ -271,12 +281,12 @@ Sampling the energy at many times, as in Figure \ref{fig:flip}, proves nothing a
 
 \emph{Program A} runs inside the proof assistant Lean 4. Every quantity is a polynomial in the two surface variables, with whole-number coefficients and a whole-number error bound. On $41$ stretches it bounds $\W''<0$ for $s\le0.04$, $\W'<0$ from there to $s=0.988$, and $\W\le7.71\,\pi$ for $0.978\le s\le1$. Lean proves that a ``yes'' of this program implies the following, under the hypotheses of Section \ref{lean}: every $F_s$ is an immersion, the energy falls from $s=0$ to $s=0.98$, and after that it stays below $7.71\,\pi$. That is enough for Claim \ref{main}. That the energy also falls during the last $2\,\%$, where the surface is already nearly round, is shown by Program B only: the slope tends to $0$ there, and with Program A's method its sign would cost far too many cells.
 
-\emph{Program B} was written separately, in Rust and Python, by a different method. It uses whole numbers and exact fractions only. On $32$ overlapping complex discs $|s-c|\le r$ it encloses the surface and shows $|gq^2-1|\le\frac{63}{64}$, where $g=|f_u\times f_v|^2$ and $q$ is an explicit polynomial. So $F_s$ is an immersion for real $s$ in the disc, and $\W$ extends analytically with an explicit bound $|\W|\le B$. At $16$ real times per disc it encloses $\W$. Exact interpolation through these values, with Cauchy's estimate for the remainder, bounds the slope. At the two ends it uses $\W(F_0)=16\pi$, $\W(F_1)=4\pi$ and Lemma \ref{sym}(3). The written justification is \texttt{exact/METHOD.md}.
+\emph{Program B} was written separately, in Rust and Python, by a different method. It uses whole numbers and exact fractions only. On $32$ overlapping complex discs $|s-c|\le r$ it encloses the surface and shows $|gq^2-1|\le\frac{63}{64}$, where $g=|f_u\times f_v|^2$ and $q$ is an explicit polynomial. So $F_s$ is an immersion for real $s$ in the disc, and $\W$ extends analytically with an explicit bound $|\W|\le B$. At $16$ real times per disc it encloses $\W$. Exact interpolation through these values, with Cauchy's estimate for the remainder, bounds the slope. Near $s=0$ it uses only that $\W$ is an even function of $s$, Lemma \ref{sym}(2), so an error in the value $16\pi$ could not affect it. Near $s=1$ it uses that $F_1$ is a round sphere, with $\W=4\pi$, the least value. As a check it also integrates $H^2\,dA$ at both ends: the results are $16\pi$ and $4\pi$, each within $0.00001\,\pi$. The written justification is \texttt{one-formula/METHOD.md}.
 
 Programs A and B share no code. They share the definition of the surface, the formula \eqref{flip}, and their author, an AI system. The numbers of stretches and discs, the $16$ times per disc and the limit $\frac{63}{64}$ are choices about running time. A bad choice makes a program refuse; it cannot make it accept something false.
 
 
-\emph{Results.} Program A answered ``yes'' on all $41$ stretches. Program B accepted all $32$ discs: $\frac1s\W'\le-15.28$ for $0<s\le0.0123$, $\W'\le-0.236$ for $0.0123\le s\le0.9971$ and $\frac1{1-s}\W'\le-683$ for $0.9967\le s<1$ (Figure \ref{fig:slope}).
+\emph{Results.} Program A answered ``yes'' on all $41$ stretches. Program B accepted all $32$ discs: $\frac1s\W'\le-20.05$ for $0<s\le0.0123$, $\W'\le-0.236$ for $0.0123\le s\le0.9971$ and $\frac1{1-s}\W'\le-683$ for $0.9967\le s<1$ (Figure \ref{fig:slope}).
 \begin{figure}[h]\begin{tikzpicture}\begin{axis}[width=.95\textwidth,height=5.2cm,xmin=0,xmax=1,ymin=-31,ymax=4,xlabel={time $s$},yticklabel={$\pgfmathprintnumber{\tick}\pi$},ylabel={slope of the energy},unbounded coords=jump,legend pos=south west,legend style={font=\small},legend cell align=left]
 \addplot[thick,blue!70!black] table{slope.dat};\addplot[very thick,red!75!black] table{bound.dat};\addplot[dashed,black!60,domain=0:1]{0};\legend{slope (ordinary numerics),guaranteed ceiling (Program B)}\end{axis}\end{tikzpicture}
 \caption{The slope $\frac{d}{ds}\W(F_s)$. The red steps are ceilings that Program B guarantees for whole stretches. They stay below $0$, so the energy falls. The first and the last short stretch use the bounds on $\frac1s\W'$ and $\frac1{1-s}\W'$ given in the text, because the slope itself is $0$ at both ends.}\label{fig:slope}\end{figure}
@@ -302,6 +312,8 @@ Leg 0, after the start&15.99893&15.99623&15.99623\\ Leg 1&15.85922&15.82522&15.8
 
 \emph{A separate script.} \texttt{audit\_independent.py} uses only Python's standard library and none of the programs' code. It compares the tables of coefficients in the three places where they are stored, checks the two symmetries and the speeds of Lemma \ref{ownquad} exactly, and computes with ordinary numerics $\W(F_0)=16.000000\,\pi$, $\W(F_{1/2})=11.2012\,\pi$, $\W(F_1)=4.000000\,\pi$ and $\W''(0)=-7.0\,\pi$, starting from the definition of the principal curvatures. At about $47\,000$ sample points it finds no crease. This script was suggested by a review that another AI system, Google's Gemini, wrote of an earlier version of this draft.
 
+\emph{A later review.} Two more reviews by an AI system asked why Program B needed the value $16\pi$ near $s=0$. It does not need it any more. The new step was tested on energies turned upside down, on constant energies and with a bound $B$ that was $10\,000$ times too large: all were refused. For a known function its bound was correct.
+
 
 \emph{Older programs.} The programs of \S\ref{earlier} were tested more widely. We list this because Program B and the Lean program descend from the same definitions. Programs 1 to 3 were given $12$ paths on which the surface loses its tangent plane at one instant and one point; all three refused all $12$. They accepted the healthy controls. Of $12$ stretches whose energy exceeds $16\pi$, one by only $0.04\,\pi$, none passed as below $16\pi$. $51\,750$ random interval operations of Program 3 all contained the exact value. Of nine mistakes planted in Program 3 the first tests caught eight, and a test added later caught the ninth. In the ancestor of Program B a second AI helper planted $26$ one-line mistakes; the tests catch $24$, one of the others is harmless, and one changes a bound by about $2^{-60}$ per cell. Details are in the folders of the programs.
 
@@ -325,13 +337,13 @@ So $e^{-1}(\Delta)$ is a manifold. By Sard's theorem almost every $q\in V$ is a 
 
 For $m=5$ the dimension $15$ is less than the codimension $16$, so no five points have the same image. For $m\le4$ let $x_1,\dots,x_m$ have the same image, with unit normals $n_i$. Transversality says that the products of the $m$ tangent hyperplanes together with $\Delta$ span $(\R^4)^m$. A linear form that vanishes on both is $(a_1n_1,\dots,a_mn_m)$ with $\sum a_in_i=0$. So the normals are linearly independent, which is normal crossing.\end{proof}
 \begin{lemma}\label{quadlem} Every eversion continuous in the $C^1$ topology passes through an immersion that sends four distinct points to one point.\end{lemma}
-\begin{proof} \emph{Points do not merge.} Let $f$ run through a family of $C^1$ immersions of a compact manifold that is compact in the $C^1$ topology. Then $|df(v)|\ge2m|v|$ for some $m>0$, and the $df$ have a common modulus of continuity. So there is $r>0$ with $|f(x)-f(y)|\ge m\,|x-y|$ whenever $|x-y|\le r$, and the same with $m/2$ for all maps close enough to the family in $C^1$.
+\begin{proof} \emph{Points do not merge.} Let $f$ run through a family of $C^1$ immersions of a compact manifold that is compact in the $C^1$ topology. Then $|df(v)|\ge2m|v|$ for some $m>0$, and the $df$ have a common modulus of continuity. So there is $r>0$ with $|f(x)-f(y)|\ge m\,|x-y|$ whenever $|x-y|\le r$, and the same with $m/2$ for all maps close enough to the family in $C^1$: if $|df'-df|<m$ then $|df'(v)|\ge2m|v|-m|v|=m|v|$, so $f'$ is still an immersion, with the same kind of bound.
 Hence distinct points with a common image under such a map are more than $r$ apart.
 
 \emph{Smooth eversions.} Let $F$ be smooth in $(x,t)$ and constant near the ends. By Lemma \ref{dense} there are $G_n\to\hat F$ in $C^1$ with normal crossings. For large $n$ the segment from $\hat F$ to $G_n$ consists of immersions, so $G_n$ is regularly homotopic to $\hat F$ and has a quadruple point by Theorem \ref{MBf}. Its four preimages are more than $r$ apart, so a subsequence converges to four distinct points of $\mathbb S^3$ with one common image under $\hat F$.
 Outside $\R^3\times[0,1]$ $\hat F$ is one-to-one, so the image is some $(q,t)$ with $t\in[0,1]$. All four points then have the same $t$, and $F_t$ sends four distinct points of $\Sp$ to $q$.
 
-\emph{All eversions.} Replace $F_t$ by $F_{\tau(t)}$ with $\tau$ continuous, constant near $0$ and near $1$, and $|\tau(t)-t|\le\eta$; for small $\eta$ this is $C^1$-close to $F$, uniformly in $t$. Mollify in $\Sp$ and $t$, and near the ends interpolate linearly, by a cutoff in $t$, back to the exact ends. All this stays $C^1$-close to $F$, uniformly in $t$, hence consists of immersions.
+\emph{All eversions.} Replace $F_t$ by $F_{\tau(t)}$ with $\tau$ continuous, constant near $0$ and near $1$, and $|\tau(t)-t|\le\eta$; for small $\eta$ this is $C^1$-close to $F$, uniformly in $t$. Mollify in $\Sp$ and $t$, and near the ends interpolate linearly, by a cutoff in $t$, back to the exact ends. All this stays $C^1$-close to $F$, uniformly in $t$. The surfaces $F_t$, $0\le t\le1$, are a compact family, so the number $m$ above serves for all of them at once, and closer than $m$ means immersion. This covers the mollified surfaces and also the interpolated ones near the ends, because there both surfaces that are mixed are close to the same $F_t$. The track of a smooth family of immersions is an immersion, since time is one of its coordinates.
 This gives smooth eversions $F^n\to F$, constant near the ends. Each has a time $t_n$ and four distinct points with one image under $F^n_{t_n}$. The surfaces $F_t$ form a compact family, so these points are more than $r$ apart, and a convergent subsequence gives four distinct points with a common image under some $F_t$.\end{proof}
 \begin{lemma}\label{ownquad} There is an immersion $\mathbb S^3\to\R^4$ with normal crossings and exactly one quadruple point that is regularly homotopic to a capped-off eversion.\end{lemma}
 This lemma supplies the example that the parity count needs. A reader who accepts the theorem of \cite{Hughes} as published, for every generic eversion, can skip it. It relies on the computed bounds of Section \ref{comp}, so the lower bound does too. We know no way around that without a published eversion whose single quadruple point is proved to be clean; Morin and Petit \cite{MP} describe such a one but, in their words, do not prove it.
@@ -383,9 +395,9 @@ Lean proves that whenever Program A answers ``yes'' the first two statements hol
 
 \emph{What this assumes}, written out as hypotheses: that $\sqrt3$, $t^{-5/2}$ and an integral with the usual properties exist, $\pi\ge3.14159265$ (for the bounds $7.71\,\pi$ only), the mean value theorem, that $\W'$ and $\W''$ are the integrals of the $s$-derivatives of the integrand, and $\W'=0$ at $s=0$ (Lemma \ref{sym}(3)). \texttt{Main.lean} assumes further that $\W$ ignores a relabelling of the sphere and a rotation of space, the value $16\pi$ (Lemma \ref{sixteen}), and the theorems of Section \ref{lower}. A second AI helper compared the definitions of the earlier path with the formulas here; the definitions of $F_s$ were compared only by the AI that wrote them.
 
-\emph{Smaller files.} \texttt{Halfway.lean}: the polynomial identities of Lemma \ref{alg} with denominators cleared, the algebra in the proof of Lemma \ref{regular}, and the algebra of Lemma \ref{c}. \texttt{Hughes.lean}: the parity argument after Theorem \ref{MBf}, from Smale's classification, invariance, additivity, the reflected sphere and one odd eversion as \emph{hypotheses}. \texttt{Assembly.lean}: how the steps of version 1 fit together, with every step as a hypothesis. For the present route \texttt{Main.lean} replaces it, without the Willmore flow and without Smale's theorem on diffeomorphisms. \texttt{exact/lean/}: the arithmetic rules of the ancestor of Program B and its last step.
+\emph{Smaller files.} \texttt{Halfway.lean}: the polynomial identities of Lemma \ref{alg} with denominators cleared, the three products in the proof of Lemma \ref{sixteen} and that $g$ there has no common zero, the algebra in the proof of Lemma \ref{regular}, and the algebra of Lemma \ref{c}. \texttt{Hughes.lean}: the parity argument after Theorem \ref{MBf}, from Smale's classification, invariance, additivity, the reflected sphere and one odd eversion as \emph{hypotheses}. \texttt{Assembly.lean}: how the steps of version 1 fit together, with every step as a hypothesis. For the present route \texttt{Main.lean} replaces it, without the Willmore flow and without Smale's theorem on diffeomorphisms. \texttt{exact/lean/}: the arithmetic rules of the ancestor of Program B and its last step.
 
-\emph{Not checked by Lean:} Program B; Lemma \ref{sixteen}, that is, the value $16\pi$; Section \ref{lower}, except the parity count and the exact numbers of Lemma \ref{ownquad}; that the energy falls between $s=0.98$ and $s=1$; and every quoted theorem.
+\emph{Not checked by Lean:} Program B; the geometry in Lemma \ref{sixteen}, that is, the value $16\pi$; Section \ref{lower}, except the parity count and the exact numbers of Lemma \ref{ownquad}; that the energy falls between $s=0.98$ and $s=1$; and every quoted theorem.
 
 \section{Limitations}
 \begin{itemize}
@@ -401,7 +413,7 @@ Lean proves that whenever Program A answers ``yes'' the first two statements hol
 \begin{itemize}
 \item \textbf{The argument rests on these.} \cite{LY} (pp.~269--291), \cite{Hughes} (all) and \cite{Bryant} (all) were read in the original. \cite{SmaleSph} was read only through an automated reader that summarises scanned pages, and its classification is used as Hughes states and uses it.
 \item \textbf{Read in the original; for the formula, history or comparison.} \cite{Kusner89}, \cite{Sul}, \cite{KS04}, \cite{MP}, and \cite{Apery} (the text; its algebra was not checked).
-\item \textbf{Read through an automated reader only; nothing rests on them.} \cite{HK}, \cite{HMB}, \cite{HKMB}, \cite{Kusner}, \cite{Lean}, \cite{MBS}, \cite{Nowik}, \cite{Riv}, \cite{SmaleImm}, and in part \cite{Rump,MakBerz}. Of \cite{White} we saw only the abstract; the invariance it is cited for is also in \cite[\S1]{Bryant}.
+\item \textbf{Read through an automated reader only; nothing rests on them.} \cite{HK}, \cite{HMB}, \cite{HKMB}, \cite{Kusner}, \cite{Lean}, \cite{MBS}, \cite{Nowik}, \cite{Riv}, \cite{SmaleImm}, and in part \cite{Rump,MakBerz}. Of \cite{White} we saw only the abstract; the invariance it is cited for is proved here, in Lemma \ref{sixteen}.
 \end{itemize}
 \emph{What Morin and Petit say.} Their article describes an eversion in $14$ elementary steps, of which exactly one is a quadruple point, at the central model (p.~49), and states that every eversion has at least one (p.~45). They stress that they ``proved nothing'' there and only illustrate an existing proof (p.~49). So the article supports the picture, and we do not use it as a proof.
 
@@ -451,11 +463,13 @@ The files are in the folder \texttt{certify/} of the project repository. SHA-256
 one-formula/coeffs.txt
   d9a9309d72431e43b172866ca009b18407e680deb544c04a31ef15613de49dc9
 one-formula/src/main.rs
-  fa6815b04c06dca78dacd8fb4aeecccdc979bf278b1da7b1b653e4eee0d4e8de
+  7a431aaa73eced3229238d45a95baa1b02178ec9ccb74706c6c63c7e72382566
 one-formula/src/tm.rs
   b317374940cf5d6d78077fbf22a6ae9ab0372cbad9d5d7c74f7fa0177493f9a2
 one-formula/onepath.py
-  2a0f4489e01ab751e8f2c05ec5b859cdc2b7b9cf9b299462d28a5058f501e899
+  63cf7dbb2520378c35ef56ffe1641c5025e8aa9545f43504dc8476a1bb05e388
+one-formula/assemble.py
+  c456a52f47299f4cfd93aca40f39a35144ff27b7f3edcdbc2aaaa6f10323194c
 exact/lean-full/src/Spec.lean
   e1a03be106c08c94afbc88f288430efbfa14067a75e76c25fcf8eddd9c747436
 exact/lean-full/src/Statement2.lean
@@ -471,27 +485,17 @@ exact/lean-full/src/One.lean
 
 # PART 3. Why the program's "certified" implies the claim (METHOD.md)
 
-This was written for an earlier path, a cubic with s from 0 to 1. For the present formula only these things change.
+## Why the two lines "CERTIFIED" imply (I) and (M) of SPEC.md
 
-## One formula for the whole flip (29 Dec 2026)
-AI-made and AI-checked only. Statement: SPEC.md. Run: `sh run.sh` (Rust and Python 3, about 5 minutes on 4 cores). It must end with two lines `CERTIFIED`.
+Written for the one formula F_s (30 Dec 2026). It replaces ../exact/METHOD.md, which is about the earlier cubic path.
 
-- `src/` is Program 4 of `../exact/` with these changes: the surface is a polynomial of degree 5 in s instead of 3 (the array `Base`, its assembly at the end of `base`,
-  the evaluation in `node`, and the re-centring in `disc`). `src/tm.rs` and `assemble.py` are unchanged.
-- `onepath.py` is the last step in exact fractions. Everywhere except near s = 1 it is the argument of `../exact/METHOD.md`, part C.
-  Near s = 1 it is the argument C3 for s = 0, read backwards: W = 4 pi + (1-s)^2 V(s), V analytic, x = (1-s)/h, and dW/ds = -(1-s)(2V + x dV/dx).
-- In METHOD.md B8 the degrees 3, 12, 15 in the time variable become 5, 20, 25. Nothing else depends on them.
-- `plan.py`, `mkjobs.py` choose discs with ordinary numerics and are not trusted.
-- `own-check/`: ordinary numerics from separately written code (`mine.py`, `one2.py`; `cmp.py` compares 64 energies with the enclosures), the scans of the constants, and the data for the figures.
-- Also checked in Lean, by a separate program: `../exact/lean-full/`, theorem `flip_path` (immersions for 0 <= s <= 1; W falls up to s = 0.98 and is at most 7.71 pi after that).
-- `audit/audit_independent.py`: a stand-alone check that uses no code of the checkers (about 15 seconds, plain Python 3). Output: `audit/output.txt`.
-
-## Why "ALL CLAIMS CERTIFIED" implies (I), (M), (E)
-
-Files: `src/tm.rs` (Taylor models), `src/main.rs` (geometry), `assemble.py` (last step, `int`/`Fraction`).
-`plan.py` (floats) only proposes `jobs.txt`, `plan.txt`; nothing it says is believed.
-Write F(s;.) = H^2 dA for the integrand and W(s)=W(P_s). The idea: do not carry s in the Taylor models.
-Enclose W at finitely many rational s, bound |W| on complex discs in s (this also gives immersion), and
+Files: `src/tm.rs` (Taylor models), `src/main.rs` (geometry), `onepath.py` with the tools in `assemble.py` (last step, `int`/`Fraction`).
+`plan.py`, `mkjobs.py` (floats) only propose `jobs.txt`, `plan.txt`; nothing they say is believed. In detail: the program `cert` prints the disc (c, r) and the times s
+it really used next to each result, and the last step takes them from there. `plan.txt` only says which stretch to claim from which disc; the claim is then computed, and
+the stretches must cover [0,1]. A wrong job or plan can lead to a refusal, not to a false "CERTIFIED". `coeffs.txt` is data that defines the surface: a change there changes the
+statement. `audit/audit_independent.py` compares it with the two other copies.
+Write F(s;.) = H^2 dA for the integrand and W(s)=W(F_s). The idea: do not carry s in the Taylor models.
+Enclose W at finitely many rational s, bound |W| on complex discs in s (this also gives the immersion property), and
 turn values + bound into a bound of W' by interpolation with an explicit error.
 
 ### A. Arithmetic (`tm.rs`)
@@ -501,7 +505,7 @@ A2. `norm` shifts an i128 result right by k so that everything is <=2^54. Each f
 sum of the losses is <= number of coefficients, and floor(e) loses <1. So e' = floor(e/2^k)+1+nc is valid, and (I0) holds.
 A3. `mul`: kept coefficients are sums of <=120 products <=2^110 (<2^117). With Na, Nb the coefficient sums (<2^62),
 |fg-AB| <= Na eb+Nb ea+ea eb, and the terms above the degree cap are at most the sum over p+q>n of (row sum p)(row sum q)
-<= Na Nb<2^124. All fits in i128. This loop is the only wrapping one; +,-,* elsewhere have overflow checks on (panic, never wrap; bits lost by << or by `as` casts are not seen by these checks, and each such place was checked by hand, see REVIEW.md;
+<= Na Nb<2^124. All fits in i128. This loop is the only wrapping one; +,-,* elsewhere have overflow checks on (panic, never wrap; bits lost by << or by `as` casts are not seen by these checks, and each such place was checked by hand, see ../exact/REVIEW.md;
 a panic loses the job and the assembler then refuses).
 A4. `addsub`: alignment by an exact left shift <=64 (<2^120), or by floors, each counted with 1. `scale`: exact factor k 2^-j, |k|<=2^40.
 A5. sup|f| <= (sum|c|+e)2^-s. `shift_up`, `shift_dn` round outward, or return None (= no proof on this cell).
@@ -522,24 +526,30 @@ dq/dm=(3-t^2)/2>0, so (m,t)->z is a diffeomorphism onto its image. Every z!=0 li
 {|z|_inf<=1/2} u {|w|_inf<=1/2} u S0..S3, overlapping only in curves. z->-z swaps S0,S2 and S1,S3, and the two halves x>=0, x<=0
 of each square (w->-w). So the four pieces and their images under z->-z tile the sphere.
 B3. *Symmetry used:* only z->-z. D, D*, N3 are even and N1, N2 odd in z, so A1,A2 are odd, A3, C even: Psi(-z)=diag(-1,-1,1)Psi(z).
-For C1..C3 the same parity (in i+j) is asserted on the integer data at start. So F(-z)=F(z), and W is twice the integral over the half. The symmetry
-with i/conj z is not used.
+For C1..C3 and the final sphere Q=6(Y,X,-Z) the same parity (in i+j) is asserted on the integer data at start. So the integrand F(-z)=F(z), and W is twice the integral over the half. The symmetry
+with i/conj z is used only in C3.
 B4. *Cells.* Each piece is an axis box; cells arise by exact halving (centre x/2^k, half width 2^-k), so leaves tile the boxes. The program returns
 a value only if every leaf was accepted; otherwise "REFUSED".
 B5. *Derivatives.* a, b are polynomials in the chart coordinates with exact jets (value, 2 first, 3 second derivatives). `J::mul` is Leibniz, `jdiv` solves
 (PC)=A, (PC)_x=A_x, ... for P. Every entry is a model of the true derivative (models are never differentiated).
 Division uses A6 on C and |a|^2+|b|^2: hence C!=0 and Psi is smooth on every cell, also at infinity.
+B5a. *The formula in powers of s.* F_s=(1-s^2)(Psi+(3s/2)C1+(3s/2)^2C2+(3s/2)^3C3)+s^5Q = sum_{k<=5} s^k T_k with
+T0=Psi, T1=(3/2)C1, T2=(9/4)C2-Psi, T3=(27/8)C3-(3/2)C1, T4=-(9/4)C2, T5=Q-(27/8)C3. The end of `base` builds exactly these.
 B6. *Integrand.* n=Px x Py, g=|n|^2, M=E(Pyy.n)-2F(Pxy.n)+G(Pxx.n), F=M^2/(4 g^(5/2)) dxdy (from H=M/(2 g^(3/2)), dA=g^(1/2) dxdy; independent of the
-parametrisation and orientation).
+parametrisation and orientation; H is the average of the principal curvatures, so a round sphere gives 4pi).
 B7. *Value at a real node s* (`node`). p is any error-free polynomial with p(0,0)>0; t=1-g p^2, |t|<=d<1/4 is verified. So g>0 and p has no zero, p>0, and
 g^(-5/2)=p^5(1-t)^(-5/2). F0=(M p^2)^2 p>=0 is a model; F=F0(1-t)^(-5/2)/4. With k=(1-d)^-3-1: (1-d)^(-5/2)-1<=k and 1-(1+d)^(-5/2)<=5d/2<=k.
 So the integral of F is that of F0/4 up to a relative error k. The polynomial is integrated exactly (4/((i+1)(j+1)) for i,j even, else 0) with floor/ceil, +-4e, times
 the half widths. Sums over cells, times 2, are the printed lo,hi (units 2^-60).
-B8. *Disc bound* (`disc`). For complex s=c+x, |x|<=r: P=sum x^k Q_k (k<=3) exactly, so n, g, M are polynomials in x with coefficient functions g_k (k<=12), M_k (k<=15) of (u,v),
+B8. *Disc bound* (`disc`). For complex s=c+x, |x|<=r: F_{c+x}=sum x^k Q_k (k<=5) exactly (re-centring by repeated synthetic division), so n, g, M are polynomials in x with coefficient functions g_k (k<=20), M_k (k<=25) of (u,v),
 enclosed by models. With p~g_0^(-1/2), d0>=sup|1-g_0p^2|, G=d0+sum_{k>=1} sup|g_k p^2| r^k: |g p^2-1|<=G, and G<=63/64 is required.
 So g!=0 on the closed disc, Re(g p^2)>0, and g^(-5/2):=p^5(g p^2)^(-5/2) (principal branch) is analytic in x and equals the positive root for real x. Moreover
-4|F| <= (sum sup|M_k p^3| r^k)^2 * (1/p) * (1-G)^(-5/2), 1/p = p g_0/(g_0p^2) <= sup|p g_0|/(1-d0). Times the area gives the cell bound; summed and doubled: B.
-B9. Consequences for each accepted disc: (a) for real s in [c-r,c+r], g>0 everywhere, i.e. P_s is an immersion (B2: charts are diffeomorphisms; z->-z covers the rest);
+4|F| <= (sum sup|M_k p^3| r^k)^2 * (1/p) * (1-G)^(-5/2), 1/p = p g_0/(g_0p^2) <= sup|p g_0|/(1-d0). 
+Here F on the disc is the analytic function M^2 p^5 (gp^2)^(-5/2)/4 itself, for complex s, and the program bounds its absolute value at every point of the cell and of the disc.
+The area of a cell is 4 hx hy with hx=2^-kx, hy=2^-ky, so |integral of F over the cell| <= sup(4|F|) hx hy; that is the factor 2^-(kx+ky) in the code. The sum over the
+cells covers half the sphere, so |W(s)| <= 2*sum =: B for every complex s in the disc. This is the hypothesis Cauchy's estimate needs in C1; no real-line bound is used in its place.
+All factors in these products are bounds of absolute values. The code stops if one were negative (`assert`), and refuses if a product could overflow.
+B9. Consequences for each accepted disc: (a) for real s in [c-r,c+r], g>0 everywhere, i.e. F_s is an immersion (B2: charts are diffeomorphisms; z->-z covers the rest);
 (b) W extends analytically to |s-c|<r, with |W|<=B (finite sum of integrals over compact cells of functions continuous in all variables and analytic in s).
 
 ### C. From values to slopes (`assemble.py`, exact rationals)
@@ -549,20 +559,27 @@ f' = sum_i f(x_i) l_i' + sum_{k>=n} a_k (x^k - I x^k)'.
 C2. [-1,1] is cut in 32 intervals J. On J a polynomial is re-expanded about the midpoint x0: value plus sum|coef| d^j. So on J
 f' <= sup_J sum m_i l_i' + sum e_i sup_J|l_i'| + B T_J,  T_J = sum_{n<=k<=60} q^k sup_J|(x^k-I x^k)'| + sum_{k>60} q^k(k+2+Lam_J), Lam_J=sum_i sup_J|l_i'|,
 because |x_i|<=1. The last sum is q^61((Lam+63)/(1-q)+q/(1-q)^2). Rounding (`up`) is upward. W'=f'/h. Interpolation of f (convergence): the k-sum converges absolutely as q<1.
-C3. Disc at c=0. Given: W(0)=16pi, W'(0)=0. So W=16pi+s^2 V(s), V=sum a_{k+2}s^k analytic, coefficients at x=s/h bounded by (B/r^2)q^k. Nodes s_i!=0 give
-V(s_i) in [(lo-16pi_hi)/s_i^2,(hi-16pi_lo)/s_i^2]. For s in (0,h]: W'(s)/s = 2V+sV'(s) = (2V+x dV/dx). The same estimate with the operator L p=2p+x p' (|L x^k|<=k+2), on J in [0,1].
+C3. Disc at c=0. By F_{-s}(i/conj z)=R F_s(z), exact, W is even: W(hx)=sum_k a_{2k}x^{2k}=:g(y), y=x^2, coefficients |b_k|<=B Q^k, Q=q^2. The nodes come in pairs +-s_i; both
+enclosures hold for the same number, so they are intersected, which leaves 8 nodes y_i in (0,1]. dW/ds=(2s/h^2)g'(y). C2 with g, Q, and J in [0,1] bounds 2g'(y)/h^2, which is W'(s)/s,
+on (0,h]. Neither W(0)=16pi nor W'(0)=0 is put in. (Until 30 Dec 2026 this step divided W-16pi by s^2 and so used the value 16pi.)
+As a cross-check the same interpolation at y=0 gives an enclosure of W(0), with error sum e_i|l_i(0)| + B La Q^n/(1-Q), La=sum|l_i(0)|, because y^k is 0 at y=0 and |I y^k|<=La for k>=n.
+It has to contain 16pi. A second one comes from direct integration at s=0 and s=1, printed at the end.
+C3a. Disc at c=1. F_1 is an exactly round sphere, so W(1)=4pi, the least value of W, and W'(1)=0. With t=1-s, W=4pi+t^2V, V analytic, V=sum c_k x^k in x=t/h with |c_k|<=(B/r^2)q^k.
+Nodes give V(s_i) in [(lo-4pi_hi)/t_i^2,(hi-4pi_lo)/t_i^2]. dW/ds=-dW/dt=-(2tV+t^2 dV/dt)=-t(2V+x dV/dx). The program bounds -(2V+x dV/dx) from above on J in [0,1], with the
+operator L p=2p+x p' (|L x^k|<=k+2). If the bound is negative, W'<0 on [1-h,1).
 C4. pi: Machin's formula; partial sums of the alternating atan series enclose.
-C5. (M) is printed only if each planned interval has bound <0 and the intervals, sorted, cover [0,1] without a gap (0 itself by the c=0 disc, which gives W'<0 on (0,h]).
-(I) only if the discs' real intervals [c-r,c+r] cover [0,1]. (E) only if the upper bound of W at the node s=1 is <=7.71 pi_lo. QED
+C5. (M) is printed only if each planned stretch has bound <0 and the stretches, cut to [0,1] and sorted, cover [0,1] without a gap; the first gives W'<0 on (0,h], the last on [1-h,1).
+(I) only if the discs' real intervals [c-r,c+r] cover [0,1]. QED
 
 ### Trusted base
-SPEC.md and coeffs.txt; the given facts W(P_0)=16pi, W'(0)=0 (used only in C3); this proof; rustc/LLVM and CPython's integers; the CPU; that `out/main.txt` was written by `cert`.
-No float is used in `src/` or `assemble.py`. Not trusted: `plan.py`, the polynomial guesses, the splitting rule, degrees and tolerances.
+SPEC.md and coeffs.txt; the evenness of W, and that F_1 is a round sphere with least energy 4pi (used only in C3, C3a); this proof; rustc/LLVM and CPython's integers; the CPU;
+that `out/main.txt` was written by `cert` (`run.sh` deletes it and makes it anew). That W(0)=16pi is needed for the claim W<=16pi, not for (I) or (M): paper, Lemma 3.3.
+No float is used in `src/`, `assemble.py`, `onepath.py`. Not trusted: `plan.py`, `mkjobs.py`, the polynomial guesses, the splitting rule, degrees and tolerances.
 
 # PART 4. What the program printed when we ran it
 
 ~~~~text
-s in [0.00000,0.01231]  W'/s <= -15.2856  ok
+s in [0.00000,0.01231]  W'/s <= -20.0503  ok
 s in [0.01231,0.03786]  W' <= -0.2366  ok
 s in [0.03786,0.06224]  W' <= -0.8154  ok
 s in [0.06224,0.08418]  W' <= -1.2849  ok
@@ -594,6 +611,9 @@ s in [0.96187,0.97835]  W' <= -13.3915  ok
 s in [0.97835,0.99052]  W' <= -6.3720  ok
 s in [0.99052,0.99712]  W' <= -2.2663  ok
 s in [0.99666,1.00000]  W'/(1-s) <= -683.2879  ok
+cross-check, not used above: W(0)/pi lies in [15.996498504, 16.003501496], which contains 16
+cross-check, direct integral: W(0)/pi lies in [15.999999268, 16.000000732], which contains 16
+cross-check, direct integral: W(1)/pi lies in [3.999996513, 4.000003487], which contains 4
 immersion for all s in [0,1]: CERTIFIED
 W'(s) < 0 for all s in (0,1): CERTIFIED
 ~~~~
@@ -620,8 +640,8 @@ Symmetries: F_s(-z)=diag(-1,-1,1)F_s(z), so half the sphere suffices. With sigma
    F_{-s}(sigma z) = R F_s(z), so W(F_{-s})=W(F_s) and 0<=s<=1 suffices.
 CLAIMS
  (I) F_s is an immersion for every s in [0,1].
- (M) d/ds W(F_s) < 0 for every s in (0,1). You may use W(F_0)=16*pi, W(F_1)=4*pi, and that dW/ds=0 at s=0 (W is even) and at s=1 (round sphere, the minimum).
-Then W(F_s) <= 16*pi for -1<=s<=1, with equality only at s=0, and the path goes from the sphere to the same sphere with every point sent to its opposite.
+ (M) d/ds W(F_s) < 0 for every s in (0,1). You may use that W is even in s, and W(F_1)=4*pi, dW/ds=0 at s=1 (round sphere, the minimum).
+With W(F_0)=16*pi (by hand, paper Lemma 3.3) W(F_s) <= 16*pi for -1<=s<=1, with equality only at s=0, and the path goes from the sphere to the same sphere with every point sent to its opposite.
 ~~~~
 
 <!-- FILE coeffs.txt -->
@@ -1090,7 +1110,7 @@ fn disc(b: &Base, c: &Cell, s: i64, r: i64, n: usize) -> Res<i128> {
     let p2 = p.mul(&p, n); let one = 1i128 << Q;
     let Some(d0) = T::cst(1, 0).sub(&g[0].mul(&p2, n)).sup_q(Q) else { return bad };
     if d0 >= one / 4 { return bad; }
-    let up = |a: i128, b: i128| -> Option<i128> { if a.leading_zeros() + b.leading_zeros() < 130 { None } else { Some(((a * b) >> Q) + 1) } };
+    let up = |a: i128, b: i128| -> Option<i128> { assert!(a >= 0 && b >= 0, "sign"); if a.leading_zeros() + b.leading_zeros() < 130 { None } else { Some(((a * b) >> Q) + 1) } };
     let rr = (r as i128) << (Q - SB);
     let f = || -> Option<i128> {
         let mut gsum = d0; let mut rk = one;
@@ -1262,6 +1282,12 @@ cd "$(dirname "$0")" && rustc --edition 2021 -C opt-level=3 -C target-cpu=native
 32 224256
 ~~~~
 
+<!-- FILE ends.txt -->
+~~~~text
+1 0 0 1 0 20000000000 220000000000
+2 67108864 0 1 67108864 20000000000 220000000000
+~~~~
+
 <!-- FILE assemble.py -->
 ~~~~text
 #!/usr/bin/env python3
@@ -1293,8 +1319,8 @@ def shift_sup(p,x0,d):
     r=Fr(0);dk=Fr(1)
     for c in p[1:]: dk*=d; r+=abs(c)*dk
     return p[0],r
-def L(p,zero):  # the operator: p' or, at the disc centred at 0, 2p+x p'
-    if zero: return [(2+k)*c for k,c in enumerate(p)]
+def L(p,zero):  # the operator: p' or 2p+x p'. zero='even': p' again, but on [0,1]
+    if zero and zero!='even': return [(2+k)*c for k,c in enumerate(p)]
     return [k*c for k,c in enumerate(p)][1:] or [Fr(0)]
 class Rule:
     """interpolation at xi_i on [-1,1]; subintervals J=[x0-d,x0+d] of [-1,1] (or [0,1])"""
@@ -1404,15 +1430,36 @@ if __name__=='__main__': sys.exit(0 if all(main(sys.argv[1],sys.argv[2])) else 1
 <!-- FILE onepath.py -->
 ~~~~text
 #!/usr/bin/env python3
-"""Exact-rational last step for the one-formula path F_s, 0<=s<=1. Same argument as METHOD.md part C.
-At s=0: W=16pi, W'=0 (critical halfway surface). At s=1: W=4pi, W'=0 (exactly round sphere, the minimum).
-End disc: x=(1-s)/h, W=4pi+(1-s)^2 V, dW/ds=-(1-s)(2V+x dV/dx), so 2V+x V_x>0 on x in (0,1] gives W'<0."""
+"""Exact-rational last step for the one-formula path F_s, 0<=s<=1. See METHOD.md, part C.
+At s=0: only that W is even in s (exact symmetry). The value W(0)=16pi is NOT used; an enclosure of it is printed as a cross-check.
+At s=1: W=4pi, W'=0 (exactly round sphere, the minimum)."""
 import sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import assemble as A
 from fractions import Fraction as F
-A.TEST=True
+def evencheck(h,r,B,nodes):
+    """W(s)=g(y), y=(s/h)^2, |coef k of g|<=B (h/r)^(2k). dW/ds = s*2g'(y)/h^2. Returns (bound of 2g'/h^2 on [0,1], enclosure of W(0))."""
+    assert 0<h<r and B>=0
+    d={}
+    for s,lo,hi in nodes:                                   # W(-s)=W(s): both enclosures hold, so intersect
+        assert 0<abs(s)<=h; y=(s/h)**2; a,b=d.get(y,(lo,hi)); d[y]=(max(a,lo),min(b,hi)); assert d[y][0]<=d[y][1]
+    ys=sorted(d); R=A.rule(ys,'even'); q=(h/r)**2; n=len(ys)
+    m=[(d[y][0]+d[y][1])/2 for y in ys]; e=[(d[y][1]-d[y][0])/2 for y in ys]
+    p=[sum(x*l[k] for x,l in zip(m,R.Lell)) for k in range(len(R.Lell[0]))]; w=None
+    for j,x0 in enumerate(R.J):
+        a,b=A.shift_sup(p,x0,R.d); u=a+b+sum(x*y for x,y in zip(e,R.lam[j]))+B*R.tail(j,q)
+        w=u if w is None else max(w,u)
+    l0=[]                                                   # Lagrange basis at y=0
+    for i in range(n):
+        x=F(1)
+        for j in range(n):
+            if j!=i: x*=-ys[j]/(ys[i]-ys[j])
+        l0.append(x)
+    v=sum(x*l for x,l in zip(m,l0)); La=sum(map(abs,l0))
+    err=sum(x*abs(l) for x,l in zip(e,l0))+B*La*q**n/(1-q)  # y^k-I(y^k) at 0 is at most La, k>=n
+    return 2*w/h**2,(v-err,v+err)
 def endcheck(h,r,B,nodes):
+    """x=(1-s)/h, W=4pi+(1-s)^2 V, dW/ds=-(1-s)(2V+x dV/dx), so 2V+x V_x>0 on [0,1] gives W'<0"""
     assert 0<h<r and B>=0 and all(s!=1 for s,_,_ in nodes)
     R=A.rule([(1-s)/h for s,_,_ in nodes],True)
     v=[((4*A.PLO-hi)/(1-s)**2,(4*A.PHI-lo)/(1-s)**2) for s,lo,hi in nodes]   # encloses -V
@@ -1422,13 +1469,14 @@ def endcheck(h,r,B,nodes):
         a,b=A.shift_sup(p,x0,R.d); u=a+b+sum(x*y for x,y in zip(e,R.lam[j]))+B/r**2*R.tail(j,h/r)
         w=u if w is None else max(w,u)
     return w                                                                  # >= sup of -(2V+x V_x)
-def main(res,plan):
-    J=A.parse(res); iv=[]; im=[]; ok=True
+def main(res,plan,ends=None):
+    J=A.parse(res); iv=[]; im=[]; ok=True; W0=None
     for l in open(plan):
         i,h=map(int,l.split()); h=F(h,A.D)
         if i not in J or 'bad' in J[i]: print('job %d missing or refused: %s'%(i,J.get(i,{}).get('raw','')[-150:])); ok=False; continue
-        j=J[i]; assert 'TEST-SURFACE 6 ' in j['raw']; c,r=j['c'],j['r']
-        w=endcheck(h,r,j['B'],j['nodes']) if c==1 else A.check(c,h,r,j['B'],j['nodes'],c==0)
+        j=J[i]; c,r=j['c'],j['r']
+        if c==0: w,W0=evencheck(h,r,j['B'],j['nodes'])
+        else: w=endcheck(h,r,j['B'],j['nodes']) if c==1 else A.check(c,h,r,j['B'],j['nodes'],False)
         t="W'/s" if c==0 else "W'/(1-s)" if c==1 else "W'"
         print('s in [%.5f,%.5f]  %s <= %s  %s'%(max(c-h,0),min(c+h,1),t,A.dec(w),'ok' if w<0 else 'FAILS')); ok&=w<0
         if w<0: iv.append((max(c-h,F(0)),min(c+h,F(1))))
@@ -1440,15 +1488,23 @@ def main(res,plan):
             x=max(x,b)
         return x>=1
     I=cov(im); M=ok and cov(iv)
+    if W0: print('cross-check, not used above: W(0)/pi lies in [%s, %s], which %s 16'%(A.dec(W0[0]/A.PHI-F(1,10**9),9),A.dec(W0[1]/A.PLO,9),'contains' if W0[0]<=16*A.PHI and W0[1]>=16*A.PLO else 'DOES NOT CONTAIN'))
+    if ends:
+        for s,lo,hi in [x for j in A.parse(ends).values() for x in j['nodes']]:
+            v=16 if s==0 else 4; assert s in (0,1)
+            print('cross-check, direct integral: W(%d)/pi lies in [%s, %s], which %s %d'%(s,A.dec(lo/A.PHI-F(1,10**9),9),A.dec(hi/A.PLO,9),'contains' if lo<=v*A.PHI and hi>=v*A.PLO else 'DOES NOT CONTAIN',v))
     print('immersion for all s in [0,1]:','CERTIFIED' if I else 'REFUSED')
     print("W'(s) < 0 for all s in (0,1):",'CERTIFIED' if M else 'REFUSED')
     return I and M
-if __name__=='__main__': sys.exit(not main(sys.argv[1],sys.argv[2]))
+if __name__=='__main__': sys.exit(not main(*sys.argv[1:4]))
 ~~~~
 
 <!-- FILE run.sh -->
 ~~~~text
 #!/bin/sh
 # about 5 minutes on 4 cores
-set -e; cd "$(dirname "$0")"; mkdir -p out; rm -f out/main.txt; sh build.sh; ./cert coeffs.txt jobs.txt out/main.txt 6 6 14 4; python3 -I onepath.py out/main.txt plan.txt | tee out/result.txt
+set -e; cd "$(dirname "$0")"; mkdir -p out; rm -f out/main.txt out/ends.out; sh build.sh
+./cert coeffs.txt jobs.txt out/main.txt 1 6 14 4
+./cert coeffs.txt ends.txt out/ends.out 1 6 14 2
+python3 -I onepath.py out/main.txt plan.txt out/ends.out | tee out/result.txt
 ~~~~

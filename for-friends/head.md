@@ -17,7 +17,7 @@ The whole route is one explicit formula with time s running from -1 to 1. At s =
 ## What rests on what
 | Step | Rests on |
 |---|---|
-| The halfway shape costs 16π | Pen-and-paper argument, Part 2 section 3 |
+| The halfway shape costs 16π | Pen-and-paper argument, Part 2 Lemma 3.3; the program also computes it directly, with error bounds |
 | Along the formula, from s = 0 to s = 1, the surface never creases and the energy only falls, from 16π to 4π | **The computer program** in Part 5, explained in Part 3; also a separate Lean check (route D) |
 | Negative s is the mirrored half, and the whole is a real inside-out turn | Exact algebra, Part 2 Lemma 4.1; also in Lean |
 | No route can do better than 16π | Published theorems (Max and Banchoff; Hughes; Li and Yau) plus a limit argument and one example, for which the draft uses its own route |
@@ -55,6 +55,8 @@ Lean is a free program that checks proofs. The separate zip `Lean check.zip` hol
 - **It does not cover** the published theorems, the energy 16π of the halfway shape, or the lower bound.
 
 A Lean user could help most by checking that `Spec.lean` really describes this surface and this energy.
+
+If your chat cannot open a zip, attach `Lean files as text.md` instead. It holds the files that say what is proved, the ones that match the formulas to the geometry, and the log of the run.
 
 ## Where a mistake is most likely to hide
 1. Part 3, section B8 and part C: going from finitely many computed values to a statement about every moment.

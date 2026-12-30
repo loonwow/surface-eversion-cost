@@ -1,0 +1,25 @@
+# The second and third AI reviews of 29 Dec 2026: what was checked and what changed
+
+The owner passed on two more reviews written by an AI system. They had read the one-formula version (the text file for friends, then the two PDFs), without the Lean files.
+Every point was compared with the files. By Claude (AI), 30 Dec 2026. No mathematician has reviewed this.
+
+| Point | Verdict | What was done |
+|---|---|---|
+| W(0) = 16π is put into the slope certificate near s = 0 | **Right for Program B, wrong for the Lean program,** which never used it there (it bounds W'') | Removed. Program B now uses only W(-s) = W(s), an exact symmetry. The slope bound got stronger: W'/s ≤ -20.05 instead of -15.28 |
+| Lemma 3.3 (16π) is not checked by any program | **Partly.** Older programs and the separate script had confirmed the number. The geometry stays a proof by hand | Proof made simpler and self-contained: the normal of the surface before inversion is z(z²-√3)/(√3z²+1), of degree 3, so the total curvature is 3·4π; the effect of inversion is proved in three lines. The products are checked in Lean (`Halfway.lean`, `gauss_*`). Program B also encloses W(0) by direct integration |
+| W'(0) = 0 is an external given | **Not external:** it follows from the symmetry, which Lean proves (`flip_mirror`). In the Lean theorem it appears as a hypothesis because Lean does not know that an energy ignores rotations and relabelling | Program B no longer needs it separately |
+| End near s = 1 (`endcheck`) may hide a wrong sign or factor | **Rederived, correct** | Written out in METHOD.md C3a. Direct integration at s = 1 gives 4π |
+| `up` in `main.rs` has no guard against negative numbers | **Harmless, as the review says:** a negative factor makes it refuse | Guard added. It never fired, and all 32 results are identical to the digit |
+| METHOD.md describes an older path; the label TEST-SURFACE | **Right** | New METHOD.md for the one formula; the label is gone |
+| Soundness needs `jobs.txt`, `plan.txt` and `out/main.txt` to agree | **Wrong for jobs and plan:** the last step uses the discs and times that the program prints, and computes the cover itself. `coeffs.txt` defines the surface; the script compares its three copies | Explained in METHOD.md |
+| The bound on complex discs does not match the code | **Wrong.** The code bounds the absolute value of the analytic integrand at every complex s of the disc; the last factors are the area of the cell and the two halves of the sphere | Spelled out in METHOD.md B8 |
+| The lower bound is not independent of the computed part | **Right, and the draft says so** (Section 6) | - |
+| Lemma 6.4: no uniform bounds for the smoothed and cut-off families | **Wrong:** the proof fixes such a bound at its start (\|df(v)\| ≥ 2m\|v\| on the whole compact family) | Two sentences added that show how it is used |
+| Hughes's parity count is partly reconstructed | **Right, and the draft says so.** First thing for a person to check | - |
+| Claim 1.2 covers only C² paths and rests on quoted theorems | **Right, and the draft says so** (Limitations) | - |
+| The 8π remark in the study notes is only a heuristic | **Wrong.** Zero signed volume means the surface is not embedded, so two different points meet; that is Li-Yau with k = 2. No further care is needed. It is a side remark in any case | One sentence added |
+| The Lean files were not available | **A limit of that chat.** They are in `Lean check.zip` | A text version of the main ones: `Lean files as text.md` |
+
+**Tests of the new step near s = 0:** energies turned upside down, constant energies, and a disc bound made 10 000 times larger were all refused; unequal values at s and -s stop the program; for a known function the bound was right (-5.78 for a true -5.97).
+
+**Still outside Lean:** the geometry behind 16π, standard calculus, and the theorems of Hughes, Smale and Li-Yau with the limit argument.
