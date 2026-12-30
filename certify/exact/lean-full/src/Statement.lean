@@ -1,4 +1,4 @@
-/- THE FINAL THEOREM. Hypotheses: the Boolean `checkAll` (one computation), an ordered field with √3, a lower bound for π,
+/- THE THEOREM ABOUT THE CUBIC PATH P_s (an earlier version of the route; the present one is `flip_path` in Statement2.lean). Hypotheses: the Boolean `checkAll` (one computation), an ordered field with √3, a lower bound for π,
    the function t ↦ t^(-5/2), an integral, the mean value theorem, and the paper analysis listed in `Spec.Analysis`. Proof in FI.lean and the files it imports. -/
 import Spec
 import Check

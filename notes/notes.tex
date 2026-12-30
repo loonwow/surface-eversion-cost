@@ -409,7 +409,7 @@ Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof
 \item (\texttt{Cross.lean}) the exact numbers of Step \ref{ownquad}: the four zeros of $D$, the normals there, the speeds $v,v,-v,-v$ with $v>4$, and that the four normals in space-time are linearly independent;
 \item the same kind of statement for the earlier versions 2 and 3 of \S\ref{earlier}: $\W$ falls along $P_u$ to at most $7.71\,\pi$, and stays at most $7.71\,\pi$ on the straight line.
 \end{itemize}
-Lean proves that whenever Program A answers ``yes'' the first two statements hold, and then runs it. For the runs Lean's compiler is trusted as well as its kernel. Everything else uses only Lean's three standard axioms, and the build script prints the axioms of every theorem.
+Lean proves that whenever Program A answers ``yes'' the first two statements hold, and then runs it. For the runs Lean's compiler is trusted as well as its kernel. Everything else uses only Lean's three standard axioms, and the build script prints the axioms of every theorem. One page, \texttt{exact/lean-full/TRUST.md}, lists what is proved, what is assumed, and which built-in operations of Lean the runs trust.
 
 \emph{Why the compiler is trusted.} The one place is the theorem \texttt{computedFlip : Cert.checkOne 30 = true}, proved by \texttt{native\_decide}. It evaluates the instance \texttt{instDecidableEqBool (Cert.checkOne 30) true}: it runs the program and compares its answer with \texttt{true}. The kernel alone could not do this. In a test it needed about $0.6$ milliseconds for one fixed-point multiplication step, by our estimate some $10^5$ times as long as compiled code, and the compiled run takes more than an hour of processor time. The subdivision into cells is already adaptive, so fewer cells would not close that gap.
 
@@ -458,13 +458,13 @@ one-formula/onepath.py
 one-formula/assemble.py
   97e9f24081c832367721106ebe8c3be9ef377cbb66419b823370d8ee4b011300
 exact/lean-full/src/Spec.lean
-  e1a03be106c08c94afbc88f288430efbfa14067a75e76c25fcf8eddd9c747436
+  f42b8742a6dd647bf4e3b004de9ed822669fd796c94fae712ff86d38bdb0cbff
 exact/lean-full/src/Statement2.lean
   efd98a26fb5ffd3b8ea4bc601ce347d2841203dc1ef511b57019e768ad693213
 exact/lean-full/src/Main.lean
-  fd1ee9256e14f574a678c088d3bcd2bf5522b84438d7a7601434da2f450f4989
+  d477a61233c7514fb0609349c1626ea4878a346932f121b73448b1aa911e8091
 exact/lean-full/src/One.lean
-  6cc09f823bdf65b668253a70ff4e4c5872c309b7823de0dd7408d9a60c2e1e0b
+  3cd67c9346b998cf715872c0a9a8a9c88405de53109f72254cf3ddb9167434f0
 \end{lstlisting}
 \sloppy To repeat the argument's computation: \texttt{one-formula/run.sh} (Program B, about 5 minutes on 4 cores) and \texttt{exact/lean-full/check.sh} (Program A and all Lean theorems on the path, about 45 minutes on 4 cores). The earlier versions: \texttt{full.sh}, \texttt{second/run.sh}, \texttt{interval/run.sh}, \texttt{falling/}, \texttt{exact/run.sh}, \texttt{last-leg/run.sh}; their hashes are in the folders.
 \end{document}

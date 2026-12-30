@@ -117,7 +117,7 @@ def P (r3 : α) (a b : Co α) (s : α) (c : Fin 3) : α :=
 /-! ## Four parameter rectangles
  0: z = x+iy;  1: 1/z = x+iy;  on [0,1/2]×[-1/2,1/2]
  2: z = q/(1-iy); 3: z = iq/(1-iy);  q = 2x + (1-x)(1+y²)/2, on [0,1]×[-1,1]
- Paper: together they contain exactly one point of each pair {z,-z}, except on edges. -/
+ Together they contain exactly one point of each pair {z,-z}, except on edges (`chart_cover`, `chart_unique` in Cover.lean). -/
 def za (k : Fin 4) (x y : α) : Co α :=
   match k with
   | 0 => ⟨x, y⟩ | 1 => ⟨1, 0⟩
@@ -134,7 +134,7 @@ def InRect (k : Fin 4) (x y : α) : Prop := cx k - hx k ≤ x ∧ x ≤ cx k + h
 def S (r3 : α) (k : Fin 4) (s x y : α) (c : Fin 3) : α := P r3 (za k x y) (zb k x y) s c
 
 /-! ## The straight line from P_1 to a round sphere -/
-/-- Q(p) = (44950/65536) (8X + 15Y, 15X - 8Y, -17Z): 44950·17/65536 times a rotation or reflection, since 8² + 15² = 17² -/
+/-- Q(p) = (44950/65536) (8X + 15Y, 15X - 8Y, -17Z): 44950·17/65536 times a rotation (a half turn), since 8² + 15² = 17² -/
 def Q (p : Vec α) : Vec α
   | 0 => 44950 / 65536 * (8 * p 0 + 15 * p 1)
   | 1 => 44950 / 65536 * (15 * p 0 - 8 * p 1)
@@ -177,7 +177,8 @@ def total (J : (α → α → α) → α) (f : Fin 4 → α → α → α) : α 
   2 * (hx 0 * hy 0 * J (pull 0 (f 0)) + hx 1 * hy 1 * J (pull 1 (f 1)) + hx 2 * hy 2 * J (pull 2 (f 2)) + hx 3 * hy 3 * J (pull 3 (f 3)))
 
 /-! ## Geometry of the surfaces -/
-/-- first and second parameter derivatives of a family F of surfaces (wherever the denominator C is not 0): arguments k s x y -/
+/-- first and second parameter derivatives of a family F of surfaces at the points of the closed rectangles where the
+    denominator C is not 0; elsewhere the fields x, y, xx, xy, yy are not constrained. Arguments k s x y -/
 structure PartialsOf (r3 : α) (F : Fin 4 → α → α → α → Vec α) where
   x : Fin 4 → α → α → α → Vec α
   y : Fin 4 → α → α → α → Vec α
@@ -211,7 +212,7 @@ def Immersed {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : Partials
 
 /-- The analysis taken from paper, for the family of immersions: the energy W, its first and second derivatives W1, W2 in s
     are the integrals of h and of its s-derivatives h1, h2 (continuity, differentiation under the integral sign), and
-    W1(0) = 0 (Psi is a critical point). At s = 0 and s = 1 the derivatives are two-sided: the surfaces are defined for all s and stay
+    W1(0) = 0 (for P_s because Psi is a critical point; for F_s because W(-s) = W(s), see `flip_mirror`; not used for the line L). At s = 0 and s = 1 the derivatives are two-sided: the surfaces are defined for all s and stay
     immersed for s slightly outside [0,1]. -/
 structure Analysis {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (rt : α → α) (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W W1 W2 : α → α) where
   h1 : Fin 4 → α → α → α → α
@@ -228,7 +229,7 @@ structure Analysis {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : Pa
   dW1 : ∀ s, 0 ≤ s → s ≤ 1 → HasD W1 (W2 s) s
   crit : W1 0 = 0
 /-- Textbook consequence of the mean value theorem: a function with negative derivative on [a,b] is smaller at b than at a.
-    True for the reals; it is the only place where completeness of the reals enters besides the integral and roots. -/
+    True for the reals; together with roots, the integral and `Analysis` it is what is used about the reals beyond the axioms of an ordered field. -/
 def NegDeriv (α : Type w) [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α] : Prop :=
   ∀ (f f' : α → α) (a b : α), a < b → (∀ s, a ≤ s → s ≤ b → HasD f (f' s) s ∧ f' s < 0) → f b < f a
 end Spec

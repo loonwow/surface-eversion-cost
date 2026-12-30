@@ -1,4 +1,4 @@
-/- The complete computation as one Boolean. -/
+/- The complete computation for the cubic path P_s as one Boolean. (`Line.lean` and `One.lean` do the same for the line and for the one formula.) -/
 import Fast
 namespace Cert
 /-- one stretch s = (m + σ h)/2^20, |σ| ≤ 1, on which the i-th s-derivative of the energy is bounded; tol·2^-50 = error allowed per cell -/
@@ -53,7 +53,7 @@ def total (t : Task (Option Out) × Task (Option Out) × Task (Option Out) × Ta
 def frameOK : Int → Bool → List Job → Bool
   | e, _, [] => e == 2 ^ 20
   | e, two, j :: js => decide (0 < j.h) && j.m - j.h == e && (j.i == 1 || (j.i == 2 && two)) && frameOK (j.m + j.h) (j.i == 2) js
-/-- W(P_1) ≤ 7.71·3.14159265: the upper bound is one of 4·Σ∫h·2^50, and W = 2·Σ∫h -/
+/-- energy ≤ 7.71·3.14159265, a rational number; with 3.14159265 ≤ π this gives ≤ 7.71 π. u is an upper bound of 4·Σ∫h·2^50, and W = 2·Σ∫h -/
 def endOK (u : Int) : Bool := decide (u * 10 ^ 10 ≤ 2 * 2 ^ 50 * (771 * 314159265))
 /-- fuel = bound on the depth of subdivision -/
 def checkAll (fuel : Nat) : Bool :=

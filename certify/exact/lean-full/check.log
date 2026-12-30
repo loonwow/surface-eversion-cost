@@ -59,3 +59,31 @@ user	49m20.928s
 sys	0m0.228s
 Wed Dec 30 00:17:13 UTC 2026
 OK: everything checked
+
+### 4. All proofs once more after some comments were corrected (30 Dec 2026 UTC, ./check.sh --norun). The code without comments is the same as in runs 1 to 3.
+Lean version 4.37.1
+== words that could hide a gap
+none, except the native_decide in Run.lean, RunFlip.lean and RunLine.lean (one each)
+== build
+all files compiled
+'whole_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'exact_cost' does not depend on any axioms
+'integrand_is_H2dA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_depends_on_z' depends on axioms: [propext, Classical.choice, Quot.sound]
+'speed_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'speed_imag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'speed_big' depends on axioms: [propext, Classical.choice, Quot.sound]
+'zero_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'zero_imag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'clean_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_mirror' depends on axioms: [propext, Classical.choice, Quot.sound]
+'line_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'willmore_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.chart_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.chart_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.P_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+== kernel replay of all proofs (leanchecker)
+accepted

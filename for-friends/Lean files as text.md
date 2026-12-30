@@ -5,6 +5,92 @@ These are the files that say what is claimed and that connect it with the geomet
 
 **What to check:** does `Spec.lean` describe the surface and the energy of the draft? Do `Statement2.lean` and `Main.lean` say what the draft says they say, with every assumption visible as a hypothesis?
 
+# FILE TRUST.md
+
+~~~~text
+# What Lean proves here, and what is trusted
+
+30 December 2026, by Claude (AI). Not reviewed by any mathematician. Names refer to the files in `src/`.
+
+## 1. Proved by Lean's kernel, for every ordered field α
+Axioms used: only `propext`, `Classical.choice`, `Quot.sound` (printed by `check.sh`; and `check.sh` also runs `leanchecker`, which replays all 39 files in the kernel; that would catch a proof that skipped the kernel, which a list of axioms alone might not show).
+These theorems say "if the checker answers yes and the hypotheses of section 3 hold, then ...".
+
+| Theorem | Content |
+|---|---|
+| `flip_path` | F_s immersed on the four rectangles for 0 ≤ s ≤ 1; W' < 0 for 0 < s ≤ 0.98; W ≤ 7.71π for 0.98 ≤ s ≤ 1 |
+| `whole_flip` | W ≤ 16π for -1 ≤ s ≤ 1, equality only at s = 0 |
+| `flip_ends`, `flip_mirror`, `flip_half`, `flip_depends_on_z` | the ends, both symmetries, independence of the coordinates a, b. No hypotheses |
+| `integrand_is_H2dA` | the integrand is ((k1+k2)/2)² times the area element |
+| `chart_cover`, `chart_unique` | the four rectangles cover the sphere up to z → -z; interior points are met once |
+| `zero_real`, `zero_imag`, `speed_real`, `speed_imag`, `speed_big`, `clean_crossing` | the exact numbers of the four-sheet crossing |
+| `exact_cost` | pure logic: the two quoted theorems and the flip give "exactly 16π". `Path`, `E`, `four`, `F` are arbitrary; that they mean eversions, energy, four sheets and our flip is read on paper |
+| `line_path`, `willmore_path` | two earlier versions of the route |
+
+Overflow, array bounds and rounding are part of these proofs. They are not assumptions.
+
+## 2. Trusted because the check runs as compiled code
+Three theorems have one extra axiom each:
+
+| Theorem | Statement | Extra axiom |
+|---|---|---|
+| `computedFlip` (the one the paper uses) | `Cert.checkOne 30 = true` | `computedFlip._native.native_decide.ax_1_1` |
+| `computedLine` (earlier version) | `Cert.checkLine 30 = true` | `computedLine._native.native_decide.ax_1_1` |
+| `computed` (earlier version) | `Cert.checkAll 30 = true` | `computed._native.native_decide.ax_1_1` |
+
+`result_flip` and `result` inherit them. The axiom says: the compiled program answered `true`, so the Lean definition equals `true`. This trusts Lean's compiler, the C compiler that comes with it, the processor, and
+the built-in versions of basic operations. `TrustedOps.lean` lists the latter for the 1004 definitions the three checks can reach:
+
+- **Whole numbers:** `Nat` and `Int` (add, sub, mul, div, mod, pow, shifts, `land`, `log2`, comparisons, `natAbs`). They are exact and unbounded in Lean; the compiled code uses a big-number library.
+- **Machine words:** `Int64` and the `UInt` conversions. They wrap at 2^64 by definition; the proofs show that no wrap occurs where it would matter.
+- **Arrays:** `push`, `size`, `mkEmpty`, `get!`. `a[i]!` gives a default value outside the array; the proofs deal with that case.
+- **Tasks:** `Task.spawn`, `Task.pure`, `Task.get`. In Lean's logic a task is just its value, so the order of threads cannot matter there. Trusted: the thread runtime returns that value.
+- **Faster replacements inside Lean's library:** for lists (`map`, `append`, `take`, `length`, `flatten`; Lean proves these equal, `csimp`), and `Array.mapMUnsafe` for `Array.mapM` (trusted, `implemented_by`). Our own files contain no such replacement and no `unsafe` or `partial` definition.
+
+Not relevant: the unbounded `Int` models in `TM.lean`. The running checker does not use them. It uses the 64-bit models of `Fast.lean`.
+
+## 3. Hypotheses, visible in the theorem statements
+| Name | Content | Where it is justified |
+|---|---|---|
+| `r3`, `rt`, `hpi` | √3 and t^(-5/2) exist; π ≥ 3.14159265 | textbook |
+| `IsInt K J` | an integral over the square: linear, monotone, right on u^i v^j, additive under halving | textbook (Riemann integral of continuous functions) |
+| `NegDeriv` | negative derivative on [a,b] gives f(b) < f(a) | mean value theorem; false in some ordered fields, for instance the rationals, true for the reals |
+| `PartialsOf` | the partial derivatives exist on the closed rectangles | rational functions with nonzero denominator |
+| `Analysis` | W, W', W'' are the integrals of the integrand and its s-derivatives, two-sided also at s = 0 and 1 | differentiation under the integral; immersion is an open condition (README) |
+| `Analysis.crit` | W'(0) = 0 | W(-s) = W(s) |
+| `mirror` | W(-s) = W(s) | `flip_mirror`, and that the energy ignores relabelling and rotation |
+| `half` | W(0) = 16π | paper, Lemma 3.3, by hand; its algebra in `Halfway.lean` (separate file) |
+| `fourSheets` | every eversion has four sheets through a point at some time | paper, Section 6: Hughes, Smale, our example, a limit argument |
+| `liYau` | that costs at least 16π | Li and Yau 1982, Theorem 6 |
+
+## 4. Not in Lean at all
+- That W falls between s = 0.98 and 1 (only the Rust and Python program shows it; not needed for "at most 16π").
+- That immersion on the four rectangles gives immersion of the sphere, and that F_s for s < 0 is an immersion (short steps from the theorems above).
+
+## 5. Comments compared with definitions and proofs
+Every comment in the files that define or run the check was compared with the code; in the files that only contain proofs, the comments were read next to the statements they describe.
+No definition or theorem was wrong. These comments were wrong or too vague and were corrected on 30 December (the code without comments is unchanged, symbol for symbol):
+
+| Place | Was | Now |
+|---|---|---|
+| `Fast.lean`, top | 28-bit coefficients | 37-bit |
+| `One.lean`, stretches | third group is "the last 1 %" | it starts at 0.9775 and overlaps the second group, which ends at 0.98875 |
+| `Statement.lean`, top | "the final theorem" | the theorem about an earlier route |
+| `Main.lean`, `exact_cost` | "`F` is the flip" | intended reading, not stated in Lean |
+| `Main.lean`, `whole_flip` | silent about immersions for s < 0 | says that Lean knows only `mirror` there |
+| `Spec.lean`, `Analysis` | W'(0) = 0 "because Psi is critical" | for F_s because W is even |
+| `Spec.lean`, `PartialsOf` | "wherever C is not 0" | only on the closed rectangles |
+| `Spec.lean`, `NegDeriv` | "the only place" where the reals matter | together with roots, the integral and `Analysis` |
+| `Spec.lean`, `Q`; rectangles; `Check.lean`; `Fast.lean` `lsh`; README | vague | precise |
+
+Checked and right:
+- `corr` divides by 65536 and the checker's table `corrM` holds the same numbers times 2^16; `corr_v` proves that they agree.
+- `qM` holds 674250 = 44950·15, 359600 = 44950·8 and 764150 = 44950·17. `q_v` proves that it is `Spec.Q`, and `L_end` that the last surface has radius 44950·17/65536 = 11.66.
+- 7.71π: the checker compares with 7.71 · 3.14159265, a rational number; `hpi` turns that into 7.71π. The error is on the safe side.
+- `startC` = 1024986 is 0.97750 · 2^20. The check also demands that it is at most 0.98 and that the second group reaches 0.98.
+- `IsInt` asks for less than a real integral has, so the theorem is stronger for it, not weaker.
+~~~~
+
 # FILE README.md
 
 ~~~~text
@@ -105,9 +191,11 @@ Lean is taken from `./toolchain` if present, otherwise from PATH. The script bui
 similar words, compiles all files, prints the axioms and runs the computation. `check.log` is the output of one full run.
 Time on 4 cores: about 45 minutes on 4 cores, of which the one-formula flip takes 20 minutes.
 
+See `TRUST.md` for one page on what is proved, what is trusted and what is assumed.
+
 ## How it works
 
-[0,1] is cut into 27 stretches. On the first three (0 ≤ s ≤ 0.06) the program shows W'' < 0, which gives W' < 0 because W'(0) = 0; on the
+For the cubic path [0,1] is cut into 27 stretches. On the first three (0 ≤ s ≤ 0.06) the program shows W'' < 0, which gives W' < 0 because W'(0) = 0; on the
 others it shows W' < 0 directly. (E) is one more integral at s = 1. Each rectangle is subdivided into cells; on a cell the
 integrand is enclosed by a polynomial with integer coefficients plus an error bound, and integrated exactly.
 Order of the files: `Basic0 TM Geo Cell` (basics), `Fast Check` (the program), `PA … FR` (its arithmetic is sound), `GR … SE`
@@ -245,7 +333,7 @@ def P (r3 : α) (a b : Co α) (s : α) (c : Fin 3) : α :=
 /-! ## Four parameter rectangles
  0: z = x+iy;  1: 1/z = x+iy;  on [0,1/2]×[-1/2,1/2]
  2: z = q/(1-iy); 3: z = iq/(1-iy);  q = 2x + (1-x)(1+y²)/2, on [0,1]×[-1,1]
- Paper: together they contain exactly one point of each pair {z,-z}, except on edges. -/
+ Together they contain exactly one point of each pair {z,-z}, except on edges (`chart_cover`, `chart_unique` in Cover.lean). -/
 def za (k : Fin 4) (x y : α) : Co α :=
   match k with
   | 0 => ⟨x, y⟩ | 1 => ⟨1, 0⟩
@@ -262,7 +350,7 @@ def InRect (k : Fin 4) (x y : α) : Prop := cx k - hx k ≤ x ∧ x ≤ cx k + h
 def S (r3 : α) (k : Fin 4) (s x y : α) (c : Fin 3) : α := P r3 (za k x y) (zb k x y) s c
 
 /-! ## The straight line from P_1 to a round sphere -/
-/-- Q(p) = (44950/65536) (8X + 15Y, 15X - 8Y, -17Z): 44950·17/65536 times a rotation or reflection, since 8² + 15² = 17² -/
+/-- Q(p) = (44950/65536) (8X + 15Y, 15X - 8Y, -17Z): 44950·17/65536 times a rotation (a half turn), since 8² + 15² = 17² -/
 def Q (p : Vec α) : Vec α
   | 0 => 44950 / 65536 * (8 * p 0 + 15 * p 1)
   | 1 => 44950 / 65536 * (15 * p 0 - 8 * p 1)
@@ -305,7 +393,8 @@ def total (J : (α → α → α) → α) (f : Fin 4 → α → α → α) : α 
   2 * (hx 0 * hy 0 * J (pull 0 (f 0)) + hx 1 * hy 1 * J (pull 1 (f 1)) + hx 2 * hy 2 * J (pull 2 (f 2)) + hx 3 * hy 3 * J (pull 3 (f 3)))
 
 /-! ## Geometry of the surfaces -/
-/-- first and second parameter derivatives of a family F of surfaces (wherever the denominator C is not 0): arguments k s x y -/
+/-- first and second parameter derivatives of a family F of surfaces at the points of the closed rectangles where the
+    denominator C is not 0; elsewhere the fields x, y, xx, xy, yy are not constrained. Arguments k s x y -/
 structure PartialsOf (r3 : α) (F : Fin 4 → α → α → α → Vec α) where
   x : Fin 4 → α → α → α → Vec α
   y : Fin 4 → α → α → α → Vec α
@@ -339,7 +428,7 @@ def Immersed {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : Partials
 
 /-- The analysis taken from paper, for the family of immersions: the energy W, its first and second derivatives W1, W2 in s
     are the integrals of h and of its s-derivatives h1, h2 (continuity, differentiation under the integral sign), and
-    W1(0) = 0 (Psi is a critical point). At s = 0 and s = 1 the derivatives are two-sided: the surfaces are defined for all s and stay
+    W1(0) = 0 (for P_s because Psi is a critical point; for F_s because W(-s) = W(s), see `flip_mirror`; not used for the line L). At s = 0 and s = 1 the derivatives are two-sided: the surfaces are defined for all s and stay
     immersed for s slightly outside [0,1]. -/
 structure Analysis {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (rt : α → α) (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W W1 W2 : α → α) where
   h1 : Fin 4 → α → α → α → α
@@ -356,7 +445,7 @@ structure Analysis {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : Pa
   dW1 : ∀ s, 0 ≤ s → s ≤ 1 → HasD W1 (W2 s) s
   crit : W1 0 = 0
 /-- Textbook consequence of the mean value theorem: a function with negative derivative on [a,b] is smaller at b than at a.
-    True for the reals; it is the only place where completeness of the reals enters besides the integral and roots. -/
+    True for the reals; together with roots, the integral and `Analysis` it is what is used about the reals beyond the axioms of an ordered field. -/
 def NegDeriv (α : Type w) [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α] : Prop :=
   ∀ (f f' : α → α) (a b : α), a < b → (∀ s, a ≤ s → s ≤ b → HasD f (f' s) s ∧ f' s < 0) → f b < f a
 end Spec
@@ -641,7 +730,8 @@ variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOr
 /-- The whole flip, -1 ≤ s ≤ 1. V s is the energy of F_s.
     `mirror`: V(-s) = V(s), because by `flip_mirror` F_(-s) is F_s relabelled and turned, and the energy ignores both.
     `half`: the halfway surface costs 16π (paper, Section 3; not checked by Lean).
-    Conclusion: the energy never exceeds 16π, and equals it only at s = 0. -/
+    Conclusion: the energy never exceeds 16π, and equals it only at s = 0.
+    About negative s Lean knows only `mirror` here. That F_s is an immersion there too follows from `flip_mirror` on paper. -/
 theorem whole_flip
     (check : Cert.checkOne 30 = true)
     (r3 pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (hpi : 314159265 / 100000000 ≤ pi)
@@ -670,7 +760,8 @@ theorem whole_flip
 /-- 16π is the exact price. `Path` is the type of eversions, E p t the energy of p at time t, `four p t`: four sheets of p meet at time t.
     `fourSheets`: every eversion has such a time (paper, Section 6: Hughes, with Smale's classification and the example F).
     `liYau`: four sheets through a point cost 16π (Li and Yau 1982, Theorem 6).
-    `F` is the flip; `cost` is the conclusion of `whole_flip`. -/
+    This is pure logic: `Path`, `E`, `four` and `F` are arbitrary here. That `F` is the flip, that it is an eversion, and that `cost` is the conclusion of
+    `whole_flip` is the intended reading and is not stated in Lean. -/
 theorem exact_cost (pi : α) {Path : Type} (E : Path → α → α) (four : Path → α → Prop)
     (fourSheets : ∀ p, ∃ t, -1 ≤ t ∧ t ≤ 1 ∧ four p t)
     (liYau : ∀ p t, four p t → 16 * pi ≤ E p t)
@@ -704,6 +795,127 @@ theorem result_flip
 #print axioms whole_flip
 #print axioms computedFlip
 #print axioms result_flip
+~~~~
+
+# FILE src/One.lean
+
+~~~~text
+/- The checker for the one-formula path F_s = (1 - s²) P_(3s/2) + 6 s⁵ (y, x, -ζ), 0 ≤ s ≤ 1.
+   It uses the cell arithmetic of Fast.lean unchanged; only the surface and its polynomials in s are new. -/
+import Line
+namespace Cert
+open Ar
+universe uA
+variable {A : Type uA} [Ar A]
+/-- 6 (y, x, -ζ) times 2^16 on the 16 monomials of `monos` -/
+def bM : List (List Int) := [[0, 0, 393216], [0, 0, 0, 0, 0, 0, 0, 393216], [0, -393216]]
+def D5.sc (a : D5 A) (k j : Int) : D5 A := ⟨Ar.sc a.x k j, Ar.sc a.y k j, Ar.sc a.xx k j, Ar.sc a.xy k j, Ar.sc a.yy k j⟩
+/-- the six coefficients of (1 - s²)(q0 + (3s/2) q1 + (3s/2)² q2 + (3s/2)³ q3) + s⁵ b -/
+def oneOf (c : Cub A) (b : D5 A) : List (D5 A) :=
+  let a1 := c.q1.sc 3 1; let a2 := c.q2.sc 9 2; let a3 := c.q3.sc 27 3
+  [c.q0, a1, a2.sub c.q0, a3.sub a1, a2.sc (-1) 0, b.sub a3]
+abbrev T3 (A : Type uA) := List (D5 A) × List (D5 A) × List (D5 A)
+def ocubs (psi XYZ : J A × J A × J A) : T3 A :=
+  let c := cubs psi XYZ
+  let ms := (monos XYZ.1 XYZ.2.1 XYZ.2.2).map J.d5
+  (oneOf c.1 (linD (bM.getD 0 []) ms), oneOf c.2.1 (linD (bM.getD 1 []) ms), oneOf c.2.2 (linD (bM.getD 2 []) ms))
+/-- coefficients in sigma of Σ f(q_i) s^i, s = m/2^20 + sigma h/2^20 (Horner) -/
+def recP (m h : Int) (f : D5 A → A) : List (D5 A) → List A
+  | [] => []
+  | q :: qs => let t := recP m h f qs; addL [f q] (addL (scL t m 20) (zr :: scL t h 20))
+/-- `gM` for polynomials of any degree -/
+def gMP (m h : Int) (c : T3 A) : List A × List A :=
+  let v := fun f => (⟨recP m h f c.1, recP m h f c.2.1, recP m h f c.2.2⟩ : V3 A)
+  let px := v D5.x; let py := v D5.y
+  let n := V3.cross px py
+  (n.sq, addL (subL (mulL 0 px.sq ((v D5.yy).dot n)) (scL (mulL 0 (px.dot py) ((v D5.xy).dot n)) 2 0)) (mulL 0 py.sq ((v D5.xx).dot n)))
+def cellCubO (c : Cell) : Option (T3 F) := do
+  let ab := chart c.ch (⟨F.affu c.x c.kx, cst 1 0, zr, zr, zr, zr⟩ : J F) ⟨F.affv c.y c.ky, zr, cst 1 0, zr, zr, zr⟩
+  let (n, d) := psiND r3F ab
+  let i ← inverse d.v
+  let (m, e) := sphND ab
+  let k ← inverse e.v
+  return ocubs (n.1.div d i, n.2.1.div d i, n.2.2.div d i) (m.1.div e k, m.2.1.div e k, m.2.2.div e k)
+/-- i-th derivative of the energy density with respect to sigma -/
+def cellOutO (i : Nat) (m h : Int) (tol : Int) (c : Cell) : Except Bool Out :=
+  match cellCubO c with
+  | none => .error (c.kx > c.ky)
+  | some q =>
+    let gm := gMP m h q
+    let p := guessP gm.1
+    match cellTail i tol c.kx c.ky gm.1 gm.2 p with
+    | some o => .ok o
+    | none => .error (dirOf (p.headD F.zero))
+def runOne (fuel : Nat) (j : Job) : Task (Option Out) × Task (Option Out) × Task (Option Out) × Task (Option Out) :=
+  let t := fun r => Task.spawn fun _ => sweep (cellOutO j.i j.m j.h j.tol) fuel (roots.getD r default)
+  (t 0, t 1, t 2, t 3)
+/-- lower bound of Σ_k c_k σ^k - error over |σ| ≤ 1, times 2^50 -/
+def Out.lower (o : Out) : Int := o.lo.headD 0 - maxAbs o.lo.tail o.hi.tail - o.er
+end Cert
+namespace Cert
+/-- stretches s = (m + σ h)/2^20, |σ| ≤ 1: W'' < 0 on the first group, W' < 0 on the second, W ≤ 7.71 π on the third.
+    The second group ends at 0.98875 and the third starts at 0.9775, so they overlap. Near s = 1 the sign of W' is not checked: W' tends to 0 there and its sign would be costly to compute. -/
+def oneA : List Job := [
+  ⟨2, 6991, 6991, 841235836⟩,
+  ⟨2, 20972, 6990, 1029781453⟩,
+  ⟨2, 34952, 6990, 1267748615⟩]
+def oneB : List Job := [
+  ⟨1, 48933, 6991, 8344390012⟩,
+  ⟨1, 62915, 6991, 11467545430⟩,
+  ⟨1, 76896, 6990, 11941839005⟩,
+  ⟨1, 92624, 8738, 10782221463⟩,
+  ⟨1, 110100, 8738, 34359738368⟩,
+  ⟨1, 129324, 10486, 34359738368⟩,
+  ⟨1, 150296, 10486, 137438953472⟩,
+  ⟨1, 173015, 12233, 137438953472⟩,
+  ⟨1, 191365, 6117, 68719476736⟩,
+  ⟨1, 203598, 6116, 29527738327⟩,
+  ⟨1, 216705, 6991, 22937652972⟩,
+  ⟨1, 230687, 6991, 68719476736⟩,
+  ⟨1, 251658, 13980, 137438953472⟩,
+  ⟨1, 281367, 15729, 137438953472⟩,
+  ⟨1, 312825, 15729, 137438953472⟩,
+  ⟨1, 346030, 17476, 137438953472⟩,
+  ⟨1, 380982, 17476, 137438953472⟩,
+  ⟨1, 417682, 19224, 137438953472⟩,
+  ⟨1, 456130, 19224, 137438953472⟩,
+  ⟨1, 496326, 20972, 137438953472⟩,
+  ⟨1, 538269, 20971, 137438953472⟩,
+  ⟨1, 581959, 22719, 137438953472⟩,
+  ⟨1, 627398, 22720, 137438953472⟩,
+  ⟨1, 674584, 24466, 137438953472⟩,
+  ⟨1, 715847, 16797, 137438953472⟩,
+  ⟨1, 749440, 16796, 137438953472⟩,
+  ⟨1, 783033, 16797, 137438953472⟩,
+  ⟨1, 816627, 16797, 137438953472⟩,
+  ⟨1, 850220, 16796, 137438953472⟩,
+  ⟨1, 883813, 16797, 137438953472⟩,
+  ⟨1, 917407, 16797, 137438953472⟩,
+  ⟨1, 951000, 16796, 137438953472⟩,
+  ⟨1, 984593, 16797, 137438953472⟩,
+  ⟨1, 1007289, 5899, 34359738368⟩,
+  ⟨1, 1019087, 5899, 34359738368⟩,
+  ⟨1, 1030883, 5897, 17179869184⟩]
+def oneC : List Job := [
+  ⟨0, 1030883, 5897, 137438953472⟩,
+  ⟨0, 1042678, 5898, 137438953472⟩]
+/-- where the third group starts: 0.9775, below 98/100 -/
+def startC : Int := 1024986
+/-- the stretches of a group start at a, follow each other without gaps and end at b; all bound the i-th derivative -/
+def frameR (i : Nat) (b : Int) : Int → List Job → Bool
+  | _, [] => false
+  | e, [j] => j.i == i && decide (0 < j.h) && j.m - j.h == e && j.m + j.h == b
+  | e, j :: k :: js => j.i == i && decide (0 < j.h) && j.m - j.h == e && frameR i b (j.m + j.h) (k :: js)
+def totO (t : Task (Option Out) × Task (Option Out) × Task (Option Out) × Task (Option Out)) : Option Out := do
+  let a ← t.1.get; let b ← t.2.1.get; let c ← t.2.2.1.get; let d ← t.2.2.2.get
+  return ((a.add b).add c).add d
+def endOf (js : List Job) : Int := match js.getLast? with | some j => j.m + j.h | none => 0
+def checkOne (fuel : Nat) : Bool :=
+  let ta := oneA.map (runOne fuel); let tb := oneB.map (runOne fuel); let tc := oneC.map (runOne fuel)
+  frameR 2 (endOf oneA) 0 oneA && frameR 1 (endOf oneB) (endOf oneA) oneB && frameR 0 (2 ^ 20) startC oneC && decide (0 ≤ startC ∧ 100 * startC ≤ 98 * 2 ^ 20 ∧ 98 * 2 ^ 20 ≤ 100 * endOf oneB ∧ endOf oneB ≤ 2 ^ 20) &&
+  ta.all (fun t => (totO t).any (fun o => o.upper < 0)) && tb.all (fun t => (totO t).any (fun o => o.upper < 0)) &&
+  tc.all (fun t => (totO t).any (fun o => endOK o.upper))
+end Cert
 ~~~~
 
 # FILE check.log
@@ -770,6 +982,34 @@ user	49m20.928s
 sys	0m0.228s
 Wed Dec 30 00:17:13 UTC 2026
 OK: everything checked
+
+### 4. All proofs once more after some comments were corrected (30 Dec 2026 UTC, ./check.sh --norun). The code without comments is the same as in runs 1 to 3.
+Lean version 4.37.1
+== words that could hide a gap
+none, except the native_decide in Run.lean, RunFlip.lean and RunLine.lean (one each)
+== build
+all files compiled
+'whole_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'exact_cost' does not depend on any axioms
+'integrand_is_H2dA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_depends_on_z' depends on axioms: [propext, Classical.choice, Quot.sound]
+'speed_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'speed_imag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'speed_big' depends on axioms: [propext, Classical.choice, Quot.sound]
+'zero_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'zero_imag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'clean_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'flip_mirror' depends on axioms: [propext, Classical.choice, Quot.sound]
+'line_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'willmore_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.chart_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.chart_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cert.P_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+== kernel replay of all proofs (leanchecker)
+accepted
 ~~~~
 
 # FILE check.sh
@@ -799,6 +1039,7 @@ for f in $F; do
 done; echo "all files compiled"
 printf 'import Statement\nimport Statement2\nimport Cover\nimport Main\n#print axioms whole_flip\n#print axioms exact_cost\n#print axioms integrand_is_H2dA\n#print axioms flip_half\n#print axioms flip_depends_on_z\n#print axioms speed_real\n#print axioms speed_imag\n#print axioms speed_big\n#print axioms zero_real\n#print axioms zero_imag\n#print axioms clean_crossing\n#print axioms flip_path\n#print axioms flip_ends\n#print axioms flip_mirror\n#print axioms line_path\n#print axioms willmore_path\n#print axioms Cert.chart_cover\n#print axioms Cert.chart_unique\n#print axioms Cert.P_neg\n' > Ax.lean
 lean Ax.lean || exit 1
+if command -v leanchecker >/dev/null; then echo "== kernel replay of all proofs (leanchecker)"; leanchecker $F && echo "accepted" || exit 1; else echo "leanchecker not found: replay skipped"; fi
 [ "$1" = --norun ] && exit 0
 echo "== computation"; date -u
 leanc -O3 -DLEAN_EXPORTING -shared -fPIC -o libchk.so Basic0.c TM.c Geo.c Cell.c Fast.c Check.c Line.c One.c || exit 1

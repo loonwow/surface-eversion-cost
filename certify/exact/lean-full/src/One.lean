@@ -51,7 +51,8 @@ def runOne (fuel : Nat) (j : Job) : Task (Option Out) × Task (Option Out) × Ta
 def Out.lower (o : Out) : Int := o.lo.headD 0 - maxAbs o.lo.tail o.hi.tail - o.er
 end Cert
 namespace Cert
-/-- stretches s = (m + σ h)/2^20, |σ| ≤ 1: W'' < 0 on the first group, W' < 0 on the second, W ≤ 7.71 π on the third (the last 1 %; there W' tends to 0 and its sign would be costly to compute) -/
+/-- stretches s = (m + σ h)/2^20, |σ| ≤ 1: W'' < 0 on the first group, W' < 0 on the second, W ≤ 7.71 π on the third.
+    The second group ends at 0.98875 and the third starts at 0.9775, so they overlap. Near s = 1 the sign of W' is not checked: W' tends to 0 there and its sign would be costly to compute. -/
 def oneA : List Job := [
   ⟨2, 6991, 6991, 841235836⟩,
   ⟨2, 20972, 6990, 1029781453⟩,

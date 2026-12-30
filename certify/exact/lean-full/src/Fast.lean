@@ -1,4 +1,4 @@
-/- Executable checker, phase 2: fast bivariate Taylor models `F` (28-bit coefficients) and the generic formulas. -/
+/- Executable checker, phase 2: fast bivariate Taylor models `F` (37-bit coefficients) and the generic formulas. -/
 import Cell
 namespace Cert
 /-! ## models -/
@@ -88,7 +88,7 @@ def rshift (deg : Nat) (a : Array Int64) (e : Nat) (s : Int) (k : Nat) : F :=
 /-- coefficients a·2^-s with error e, brought to CB bits -/
 def pack (deg : Nat) (a : Array Int64) (e : Nat) (s : Int) : F :=
   rshift deg a e s (blen (max (max64 a) (e / 2 ^ 20)) - CB)
-/-- all coefficients times m > 0, if that is possible without overflow -/
+/-- the same function at the finer scale 2^-(s+k): all coefficients times 2^k, if that is possible without overflow -/
 def F.lsh (t : F) (k : Nat) : F :=
   if amax t.c * 2 ^ k < 2 ^ 61 && k < 62 then
     let m := Int64.ofNat (2 ^ k); ⟨t.deg, t.c.map (fun x => enc (dec x * m)), t.e * 2 ^ k, t.s + k⟩

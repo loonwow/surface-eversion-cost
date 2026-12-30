@@ -50,7 +50,7 @@ neighbourhood. Details and the strength of each check are in `taylor/RESULT.md`.
 **Draft computer-assisted argument that 16π is enough (`certify/`), not a proven result**
 The paper draft is in `paper/` (LaTeX and PDF). It gives one formula for the whole eversion and argues that the energy never exceeds 16π along it.
 `certify/one-formula/` checks with guaranteed error bounds that the surface never creases and that the energy falls all the way from the halfway shape to the round sphere;
-negative time is the mirrored half. That program does not take the value 16π as given: it uses only the mirror symmetry and finds 16π itself, within 0.00001π. `certify/exact/lean-full/` is a separate check inside Lean (see its README for what it assumes).
+negative time is the mirrored half. That program does not take the value 16π as given: it uses only the mirror symmetry and finds 16π itself, within 0.00001π. `certify/exact/lean-full/` is a separate check inside Lean (`certify/exact/lean-full/TRUST.md` lists on one page what it proves, assumes and trusts).
 **No mathematician has reviewed it**, and the exact hypotheses of the cited theorems still need a person's check. The draft no longer uses Kuwert and Schätzle.
 The other folders in `certify/` hold checks of earlier versions of the route. An AI literature search found no earlier proof or disproof, which does not show that none exists.
 `sphere-live/` is a page that replays the runs.

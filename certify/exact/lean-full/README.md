@@ -95,9 +95,11 @@ Lean is taken from `./toolchain` if present, otherwise from PATH. The script bui
 similar words, compiles all files, prints the axioms and runs the computation. `check.log` is the output of one full run.
 Time on 4 cores: about 45 minutes on 4 cores, of which the one-formula flip takes 20 minutes.
 
+See `TRUST.md` for one page on what is proved, what is trusted and what is assumed.
+
 ## How it works
 
-[0,1] is cut into 27 stretches. On the first three (0 ≤ s ≤ 0.06) the program shows W'' < 0, which gives W' < 0 because W'(0) = 0; on the
+For the cubic path [0,1] is cut into 27 stretches. On the first three (0 ≤ s ≤ 0.06) the program shows W'' < 0, which gives W' < 0 because W'(0) = 0; on the
 others it shows W' < 0 directly. (E) is one more integral at s = 1. Each rectangle is subdivided into cells; on a cell the
 integrand is enclosed by a polynomial with integer coefficients plus an error bound, and integrated exactly.
 Order of the files: `Basic0 TM Geo Cell` (basics), `Fast Check` (the program), `PA … FR` (its arithmetic is sound), `GR … SE`

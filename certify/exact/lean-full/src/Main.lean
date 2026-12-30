@@ -13,7 +13,8 @@ variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOr
 /-- The whole flip, -1 ≤ s ≤ 1. V s is the energy of F_s.
     `mirror`: V(-s) = V(s), because by `flip_mirror` F_(-s) is F_s relabelled and turned, and the energy ignores both.
     `half`: the halfway surface costs 16π (paper, Section 3; not checked by Lean).
-    Conclusion: the energy never exceeds 16π, and equals it only at s = 0. -/
+    Conclusion: the energy never exceeds 16π, and equals it only at s = 0.
+    About negative s Lean knows only `mirror` here. That F_s is an immersion there too follows from `flip_mirror` on paper. -/
 theorem whole_flip
     (check : Cert.checkOne 30 = true)
     (r3 pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (hpi : 314159265 / 100000000 ≤ pi)
@@ -42,7 +43,8 @@ theorem whole_flip
 /-- 16π is the exact price. `Path` is the type of eversions, E p t the energy of p at time t, `four p t`: four sheets of p meet at time t.
     `fourSheets`: every eversion has such a time (paper, Section 6: Hughes, with Smale's classification and the example F).
     `liYau`: four sheets through a point cost 16π (Li and Yau 1982, Theorem 6).
-    `F` is the flip; `cost` is the conclusion of `whole_flip`. -/
+    This is pure logic: `Path`, `E`, `four` and `F` are arbitrary here. That `F` is the flip, that it is an eversion, and that `cost` is the conclusion of
+    `whole_flip` is the intended reading and is not stated in Lean. -/
 theorem exact_cost (pi : α) {Path : Type} (E : Path → α → α) (four : Path → α → Prop)
     (fourSheets : ∀ p, ∃ t, -1 ≤ t ∧ t ≤ 1 ∧ four p t)
     (liYau : ∀ p t, four p t → 16 * pi ≤ E p t)
