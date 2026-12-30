@@ -35,7 +35,7 @@ We followed the same route as Francis, Sullivan, Kusner and their coauthors. The
 \item Start at Kusner's halfway shape, at exactly $16\pi$. \known{}
 \item Write the whole flip as one formula, with time $s$ running from $-1$ to $1$ (Section \ref{comp}). It has two parts. The first pushes the halfway shape downhill and fades out. The second is a round sphere that fades in. At $s=1$ every point $p$ of the sphere sits at $p$, and at $s=-1$ it sits at $-p$, which is the sphere inside out. \ours{}
 \item Get the other half for free. Changing the sign of $s$ gives the same surface after a quarter turn. The idea is Morin's \cite{Apery,MP}; that it fits this formula is exact algebra. \ours{}
-\item Have programs work out, for whole stretches of time at once, that no crease appears and that the energy only falls from $s=0$ to $s=1$. Two programs written separately report this. One of them runs inside the proof assistant Lean; for the last $2\%$ of the time it shows only that the energy stays below $7.71\pi$, which is enough. \ours{}
+\item Have programs work out, for whole stretches of time at once, that no crease appears and that the energy only falls from $s=0$ to $s=1$. Three programs written separately report this. One of them runs inside the proof assistant Lean; for the last $2\%$ of the time it shows only that the energy stays below $7.71\pi$, which is enough. \ours{}
 \end{enumerate}
 \begin{figure}[H]\includegraphics[width=\textwidth]{flip.png}\\[-2pt]
 {\footnotesize\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ccccccc}$s=-1$&$-0.6$&$-0.3$&$0$&$0.3$&$0.6$&$1$\end{tabular*}}
@@ -89,8 +89,8 @@ If every step held up, the route would show that $16\pi$ is enough. \textbf{We a
 \section{How far we trust it}
 What speaks for it:
 \begin{itemize}
-\item Two programs written separately, with different methods and whole numbers only, agree that the energy falls along the whole path and that no crease appears (Section \ref{comp}).
-\item Lean \cite{Lean} accepts a proof that one of the two programs can be trusted, apart from standard calculus facts that are listed as assumptions, and then runs it (Section \ref{lean}).
+\item Three programs written separately, with different methods, agree that the energy falls along the whole path and that no crease appears (Section \ref{comp}).
+\item Lean \cite{Lean} accepts a proof that one of the three programs can be trusted, apart from standard calculus facts that are listed as assumptions, and then runs it (Section \ref{lean}).
 \item We planted mistakes in the programs and in the formula. Section \ref{tests} says which were caught.
 \item Earlier versions of the path were checked by three more programs, and Wolfram, with ordinary numerics, gives the same energies along the cubic one.
 \item AI helpers asked to find faults in the earlier versions found several, which were fixed, and none that sinks the argument.
@@ -301,7 +301,7 @@ $x^{2}\zeta $ & $0$ & $0$ & $127496$\\\bottomrule\end{tabular}
 \caption{The coefficients, times $65536$. A row means that the monomial contributes these three numbers to the three components of $C_k$. $C_1$ and $C_3$ change sign under the quarter turn of Step \ref{sym}(2) and $C_2$ does not, which is why the entries come in pairs.}\label{tab:coef}\end{table}
 
 \subsection{How the programs bound the energy}
-Sampling the energy at many times, as in Figure \ref{fig:flip}, proves nothing about the times in between. Both programs cut the sphere into small cells and the time interval into short stretches, and bound the energy or its slope on a whole cell and a whole stretch at once (Figure \ref{fig:bound}).
+Sampling the energy at many times, as in Figure \ref{fig:flip}, proves nothing about the times in between. The programs cut the sphere into small cells and the time interval into short stretches, and bound the energy or its slope on a whole cell and a whole stretch at once (Figure \ref{fig:bound}).
 \begin{figure}[H]\centering\begin{tikzpicture}[x=1cm,y=1cm]
 \begin{scope}\draw[->](0,0)--(5.4,0)node[below]{$s$};\draw[->](0,0)--(0,2.7)node[left]{$\W$};\draw[thick,blue!70!black]plot[smooth,domain=0.2:5](\x,{2.3-.33*\x+.09*sin(200*\x)});
 \foreach \x in {.4,1.4,2.4,3.4,4.4}\fill[red!80!black](\x,{2.3-.33*\x+.09*sin(200*\x)})circle(2pt);\node at(2.7,-.75){\small samples: nothing known in between};\end{scope}
@@ -310,11 +310,13 @@ Sampling the energy at many times, as in Figure \ref{fig:flip}, proves nothing a
 \draw[thick,blue!70!black]plot[smooth,domain=0.2:5](\x,{2.3-.33*\x+.09*sin(200*\x)});\node at(2.7,-.75){\small guaranteed bands: the curve cannot leave them};\end{scope}\end{tikzpicture}
 \caption{Schematic, not data. A picture samples; the programs bound whole stretches.}\label{fig:bound}\end{figure}
 
-\emph{Program A} runs inside the proof assistant Lean 4. Every quantity is a polynomial in the two surface variables, with whole-number coefficients and a whole-number error bound. On $41$ stretches it bounds $\W''<0$ for $s\le0.04$, $\W'<0$ from there to $s=0.988$, and $\W\le7.71\,\pi$ for $0.978\le s\le1$. Lean proves that a ``yes'' of this program implies the following, under the hypotheses of Section \ref{lean}: every $F_s$ is an immersion, the energy falls from $s=0$ to $s=0.98$, and after that it stays below $7.71\,\pi$. That is enough for Goal \ref{main}. That the energy also falls during the last $2\,\%$, where the surface is already nearly round, is shown by Program B only: the slope tends to $0$ there, and with Program A's method its sign would cost far too many cells.
+\emph{Program A} runs inside the proof assistant Lean 4. Every quantity is a polynomial in the two surface variables, with whole-number coefficients and a whole-number error bound. On $41$ stretches it bounds $\W''<0$ for $s\le0.04$, $\W'<0$ from there to $s=0.988$, and $\W\le7.71\,\pi$ for $0.978\le s\le1$. Lean proves that a ``yes'' of this program implies the following, under the hypotheses of Section \ref{lean}: every $F_s$ is an immersion, the energy falls from $s=0$ to $s=0.98$, and after that it stays below $7.71\,\pi$. That is enough for Goal \ref{main}. That the energy also falls during the last $2\,\%$, where the surface is already nearly round, is shown by Programs B and C only: the slope tends to $0$ there, and with Program A's method its sign would cost far too many cells.
 
 \emph{Program B} was written separately, in Rust and Python, by a different method. It uses whole numbers and exact fractions only. On $32$ overlapping complex discs $|s-c|\le r$ it encloses the surface and shows $|gq^2-1|\le\frac{63}{64}$, where $g=|f_u\times f_v|^2$ and $q$ is an explicit polynomial. So $F_s$ is an immersion for real $s$ in the disc, and $\W$ extends analytically with an explicit bound $|\W|\le B$. At $16$ real times per disc it encloses $\W$. Exact interpolation through these values, with Cauchy's estimate for the remainder, bounds the slope. Near $s=0$ it uses only that $\W$ is an even function of $s$, Step \ref{sym}(2), so an error in the value $16\pi$ could not affect it. Near $s=1$ it uses that $F_1$ is a round sphere, with $\W=4\pi$, the least value. As a check it also integrates $H^2\,dA$ at both ends: the results are $16\pi$ and $4\pi$, each within $0.00001\,\pi$. The written justification is \texttt{one-formula/METHOD.md}.
 
-Programs A and B share no code. They share the definition of the surface, the formula \eqref{flip}, and their author, an AI system. The numbers of stretches and discs, the $16$ times per disc and the limit $\frac{63}{64}$ are choices about running time. A bad choice makes a program refuse; it cannot make it accept something false.
+\emph{Program C} (\texttt{one-formula-arb/}) was added on 30 December, after an audit asked for a check built on a standard library. All its arithmetic is done by Arb \cite{Arb}, a widely used library in which every number carries its own error bound. It uses other coordinates, the faces of a cube in place of the stereographic ones, and another method: Gauss quadrature with a proved error bound, applied at once to the first $24$ (at both ends $36$) coefficients of the power series of $\W$ in $s$, on $50$ overlapping stretches. It shows that every $F_s$, $0\le s\le1$, is an immersion and that $\W'<0$ for $0<s<1$. Next to $s=0$ and $s=1$ it bounds $\W''$ and uses $\W'(0)=\W'(1)=0$ (Step \ref{sym}(3)). There it finds $\W''\le-20.8$ and $\W''\ge749$, and in between $\W'\le-0.219$ (plain numbers). The proof that a ``yes'' implies this is one page, \texttt{one-formula-arb/README.md}.
+
+The three programs share no code. They share the definition of the surface, the formula \eqref{flip}, and their author, an AI system. The numbers of stretches and discs, the $16$ times per disc and the limit $\frac{63}{64}$ are choices about running time. A bad choice makes a program refuse; it cannot make it accept something false.
 
 
 \emph{Results.} Program A answered ``yes'' on all $41$ stretches. Program B accepted all $32$ discs: $\frac1s\W'\le-20.05$ for $0<s\le0.0123$, $\W'\le-0.236$ for $0.0123\le s\le0.9971$ and $\frac1{1-s}\W'\le-683$ for $0.9967\le s<1$ (Figure \ref{fig:slope}). These are plain numbers, as the program prints them. In units of $\pi$, as in the figures and tables, they are $-6.38\,\pi$, $-0.075\,\pi$ and $-217\,\pi$.
@@ -345,6 +347,8 @@ Leg 0, after the start&15.99893&15.99623&15.99623\\ Leg 1&15.85922&15.82522&15.8
 
 \emph{A later review.} Two more reviews by an AI system asked why Program B needed the value $16\pi$ near $s=0$. It does not need it any more. The new step was tested on energies turned upside down, on constant energies and with a bound $B$ that was $10\,000$ times too large: all were refused. For a known function its bound was correct.
 
+
+\emph{Program C.} Its bounds were compared with direct values at about $37\,000$ points, and none failed. Twelve spoiled inputs, such as an energy turned upside down or a missing stretch, were all refused. So was a path with a planted crease, near the crease only. All $504$ enclosures of $\W$ from Program B at times $|s|\le1$ overlap with those of Program C. With its first settings Program C refused the first and the last stretch, because its error bound for $\W''$ was too large there. More terms and more points settled both.
 
 \emph{Older programs.} The programs of \S\ref{earlier} were tested more widely. We list this because Program B and the Lean program descend from the same definitions. Programs 1 to 3 were given $12$ paths on which the surface loses its tangent plane at one instant and one point; all three refused all $12$. They accepted the healthy controls. Of $12$ stretches whose energy exceeds $16\pi$, one by only $0.04\,\pi$, none passed as below $16\pi$. $51\,750$ random interval operations of Program 3 all contained the exact value. Of nine mistakes planted in Program 3 the first tests caught eight, and a test added later caught the ninth. In the ancestor of Program B a second AI helper planted $26$ one-line mistakes; the tests catch $24$, one of the others is harmless, and one changes a bound by about $2^{-60}$ per cell. Details are in the folders of the programs.
 
@@ -447,7 +451,7 @@ Lean proves that whenever Program A answers ``yes'' the first two statements hol
 
 \emph{Smaller files.} \texttt{Halfway.lean}: the polynomial identities of Step \ref{alg} with denominators cleared, the three products in the proof of Step \ref{sixteen} and that $g$ there has no common zero, the algebra behind Step \ref{regular}, and the algebra of Step \ref{c}. \texttt{Hughes.lean}: the parity argument after Step \ref{MBf}, from Smale's classification, invariance, additivity, the reflected sphere and one odd eversion as \emph{hypotheses}. \texttt{Assembly.lean}: how the steps of version 1 fit together, with every step as a hypothesis. For the present route \texttt{Main.lean} replaces it, without the Willmore flow and without Smale's theorem on diffeomorphisms. \texttt{exact/lean/}: the arithmetic rules of the ancestor of Program B and its last step.
 
-\emph{Not checked by Lean:} Program B; the geometry in Step \ref{sixteen}, that is, the value $16\pi$; Section \ref{lower}, except the parity count and the exact numbers of Step \ref{ownquad}; that the energy falls between $s=0.98$ and $s=1$; and every quoted theorem.
+\emph{Not checked by Lean:} Programs B and C; the geometry in Step \ref{sixteen}, that is, the value $16\pi$; Section \ref{lower}, except the parity count and the exact numbers of Step \ref{ownquad}; that the energy falls between $s=0.98$ and $s=1$; and every quoted theorem.
 
 \begin{thebibliography}{99}\small
 \bibitem{Apery} F. Ap\'ery, \emph{An algebraic halfway model for the eversion of the sphere}, with an appendix by B. Morin, Tohoku Math. J. 44 (1992), 103--150.
@@ -455,6 +459,7 @@ Lean proves that whenever Program A answers ``yes'' the first two statements hol
 \bibitem{HMB} J. Hirsch, E. Mäder-Baumdicker, \emph{On the index of Willmore spheres}, arXiv:1905.04185.
 \bibitem{HKMB} J. Hirsch, R. Kusner, E. Mäder-Baumdicker, \emph{Geometry of complete minimal surfaces at infinity and the Willmore index of their inversions}, arXiv:2110.14367.
 \bibitem{HK} D. Hoffman, H. Karcher, \emph{Complete embedded minimal surfaces of finite total curvature}, arXiv:math/9508213.
+\bibitem{Arb} F. Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. 66 (2017), 1281--1292; arXiv:1611.02831.
 \bibitem{Hughes} J. F. Hughes, \emph{Another proof that every eversion of the sphere has a quadruple point}, Amer. J. Math. 107 (1985), 501--505.
 \bibitem{KS04} E. Kuwert, R. Schätzle, \emph{Removability of point singularities of Willmore surfaces}, Ann. of Math. 160 (2004), 315--357.
 \bibitem{Kusner} R. Kusner, \emph{Conformal geometry and complete minimal surfaces}, Bull. Amer. Math. Soc. 17 (1987), 291--295.
@@ -498,6 +503,14 @@ exact/lean-full/src/Price.lean
   a1f1a1b52452ce26d2441e3c595330984d29c2a7a3edb1d100dd6c48c381c022
 exact/lean-full/src/One.lean
   3cd67c9346b998cf715872c0a9a8a9c88405de53109f72254cf3ddb9167434f0
+one-formula-arb/check.py
+  71564856f23a18f58800398fe7b755e46d206e1fc4f9a62d34c050fa619e6adf
+one-formula-arb/model.py
+  2aeabdd12ab952c10ab2e8af60a1a20e5456c2b2072afd56d4e3b29cbf034e58
+one-formula-arb/surface.py
+  82e07de94f757b4c13c9a3f4e7d9d7440e5d133b668897451ac6004391b5ef3d
+one-formula-arb/plan.txt
+  4118c34ea4e75765230286a7306df46a2224ead0ab03e066a3a83cd30f2774d9
 \end{lstlisting}
-\sloppy To repeat the argument's computation: \texttt{one-formula/run.sh} (Program B, about 5 minutes on 4 cores) and \texttt{exact/lean-full/check.sh} (Program A and all Lean theorems on the path, about 45 minutes on 4 cores). The earlier versions: \texttt{full.sh}, \texttt{second/run.sh}, \texttt{interval/run.sh}, \texttt{falling/}, \texttt{exact/run.sh}, \texttt{last-leg/run.sh}; their hashes are in the folders.
+\sloppy To repeat the argument's computation: \texttt{one-formula/run.sh} (Program B, about 5 minutes on 4 cores), \texttt{one-formula-arb/run.sh} (Program C, about 90 minutes on 4 cores) and \texttt{exact/lean-full/check.sh} (Program A and all Lean theorems on the path, about 45 minutes on 4 cores). The earlier versions: \texttt{full.sh}, \texttt{second/run.sh}, \texttt{interval/run.sh}, \texttt{falling/}, \texttt{exact/run.sh}, \texttt{last-leg/run.sh}; their hashes are in the folders.
 \end{document}

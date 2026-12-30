@@ -50,7 +50,7 @@ We followed the same route as Francis, Sullivan, Kusner and their coauthors. The
 \item Start at Kusner's halfway shape, at exactly $16\pi$. \known{}
 \item Write the whole flip as one formula, with time $s$ running from $-1$ to $1$ (Section \ref{comp}). It has two parts. The first pushes the halfway shape downhill and fades out. The second is a round sphere that fades in. At $s=1$ every point $p$ of the sphere sits at $p$, and at $s=-1$ it sits at $-p$, which is the sphere inside out. \ours{}
 \item Get the other half for free. Changing the sign of $s$ gives the same surface after a quarter turn. The idea is Morin's \cite{Apery,MP}; that it fits this formula is exact algebra. \ours{}
-\item Have programs work out, for whole stretches of time at once, that no crease appears and that the energy only falls from $s=0$ to $s=1$. Two programs written separately report this. One of them runs inside the proof assistant Lean; for the last $2\%$ of the time it shows only that the energy stays below $7.71\pi$, which is enough. \ours{}
+\item Have programs work out, for whole stretches of time at once, that no crease appears and that the energy only falls from $s=0$ to $s=1$. Three programs written separately report this. One of them runs inside the proof assistant Lean; for the last $2\%$ of the time it shows only that the energy stays below $7.71\pi$, which is enough. \ours{}
 \end{enumerate}
 """+fig+r"""
 So the energy of the whole flip climbs once, from $4\pi$ to $16\pi$, and comes down once.
@@ -100,8 +100,8 @@ If every step held up, the route would show that $16\pi$ is enough. \textbf{We a
 \section{How far we trust it}
 What speaks for it:
 \begin{itemize}
-\item Two programs written separately, with different methods and whole numbers only, agree that the energy falls along the whole path and that no crease appears (Section \ref{comp}).
-\item Lean \cite{Lean} accepts a proof that one of the two programs can be trusted, apart from standard calculus facts that are listed as assumptions, and then runs it (Section \ref{lean}).
+\item Three programs written separately, with different methods, agree that the energy falls along the whole path and that no crease appears (Section \ref{comp}).
+\item Lean \cite{Lean} accepts a proof that one of the three programs can be trusted, apart from standard calculus facts that are listed as assumptions, and then runs it (Section \ref{lean}).
 \item We planted mistakes in the programs and in the formula. Section \ref{tests} says which were caught.
 \item Earlier versions of the path were checked by three more programs, and Wolfram, with ordinary numerics, gives the same energies along the cubic one.
 \item AI helpers asked to find faults in the earlier versions found several, which were fixed, and none that sinks the argument.

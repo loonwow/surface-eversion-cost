@@ -1,0 +1,24 @@
+model arithmetic: 18000 comparisons, 0 outside
+bound on complex neighbourhoods: 576 comparisons, 0 above the bound; largest value/bound 0.491
+quadrature error bound: 200 functions with a pole near the ellipse, 0 above; largest error/bound 6.8e-03
+model arithmetic: 18000 comparisons, 0 outside
+bound on complex neighbourhoods: 576 comparisons, 0 above the bound; largest value/bound 0.559
+quadrature error bound: 200 functions with a pole near the ellipse, 0 above; largest error/bound 3.9e-03
+the real data: accepted
+energy upside down                                             refused, as it should be
+constant energy                                                refused, as it should be
+sup bound 10^6 times larger                                    refused, as it should be
+slope of one stretch raised (stretch 0)                        refused, as it should be
+slope of one stretch raised (stretch 1)                        refused, as it should be
+slope of one stretch raised (stretch 9)                        refused, as it should be
+slope of one stretch raised (stretch 25)                       refused, as it should be
+slope of one stretch raised (stretch 49)                       refused, as it should be
+one stretch left out                                           refused, as it should be
+last stretch left out                                          refused, as it should be
+a gap of one millionth                                         refused, as it should be
+stretch wider than its radius                                  refused, as it should be
+energy at 25 times, power series against plain numerics: largest difference 7.0e-06
+area factor at the planted point, s=0.5: 1.454028420503369e-25  s=0.4: 16.31329744515551
+at the crease, stretch containing 0.5        refused down to cell size 5e-04
+same place, stretch near s=0.1               accepted at depth 2
+Rust enclosures of W compared: 504, disjoint: 0, largest distance of midpoints 7.2e-12

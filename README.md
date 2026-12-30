@@ -21,6 +21,7 @@ Pick any one:
 | Ask your own Claude | Attach `for-friends/Can you find a mistake in this.md` to a new chat and paste the prompt under "A." inside it | Nothing installed (no clone needed) | Varies. It is a large file, so expect noticeable usage |
 | Small stand-alone check (ordinary numerics and exact algebra) | `python3 certify/one-formula/audit/audit_independent.py` | Python 3 | Under a minute |
 | Full guaranteed check | `sh certify/one-formula/run.sh` | Rust (rustup.rs), Python 3, Mac or Linux | About 5 minutes on 4 cores |
+| Third check, in the Arb library (no crease, energy falls) | `cd certify/one-formula-arb && pip install python-flint==0.9.0 && ./run.sh` | Python 3 | About 90 minutes on 4 cores |
 | Separate check inside Lean | `cd certify/exact/lean-full && ONLY=RunFlip ./check.sh` (`--norun` for the proofs only) | Lean 4.37.1 | About 20 minutes on 4 cores (`--norun`: a few minutes) |
 
 The full check should end with two lines that say `CERTIFIED`. It rewrites the saved files in `certify/one-formula/out/`; `git checkout .` puts them back.
@@ -50,7 +51,7 @@ neighbourhood. Details and the strength of each check are in `taylor/RESULT.md`.
 **Draft computer-assisted argument that 16π is enough (`certify/`), not a proven result**
 The paper draft is in `paper/` (LaTeX and PDF). It gives one formula for the whole eversion and argues that the energy never exceeds 16π along it.
 `certify/one-formula/` checks with guaranteed error bounds that the surface never creases and that the energy falls all the way from the halfway shape to the round sphere;
-negative time is the mirrored half. That program does not take the value 16π as given: it uses only the mirror symmetry and finds 16π itself, within 0.00001π. `certify/exact/lean-full/` is a separate check inside Lean (`certify/exact/lean-full/TRUST.md` lists on one page what it proves, assumes and trusts).
+negative time is the mirrored half. `certify/one-formula-arb/` checks the same two facts again with the Arb library (`certify/one-formula-arb/README.md`); it has the same AI author. That program does not take the value 16π as given: it uses only the mirror symmetry and finds 16π itself, within 0.00001π. `certify/exact/lean-full/` is a separate check inside Lean (`certify/exact/lean-full/TRUST.md` lists on one page what it proves, assumes and trusts).
 **No mathematician has reviewed it**, and the exact hypotheses of the cited theorems still need a person's check. The draft no longer uses Kuwert and Schätzle.
 The other folders in `certify/` hold checks of earlier versions of the route. An AI literature search found no earlier proof or disproof, which does not show that none exists.
 `sphere-live/` is a page that replays the runs.

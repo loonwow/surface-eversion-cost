@@ -83,7 +83,7 @@ It derived the hand arguments again, wrote its own energy code, reran the Rust p
 | 2. Our version of Hughes's count is a sketch | **Right** | Now called a sketch in the text, one step added, and no longer used. The published theorem is quoted instead |
 | 3. The smoothing paragraph in old Lemma 6.4 is a sketch | **Right.** The step was sound but terse | Replaced by a complete short proof without mollifiers (Lemma 6.3) |
 | 4. The Lean theorems are conditional, and the kernel replay leaves out the `Run` files | **Right.** The conditions were already listed; the point about the replay was not said clearly | Said in the paper and in TRUST.md |
-| 5. No independent rigorous check with a standard interval library | **Right.** Both programs have the same author and share the definition of the surface | Open |
+| 5. No independent rigorous check with a standard interval library | **Right.** Both programs have the same author and share the definition of the surface | New Program C (`one-formula-arb/`), on the Arb library, with other coordinates and Gauss quadrature: immersion and falling energy certified for all s. It has the same author and uses the same 42 lines of coefficients |
 | 6. Three short steps are not written down | **Right** | New Lemma 4.3 with proof: whole sphere, negative s, two-sided derivatives |
 
 **Still outside Lean:** the geometry behind 16π, standard calculus, and the theorems of Max-Banchoff (Hughes, Nowik) and Li-Yau with the argument that extends them to every eversion.
