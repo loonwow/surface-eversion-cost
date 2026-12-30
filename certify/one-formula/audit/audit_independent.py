@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stand-alone audit (29 Dec 2026), after a review by Gemini passed on by the owner. Uses no code of the checkers.
+"""Stand-alone audit (29 Dec 2026), after a review by Gemini. Uses no code of the checkers.
 Exact arithmetic (fractions, and numbers a+b*sqrt3) unless a line says "numerics".
 Run in the folder certify/:  python3 one-formula/audit/audit_independent.py"""
 import re,sys,math,cmath,hashlib

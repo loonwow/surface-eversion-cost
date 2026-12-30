@@ -1,6 +1,6 @@
 # The later AI reviews of 29 Dec 2026: what was checked and what changed
 
-The owner passed on two more reviews written by an AI system. They had read the one-formula version (the text file for friends, then the two PDFs), without the Lean files.
+Two more reviews were written by an AI system. They had read the one-formula version (the text file for friends, then the two PDFs), without the Lean files.
 Every point was compared with the files. By Claude (AI), 29 Dec 2026. No mathematician has reviewed this.
 
 | Point | Verdict | What was done |
@@ -63,7 +63,7 @@ It read all Lean files in batches, some of them twice, and found no error in the
 
 **Overflow in the Rust program (20:41).** The product loop in `tm.rs` used wrapping arithmetic, protected only by a bound on paper (120 products of at most 2^110 stay below 2^117). The bound is right. The loop and the conversions to 64 bits now use checked arithmetic, so an overflow would stop the program. The full run gives the same numbers in every job. Sums in `disc` were already checked (the program is built with overflow checks). `String.Internal.append` in the list of trusted operations only builds error messages.
 
-## A review by a friend's Claude (evening of 29 Dec, 22:21)
+## A review by a separate Claude session (evening of 29 Dec, 22:21)
 It reran the Rust program, wrote its own energy code and derived the hand arguments again. It found no error that affects the result, and five points in the text. All five are right.
 
 | Point | Verdict | What was done |
