@@ -12,6 +12,26 @@ These are the files that say what is claimed and that connect it with the geomet
 
 30 December 2026, by Claude (AI). Not reviewed by any mathematician. Names refer to the files in `src/`.
 
+## At a glance
+| Step | Lean's kernel | Lean's compiled run | Outside Lean |
+|---|---|---|---|
+| No crease along the formula, 0 ≤ s ≤ 1 | proof that a "yes" of the checker implies it | the "yes" itself (`native_decide`: compiled code, not kernel reduction) | derivatives exist (`PartialsOf`); from four rectangles to the sphere |
+| Energy falls for 0 < s ≤ 0.98, then stays ≤ 7.71π | same | same | calculus (`Analysis`, `IsInt`, `NegDeriv`, `rt`) |
+| Energy also falls for 0.98 < s < 1 | no | no | the Rust and Python program; not needed for "at most 16π" |
+| The integrand is H² dA | yes | - | - |
+| Mirror half (s < 0), both ends, four sheets meeting at s = 0 | yes | - | that the energy ignores a turn and a relabelling (`turn`, `relabel`) |
+| Halfway surface costs 16π | only its algebra (`Halfway.lean`, a separate file) | - | pen and paper, Lemma 3.3 (`half`) |
+| Four sheets through a point cost 16π | no | - | Li and Yau 1982 (`liYau`) |
+| Every eversion has such a moment | no | - | Hughes, Smale, a limit argument (`hughes`) |
+
+"No `sorry` and no extra axioms" therefore does not mean "nothing left to trust".
+
+Energy at some times, in units of π (ordinary numerics, not guaranteed bounds):
+
+| s | 0 | 0.25 | 0.5 | 0.75 | 0.98 | 1 |
+|---|---|---|---|---|---|---|
+| W/π | 16 | 15.3069 | 11.2012 | 6.6202 | 4.0449 | 4 |
+
 ## 1. Proved by Lean's kernel, for every ordered field α
 Axioms used: only `propext`, `Classical.choice`, `Quot.sound` (printed by `check.sh`; and `check.sh` also runs `leanchecker`, which replays all 40 files in the kernel; that would catch a proof that skipped the kernel, which a list of axioms alone might not show).
 These theorems say "if the checker answers yes and the hypotheses of section 3 hold, then ...".
@@ -60,10 +80,15 @@ Not relevant: the unbounded `Int` models in `TM.lean`. The running checker does 
 | `PartialsOf` | the partial derivatives exist on the closed rectangles | rational functions with nonzero denominator |
 | `Analysis` | W, W', W'' are the integrals of the integrand and its s-derivatives, two-sided also at s = 0 and 1 | differentiation under the integral; immersion is an open condition (README) |
 | `Analysis.crit` | W'(0) = 0 | W(-s) = W(s) |
-| `mirror` | W(-s) = W(s) | `flip_mirror`, and that the energy ignores relabelling and rotation |
+| `mirror`; in `price_is_16pi` instead `turn`, `relabel` | W(-s) = W(s); there derived from: the energy ignores a quarter turn of space and a relabelling of the sphere | `flip_mirror`; the energy is defined by the shape alone |
 | `half` | W(0) = 16π | paper, Lemma 3.3, by hand; its algebra in `Halfway.lean` (separate file) |
-| `fourSheets` | every eversion has four sheets through a point at some time | paper, Section 6: Hughes, Smale, our example, a limit argument |
+| `reg` | the immersion statement makes the flip a regular homotopy (`Regular` itself is not defined in Lean) | F_s is a polynomial in s; chart gluing; mirror half |
+| `fourSheets`, `hughes` | every eversion has four sheets through a point at some time | paper, Section 6: Hughes, Smale, our example, a limit argument |
 | `liYau` | that costs at least 16π | Li and Yau 1982, Theorem 6 |
+
+**Smoothness.** `PartialsOf` and `Analysis` speak only about the flip itself, which is given by polynomials and quotients with nonzero denominators, so it has all derivatives, also a little beyond s = 0 and s = 1. Other eversions enter only through `Regular`, `hughes` and `liYau`; no derivative in time is asked of them.
+
+**Rounding in the checker.** Its right shift (`rshift` in `Fast.lean`) tests its own condition while it runs (shift ≤ 50, numbers below 2^62) and otherwise puts the whole polynomial into the error. `rshift_sound` proves both cases; nothing is left as an assumption. The shift capped at 63 belongs to the other program, in Rust. Lean has the rule for it too (`clip_shift`, for numbers below 2^63, and `norm_I0`, that rounded numbers are far smaller), but that the Rust code equals the Lean model is read, not proved.
 
 ## 4. Not in Lean at all
 - That W falls between s = 0.98 and 1 (only the Rust and Python program shows it; not needed for "at most 16π").

@@ -61,4 +61,6 @@ It read all Lean files in batches, some of them twice, and found no error in the
 
 **Follow-up (20:27).** Does Lean prove the condition for the capped shift, or assume it? For the checker that runs in Lean: proved (`rshift_sound`); it has no cap and tests its condition itself. For the Rust program: Lean proves the rule and that the numbers are small enough, but not that the Rust code equals the model. The trust report now starts with a table "what Lean checks, what it takes from elsewhere", and its list of hypotheses includes those of `price_is_16pi`.
 
+**Overflow in the Rust program (20:41).** The product loop in `tm.rs` used wrapping arithmetic, protected only by a bound on paper (120 products of at most 2^110 stay below 2^117). The bound is right. The loop and the conversions to 64 bits now use checked arithmetic, so an overflow would stop the program. The full run gives the same numbers in every job. Sums in `disc` were already checked (the program is built with overflow checks). `String.Internal.append` in the list of trusted operations only builds error messages.
+
 **Still outside Lean:** the geometry behind 16π, standard calculus, and the theorems of Hughes, Smale and Li-Yau with the limit argument.

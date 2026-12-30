@@ -19,8 +19,8 @@ fn norm(acc: &[i128; NC], e: i128, s: i32, deg: usize) -> T {
     let mut t = T { c: [0; NC], e: 0, s, deg };
     if m == 0 { t.s = 0; t.deg = 0; return t; }
     let k = (blen(m) - 54).max(0);
-    for i in 0..nc { t.c[i] = (acc[i] >> k) as i64; }       // floor, |.|<=2^54
-    t.e = (e >> k) as i64 + if k > 0 { 1 + nc as i64 } else { 0 };
+    for i in 0..nc { t.c[i] = i64::try_from(acc[i] >> k).unwrap(); }       // floor, |.|<=2^54
+    t.e = i64::try_from(e >> k).unwrap() + if k > 0 { 1 + nc as i64 } else { 0 };
     t.s = s.checked_sub(k).unwrap();
     t
 }
@@ -45,7 +45,7 @@ impl T {
         let a = self;
         if a.is_zero() || b.is_zero() { return T::zero(); }
         let mut acc = [0i128; NC];
-        // each acc entry is a sum of at most 120 products of size <=2^110: < 2^117, no overflow
+        // each acc entry is a sum of at most 120 products of size <=2^110: < 2^117, no overflow (and checked: the program stops if one occurred)
         let dm = n.min(a.deg + b.deg);
         for p in 0..=a.deg.min(n) {
             let ra = &a.c[ROW[p]..ROW[p + 1]];
@@ -54,7 +54,7 @@ impl T {
                 let ro = &mut acc[ROW[p + q]..ROW[p + q + 1]];
                 for (i, x) in ra.iter().enumerate() {
                     let x = *x as i128;
-                    for (o, y) in ro[i..i + q + 1].iter_mut().zip(rb) { *o = o.wrapping_add(x.wrapping_mul(*y as i128)); }
+                    for (o, y) in ro[i..i + q + 1].iter_mut().zip(rb) { *o = o.checked_add(x.checked_mul(*y as i128).unwrap()).unwrap(); }
                 }
             }
         }
@@ -99,7 +99,7 @@ impl T {
     pub fn widen(&self, x: i128, sx: i32) -> T {
         assert!(x >= 0);
         let mut z = T::zero(); z.s = sx; let k = (blen(x as u128) - 54).max(0);
-        z.e = (x >> k) as i64 + if k > 0 { 1 } else { 0 }; z.s = sx - k;
+        z.e = i64::try_from(x >> k).unwrap() + if k > 0 { 1 } else { 0 }; z.s = sx - k;
         if x == 0 { self.clone() } else { self.add(&z) } }
     /// sup|f| <= result * 2^-q ; None if it does not fit in 100 bits
     pub fn sup_q(&self, q: i32) -> Option<i128> { shift_up(self.sup(), q - self.s) }

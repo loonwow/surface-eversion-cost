@@ -22,6 +22,26 @@ The whole route is one explicit formula with time s running from -1 to 1. At s =
 | Negative s is the mirrored half, and the whole is a real inside-out turn | Exact algebra, Part 2 Lemma 4.1; also in Lean |
 | No route can do better than 16π | Published theorems (Max and Banchoff; Hughes; Li and Yau) plus a limit argument and one example, for which the draft uses its own route |
 
+## What Lean checks and what it takes from elsewhere
+| Step | Lean's kernel | Lean's compiled run | Outside Lean |
+|---|---|---|---|
+| No crease along the formula, 0 ≤ s ≤ 1 | proof that a "yes" of the checker implies it | the "yes" itself (`native_decide`: compiled code, not kernel reduction) | derivatives exist (`PartialsOf`); from four rectangles to the sphere |
+| Energy falls for 0 < s ≤ 0.98, then stays ≤ 7.71π | same | same | calculus (`Analysis`, `IsInt`, `NegDeriv`, `rt`) |
+| Energy also falls for 0.98 < s < 1 | no | no | the Rust and Python program; not needed for "at most 16π" |
+| The integrand is H² dA | yes | - | - |
+| Mirror half (s < 0), both ends, four sheets meeting at s = 0 | yes | - | that the energy ignores a turn and a relabelling (`turn`, `relabel`) |
+| Halfway surface costs 16π | only its algebra (`Halfway.lean`, a separate file) | - | pen and paper, Lemma 3.3 (`half`) |
+| Four sheets through a point cost 16π | no | - | Li and Yau 1982 (`liYau`) |
+| Every eversion has such a moment | no | - | Hughes, Smale, a limit argument (`hughes`) |
+
+"No `sorry` and no extra axioms" therefore does not mean "nothing left to trust".
+
+Energy at some times, in units of π (ordinary numerics, not guaranteed bounds):
+
+| s | 0 | 0.25 | 0.5 | 0.75 | 0.98 | 1 |
+|---|---|---|---|---|---|---|
+| W/π | 16 | 15.3069 | 11.2012 | 6.6202 | 4.0449 | 4 |
+
 ## Ways to check it. Pick any one
 You do not need Lean, and you do not need to read the whole file.
 
@@ -466,7 +486,7 @@ one-formula/coeffs.txt
 one-formula/src/main.rs
   7a431aaa73eced3229238d45a95baa1b02178ec9ccb74706c6c63c7e72382566
 one-formula/src/tm.rs
-  2271f9a2acf555b16376fded233339c3bce90bfce0433432ce5e814f0a26a725
+  1ad1cc479d0d3f587c635f97447fd98ace592074b92997dad35add5daf11c790
 one-formula/onepath.py
   43732444142630702a2fe510bb8e6f4cbeb4c846b5e957965f386a0c71b82989
 one-formula/assemble.py
@@ -508,7 +528,7 @@ A2. `norm` shifts an i128 result right by k so that everything is <=2^54. Each f
 sum of the losses is <= number of coefficients, and floor(e) loses <1. So e' = floor(e/2^k)+1+nc is valid, and (I0) holds.
 A3. `mul`: kept coefficients are sums of <=120 products <=2^110 (<2^117). With Na, Nb the coefficient sums (<2^62),
 |fg-AB| <= Na eb+Nb ea+ea eb, and the terms above the degree cap are at most the sum over p+q>n of (row sum p)(row sum q)
-<= Na Nb<2^124. All fits in i128. This loop is the only wrapping one; +,-,* elsewhere have overflow checks on (panic, never wrap; bits lost by << or by `as` casts are not seen by these checks, and each such place was checked by hand, see ../exact/REVIEW.md;
+<= Na Nb<2^124. All fits in i128. No arithmetic wraps: this loop uses checked operations, and +,-,* elsewhere have overflow checks on (panic, never wrap; the conversions of results to 64 bits in `norm` and `widen` are checked too; bits lost by << or by the other `as` casts are not seen by these checks, and each such place was checked by hand, see ../exact/REVIEW.md;
 a panic loses the job and the assembler then refuses).
 A4. `addsub`: alignment by an exact left shift <=64 (<2^120), or by floors, each counted with 1. A right shift by more than 63 is done as a shift by 63. That is safe: every number shifted is at most 2^55 in size, so the true value is below 1 in size, the floor gives 0 or -1, and the 1 counted for it covers the difference. `scale`: exact factor k 2^-j, |k|<=2^40.
 A5. sup|f| <= (sum|c|+e)2^-s. `shift_up`, `shift_dn` round outward, or return None (= no proof on this cell).
@@ -778,8 +798,8 @@ fn norm(acc: &[i128; NC], e: i128, s: i32, deg: usize) -> T {
     let mut t = T { c: [0; NC], e: 0, s, deg };
     if m == 0 { t.s = 0; t.deg = 0; return t; }
     let k = (blen(m) - 54).max(0);
-    for i in 0..nc { t.c[i] = (acc[i] >> k) as i64; }       // floor, |.|<=2^54
-    t.e = (e >> k) as i64 + if k > 0 { 1 + nc as i64 } else { 0 };
+    for i in 0..nc { t.c[i] = i64::try_from(acc[i] >> k).unwrap(); }       // floor, |.|<=2^54
+    t.e = i64::try_from(e >> k).unwrap() + if k > 0 { 1 + nc as i64 } else { 0 };
     t.s = s.checked_sub(k).unwrap();
     t
 }
@@ -804,7 +824,7 @@ impl T {
         let a = self;
         if a.is_zero() || b.is_zero() { return T::zero(); }
         let mut acc = [0i128; NC];
-        // each acc entry is a sum of at most 120 products of size <=2^110: < 2^117, no overflow
+        // each acc entry is a sum of at most 120 products of size <=2^110: < 2^117, no overflow (and checked: the program stops if one occurred)
         let dm = n.min(a.deg + b.deg);
         for p in 0..=a.deg.min(n) {
             let ra = &a.c[ROW[p]..ROW[p + 1]];
@@ -813,7 +833,7 @@ impl T {
                 let ro = &mut acc[ROW[p + q]..ROW[p + q + 1]];
                 for (i, x) in ra.iter().enumerate() {
                     let x = *x as i128;
-                    for (o, y) in ro[i..i + q + 1].iter_mut().zip(rb) { *o = o.wrapping_add(x.wrapping_mul(*y as i128)); }
+                    for (o, y) in ro[i..i + q + 1].iter_mut().zip(rb) { *o = o.checked_add(x.checked_mul(*y as i128).unwrap()).unwrap(); }
                 }
             }
         }
@@ -858,7 +878,7 @@ impl T {
     pub fn widen(&self, x: i128, sx: i32) -> T {
         assert!(x >= 0);
         let mut z = T::zero(); z.s = sx; let k = (blen(x as u128) - 54).max(0);
-        z.e = (x >> k) as i64 + if k > 0 { 1 } else { 0 }; z.s = sx - k;
+        z.e = i64::try_from(x >> k).unwrap() + if k > 0 { 1 } else { 0 }; z.s = sx - k;
         if x == 0 { self.clone() } else { self.add(&z) } }
     /// sup|f| <= result * 2^-q ; None if it does not fit in 100 bits
     pub fn sup_q(&self, q: i32) -> Option<i128> { shift_up(self.sup(), q - self.s) }

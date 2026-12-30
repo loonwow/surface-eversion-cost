@@ -22,6 +22,26 @@ The whole route is one explicit formula with time s running from -1 to 1. At s =
 | Negative s is the mirrored half, and the whole is a real inside-out turn | Exact algebra, Part 2 Lemma 4.1; also in Lean |
 | No route can do better than 16π | Published theorems (Max and Banchoff; Hughes; Li and Yau) plus a limit argument and one example, for which the draft uses its own route |
 
+## What Lean checks and what it takes from elsewhere
+| Step | Lean's kernel | Lean's compiled run | Outside Lean |
+|---|---|---|---|
+| No crease along the formula, 0 ≤ s ≤ 1 | proof that a "yes" of the checker implies it | the "yes" itself (`native_decide`: compiled code, not kernel reduction) | derivatives exist (`PartialsOf`); from four rectangles to the sphere |
+| Energy falls for 0 < s ≤ 0.98, then stays ≤ 7.71π | same | same | calculus (`Analysis`, `IsInt`, `NegDeriv`, `rt`) |
+| Energy also falls for 0.98 < s < 1 | no | no | the Rust and Python program; not needed for "at most 16π" |
+| The integrand is H² dA | yes | - | - |
+| Mirror half (s < 0), both ends, four sheets meeting at s = 0 | yes | - | that the energy ignores a turn and a relabelling (`turn`, `relabel`) |
+| Halfway surface costs 16π | only its algebra (`Halfway.lean`, a separate file) | - | pen and paper, Lemma 3.3 (`half`) |
+| Four sheets through a point cost 16π | no | - | Li and Yau 1982 (`liYau`) |
+| Every eversion has such a moment | no | - | Hughes, Smale, a limit argument (`hughes`) |
+
+"No `sorry` and no extra axioms" therefore does not mean "nothing left to trust".
+
+Energy at some times, in units of π (ordinary numerics, not guaranteed bounds):
+
+| s | 0 | 0.25 | 0.5 | 0.75 | 0.98 | 1 |
+|---|---|---|---|---|---|---|
+| W/π | 16 | 15.3069 | 11.2012 | 6.6202 | 4.0449 | 4 |
+
 ## Ways to check it. Pick any one
 You do not need Lean, and you do not need to read the whole file.
 
