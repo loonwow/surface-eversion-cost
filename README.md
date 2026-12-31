@@ -10,8 +10,7 @@ The first round of work is written up in `Cost of turning a surface inside out.p
 The claim being checked: a sphere can be turned inside out without ever costing more than 16π. It is an **unreviewed, AI-made draft**.
 Finding a mistake is a useful result.
 
-The route is **one formula for the whole flip**: a round sphere (4π), up to a halfway shape (16π), and down to the sphere inside out (4π).
-The newest draft uses a shorter formula (`simple-path/`), checked by the "Current path" row below. The other rows and `for-friends/` check the previous, longer formula.
+The route is **one short formula for the whole flip** (`simple-path/`): a round sphere (4π), up to a halfway shape (16π), and down to the sphere inside out (4π).
 
 Get the files: `git clone https://github.com/loonwow/surface-eversion-cost && cd surface-eversion-cost`
 
@@ -20,18 +19,16 @@ Pick any one:
 | Way | What to do | Needs | Time |
 |---|---|---|---|
 | Ask your own Claude | Attach `for-friends/Can you find a mistake in this.md` to a new chat and paste the prompt under "A." inside it | Nothing installed (no clone needed) | Varies. It is a large file, so expect noticeable usage |
-| Small stand-alone check (ordinary numerics and exact algebra) | `python3 certify/one-formula/audit/audit_independent.py` | Python 3 | Under a minute |
-| Full guaranteed check | `sh certify/one-formula/run.sh` | Rust (rustup.rs), Python 3, Mac or Linux | About 5 minutes on 4 cores |
-| Third check, in the Arb library (no crease, energy falls) | `cd certify/one-formula-arb && pip install python-flint==0.9.0 && ./run.sh` | Python 3 | About 90 minutes on 4 cores |
-| Current path, Lean kernel alone | `cd certify/exact/lean-kernel && ./check.sh` (`SECOND=1` also runs nanoda) | Lean 4.37.1 | About 23 minutes |
-| Separate check inside Lean | `cd certify/exact/lean-full && ONLY=RunFlip ./check.sh` (`--norun` for the proofs only) | Lean 4.37.1 | About 20 minutes on 4 cores (`--norun`: a few minutes) |
+| Read the argument | `paper/short/` (two pages), then `paper/` for the full draft | Nothing | |
+| Ordinary numerics (no guaranteed bounds) | `python3 simple-path/path.py -2 -0.5 0 0.5 1 2 10` | Python 3 with numpy | A few seconds |
+| The full Lean check | `cd certify/exact/lean-kernel && bash check.sh` (`SECOND=1 bash check.sh` also runs nanoda) | Lean 4.37.1, about 9 GB of memory (`JOBS=1` needs less and is slower) | About 24 minutes on 4 cores, about 40 with nanoda |
 
-The full check should end with two lines that say `CERTIFIED`. It rewrites the saved files in `certify/one-formula/out/`; `git checkout .` puts them back.
-The Lean theorem `flip_path` shows the energy falling up to 98% of the way and at most 7.71π after that.
+`for-friends/Lean check.zip` holds the same Lean files without the rest of the repository.
 
-`for-friends/Lean files as text.md` holds the Lean files as one text file, for reading in a chat.
+`notes/` holds study notes with more explanation.
 
-The full argument is in `paper/` (draft paper) and `notes/` (study notes with more explanation).
+**The previous, longer formula** has its own checks, two of them outside Lean: `sh certify/one-formula/run.sh` (Rust and Python, about 5 minutes; ends with two
+lines that say `CERTIFIED`), `certify/one-formula-arb/` (Arb, about 90 minutes), `certify/exact/lean-kernel-long-path/` and `certify/exact/lean-full/`.
 
 ## The public Lean check
 

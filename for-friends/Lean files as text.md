@@ -1,255 +1,54 @@
 # The Lean files as text
 
-29 December 2026. For chats that cannot open `Lean check.zip`. AI-made, not reviewed by any mathematician.
-These are the files that say what is claimed and that connect it with the geometry, copied unchanged. The zip holds the rest: the program inside Lean and the proof that it is correct (about 30 files).
+31 December 2026. For chats that cannot open `Lean check.zip`. AI-made, not reviewed by any mathematician.
+These are the files that say what is claimed and that connect it with the geometry, copied unchanged. The zip holds the rest: the program inside Lean and the proof that its answers are right.
 
-**What to check:** does `Spec.lean` describe the surface and the energy of the draft? Do `Statement2.lean`, `Main.lean` and `Price.lean` say what the draft says they say, with every assumption visible as a hypothesis?
+**What to check:** does `Spec.lean` describe the surface and the energy of the draft? Do the theorems in `Result.lean` and at the end of `Halfway.lean` say what the draft says they say, with every assumption visible as a hypothesis?
 
 # FILE TRUST.md
 
 ~~~~text
 # What Lean proves here, and what is trusted
 
-29 December 2026, by Claude (AI). Not reviewed by any mathematician. Names refer to the files in `src/`.
+31 December 2026, by Claude (AI). Not reviewed by any mathematician. Names refer to the files in `src/`.
 
-## At a glance
-| Step | Lean's kernel | Lean's compiled run | Outside Lean |
-|---|---|---|---|
-| No crease along the formula, 0 ≤ s ≤ 1 | proof that a "yes" of the checker implies it | the "yes" itself (`native_decide`: compiled code, not kernel reduction) | derivatives exist (`PartialsOf`); from four rectangles to the sphere |
-| Energy falls for 0 < s ≤ 0.98, then stays ≤ 7.71π | same | same | calculus (`Analysis`, `IsInt`, `NegDeriv`, `rt`) |
-| Energy also falls for 0.98 < s < 1 | no | no | the Rust and Python program; not needed for "at most 16π" |
-| The integrand is H² dA | yes | - | - |
-| Mirror half (s < 0), both ends, four sheets meeting at s = 0 | yes | - | that the energy ignores a turn and a relabelling (`turn`, `relabel`) |
-| Halfway surface costs 16π | only its algebra (`Halfway.lean`, a separate file) | - | pen and paper, Lemma 3.3 (`half`) |
-| Four sheets through a point cost 16π | no | - | Li and Yau 1982 (`liYau`) |
-| Every eversion has such a moment | no | - | Hughes, Smale, a limit argument (`hughes`) |
-
-"No `sorry` and no extra axioms" therefore does not mean "nothing left to trust".
-
-Energy at some times, in units of π (ordinary numerics, not guaranteed bounds):
-
-| s | 0 | 0.25 | 0.5 | 0.75 | 0.98 | 1 |
-|---|---|---|---|---|---|---|
-| W/π | 16 | 15.3069 | 11.2012 | 6.6202 | 4.0449 | 4 |
-
-## 1. Proved by Lean's kernel, for every ordered field α
-Axioms used: only `propext`, `Classical.choice`, `Quot.sound` (printed by `check.sh`; and `check.sh` also runs `leanchecker`, which replays all 40 files in the kernel; that would catch a proof that skipped the kernel, which a list of axioms alone might not show).
-These theorems say "if the checker answers yes and the hypotheses of section 3 hold, then ...".
-
-| Theorem | Content |
-|---|---|
-| `flip_path` | F_s immersed on the four rectangles for 0 ≤ s ≤ 1; W' < 0 for 0 < s ≤ 0.98; W ≤ 7.71π for 0.98 ≤ s ≤ 1 |
-| `whole_flip` | W ≤ 16π for -1 ≤ s ≤ 1, equality only at s = 0 |
-| `flip_ends`, `flip_mirror`, `flip_half`, `flip_depends_on_z` | the ends, both symmetries, independence of the coordinates a, b. No hypotheses |
-| `integrand_is_H2dA` | the integrand is ((k1+k2)/2)² times the area element |
-| `chart_cover`, `chart_unique` | the four rectangles cover the sphere up to z → -z; interior points are met once |
-| `zero_real`, `zero_imag`, `speed_real`, `speed_imag`, `speed_big`, `clean_crossing` | the exact numbers of the four-sheet crossing |
-| `price_is_16pi` | the whole claim about the formula itself: F ends at opposite round spheres, costs at most 16π, 16π only at s = 0, and no eversion has a lower peak. "Four sheets" and "opposite ends" are definitions here. Extra hypotheses: `turn`, `relabel`, `half`, `reg`, `hughes`, `liYau` (see `Price.lean`) |
-| `flip_four_sheets`, `flip_opposite_ends` | F_0 sends four different points of the sphere to one point; the ends of F are round spheres with opposite points. No hypotheses beyond the square roots |
-| `exact_cost` | the same last step as pure logic about arbitrary objects |
-| `line_path`, `willmore_path` | two earlier versions of the route |
-
-Overflow, array bounds and rounding are part of these proofs. They are not assumptions.
-
-## 2. Trusted because the check runs as compiled code
-Three theorems have one extra axiom each:
-
-| Theorem | Statement | Extra axiom |
+| Step | Lean's kernel | Taken from outside Lean |
 |---|---|---|
-| `computedFlip` (the one the paper uses) | `Cert.checkOne 30 = true` | `computedFlip._native.native_decide.ax_1_1` |
-| `computedLine` (earlier version) | `Cert.checkLine 30 = true` | `computedLine._native.native_decide.ax_1_1` |
-| `computed` (earlier version) | `Cert.checkAll 30 = true` | `computed._native.native_decide.ax_1_1` |
+| No crease along the formula | yes, on the four rectangles of `Spec.lean` (`path_energy`) | that the partial derivatives exist (`PartialsOf`) |
+| The four rectangles are half of the sphere, and the other half is its half turn | yes (`chart_cover`, `chart_unique`, `path_half`) | that this makes the whole surface an immersion |
+| The energy is below 16π after the halfway moment | yes, the whole computation included (`path_energy`) | calculus (`IsInt`, `Energy`, `Analysis`, `NegDeriv`, `rt`, π ≥ 3.14159265) |
+| What is added up is H² dA | yes (`integrand_is_H2dA`) | - |
+| Mirror half, both ends, four sheets meeting halfway | yes (`path_mirror`, `path_ends`, `flip_four_sheets`) | that the energy ignores a turn and a relabelling (`turn`, `relabel`) |
+| The halfway surface costs 16π | the algebra: C > 0, no crease on the z-plane, H² dA = Δ log C dx dy, C has degree 8 with top part (3/16)²\|z\|⁸ (`Halfway.lean`) | the integral of Δ log C over the plane (`flux`), and that the plane carries the whole energy (`plane`) |
+| Four sheets through a point cost 16π | no | Li and Yau 1982 (`liYau`) |
+| Every eversion has such a moment | no | Max and Banchoff, Hughes, Nowik, and a limit argument (`hughes`) |
 
-`result_flip` and `result` inherit them. The axiom says: the compiled program answered `true`, so the Lean definition equals `true`. This trusts Lean's compiler, the C compiler that comes with it, the processor, and
-the built-in versions of basic operations. `TrustedOps.lean` lists the latter for the 1004 definitions the three checks can reach (its full output: `TrustedOps-output.txt`):
+**Axioms.** `propext`, `Classical.choice`, `Quot.sound`, Lean's three standard ones. `check.sh` prints them. No `sorry`, no compiled code.
+**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. The finished proof was also given to nanoda, a checker written separately from Lean's kernel. It accepted it, with the same three axioms (18 minutes on four cores).
 
-- **Whole numbers:** `Nat` and `Int` (add, sub, mul, div, mod, pow, shifts, `land`, `log2`, comparisons, `natAbs`). They are exact and unbounded in Lean; the compiled code uses a big-number library.
-- **Machine words:** `Int64` and the `UInt` conversions. They wrap at 2^64 by definition; the proofs show that no wrap occurs where it would matter.
-- **Arrays:** `push`, `size`, `mkEmpty`, `get!`. `a[i]!` gives a default value outside the array; the proofs deal with that case.
-- **Tasks:** `Task.spawn`, `Task.pure`, `Task.get`. In Lean's logic a task is just its value, so the order of threads cannot matter there. Trusted: the thread runtime returns that value.
-- **Faster replacements inside Lean's library:** for lists (`map`, `append`, `take`, `length`, `flatten`; Lean proves these equal, `csimp`), and `Array.mapMUnsafe` for `Array.mapM` (trusted, `implemented_by`). Our own files contain no such replacement and no `unsafe` or `partial` definition.
-
-Not relevant: the unbounded `Int` models in `TM.lean`. The running checker does not use them. It uses the 64-bit models of `Fast.lean`.
-
-## 3. Hypotheses, visible in the theorem statements
+## The hypotheses of `price_is_16pi_from_flux`
+This is the final theorem (`Halfway.lean`). `price_is_16pi` (`Result.lean`) is the same with one hypothesis `half`, the value 16π itself, in place of `q`, `plane` and `flux`.
 | Name | Content | Where it is justified |
 |---|---|---|
-| `r3`, `rt`, `hpi` | √3 and t^(-5/2) exist; π ≥ 3.14159265 | textbook |
-| `IsInt K J` | an integral over the square: linear, monotone, right on u^i v^j, additive under halving | textbook (Riemann integral of continuous functions) |
-| `NegDeriv` | negative derivative on [a,b] gives f(b) < f(a) | mean value theorem; false in some ordered fields, for instance the rationals, true for the reals |
-| `PartialsOf` | the partial derivatives exist on the closed rectangles | rational functions with nonzero denominator |
-| `Analysis` | W, W', W'' are the integrals of the integrand and its s-derivatives, two-sided also at s = 0 and 1 | differentiation under the integral; immersion is an open condition (README) |
-| `Analysis.crit` | W'(0) = 0 | W(-s) = W(s) |
-| `mirror`; in `price_is_16pi` instead `turn`, `relabel` | W(-s) = W(s); there derived from: the energy ignores a quarter turn of space and a relabelling of the sphere | `flip_mirror`; the energy is defined by the shape alone |
-| `half` | W(0) = 16π | paper, Lemma 3.3, by hand; its algebra in `Halfway.lean` (separate file) |
-| `reg` | the immersion statement makes the flip a regular homotopy (`Regular` itself is not defined in Lean) | F_s is a polynomial in s; chart gluing; mirror half |
-| `fourSheets`, `hughes` | every eversion has four sheets through a point at some time | paper, Section 6: Hughes, Smale, our example, a limit argument |
+| `r3`, `t`, `u`, `rt`, `hpi` | √3, √(2-√3), √(2+√3) and t^(-5/2) exist; π ≥ 3.14159265 | textbook |
+| `hJ : IsInt K J` | an integral over the square: linear, monotone, right on u^i v^j, additive under halving | textbook (Riemann integral of continuous functions) |
+| `d`, `e : PartialsOf` | the partial derivatives exist on the closed rectangles | quotients of polynomials with nonzero denominator |
+| `mvt : NegDeriv` | negative derivative on [a,b] gives f(b) < f(a) | mean value theorem; true for the reals, false in some other ordered fields |
+| `energy` | the energy is the integral of the integrand; at (1, s), 0 ≤ s ≤ 1, its first two derivatives in time exist, the second is the integral of the second derivative, and the first is 0 at s = 0 | differentiation under the integral; the energy is the same at -s and s |
+| `turn`, `relabel` | the energy ignores a quarter turn of space and a relabelling of the sphere | the energy is defined by the shape alone |
+| `q : PlanePartials` | the partial derivatives of the halfway surface exist in the z-plane | quotients of polynomials with positive denominator |
+| `plane` | if the halfway surface has no crease over the z-plane, its energy is the integral of H² dA over that plane | the plane is the sphere without one point |
+| `flux : LogFlux` | a positive polynomial f in x, y with top part k(x²+y²)^m, k > 0: the integral of Δ log f over the plane is 4πm | divergence theorem on a large disc (paper, end of Lemma 3.3) |
+| `reg` | the immersion statement makes the path a regular homotopy (`Regular`, and the energy `E` of a general surface, are not defined in Lean) | paper, Lemma 4.3 |
+| `hughes` | every eversion has four sheets through a point at some time | paper, Section 5: the published theorem and Lemma 5.6 |
 | `liYau` | that costs at least 16π | Li and Yau 1982, Theorem 6 |
-
-**Smoothness.** `PartialsOf` and `Analysis` speak only about the flip itself, which is given by polynomials and quotients with nonzero denominators, so it has all derivatives, also a little beyond s = 0 and s = 1. Other eversions enter only through `Regular`, `hughes` and `liYau`; no derivative in time is asked of them.
-
-**Rounding in the checker.** Its right shift (`rshift` in `Fast.lean`) tests its own condition while it runs (shift ≤ 50, numbers below 2^62) and otherwise puts the whole polynomial into the error. `rshift_sound` proves both cases; nothing is left as an assumption. The shift capped at 63 belongs to the other program, in Rust. Lean has the rule for it too (`clip_shift`, for numbers below 2^63, and `norm_I0`, that rounded numbers are far smaller), but that the Rust code equals the Lean model is read, not proved.
-
-## 4. Not in Lean at all
-- That W falls between s = 0.98 and 1 (only the Rust and Python program shows it; not needed for "at most 16π").
-- That immersion on the four rectangles gives immersion of the sphere, and that F_s for s < 0 is an immersion (short steps from the theorems above).
-
-## 5. Comments compared with definitions and proofs
-Every comment in the files that define or run the check was compared with the code; in the files that only contain proofs, the comments were read next to the statements they describe.
-No definition or theorem was wrong. These comments were wrong or too vague and were corrected on 29 December (the code without comments is unchanged, symbol for symbol):
-
-| Place | Was | Now |
-|---|---|---|
-| `Fast.lean`, top | 28-bit coefficients | 37-bit |
-| `One.lean`, stretches | third group is "the last 1 %" | it starts at 0.9775 and overlaps the second group, which ends at 0.98875 |
-| `Statement.lean`, top | "the final theorem" | the theorem about an earlier route |
-| `Main.lean`, `exact_cost` | "`F` is the flip" | intended reading, not stated in Lean |
-| `Main.lean`, `whole_flip` | silent about immersions for s < 0 | says that Lean knows only `mirror` there |
-| `Spec.lean`, `Analysis` | W'(0) = 0 "because Psi is critical" | for F_s because W is even |
-| `Spec.lean`, `PartialsOf` | "wherever C is not 0" | only on the closed rectangles |
-| `Spec.lean`, `NegDeriv` | "the only place" where the reals matter | together with roots, the integral and `Analysis` |
-| `Spec.lean`, `Q`; rectangles; `Check.lean`; `Fast.lean` `lsh`; README | vague | precise |
-
-Checked and right:
-- `corr` divides by 65536 and the checker's table `corrM` holds the same numbers times 2^16; `corr_v` proves that they agree.
-- `qM` holds 674250 = 44950·15, 359600 = 44950·8 and 764150 = 44950·17. `q_v` proves that it is `Spec.Q`, and `L_end` that the last surface has radius 44950·17/65536 = 11.66.
-- 7.71π: the checker compares with 7.71 · 3.14159265, a rational number; `hpi` turns that into 7.71π. The error is on the safe side.
-- `startC` = 1024986 is 0.97750 · 2^20. The check also demands that it is at most 0.98 and that the second group reaches 0.98.
-- `IsInt` asks for less than a real integral has, so the theorem is stronger for it, not weaker.
 ~~~~
 
-# FILE README.md
-
-~~~~text
-# A path of surfaces with decreasing Willmore energy: Lean proof
-
-Plain Lean 4 (version 4.37.1), no Mathlib, no other packages.
-
-**Three theorems, one method.** `flip_path` (added last, the one the paper now uses) is about the single formula for the whole flip. `line_path` and
-`willmore_path` are about two earlier versions of the route. The statements are in `src/Statement2.lean` and `src/Statement.lean`.
-
-## The one formula (`src/Statement2.lean`)
-
-`Spec.Flip` is F_s = (1 - s²) P_(3s/2) + 6 s⁵ (Y, X, -Z), with P as below. Under the assumptions below, with W'(0) = 0:
-
-- `flip_path`: every F_s with 0 ≤ s ≤ 1 is an immersion on the four rectangles; W'(s) < 0 for 0 < s ≤ 0.98; W is strictly decreasing on [0, 0.98];
-  W ≤ 7.71 π for 0.98 ≤ s ≤ 1, where the surface is already nearly round;
-- `flip_ends`: F_0 = Psi, F_1 = 6 (Y, X, -Z), F_(-1) = -F_1 (no assumptions);
-- `flip_mirror`: F_(-s)(i/conj z) is F_s(z) turned by 90 degrees (no assumptions).
-
-W'(0) = 0 is not deep here: by `flip_mirror` W is an even function of s. It is a hypothesis in Lean.
-The program shows W'' < 0 on 3 stretches at the start, W' < 0 on 36 stretches up to s = 0.98875, and W ≤ 7.71 π on 2 stretches from s = 0.9775 to 1.
-(An earlier version tried W'' > 0 at the end. The program answered "no": the error allowance was too large to tell. That the energy falls there too is checked only by ../../one-formula/.)
-
-`src/Bridge.lean`, no assumptions beyond t^(-5/2):
-- `integrand_is_H2dA`: `Spec.h` is ((k1+k2)/2)² times the area element, with k1, k2 the principal curvatures defined by the two fundamental forms;
-- `flip_half`: F_s(-z) = diag(-1,-1,1) F_s(z); `flip_depends_on_z`: F_s depends only on z = a/b.
-
-`src/Cross.lean`: the four zeros of D, the normals there, the exact speeds v, v, -v, -v with v > 4, and `clean_crossing`: the four normals in space-time are linearly independent.
-
-`src/Main.lean` joins the pieces:
-- `whole_flip`: with W(0) = 16 π and W(-s) = W(s) as hypotheses, W ≤ 16 π on [-1,1], with equality only at s = 0. `result_flip` in `src/RunFlip.lean` is this with the computation plugged in;
-- `exact_cost`: if also every eversion has four sheets through a point at some time, and that costs 16 π (hypotheses), then 16 π is the least possible peak. Pure logic about arbitrary objects.
-
-`src/Price.lean` says the whole claim about the formula itself:
-- `FourSheets f`: four different points of the sphere go to one point of space (a definition). `flip_four_sheets`: proved for F_0;
-- `OppositeEnds p`: round spheres at times 1 and -1, every point of one opposite to the same point of the other (a definition). `flip_opposite_ends`: proved for F;
-- `price_is_16pi`: F costs at most 16 π, and 16 π only at s = 0; no eversion has a lower peak. Its hypotheses, all named: those of `flip_path`; the energy
-  ignores a quarter turn and a relabelling; W(F_0) = 16 π; the immersion statement makes F a regular homotopy; every eversion has a time with `FourSheets` (Hughes,
-  with the limit argument); `FourSheets` costs 16 π (Li-Yau). The energy `E` is a function of the surface, tied to `Spec.h` through `Analysis`.
-
-`line_path`: the straight line (1-t) P_1 + t Q from P_1 to a round sphere consists of immersions with W ≤ 7.71 π (13 stretches).
-
-## The cubic path (`src/Statement.lean`)
-
-`src/Spec.lean` defines an explicit family of surfaces P_s, 0 ≤ s ≤ 1: P_s = Psi + s·C1 + s²·C2 + s³·C3, with exact coefficients.
-W(s) is the energy, the integral of H² dA (H = average of the principal curvatures). The theorem `willmore_path` in
-`src/Statement.lean` says, under the assumptions below:
-
-- (I) every P_s with 0 ≤ s ≤ 1 is an immersion on the four parameter rectangles;
-- (M) W'(s) < 0 for 0 < s ≤ 1;
-- (D) W is strictly decreasing on [0,1], so W(s) < W(0) for 0 < s ≤ 1;
-- (E) W(1) ≤ 7.71 π.
-
-`src/Cover.lean` proves in addition (the theorem does not use it):
-
-- `chart_cover`: every point of the sphere is, up to z → -z, in one of the four closed rectangles;
-- `chart_unique`: interior points are met only once;
-- `P_neg`: P_s(-z) = diag(-1,-1,1) P_s(z). Together these are the reason for the factor 2 in `Spec.total`.
-
-## What is assumed
-
-These are hypotheses of the theorem, stated for an arbitrary ordered field. They are true for the real numbers, but that is not
-proved in Lean here.
-
-| hypothesis | content | why it is standard |
-|---|---|---|
-| `r3`, `hr3` | a number ≥ 0 with square 3 | √3 exists |
-| `hpi` | 3.14159265 ≤ pi | digits of π; `pi` is used only in (E) |
-| `rt`, `hrt` | for t > 0: rt t > 0 and (rt t)² t⁵ = 1 | t^(-5/2) exists |
-| `IsInt K J` | J is linear and monotone on a class K of functions on [-1,1]², right on monomials, additive under halving | Riemann integral on continuous functions |
-| `Partials` | the first and second partial derivatives of the surfaces exist where the denominator C is not 0 | rational functions |
-| `NegDeriv` | negative derivative on [a,b] implies f(b) < f(a) | mean value theorem |
-| `Analysis.d1, d2` | the integrand h has two derivatives h1, h2 in s | smooth formula, because every P_s is an immersion |
-| `Analysis.k0, k1, k2` | h, h1, h2 can be integrated | they are continuous |
-| `Analysis.W_eq` | W is the integral of h | definition of W |
-| `Analysis.W1_eq, W2_eq, dW, dW1` | W' = W1 and W'' = W2 are the integrals of h1 and h2 | differentiation under the integral over a compact set |
-| `Analysis.crit` | W'(0) = 0 | Psi is a critical point of the energy; this is a fact about this surface, taken from outside |
-
-`Analysis` is assumed only after (I): the theorem first proves (I), then uses it. At s = 0 and s = 1 the derivatives are two-sided;
-this is harmless. The surfaces are defined for all s. For s < 0 they are mirror images (`flip_mirror`), so immersions too. Beyond s = 1: C and g are continuous in (x, y, s) and
-not 0 on the compact set rectangles × {1}, so they are not 0 for s slightly above 1. This step is read on paper, not in Lean. (The separate program one-formula/ certifies immersions on -0.024 ≤ s ≤ 1.006.)
-
-Read on paper, not stated in Lean: immersion
-on the rectangles together with the cover gives an immersion of the whole sphere. Reason: F_s is one map of the sphere, it depends only on the point z (`flip_depends_on_z`), and whether its
-derivative is injective at a point does not depend on the chart. Every point lies in a closed rectangle or is -z of such a point (`chart_cover`, `flip_half`), and the charts are smooth with
-invertible derivative there. So nothing has to match along the edges.
-
-## What has to be trusted
-
-- `src/Spec.lean`, `src/Price.lean`, `src/Main.lean`, `src/Statement2.lean` and `src/Statement.lean` say what is meant. The other files need not be read.
-- Lean's kernel, for `willmore_path`. It uses only Lean's three usual axioms (propext, Classical.choice, Quot.sound).
-- For the numerical part, `computed`, `computedFlip` and `computedLine` in the three `Run` files: also Lean's compiler and runtime and the C compiler that
-  comes with Lean. The check is run as compiled code (`native_decide`, one extra axiom), not by the kernel. What is evaluated is
-  `instDecidableEqBool (Cert.checkOne 30) true`. The kernel alone would be far too slow: about 0.6 ms for one fixed-point multiplication step, by estimate 10^5 times
-  as long as compiled code, for a run that takes more than an hour of processor time.
-  `result` is `willmore_path` with `computed` put in.
-
-## How to run
-
-    ./check.sh            # everything
-    ./check.sh --norun    # proofs only
-    ONLY=RunFlip ./check.sh    # proofs and the computation for the one formula
-
-Lean is taken from `./toolchain` if present, otherwise from PATH. The script builds in a temporary folder, looks for `sorry`, axioms and
-similar words, compiles all files, prints the axioms and runs the computation. `check.log` is the output of one full run.
-Time on 4 cores: about 45 minutes on 4 cores, of which the one-formula flip takes 20 minutes.
-
-See `TRUST.md` for one page on what is proved, what is trusted and what is assumed.
-
-## How it works
-
-For the cubic path [0,1] is cut into 27 stretches. On the first three (0 ≤ s ≤ 0.06) the program shows W'' < 0, which gives W' < 0 because W'(0) = 0; on the
-others it shows W' < 0 directly. (E) is one more integral at s = 1. Each rectangle is subdivided into cells; on a cell the
-integrand is enclosed by a polynomial with integer coefficients plus an error bound, and integrated exactly.
-Order of the files: `Basic0 TM Geo Cell` (basics), `Fast Check` (the program), `PA … FR` (its arithmetic is sound), `GR … SE`
-(surfaces and derivatives), `HI CT IN SW` (integrand, cells, subdivision), `JB FI` (stretches, conclusion).
-`Line LP` belong to the straight line, `One OP OF Bridge Cross Main Price` to the one formula.
-Comments with labels such as "METHOD A2" refer to steps of a written derivation that is not needed for the check.
-
-## Changes since the first version of statement and program
-
-- Statement: the mean value step is now the general hypothesis `NegDeriv` instead of one about W'; `Analysis` contains
-  W' = W1 on all of [0,1] and W1' = W2; conclusion (D) is new.
-- Program: a missing test was added (the sign of the guess for g^(-1/2)); a shift fallback that could not be proved was replaced; all
-  operations got overflow and shape guards. The computation was repeated afterwards.
-~~~~
-
-# FILE src/Spec.lean
+# FILE Spec.lean
 
 ~~~~text
 /- What is claimed, in ordinary notation over an arbitrary ordered field α (the reals are an instance).
-   Nothing in this file mentions the checker. The coefficient table is the exact one that defines the family. -/
+   Nothing in this file mentions the checker. -/
 open Lean Lean.Grind Std
 set_option linter.unusedSectionVars false
 namespace Spec
@@ -281,7 +80,7 @@ def reConj (a b : Co α) : α := a.re * b.re + a.im * b.im
 end Co
 open Co
 
-/-! ## The surfaces P_s = Psi + s C1(p) + s² C2(p) + s³ C3(p)
+/-! ## The surfaces
 A point of the sphere is z = a/b (z = ∞ is b = 0). With b = 1 the formulas are the usual ones in z; for general b they are
 the same formulas with numerators and denominators multiplied by |b|⁸ (Psi) and |b|² (p). r3 stands for the square root of 3. -/
 /-- D = z⁴ + 2√3 z² - 1 -/
@@ -293,81 +92,45 @@ def N (a b : Co α) : Fin 3 → Co α
   | 0 => i * (a*a*a*b - a*b*b*b)
   | 1 => a*a*a*b + a*b*b*b
   | 2 => i * real (1/2) * (a*a*a*a + b*b*b*b)
-/-- A = Re(N conj D) + (1/2)|D|² e₃ -/
+/-- A = Re(N conj D) + h|D|² e₃ with h = 3/16 -/
 def A (r3 : α) (a b : Co α) : Vec α
   | 0 => reConj (N a b 0) (D r3 a b)
   | 1 => reConj (N a b 1) (D r3 a b)
-  | 2 => reConj (N a b 2) (D r3 a b) + 1/2 * reConj (D r3 a b) (D r3 a b)
-/-- C = (1/2)|N|² - (1/8) Re(D* conj D) + Re(N₃ conj D) + (1/4)|D|² -/
+  | 2 => reConj (N a b 2) (D r3 a b) + 3/16 * reConj (D r3 a b) (D r3 a b)
+/-- C = (1/2)|N|² - (1/8) Re(D* conj D) + 2h Re(N₃ conj D) + h²|D|² -/
 def C (r3 : α) (a b : Co α) : α :=
   1/2 * (reConj (N a b 0) (N a b 0) + reConj (N a b 1) (N a b 1) + reConj (N a b 2) (N a b 2))
-  - 1/8 * reConj (Dst r3 a b) (D r3 a b) + reConj (N a b 2) (D r3 a b) + 1/4 * reConj (D r3 a b) (D r3 a b)
+  - 1/8 * reConj (Dst r3 a b) (D r3 a b) + 3/8 * reConj (N a b 2) (D r3 a b) + 9/256 * reConj (D r3 a b) (D r3 a b)
+/-- the halfway surface -/
 def Psi (r3 : α) (a b : Co α) (j : Fin 3) : α := A r3 a b j / C r3 a b
 /-- p = (2x, 2y, 1 - |z|²)/(1 + |z|²) -/
 def sph (a b : Co α) : Vec α
   | 0 => 2 * reConj a b / (reConj a a + reConj b b)
   | 1 => 2 * (a.im * b.re - a.re * b.im) / (reConj a a + reConj b b)
   | 2 => (reConj b b - reConj a a) / (reConj a a + reConj b b)
-/-- (k,i,j,l,c0,c1,c2) means that (c0,c1,c2)/65536 · X^i Y^j Z^l is a term of C_k -/
-def coeffs : List (Nat × Nat × Nat × Nat × Int × Int × Int) := [
-  (1, 0, 1, 0, 326986, -165492, 0),
-  (1, 0, 2, 0, 0, 0, -102621),
-  (1, 0, 3, 0, -179674, 21280, 0),
-  (1, 1, 0, 0, 165492, 326986, 0),
-  (1, 1, 1, 0, 0, 0, -196302),
-  (1, 1, 2, 0, -289105, -258214, 0),
-  (1, 2, 0, 0, 0, 0, 102621),
-  (1, 2, 1, 0, -258214, 289105, 0),
-  (1, 3, 0, 0, -21280, -179674, 0),
-  (1, 0, 0, 1, 0, 0, -163951),
-  (1, 0, 1, 1, -87566, 26055, 0),
-  (1, 0, 2, 1, 0, 0, 356746),
-  (1, 1, 0, 1, 26055, 87566, 0),
-  (1, 2, 0, 1, 0, 0, 356746),
-  (2, 0, 0, 0, 0, 0, 627305),
-  (2, 0, 1, 0, 215210, 26714, 0),
-  (2, 0, 2, 0, 0, 0, -1018306),
-  (2, 0, 3, 0, 1212, -24461, 0),
-  (2, 1, 0, 0, 26714, -215210, 0),
-  (2, 1, 2, 0, -475, 380205, 0),
-  (2, 2, 0, 0, 0, 0, -1018306),
-  (2, 2, 1, 0, -380205, -475, 0),
-  (2, 3, 0, 0, -24461, -1212, 0),
-  (2, 0, 1, 1, -1024947, -208950, 0),
-  (2, 0, 2, 1, 0, 0, 116527),
-  (2, 1, 0, 1, 208950, -1024947, 0),
-  (2, 1, 1, 1, 0, 0, -155853),
-  (2, 2, 0, 1, 0, 0, -116527),
-  (3, 0, 1, 0, 760802, -80765, 0),
-  (3, 0, 2, 0, 0, 0, 18897),
-  (3, 0, 3, 0, -327017, -132043, 0),
-  (3, 1, 0, 0, 80765, 760802, 0),
-  (3, 1, 1, 0, 0, 0, -189736),
-  (3, 1, 2, 0, 353266, -203451, 0),
-  (3, 2, 0, 0, 0, 0, -18897),
-  (3, 2, 1, 0, -203451, -353266, 0),
-  (3, 3, 0, 0, 132043, -327017, 0),
-  (3, 0, 0, 1, 0, 0, -374506),
-  (3, 0, 1, 1, 180925, -41700, 0),
-  (3, 0, 2, 1, 0, 0, 127496),
-  (3, 1, 0, 1, -41700, -180925, 0),
-  (3, 2, 0, 1, 0, 0, 127496)]
-def sel (c : Int × Int × Int) : Fin 3 → Int
-  | 0 => c.1
-  | 1 => c.2.1
-  | 2 => c.2.2
-/-- component c of C_k at the point p -/
-def corr (k : Nat) (p : Vec α) (c : Fin 3) : α :=
-  coeffs.foldr (fun t sum => if t.1 = k then
-    ((sel t.2.2.2.2 c : Int) : α) / 65536 * (p 0 ^ t.2.1 * p 1 ^ t.2.2.1 * p 2 ^ t.2.2.2.1) + sum else sum) 0
-/-- the point of the surface P_s belonging to z = a/b -/
-def P (r3 : α) (a b : Co α) (s : α) (c : Fin 3) : α :=
-  Psi r3 a b c + s * corr 1 (sph a b) c + s^2 * corr 2 (sph a b) c + s^3 * corr 3 (sph a b) c
-
+/-- first order in time: with w = X + iY and ζ = Z this is ( (7 - 5|w|²) conj w + w³/4 , 4ζ - Im(w²)/2 ) -/
+def U1 (p : Vec α) : Vec α
+  | 0 => (7 - 5 * (p 0 ^ 2 + p 1 ^ 2)) * p 0 + (p 0 ^ 3 - 3 * p 0 * p 1 ^ 2) / 4
+  | 1 => -(7 - 5 * (p 0 ^ 2 + p 1 ^ 2)) * p 1 + (3 * p 0 ^ 2 * p 1 - p 1 ^ 3) / 4
+  | 2 => 4 * p 2 - p 0 * p 1
+/-- second order: ( -3i conj w ζ , -5|w|² ) -/
+def U2 (p : Vec α) : Vec α
+  | 0 => -3 * p 1 * p 2
+  | 1 => -3 * p 0 * p 2
+  | 2 => -5 * (p 0 ^ 2 + p 1 ^ 2)
+/-- third order: the round sphere ( i conj w , -ζ ) -/
+def U3 (p : Vec α) : Vec α
+  | 0 => p 1
+  | 1 => p 0
+  | 2 => -p 2
+/-- THE WHOLE PATH. Up to the size factor u³ this is Psi + t U1 + t² U2 + t³ U3 at the time t = v/u, at the point z = a/b of the sphere.
+    t = 0 is the halfway surface; t = ±∞ (u = 0) is the round sphere U3. -/
+def Path (r3 : α) (u v : α) (a b : Co α) : Vec α := fun c =>
+  u^3 * Psi r3 a b c + u^2 * v * U1 (sph a b) c + u * v^2 * U2 (sph a b) c + v^3 * U3 (sph a b) c
 /-! ## Four parameter rectangles
  0: z = x+iy;  1: 1/z = x+iy;  on [0,1/2]×[-1/2,1/2]
  2: z = q/(1-iy); 3: z = iq/(1-iy);  q = 2x + (1-x)(1+y²)/2, on [0,1]×[-1,1]
- Together they contain exactly one point of each pair {z,-z}, except on edges (`chart_cover`, `chart_unique` in Cover.lean). -/
+ Together they contain exactly one point of each pair {z,-z}, except on edges (`chart_cover`, `chart_unique` in Geometry.lean). -/
 def za (k : Fin 4) (x y : α) : Co α :=
   match k with
   | 0 => ⟨x, y⟩ | 1 => ⟨1, 0⟩
@@ -380,27 +143,9 @@ def cx (k : Fin 4) : α := match k with | 0 => 1/4 | 1 => 1/4 | 2 => 1/2 | 3 => 
 def hx (k : Fin 4) : α := match k with | 0 => 1/4 | 1 => 1/4 | 2 => 1/2 | 3 => 1/2
 def hy (k : Fin 4) : α := match k with | 0 => 1/2 | 1 => 1/2 | 2 => 1 | 3 => 1
 def InRect (k : Fin 4) (x y : α) : Prop := cx k - hx k ≤ x ∧ x ≤ cx k + hx k ∧ -hy k ≤ y ∧ y ≤ hy k
-/-- the surface in rectangle k -/
-def S (r3 : α) (k : Fin 4) (s x y : α) (c : Fin 3) : α := P r3 (za k x y) (zb k x y) s c
-
-/-! ## The straight line from P_1 to a round sphere -/
-/-- Q(p) = (44950/65536) (8X + 15Y, 15X - 8Y, -17Z): 44950·17/65536 times a rotation (a half turn), since 8² + 15² = 17² -/
-def Q (p : Vec α) : Vec α
-  | 0 => 44950 / 65536 * (8 * p 0 + 15 * p 1)
-  | 1 => 44950 / 65536 * (15 * p 0 - 8 * p 1)
-  | 2 => 44950 / 65536 * (-17 * p 2)
-/-- (1 - t) P_1 + t Q, 0 ≤ t ≤ 1, in rectangle k -/
-def L (r3 : α) (k : Fin 4) (t x y : α) (c : Fin 3) : α :=
-  (1 - t) * S r3 k 1 x y c + t * Q (sph (za k x y) (zb k x y)) c
-
-/-! ## One formula for the whole path -/
-/-- F_s = (1 - s²) P_(3s/2) + 6 s⁵ (Y, X, -Z), -1 ≤ s ≤ 1, at the point z = a/b -/
-def Flip (r3 : α) (a b : Co α) (s : α) : Vec α
-  | 0 => (1 - s^2) * P r3 a b (3/2 * s) 0 + 6 * s^5 * sph a b 1
-  | 1 => (1 - s^2) * P r3 a b (3/2 * s) 1 + 6 * s^5 * sph a b 0
-  | 2 => (1 - s^2) * P r3 a b (3/2 * s) 2 - 6 * s^5 * sph a b 2
-/-- the same in rectangle k -/
-def O (r3 : α) (k : Fin 4) (s x y : α) (c : Fin 3) : α := Flip r3 (za k x y) (zb k x y) s c
+/-- the two pieces of the second half of the path in rectangle k: j = 0: (u,v) = (1,s), and j = 1: (u,v) = (s,1), both for 0 ≤ s ≤ 1 -/
+def O (r3 : α) (j : Nat) (k : Fin 4) (s x y : α) : Vec α :=
+  if j = 1 then Path r3 s 1 (za k x y) (zb k x y) else Path r3 1 s (za k x y) (zb k x y)
 
 /-! ## Derivatives and integrals, by their properties -/
 /-- f has derivative f' at x: |f(x+t) - f(x) - t f'| ≤ ε|t| for |t| < δ -/
@@ -440,8 +185,6 @@ structure PartialsOf (r3 : α) (F : Fin 4 → α → α → α → Vec α) where
   hxx : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => x k s t v c) (xx k s u v c) u
   hxy : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => x k s u t c) (xy k s u v c) v
   hyy : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => y k s u t c) (yy k s u v c) v
-/-- the family P_s -/
-abbrev Partials (r3 : α) := PartialsOf r3 (S r3)
 section
 variable {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (k : Fin 4) (s x y : α)
 def normal : Vec α := cross (d.x k s x y) (d.y k s x y)
@@ -460,20 +203,19 @@ end
 def Immersed {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (s : α) : Prop :=
   ∀ k x y, InRect k x y → C r3 (za k x y) (zb k x y) ≠ 0 ∧ 0 < g d k s x y
 
-/-- The analysis taken from paper, for the family of immersions: the energy W, its first and second derivatives W1, W2 in s
-    are the integrals of h and of its s-derivatives h1, h2 (continuity, differentiation under the integral sign), and
-    W1(0) = 0 (for P_s because Psi is a critical point; for F_s because W(-s) = W(s), see `flip_mirror`; not used for the line L). At s = 0 and s = 1 the derivatives are two-sided: the surfaces are defined for all s and stay
-    immersed for s slightly outside [0,1]. -/
+/-- W is the energy: the integral of the density h = H² dA -/
+structure Energy {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (rt : α → α) (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W : α → α) : Prop where
+  k0 : ∀ k s, 0 ≤ s → s ≤ 1 → K (pull k fun x y => h d k s x y rt)
+  W_eq : ∀ s, 0 ≤ s → s ≤ 1 → W s = total J fun k x y => h d k s x y rt
+/-- The calculus taken from paper, for a family of immersions: the energy W has a first and a second derivative W1, W2 in s, W2 is the integral of the
+    second s-derivative h2 of h (continuity, differentiation under the integral sign), and W1(0) = 0 (because the energy at -s is the energy at s,
+    see `path_mirror`). At s = 0 and s = 1 the derivatives are two-sided: the surfaces are defined for all s and stay immersed for s slightly outside [0,1]. -/
 structure Analysis {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (rt : α → α) (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W W1 W2 : α → α) where
   h1 : Fin 4 → α → α → α → α
   h2 : Fin 4 → α → α → α → α
   d1 : ∀ k s x y, 0 ≤ s → s ≤ 1 → InRect k x y → HasD (fun t => h d k t x y rt) (h1 k s x y) s
   d2 : ∀ k s x y, 0 ≤ s → s ≤ 1 → InRect k x y → HasD (fun t => h1 k t x y) (h2 k s x y) s
-  k0 : ∀ k s, 0 ≤ s → s ≤ 1 → K (pull k fun x y => h d k s x y rt)
-  k1 : ∀ k s, 0 ≤ s → s ≤ 1 → K (pull k (h1 k s))
   k2 : ∀ k s, 0 ≤ s → s ≤ 1 → K (pull k (h2 k s))
-  W_eq : ∀ s, 0 ≤ s → s ≤ 1 → W s = total J fun k x y => h d k s x y rt
-  W1_eq : ∀ s, 0 ≤ s → s ≤ 1 → W1 s = total J fun k => h1 k s
   W2_eq : ∀ s, 0 ≤ s → s ≤ 1 → W2 s = total J fun k => h2 k s
   dW : ∀ s, 0 ≤ s → s ≤ 1 → HasD W (W1 s) s
   dW1 : ∀ s, 0 ≤ s → s ≤ 1 → HasD W1 (W2 s) s
@@ -485,120 +227,1231 @@ def NegDeriv (α : Type w) [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLine
 end Spec
 ~~~~
 
-# FILE src/Statement2.lean
+# FILE Result.lean
 
 ~~~~text
-/- TWO MORE FINAL THEOREMS, in the form of `Statement.lean`.
-   flip_path: the single formula F_s = (1 - s²) P_(3s/2) + 6 s⁵ (Y, X, -Z) of `Spec.Flip`.
-   line_path: the straight line from P_1 to a round sphere (`Spec.L`), an earlier ending.
-   Proofs in OF.lean and LP.lean and the files they import. -/
-import Spec
-import One
-import Line
-import OF
-import LP
-open Lean Lean.Grind Std Spec
-universe w
-attribute [local instance] Semiring.natCast Ring.intCast
-variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
-
-theorem flip_path
-    (check : Cert.checkOne 30 = true)
-    (r3 pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (hpi : 314159265 / 100000000 ≤ pi)
-    (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
-    (K : (α → α → α) → Prop) (J : (α → α → α) → α) (hJ : IsInt K J)
-    (d : PartialsOf r3 (O r3)) (W W1 W2 : α → α)
-    (mvt : NegDeriv α)
-    (paper : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s) → Analysis d rt J K W W1 W2) :
-    (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s) ∧                     -- every F_s, 0 ≤ s ≤ 1, is an immersion
-    (∀ s, 0 < s → s ≤ 98/100 → W1 s < 0) ∧                     -- the energy falls up to s = 0.98
-    (∀ a b, 0 ≤ a → a < b → b ≤ 98/100 → W b < W a) ∧        -- W is strictly decreasing on [0, 0.98]
-    (∀ s, 98/100 ≤ s → s ≤ 1 → W s ≤ 771 / 100 * pi) :=        -- and from there to the round sphere it stays far below 16 π
-  Cert.flip_path' check r3 pi hr3 hpi rt hrt K J hJ d W W1 W2 mvt paper
-
-/-- F starts at the halfway surface, ends at 6 (Y, X, -Z), and at s = -1 at the same sphere with every point sent to its opposite -/
-theorem flip_ends (r3 : α) (a b : Co α) :
-    (∀ c, Flip r3 a b 0 c = Psi r3 a b c) ∧
-    (Flip r3 a b 1 0 = 6 * sph a b 1 ∧ Flip r3 a b 1 1 = 6 * sph a b 0 ∧ Flip r3 a b 1 2 = -(6 * sph a b 2)) ∧
-    (∀ c, Flip r3 a b (-1) c = - Flip r3 a b 1 c) :=
-  ⟨fun c => Cert.flip_zero r3 a b c, Cert.flip_one r3 a b, fun c => Cert.flip_ends r3 a b c⟩
-
-/-- negative times: F_(-s) at the point i/conj(z) is F_s at z, turned by 90 degrees about the axis: quart (x,y,z) = (-y,x,z); conj and imul are conjugation and multiplication by i -/
-theorem flip_mirror (r3 : α) (a b : Co α) (s : α) (c : Fin 3) :
-    Flip r3 (Cert.imul (Cert.conj b)) (Cert.conj a) (-s) c = Cert.quart (Flip r3 a b s) c := Cert.flip_sym r3 a b s c
-
-theorem line_path
-    (check : Cert.checkLine 30 = true)
-    (r3 pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (hpi : 314159265 / 100000000 ≤ pi)
-    (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
-    (K : (α → α → α) → Prop) (J : (α → α → α) → α) (hJ : IsInt K J)
-    (d : PartialsOf r3 (L r3)) (V : α → α)
-    (paper : (∀ t, 0 ≤ t → t ≤ 1 → Immersed d t) → ∀ t, 0 ≤ t → t ≤ 1 →
-      (∀ k, K (pull k fun x y => h d k t x y rt)) ∧ V t = Spec.total J fun k x y => h d k t x y rt) :
-    (∀ t, 0 ≤ t → t ≤ 1 → Immersed d t) ∧ (∀ t, 0 ≤ t → t ≤ 1 → V t ≤ 771 / 100 * pi) :=
-  Cert.line_path' check r3 pi hr3 hpi rt hrt K J hJ d V paper
-~~~~
-
-# FILE src/Bridge.lean
-
-~~~~text
-/- The bridge from geometry to the formula that is integrated.
-   `Spec.h` is M²/(4 g^(5/2)). Here Lean checks that this is H² times the area element, with H the average of the two principal curvatures. -/
-import Spec
-import Cover
+/- THE FINAL THEOREMS. Every bit of arithmetic is checked by Lean's kernel (no compiled code). -/
+import Join
+import Part1
+import Part2
+import Part3
+import Part4
+section
 open Lean Lean.Grind Std Spec
 set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
 set_option linter.unusedSimpArgs false
 universe w
 attribute [local instance] Semiring.natCast Ring.intCast
 variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
-
-/-- EG - F² is the squared length of P_x × P_y (Lagrange) -/
-theorem area_is_cross {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (k : Fin 4) (s x y : α) :
-    g d k s x y = dot (normal d k s x y) (normal d k s x y) := by
-  simp only [g, E1, F1, G1, normal, dot, cross]; grind
-
-/-- Let w > 0 be the area element (w² = EG - F²), ν = (P_x × P_y)/w the unit normal, and k1, k2 the principal curvatures: the two numbers for which
-    det(II - k I) = (EG - F²)(k - k1)(k - k2) for all k, where I = (E, F, G) and II = (P_xx·ν, P_xy·ν, P_yy·ν) are the two fundamental forms.
-    Then ((k1 + k2)/2)² w, that is H² dA, is the integrand `h`. -/
-theorem integrand_is_H2dA {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (k : Fin 4) (s x y : α)
-    (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
-    (w : α) (hw : 0 < w) (hg : w ^ 2 = g d k s x y) (ν : Vec α) (hν : ∀ c, ν c = normal d k s x y c / w)
-    (k1 k2 : α)
-    (hk : ∀ κ : α, (dot (d.xx k s x y) ν - κ * E1 d k s x y) * (dot (d.yy k s x y) ν - κ * G1 d k s x y)
-        - (dot (d.xy k s x y) ν - κ * F1 d k s x y) ^ 2 = g d k s x y * (κ - k1) * (κ - k2)) :
-    ((k1 + k2) / 2) ^ 2 * w = h d k s x y rt := by
-  have hgpos : 0 < g d k s x y := by rw [← hg]; have := OrderedRing.mul_pos hw hw; grind
-  obtain ⟨r0, r1⟩ := hrt _ hgpos
-  rw [← hg] at r1
-  have dv : ∀ u : Vec α, dot u ν * w = dot u (normal d k s x y) := fun u => by
-    simp only [dot, hν]; have : w ≠ 0 := by grind
-    grind
-  have e := dv (d.xx k s x y); have f := dv (d.xy k s x y); have g' := dv (d.yy k s x y)
-  have a := hk 1; have b := hk (-1)
-  -- the middle coefficient: (k1 + k2) (EG - F²) = e G - 2 f F + g E
-  have c : 2 * (g d k s x y * (k1 + k2)) = 2 * (E1 d k s x y * dot (d.yy k s x y) ν - 2 * F1 d k s x y * dot (d.xy k s x y) ν + G1 d k s x y * dot (d.xx k s x y) ν) := by grind
-  have m : (k1 + k2) * w ^ 3 = M d k s x y := by
-    simp only [M]; rw [← e, ← f, ← g']; rw [← hg] at c; grind
-  have p5 : 0 < rt (w ^ 2) * w ^ 5 := by
-    have h2 := OrderedRing.mul_pos hw hw; have h4 := OrderedRing.mul_pos h2 h2; have h5 := OrderedRing.mul_pos h4 hw
-    rw [← hg] at r0; have := OrderedRing.mul_pos r0 h5; grind
-  have one : rt (w ^ 2) * w ^ 5 = 1 := by
-    generalize rt (w ^ 2) = q at p5 r1
-    have sq : (q * w ^ 5) * (q * w ^ 5) = 1 := by grind
-    generalize q * w ^ 5 = z at p5 sq
-    have : (z - 1) * (z + 1) = 0 := by grind
-    have hz : z + 1 ≠ 0 := by grind
-    grind
-  simp only [h]; rw [← m, ← hg]; generalize rt (w ^ 2) = q at one ⊢; generalize k1 + k2 = T; grind
-
-/-- the half turn: F_s(-z) = diag(-1,-1,1) F_s(z), for every s. So the four rectangles, which contain one of each pair z, -z, give half of the energy. -/
-theorem flip_half (r3 : α) (a b : Co α) (s : α) (c : Fin 3) :
-    Flip r3 (Cert.neg a) b s c = Cert.turn c * Flip r3 a b s c := by
-  match c with
-  | 0 | 1 | 2 => simp only [Flip]; rw [Cert.P_neg, Cert.sph_neg]; simp only [Cert.turn]; grind
-/-! F_s depends only on the point z = a/b of the sphere: multiplying a and b by the same complex number c ≠ 0 changes nothing. -/
 namespace Cert
+def neg (a : Co α) : Co α := ⟨-a.re, -a.im⟩
+/-- the diagonal of the half turn about the third axis -/
+def turn : Fin 3 → α
+  | 0 => -1 | 1 => -1 | 2 => 1
+theorem mul_re (a b : Co α) : (a*b).re = a.re*b.re - a.im*b.im := rfl
+theorem mul_im (a b : Co α) : (a*b).im = a.re*b.im + a.im*b.re := rfl
+theorem add_re (a b : Co α) : (a+b).re = a.re+b.re := rfl
+theorem add_im (a b : Co α) : (a+b).im = a.im+b.im := rfl
+theorem sub_re (a b : Co α) : (a-b).re = a.re-b.re := rfl
+theorem sub_im (a b : Co α) : (a-b).im = a.im-b.im := rfl
+theorem co_ext {a b : Co α} (h : a.re = b.re) (k : a.im = b.im) : a = b := by cases a; cases b; simp only at h k; rw [h, k]
+/-! ## the ends and the middle, and the symmetry that gives the other half -/
+def conj (a : Co α) : Co α := ⟨a.re, -a.im⟩
+def imul (a : Co α) : Co α := ⟨-a.im, a.re⟩
+/-- the quarter turn R(x1,x2,x3) = (-x2, x1, x3) -/
+def quart (p : Vec α) : Vec α
+  | 0 => - p 1
+  | 1 => p 0
+  | 2 => p 2
+/-- σ(z) = i/z̄ : (a,b) ↦ (i b̄, ā); on the sphere (X,Y,Z) ↦ (-Y, X, -Z) -/
+theorem sph_sig (a b : Co α) : sph (imul (conj b)) (conj a) 0 = - sph a b 1 ∧ sph (imul (conj b)) (conj a) 1 = sph a b 0 ∧ sph (imul (conj b)) (conj a) 2 = - sph a b 2 := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+  · simp only [sph, imul, conj, Co.reConj, Field.div_eq_mul_inv]
+    rw [show - -b.im * - -b.im + b.re * b.re + (a.re * a.re + -a.im * -a.im) = a.re * a.re + a.im * a.im + (b.re * b.re + b.im * b.im) by grind]; grind
+theorem D_sig (r3 : α) (a b : Co α) : D r3 (imul (conj b)) (conj a) = neg (conj (D r3 a b)) := by
+  apply co_ext <;> simp only [D, neg, imul, conj, mul_re, mul_im, add_re, add_im, sub_re, sub_im, Co.real] <;> grind
+theorem Dst_sig (r3 : α) (a b : Co α) : Dst r3 (imul (conj b)) (conj a) = neg (conj (Dst r3 a b)) := by
+  apply co_ext <;> simp only [Dst, neg, imul, conj, mul_re, mul_im, add_re, add_im, sub_re, sub_im, Co.real] <;> grind
+theorem N_sig (a b : Co α) : N (imul (conj b)) (conj a) 0 = conj (N a b 1) ∧ N (imul (conj b)) (conj a) 1 = neg (conj (N a b 0)) ∧
+    N (imul (conj b)) (conj a) 2 = neg (conj (N a b 2)) := by
+  refine ⟨?_, ?_, ?_⟩ <;> apply co_ext <;> simp only [N, neg, imul, conj, mul_re, mul_im, add_re, add_im, sub_re, sub_im, Co.real, Co.i] <;> grind
+theorem C_sig (r3 : α) (a b : Co α) : C r3 (imul (conj b)) (conj a) = C r3 a b := by
+  obtain ⟨n0, n1, n2⟩ := N_sig a b
+  unfold C; rw [n0, n1, n2, D_sig, Dst_sig]; simp only [neg, conj, Co.reConj]; grind
+theorem Psi_sig (r3 : α) (a b : Co α) (c : Fin 3) : Psi r3 (imul (conj b)) (conj a) c = quart (Psi r3 a b) c := by
+  obtain ⟨n0, n1, n2⟩ := N_sig a b
+  match c with
+  | 0 => simp only [quart]; unfold Psi; rw [C_sig]; simp only [Field.div_eq_mul_inv, A]; rw [n0, D_sig]; simp only [neg, conj, Co.reConj]; grind
+  | 1 => simp only [quart]; unfold Psi; rw [C_sig]; simp only [Field.div_eq_mul_inv, A]; rw [n1, D_sig]; simp only [neg, conj, Co.reConj]; grind
+  | 2 => simp only [quart]; unfold Psi; rw [C_sig]; simp only [Field.div_eq_mul_inv, A]; rw [n2, D_sig]; simp only [neg, conj, Co.reConj]; grind
+theorem corr_sig {p p' : Vec α} (h0 : p' 0 = - p 1) (h1 : p' 1 = p 0) (h2 : p' 2 = - p 2) (c : Fin 3) :
+    U1 p' c = - quart (U1 p) c ∧ U2 p' c = quart (U2 p) c ∧ U3 p' c = - quart (U3 p) c := by
+  match c with
+  | 0 | 1 | 2 => refine ⟨?_, ?_, ?_⟩ <;> simp only [quart, U1, U2, U3, h0, h1, h2] <;> grind
+end Cert
+/-- the vectors Re N(z) and Im N(z), which span the tangent plane of Psi at a zero of D (paper, proof that Psi is an immersion) -/
+def reN (z : Co α) : Vec α := fun c => (N z (Co.real 1) c).re
+def imN (z : Co α) : Vec α := fun c => (N z (Co.real 1) c).im
+
+/-- real zeros: z = t with t² = 2 - √3. The point of the sphere is p = (X, 0, √3/3) with X² = 2/3, and p itself is normal to the sheet. -/
+theorem zero_real (r3 t : α) (h3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) :
+    D r3 ⟨t, 0⟩ (Co.real 1) = ⟨0, 0⟩ ∧ (sph ⟨t, 0⟩ (Co.real 1) 0) ^ 2 = 2/3 ∧ sph ⟨t, 0⟩ (Co.real 1) 1 = 0 ∧ sph ⟨t, 0⟩ (Co.real 1) 2 = r3 / 3 ∧
+    dot (sph ⟨t, 0⟩ (Co.real 1)) (reN ⟨t, 0⟩) = 0 ∧ dot (sph ⟨t, 0⟩ (Co.real 1)) (imN ⟨t, 0⟩) = 0 := by
+  obtain ⟨_, h3⟩ := h3
+  have k : (3 - r3) * ((3 + r3) / 6) = 1 := by grind
+  have d : t * t + 0 * 0 + (1 * 1 + 0 * 0) = 3 - r3 := by grind
+  have i : (3 - r3)⁻¹ = (3 + r3) / 6 := by
+    have : (3 - r3) ≠ 0 := by intro e; rw [e] at k; grind
+    have := Field.mul_inv_cancel this; grind
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · apply Cert.co_ext <;> simp only [D, Cert.mul_re, Cert.mul_im, Cert.add_re, Cert.add_im, Cert.sub_re, Cert.sub_im, Co.real] <;> grind
+  all_goals simp only [dot, sph, reN, imN, N, Co.reConj, Co.real, Co.i, Cert.mul_re, Cert.mul_im, Cert.add_re, Cert.add_im, Cert.sub_re, Cert.sub_im, d, Field.div_eq_mul_inv, i]
+  all_goals grind
+
+/-- imaginary zeros: z = i t with t² = 2 + √3. The point is p = (0, Y, -√3/3) with Y² = 2/3, and (0, Y, √3/3) is normal to the sheet. -/
+theorem zero_imag (r3 t : α) (h3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 + r3) :
+    D r3 ⟨0, t⟩ (Co.real 1) = ⟨0, 0⟩ ∧ sph ⟨0, t⟩ (Co.real 1) 0 = 0 ∧ (sph ⟨0, t⟩ (Co.real 1) 1) ^ 2 = 2/3 ∧ sph ⟨0, t⟩ (Co.real 1) 2 = -(r3 / 3) ∧
+    (sph ⟨0, t⟩ (Co.real 1) 1) * reN ⟨0, t⟩ 1 + r3 / 3 * reN ⟨0, t⟩ 2 = 0 ∧ (sph ⟨0, t⟩ (Co.real 1) 1) * imN ⟨0, t⟩ 1 + r3 / 3 * imN ⟨0, t⟩ 2 = 0 := by
+  obtain ⟨_, h3⟩ := h3
+  have k : (3 + r3) * ((3 - r3) / 6) = 1 := by grind
+  have d : 0 * 0 + t * t + (1 * 1 + 0 * 0) = 3 + r3 := by grind
+  have i : (3 + r3)⁻¹ = (3 - r3) / 6 := by
+    have : (3 + r3) ≠ 0 := by intro e; rw [e] at k; grind
+    have := Field.mul_inv_cancel this; grind
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · apply Cert.co_ext <;> simp only [D, Cert.mul_re, Cert.mul_im, Cert.add_re, Cert.add_im, Cert.sub_re, Cert.sub_im, Co.real] <;> grind
+  all_goals simp only [dot, sph, reN, imN, N, Co.reConj, Co.real, Co.i, Cert.mul_re, Cert.mul_im, Cert.add_re, Cert.add_im, Cert.sub_re, Cert.sub_im, d, Field.div_eq_mul_inv, i]
+  all_goals grind
+end
+section
+set_option maxRecDepth 100000
+join_patches
+namespace Cert
+/-- second derivative of the energy < 0 at (1,s), 0 ≤ s ≤ 126000/2^20 -/
+theorem chainA : Chain 2 Out.neg 0 126000 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
+/-- energy ≤ 15.999 π at (1,s), 124000/2^20 ≤ s ≤ 1 -/
+theorem chainB : Chain 0 Out.low 124000 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
+/-- energy ≤ 15.999 π at (s,1), 0 ≤ s ≤ 1 -/
+theorem chainC : Chain 1 Out.low 0 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
+end Cert
+end
+open Lean Lean.Grind Std Spec
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+universe w
+attribute [local instance] Semiring.natCast Ring.intCast
+variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
+
+/-- From the halfway surface (1,0) to (1,1), and from there to the round sphere (0,1): all surfaces are immersions, and the energy is below that of
+    the halfway surface or at most 15.999 π. W s and V s are the energies of the surfaces at (1,s) and (s,1). -/
+theorem path_energy
+    (r3 pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (hpi : 314159265 / 100000000 ≤ pi)
+    (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
+    (K : (α → α → α) → Prop) (J : (α → α → α) → α) (hJ : IsInt K J)
+    (d : PartialsOf r3 (O r3 0)) (e : PartialsOf r3 (O r3 1)) (W V W1 W2 : α → α)
+    (mvt : NegDeriv α)
+    (energy : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s ∧ Immersed e s) → Energy d rt J K W ∧ Energy e rt J K V ∧ Nonempty (Analysis d rt J K W W1 W2)) :
+    (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s ∧ Immersed e s) ∧
+    (∀ s, 0 < s → s ≤ 1 → W s < W 0 ∨ W s ≤ 15999 / 1000 * pi) ∧
+    (∀ s, 0 ≤ s → s ≤ 1 → V s ≤ 15999 / 1000 * pi) :=
+  Cert.path_core Cert.chainA Cert.chainB Cert.chainC (by decide) (by decide) (by decide) r3 pi hr3 hpi rt hrt K J hJ d e W V W1 W2 mvt energy
+
+/-- (1,0) is the halfway surface, (0,1) the round sphere (Y, X, -Z), and (0,-1) the same sphere with every point sent to its opposite -/
+theorem path_ends (r3 : α) (a b : Co α) (c : Fin 3) :
+    Path r3 1 0 a b c = Psi r3 a b c ∧ Path r3 0 1 a b c = U3 (sph a b) c ∧ Path r3 0 (-1) a b c = - U3 (sph a b) c := by
+  unfold Path; refine ⟨?_, ?_, ?_⟩ <;> grind
+
+/-- negative times: the surface at (u,-v) at the point i/conj(z) is the surface at (u,v) at z, turned by 90 degrees about the axis:
+    quart (x,y,z) = (-y,x,z); conj and imul are conjugation and multiplication by i -/
+theorem path_mirror (r3 u v : α) (a b : Co α) (c : Fin 3) :
+    Path r3 u (-v) (Cert.imul (Cert.conj b)) (Cert.conj a) c = Cert.quart (Path r3 u v a b) c := by
+  obtain ⟨s0, s1, s2⟩ := Cert.sph_sig a b
+  obtain ⟨k1, k2, k3⟩ := Cert.corr_sig s0 s1 s2 c
+  unfold Path; rw [Cert.Psi_sig, k1, k2, k3]
+  match c with
+  | 0 | 1 | 2 => simp only [Cert.quart]; grind
+
+/-- a map of the sphere to space, written in homogeneous coordinates z = a/b -/
+abbrev Surf (α : Type w) := Co α → Co α → Vec α
+open Classical in
+/-- (u,v) for -1 ≤ s ≤ 1: from (0,-1) to (1,-1), then to (1,1), then to (0,1); s = 0 is (1,0) -/
+noncomputable def corner (s : α) : α × α := if 2 * s < -1 then (2 + 2 * s, -1) else if 2 * s ≤ 1 then (1, 2 * s) else (2 - 2 * s, 1)
+/-- the whole flip, -1 ≤ s ≤ 1 -/
+noncomputable def flipAt (r3 s : α) : Surf α := Path r3 (corner s).1 (corner s).2
+theorem corner_neg {s : α} (h : 0 ≤ s) : corner (-s) = ((corner s).1, -(corner s).2) := by
+  have := OrderedRing.zero_lt_one (R := α)
+  unfold corner
+  by_cases c : 2 * s ≤ 1
+  · rw [ite_eq_right (by grind), ite_eq_left (by grind), ite_eq_right (by grind), ite_eq_left c]; simp only [Prod.mk.injEq]; exact ⟨trivial, by grind⟩
+  · rw [ite_eq_left (by grind), ite_eq_right (by grind), ite_eq_right c]; simp only [Prod.mk.injEq]; exact ⟨by grind, trivial⟩
+theorem corner_0 : corner (0 : α) = (1, 0) := by
+  have := OrderedRing.zero_lt_one (R := α)
+  unfold corner; rw [ite_eq_right (by grind), ite_eq_left (by grind)]; simp only [Prod.mk.injEq]; exact ⟨trivial, by grind⟩
+theorem corner_1 : corner (1 : α) = (0, 1) := by
+  have := OrderedRing.zero_lt_one (R := α)
+  unfold corner; rw [ite_eq_right (by grind), ite_eq_right (by grind)]; simp only [Prod.mk.injEq]; exact ⟨by grind, trivial⟩
+/-- a/b and c/d are different points of the sphere (this also excludes the meaningless pair a = b = 0) -/
+def Differ (z w : Co α × Co α) : Prop := z.1 * w.2 ≠ w.1 * z.2
+/-- four different points of the sphere are sent to the same point of space -/
+def FourSheets (f : Surf α) : Prop :=
+  ∃ z1 z2 z3 z4 : Co α × Co α, Differ z1 z2 ∧ Differ z1 z3 ∧ Differ z1 z4 ∧ Differ z2 z3 ∧ Differ z2 z4 ∧ Differ z3 z4 ∧
+    f z1.1 z1.2 = f z2.1 z2.2 ∧ f z1.1 z1.2 = f z3.1 z3.2 ∧ f z1.1 z1.2 = f z4.1 z4.2
+/-- the linear map with columns e0, e1, e2 -/
+def lin (e0 e1 e2 : Vec α) (p : Vec α) : Vec α := fun c => p 0 * e0 c + p 1 * e1 c + p 2 * e2 c
+/-- at time 1 the path is a round sphere (the standard one, enlarged by r and rotated or reflected), at time -1 the same with every point at the opposite place -/
+def OppositeEnds (p : α → Surf α) : Prop :=
+  ∃ (r : α) (e0 e1 e2 : Vec α), 0 < r ∧ dot e0 e0 = r^2 ∧ dot e1 e1 = r^2 ∧ dot e2 e2 = r^2 ∧ dot e0 e1 = 0 ∧ dot e0 e2 = 0 ∧ dot e1 e2 = 0 ∧
+    (∀ a b, p 1 a b = lin e0 e1 e2 (sph a b)) ∧ (∀ a b c, p (-1) a b c = - lin e0 e1 e2 (sph a b) c)
+
+theorem flip_opposite_ends (r3 : α) : OppositeEnds (flipAt r3) := by
+  have o := OrderedRing.zero_lt_one (R := α)
+  refine ⟨1, (fun | 0 => 0 | 1 => 1 | 2 => 0), (fun | 0 => 1 | 1 => 0 | 2 => 0), (fun | 0 => 0 | 1 => 0 | 2 => -1), o, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  all_goals try (simp only [dot]; grind)
+  · intro a b; funext c; unfold flipAt; rw [corner_1]; refine (path_ends r3 a b c).2.1.trans ?_
+    match c with | 0 | 1 | 2 => simp only [lin, U3]; grind
+  · intro a b c; unfold flipAt; rw [corner_neg (by grind), corner_1]; refine (path_ends r3 a b c).2.2.trans ?_
+    match c with | 0 | 1 | 2 => simp only [lin, U3]; grind
+
+/-- where D = 0 the halfway surface passes through the origin -/
+theorem psi_origin (r3 : α) (a b : Co α) (h : D r3 a b = ⟨0, 0⟩) : flipAt r3 0 a b = fun _ => 0 := by
+  funext c
+  unfold flipAt; rw [corner_0]; refine (path_ends r3 a b c).1.trans ?_
+  match c with | 0 | 1 | 2 => simp only [Psi, A, h, Co.reConj, Field.div_eq_mul_inv]; grind
+
+/-- At s = 0 four sheets of the flip pass through the origin. t and u are the square roots of 2 - √3 and 2 + √3. -/
+theorem flip_four_sheets (r3 t u : α) (h3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) (hu : u ^ 2 = 2 + r3) :
+    FourSheets (flipAt r3 0) := by
+  have pr : t ^ 2 * u ^ 2 = 1 := by have := h3.2; grind
+  have t0 : t ≠ 0 := by intro e; rw [e] at pr; grind
+  have u0 : u ≠ 0 := by intro e; rw [e] at pr; grind
+  have a := psi_origin r3 _ _ (zero_real r3 t h3 ht).1
+  have b := psi_origin r3 _ _ (zero_real r3 (-t) h3 (by grind)).1
+  have c := psi_origin r3 _ _ (zero_imag r3 u h3 hu).1
+  have d := psi_origin r3 _ _ (zero_imag r3 (-u) h3 (by grind)).1
+  refine ⟨(⟨t, 0⟩, Co.real 1), (⟨-t, 0⟩, Co.real 1), (⟨0, u⟩, Co.real 1), (⟨0, -u⟩, Co.real 1), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  case refine_7 => exact a.trans b.symm
+  case refine_8 => exact a.trans c.symm
+  case refine_9 => exact a.trans d.symm
+  all_goals
+    intro e
+    have e1 := congrArg Co.re e
+    have e2 := congrArg Co.im e
+    simp only [Cert.mul_re, Cert.mul_im, Co.real] at e1 e2
+    grind
+
+/-- THE CLAIM. E f is the energy of the surface f; `Regular p`: p is a regular homotopy (a C¹-continuous path of smooth immersions of the sphere).
+    Hypotheses about the energy: `turn`, `relabel` (it ignores a quarter turn of space and the relabelling z ↦ i/conj z of the sphere),
+    `half` (the halfway surface costs 16π; paper, Section 3), `energy` (calculus, as in `path_energy`).
+    Hypotheses from topology and geometry: `reg` (Lean's immersion statement gives a regular homotopy), `hughes` (every eversion has four sheets
+    meeting at some time; paper, Section 5), `liYau` (that costs 16π; Li and Yau 1982).
+    Conclusions: the flip is an eversion; it costs at most 16π, and 16π only at s = 0, where four sheets meet; no eversion has a lower peak. -/
+theorem price_is_16pi
+    (r3 t u pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) (hu : u ^ 2 = 2 + r3) (hpi : 314159265 / 100000000 ≤ pi)
+    (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
+    (K : (α → α → α) → Prop) (J : (α → α → α) → α) (hJ : IsInt K J)
+    (d : PartialsOf r3 (O r3 0)) (e : PartialsOf r3 (O r3 1)) (E : Surf α → α) (W1 W2 : α → α)
+    (mvt : NegDeriv α)
+    (energy : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s ∧ Immersed e s) →
+      Energy d rt J K (fun s => E (Path r3 1 s)) ∧ Energy e rt J K (fun s => E (Path r3 s 1)) ∧ Nonempty (Analysis d rt J K (fun s => E (Path r3 1 s)) W1 W2))
+    (turn : ∀ f, E (fun a b => Cert.quart (f a b)) = E f)
+    (relabel : ∀ f, E (fun a b => f (Cert.imul (Cert.conj b)) (Cert.conj a)) = E f)
+    (half : E (fun a b => Psi r3 a b) = 16 * pi)
+    (Regular : (α → Surf α) → Prop)
+    (reg : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s ∧ Immersed e s) → Regular (flipAt r3))
+    (hughes : ∀ p, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
+    (liYau : ∀ p s, Regular p → -1 ≤ s → s ≤ 1 → FourSheets (p s) → 16 * pi ≤ E (p s)) :
+    (Regular (flipAt r3) ∧ OppositeEnds (flipAt r3)) ∧
+    (∀ s, -1 ≤ s → s ≤ 1 → E (flipAt r3 s) ≤ 16 * pi ∧ (E (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧
+    FourSheets (flipAt r3 0) ∧
+    (∀ p, Regular p → OppositeEnds p → ∀ b, (∀ s, -1 ≤ s → s ≤ 1 → E (p s) ≤ b) → 16 * pi ≤ b) := by
+  have o := OrderedRing.zero_lt_one (R := α)
+  have mirror : ∀ u v, E (Path r3 u (-v)) = E (Path r3 u v) := fun u v => by
+    rw [← relabel (Path r3 u (-v)), ← turn (Path r3 u v)]
+    congr 1; funext a b c; exact path_mirror r3 u v a b c
+  have h0 : E (Path r3 1 0) = 16 * pi := by
+    rw [← half]; congr 1; funext a b c; exact (path_ends r3 a b c).1
+  obtain ⟨imm, low, last⟩ := path_energy r3 pi hr3 hpi rt hrt K J hJ d e _ _ W1 W2 mvt energy
+  have key : ∀ s, 0 ≤ s → s ≤ 1 → E (flipAt r3 s) ≤ 16 * pi ∧ (E (flipAt r3 s) = 16 * pi ↔ s = 0) := fun s s0 s1 => by
+    by_cases z : s = 0
+    · subst z; unfold flipAt; rw [corner_0]; exact ⟨by grind, by grind⟩
+    · unfold flipAt corner; rw [ite_eq_right (by grind)]
+      by_cases c : 2 * s ≤ 1
+      · rw [ite_eq_left c]; have := low (2 * s) (by grind) c; constructor <;> grind
+      · rw [ite_eq_right c]; have := last (2 - 2 * s) (by grind) (by grind); constructor <;> grind
+  refine ⟨⟨reg imm, flip_opposite_ends r3⟩, fun s a b => ?_, flip_four_sheets r3 t u hr3 ht hu, fun p rp ep b hb => ?_⟩
+  · by_cases c : 0 ≤ s
+    · exact key s c b
+    · obtain ⟨k1, k2⟩ := key (-s) (by grind) (by grind)
+      have q : E (flipAt r3 s) = E (flipAt r3 (-s)) := by
+        have := corner_neg (s := -s) (by grind)
+        rw [show - -s = s by grind] at this
+        unfold flipAt; rw [this]; exact mirror _ _
+      rw [q]; exact ⟨k1, k2.trans ⟨by grind, by grind⟩⟩
+  · obtain ⟨s, a, c, q⟩ := hughes p rp ep
+    exact Std.le_trans (liYau p s rp a c q) (hb s a c)
+#print axioms path_energy
+#print axioms price_is_16pi
+~~~~
+
+# FILE Halfway.lean
+
+~~~~text
+/- The halfway surface costs 16π. The theorems of Result.lean take this as the hypothesis `half`; here it is replaced by two more general statements,
+   the hypotheses `plane` and `flux` of `price_is_16pi_from_flux` below.
+   Over the z-plane, z = x + iy, the surface is Ψ = A/C with polynomials A, C. Lean checks: C > 0, Ψ is an immersion, H² dA = Δ log C dx dy, and C is a
+   polynomial with top part (3/16)² |z|⁸. The rest is the divergence theorem: the integral of Δ log C over the plane is 2π · 8 = 16π. -/
+import Result
+open Lean Lean.Grind Std Spec
+universe w
+namespace Half
+attribute [local instance] Semiring.natCast Ring.intCast
+variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
+/-! ## Polynomials and identities
+Each of D0, S0, N0, Q, A0, C0 is a function of z = x + iy; the suffixes 1, x, y, L stand for the complex derivative, ∂/∂x, ∂/∂y and the Laplacian. -/
+/-- the point z = x + iy of the plane -/
+def zz (x y : α) : Co α := ⟨x, y⟩
+/-- one half, and the height 3/16. The identities i1 to j7 use only 2·e2 = 1 and nothing about hh -/
+def e2 : α := 1/2
+def hh : α := 3/16
+theorem two_e2 : 2 * (e2 : α) = 1 := by unfold e2; grind
+def one : Co α := ⟨1, 0⟩
+def R (a b : Co α) : α := Co.reConj a b
+def I (a : Co α) : Co α := ⟨-a.im, a.re⟩
+def D0 (r x y : α) : Co α := ⟨(x^2-y^2)^2 - (2*x*y)^2 + 2*r*(x^2-y^2) - 1, 4*(x^2-y^2)*x*y + 4*r*x*y⟩
+def D1 (r x y : α) : Co α := ⟨4*(x^3-3*x*y^2) + 4*r*x, 4*(3*x^2*y-y^3) + 4*r*y⟩
+def D2 (r x y : α) : Co α := ⟨12*(x^2-y^2) + 4*r, 24*x*y⟩
+def S0 (r x y : α) : Co α := ⟨(x^2-y^2)^2 - (2*x*y)^2 - 2*r*(x^2-y^2) - 1, 4*(x^2-y^2)*x*y - 4*r*x*y⟩
+def S1 (r x y : α) : Co α := ⟨4*(x^3-3*x*y^2) - 4*r*x, 4*(3*x^2*y-y^3) - 4*r*y⟩
+def N0 (x y : α) : Fin 3 → Co α
+  | 0 => ⟨-(3*x^2*y-y^3-y), x^3-3*x*y^2-x⟩
+  | 1 => ⟨x^3-3*x*y^2+x, 3*x^2*y-y^3+y⟩
+  | 2 => ⟨-(2*(x^2-y^2)*x*y), ((x^2-y^2)^2 - (2*x*y)^2 + 1)*e2⟩
+def N1 (x y : α) : Fin 3 → Co α
+  | 0 => ⟨-(6*x*y), 3*(x^2-y^2)-1⟩
+  | 1 => ⟨3*(x^2-y^2)+1, 6*x*y⟩
+  | 2 => ⟨-(2*(3*x^2*y-y^3)), 2*(x^3-3*x*y^2)⟩
+def Q (r x y : α) : α := R (D0 r x y) (D0 r x y)
+def Qx (r x y : α) : α := 2 * R (D1 r x y) (D0 r x y)
+def Qy (r x y : α) : α := 2 * R (I (D1 r x y)) (D0 r x y)
+def QL (r x y : α) : α := 4 * R (D1 r x y) (D1 r x y)
+def e3 : Fin 3 → α | 0 => 0 | 1 => 0 | 2 => hh
+def A0 (r x y : α) (j : Fin 3) : α := R (N0 x y j) (D0 r x y) + e3 j * Q r x y
+def Ax (r x y : α) (j : Fin 3) : α := R (N1 x y j) (D0 r x y) + R (N0 x y j) (D1 r x y) + e3 j * Qx r x y
+def Ay (r x y : α) (j : Fin 3) : α := R (I (N1 x y j)) (D0 r x y) + R (N0 x y j) (I (D1 r x y)) + e3 j * Qy r x y
+def AL (r x y : α) (j : Fin 3) : α := 4 * R (N1 x y j) (D1 r x y) + e3 j * QL r x y
+def C0 (r x y : α) : α := e2*(R (N0 x y 0) (N0 x y 0) + R (N0 x y 1) (N0 x y 1) + R (N0 x y 2) (N0 x y 2)) - e2^3 * R (S0 r x y) (D0 r x y)
+  + 2*hh * R (N0 x y 2) (D0 r x y) + hh^2 * Q r x y
+def Cx (r x y : α) : α := R (N1 x y 0) (N0 x y 0) + R (N1 x y 1) (N0 x y 1) + R (N1 x y 2) (N0 x y 2)
+  - e2^3 * (R (S1 r x y) (D0 r x y) + R (S0 r x y) (D1 r x y)) + 2*hh * (R (N1 x y 2) (D0 r x y) + R (N0 x y 2) (D1 r x y)) + hh^2 * Qx r x y
+def Cy (r x y : α) : α := R (I (N1 x y 0)) (N0 x y 0) + R (I (N1 x y 1)) (N0 x y 1) + R (I (N1 x y 2)) (N0 x y 2)
+  - e2^3 * (R (I (S1 r x y)) (D0 r x y) + R (S0 r x y) (I (D1 r x y))) + 2*hh * (R (I (N1 x y 2)) (D0 r x y) + R (N0 x y 2) (I (D1 r x y))) + hh^2 * Qy r x y
+def CL (r x y : α) : α := 2*(R (N1 x y 0) (N1 x y 0) + R (N1 x y 1) (N1 x y 1) + R (N1 x y 2) (N1 x y 2))
+  - e2 * R (S1 r x y) (D1 r x y) + 8*hh * R (N1 x y 2) (D1 r x y) + hh^2 * QL r x y
+/-- p = √3 z² + 1, q = z(z² - √3); the normal of X is V/S and its support function is B/S -/
+def p (r x y : α) : Co α := ⟨r*(x^2-y^2) + 1, 2*r*x*y⟩
+def q (r x y : α) : Co α := ⟨x^3-3*x*y^2 - r*x, 3*x^2*y-y^3 - r*y⟩
+def S (r x y : α) : α := R (p r x y) (p r x y) + R (q r x y) (q r x y)
+def V (r x y : α) : Fin 3 → α
+  | 0 => 2 * R (q r x y) (p r x y)
+  | 1 => 2 * R (q r x y) (I (p r x y))
+  | 2 => R (q r x y) (q r x y) - R (p r x y) (p r x y)
+def B (r x y : α) : α := hh * V r x y 2 + 2*r*x*y*(1 + x^2 + y^2)
+
+macro "un" : tactic => `(tactic| simp only [dot, A0, Ax, Ay, AL, C0, Cx, Cy, CL, Q, Qx, Qy, QL, S, V, B, p, q, e3, N0, N1, D0, D1, D2, S0, S1, I, R, Co.reConj])
+variable (r x y : α) (h : r^2 = 3)
+include h
+set_option maxHeartbeats 2000000
+set_option maxRecDepth 100000
+set_option linter.unusedSectionVars false
+/- V/S is the unit normal of X = A/Q, S/Q its conformal factor, B/S its distance function X·n. All of it as polynomial identities. -/
+theorem i1 : dot (V r x y) (V r x y) = S r x y ^ 2 := by
+  have t := two_e2 (α := α); un; generalize (e2 : α) = e at *; generalize (hh : α) = k at *; grind
+theorem i2 : dot (V r x y) (A0 r x y) = Q r x y * B r x y := by
+  have t := two_e2 (α := α); un; generalize (e2 : α) = e at *; generalize (hh : α) = k at *; grind
+theorem i3 : dot (V r x y) (Ax r x y) = B r x y * Qx r x y := by
+  have t := two_e2 (α := α); un; generalize (e2 : α) = e at *; generalize (hh : α) = k at *; grind
+theorem i4 : dot (V r x y) (Ay r x y) = B r x y * Qy r x y := by
+  have t := two_e2 (α := α); un; generalize (e2 : α) = e at *; generalize (hh : α) = k at *; grind
+theorem i5 : dot (V r x y) (AL r x y) = B r x y * QL r x y := by
+  have t := two_e2 (α := α); un; generalize (e2 : α) = e at *; generalize (hh : α) = k at *; grind
+theorem j0 : dot (A0 r x y) (A0 r x y) = Q r x y * C0 r x y := by
+  have t := two_e2 (α := α); un; generalize (e2 : α) = e at *; generalize (hh : α) = k at *; grind
+theorem j1 : dot (Ax r x y) (Ax r x y) = Cx r x y * Qx r x y + S r x y ^ 2 := by
+  have t := two_e2 (α := α); un; generalize (e2 : α) = e at *; generalize (hh : α) = k at *; grind
+theorem j2 : dot (Ay r x y) (Ay r x y) = Cy r x y * Qy r x y + S r x y ^ 2 := by
+  have t := two_e2 (α := α); un; generalize (e2 : α) = e at *; generalize (hh : α) = k at *; grind
+theorem j3 : 2 * dot (Ax r x y) (Ay r x y) = Cx r x y * Qy r x y + Cy r x y * Qx r x y := by
+  have t := two_e2 (α := α); un; generalize (e2 : α) = e at *; generalize (hh : α) = k at *; grind
+theorem j4 : C0 r x y * CL r x y = Cx r x y ^ 2 + Cy r x y ^ 2 + 4 * B r x y ^ 2 := by
+  have t := two_e2 (α := α); un; generalize (e2 : α) = e at *; generalize (hh : α) = k at *; grind (ringSteps := 10000000)
+theorem j5 : 2 * dot (A0 r x y) (Ax r x y) = Qx r x y * C0 r x y + Q r x y * Cx r x y := by
+  have t := two_e2 (α := α); un; generalize (e2 : α) = e at *; generalize (hh : α) = k at *; grind
+theorem j6 : 2 * dot (A0 r x y) (Ay r x y) = Qy r x y * C0 r x y + Q r x y * Cy r x y := by
+  have t := two_e2 (α := α); un; generalize (e2 : α) = e at *; generalize (hh : α) = k at *; grind
+theorem j7 : 2 * dot (A0 r x y) (AL r x y) = QL r x y * C0 r x y + Q r x y * CL r x y - 4 * S r x y ^ 2 := by
+  have t := two_e2 (α := α); un; generalize (e2 : α) = e at *; generalize (hh : α) = k at *; grind
+
+omit h in
+theorem sq2 {a b : α} (k : a*a + b*b ≤ 0) : a = 0 ∧ b = 0 := by
+  have := Cert.sqs a; have := Cert.sqs b
+  constructor
+  · have : a*a = 0 := by grind
+    grind
+  · have : b*b = 0 := by grind
+    grind
+theorem Spos : 0 < S r x y := by
+  have e : ∀ a : Co α, 0 ≤ R a a := fun a => by have := Cert.sqs a.re; have := Cert.sqs a.im; unfold R Co.reConj; grind
+  have a := e (p r x y); have b := e (q r x y)
+  by_cases c : 0 < S r x y
+  · exact c
+  have c1 : R (p r x y) (p r x y) ≤ 0 := by unfold S at c; grind
+  have c2 : R (q r x y) (q r x y) ≤ 0 := by unfold S at c; grind
+  obtain ⟨p1, p2⟩ := sq2 c1
+  obtain ⟨q1, q2⟩ := sq2 c2
+  simp only [p, q] at p1 p2 q1 q2
+  have v : x * y = 0 := by grind
+  have u : 3 * (x^2-y^2) = - r := by grind
+  have q1' : x * (x^2 - 3*y^2 - r) = 0 := by grind
+  have q2' : y * (3*x^2 - y^2 - r) = 0 := by grind
+  exfalso
+  by_cases x0 : x = 0
+  · subst x0
+    have : y * r = 0 := by grind
+    have : y = 0 := by grind
+    subst this; grind
+  · have y0 : y = 0 := by grind
+    subst y0
+    have : x * r = 0 := by grind
+    grind
+omit h in
+/-- if Re(i(c - z) D̄) = Re((c + z) D̄) = 0 then |c|²|D|² = |z|²|D|² -/
+theorem mod_eq {a b x y d f : α} (h1 : -(b-y)*d + (a-x)*f = 0) (h2 : (a+x)*d + (b+y)*f = 0) : (a*a + b*b - x*x - y*y) * (d*d + f*f) = 0 := by grind
+theorem Cpos : 0 < C0 r x y := by
+  have hQ : 0 ≤ Q r x y := by
+    have := Cert.sqs (D0 r x y).re; have := Cert.sqs (D0 r x y).im; unfold Q R Co.reConj; grind
+  have two := two_e2 (α := α)
+  by_cases c : 0 < C0 r x y
+  · exact c
+  exfalso
+  by_cases q0 : Q r x y ≤ 0
+  · obtain ⟨d1, d2⟩ := sq2 q0
+    have Q0 : Q r x y = 0 := by grind
+    have s0 : R (S0 r x y) (D0 r x y) = 0 := by unfold R Co.reConj; rw [d1, d2]; grind
+    have n0 : R (N0 x y 2) (D0 r x y) = 0 := by unfold R Co.reConj; rw [d1, d2]; grind
+    unfold C0 at c; rw [s0, n0, Q0] at c
+    have e : ∀ a : Co α, 0 ≤ R a a := fun a => by have := Cert.sqs a.re; have := Cert.sqs a.im; unfold R Co.reConj; grind
+    have a0 := e (N0 x y 0); have a1 := e (N0 x y 1); have a2 := e (N0 x y 2)
+    obtain ⟨u1, u2⟩ := sq2 (show R (N0 x y 0) (N0 x y 0) ≤ 0 by unfold e2 at *; grind)
+    obtain ⟨v1, v2⟩ := sq2 (show R (N0 x y 1) (N0 x y 1) ≤ 0 by unfold e2 at *; grind)
+    simp only [N0] at u1 u2 v1 v2
+    have x0 : x = 0 := by grind
+    have y0 : y = 0 := by grind
+    simp only [D0] at d1; subst x0; subst y0; grind
+  · have aa := j0 r x y h
+    have hC : 0 ≤ Q r x y * -C0 r x y := Cert.mul_nn hQ (by grind)
+    have s0 := Cert.sqs (A0 r x y 0); have s1 := Cert.sqs (A0 r x y 1); have s2 := Cert.sqs (A0 r x y 2)
+    unfold dot at aa
+    have z0 : A0 r x y 0 = 0 := (sq2 (b := 0) (by grind)).1
+    have z1 : A0 r x y 1 = 0 := (sq2 (b := 0) (by grind)).1
+    have z2 : A0 r x y 2 = 0 := (sq2 (b := 0) (by grind)).1
+    have m := mod_eq (a := x^3-3*x*y^2) (b := 3*x^2*y-y^3) (x := x) (y := y) (d := (D0 r x y).re) (f := (D0 r x y).im)
+      (by simp only [A0, e3, R, Co.reConj, N0] at z0; grind) (by simp only [A0, e3, R, Co.reConj, N0] at z1; grind)
+    have qn : (D0 r x y).re*(D0 r x y).re + (D0 r x y).im*(D0 r x y).im ≠ 0 := by intro k; unfold Q R Co.reConj at q0; grind
+    have t : (x^3-3*x*y^2)*(x^3-3*x*y^2) + (3*x^2*y-y^3)*(3*x^2*y-y^3) - x*x - y*y = 0 := by grind
+    have t' : (x*x+y*y) * ((x*x+y*y) - 1) * ((x*x+y*y) + 1) = 0 := by grind
+    have tp : (x*x+y*y) + 1 ≠ 0 := by have := Cert.sqs x; have := Cert.sqs y; have := OrderedRing.zero_lt_one (R := α); grind
+    have t2 : (x*x+y*y) * ((x*x+y*y) - 1) = 0 := by grind
+    by_cases t0 : x*x+y*y = 0
+    · obtain ⟨x0, y0⟩ := sq2 (show x*x+y*y ≤ 0 by grind)
+      subst x0; subst y0
+      simp only [A0, Q, D0, N0, e3, hh, R, Co.reConj, e2] at z2; grind
+    · have t1 : x*x+y*y = 1 := by grind
+      have f : A0 r x y 2 = 2*(x^2-y^2)*(2*x*y) + 3/4*(3 + (2*x*y)*(2*x*y)) := by
+        have w : y*y = 1 - x*x := by grind
+        simp only [A0, Q, D0, N0, e3, hh, R, Co.reConj, e2]; grind
+      have := Cert.sqs ((x^2-y^2) + 2*x*y); have := Cert.sqs (2*x*y)
+      have : (x^2-y^2)*(x^2-y^2) + (2*x*y)*(2*x*y) = 1 := by grind
+      grind
+omit h
+theorem dD : D r (zz x y) one = D0 r x y := by simp only [D, D0, zz, one, Co.real]; apply Cert.ce <;> simp only [Cert.mre, Cert.mim, Cert.are, Cert.aim, Cert.sre, Cert.sim] <;> grind
+theorem dS : Dst r (zz x y) one = S0 r x y := by simp only [Dst, S0, zz, one, Co.real]; apply Cert.ce <;> simp only [Cert.mre, Cert.mim, Cert.are, Cert.aim, Cert.sre, Cert.sim] <;> grind
+theorem dN (j : Fin 3) : N (zz x y) one j = N0 x y j := by
+  match j with | 0 | 1 | 2 => simp only [N, N0, zz, one, Co.real, Co.i, e2]; apply Cert.ce <;> simp only [Cert.mre, Cert.mim, Cert.are, Cert.aim, Cert.sre, Cert.sim] <;> grind
+theorem dA (j : Fin 3) : A r (zz x y) one j = A0 r x y j := by
+  match j with | 0 | 1 | 2 => simp only [A, A0, dD, dN, e3, Q, R, hh]; try grind
+theorem dC : C r (zz x y) one = C0 r x y := by
+  simp only [C, C0, dD, dN, dS, Q, R, hh, e2]; grind
+/-! ## Derivatives -/
+/-- F depends on z = x + iy with complex derivative F' -/
+structure Hd (F F' : α → α → Co α) : Prop where
+  xr : ∀ x y, HasD (fun t => (F t y).re) (F' x y).re x
+  xi : ∀ x y, HasD (fun t => (F t y).im) (F' x y).im x
+  yr : ∀ x y, HasD (fun t => (F x t).re) (-(F' x y).im) y
+  yi : ∀ x y, HasD (fun t => (F x t).im) (F' x y).re y
+omit h
+theorem Hd.congr {F F' G G' : α → α → Co α} (h : Hd F F') (e : ∀ x y, G x y = F x y) (e' : ∀ x y, G' x y = F' x y) : Hd G G' := by
+  have e : G = F := by funext x y; exact e x y
+  have e' : G' = F' := by funext x y; exact e' x y
+  subst e; subst e'; exact h
+theorem Hd.z : Hd (α := α) zz (fun _ _ => one) := ⟨fun x _ => HasD.id x, fun _ _ => HasD.cst _ _, fun x y => (HasD.cst _ _).congr (fun _ => rfl) (by simp only [one]; grind), fun _ y => HasD.id y⟩
+theorem Hd.c (c : Co α) : Hd (fun _ _ => c) (fun _ _ => ⟨0, 0⟩) := ⟨fun _ _ => HasD.cst _ _, fun _ _ => HasD.cst _ _, fun _ _ => (HasD.cst _ _).congr (fun _ => rfl) (by grind), fun _ _ => HasD.cst _ _⟩
+theorem Hd.add {F F' G G' : α → α → Co α} (h : Hd F F') (k : Hd G G') : Hd (fun x y => F x y + G x y) (fun x y => F' x y + G' x y) :=
+  ⟨fun x y => (h.xr x y).add (k.xr x y), fun x y => (h.xi x y).add (k.xi x y), fun x y => ((h.yr x y).add (k.yr x y)).congr (fun _ => rfl) (by simp only [Cert.aim]; grind), fun x y => (h.yi x y).add (k.yi x y)⟩
+theorem Hd.mul {F F' G G' : α → α → Co α} (h : Hd F F') (k : Hd G G') : Hd (fun x y => F x y * G x y) (fun x y => F' x y * G x y + F x y * G' x y) := by
+  constructor <;> intro x y
+  · exact (((h.xr x y).mul (k.xr x y)).sub ((h.xi x y).mul (k.xi x y))).congr (fun _ => rfl) (by simp only [Cert.are, Cert.mre]; grind)
+  · exact (((h.xr x y).mul (k.xi x y)).add ((h.xi x y).mul (k.xr x y))).congr (fun _ => rfl) (by simp only [Cert.aim, Cert.mim]; grind)
+  · exact (((h.yr x y).mul (k.yr x y)).sub ((h.yi x y).mul (k.yi x y))).congr (fun _ => rfl) (by simp only [Cert.aim, Cert.mim]; grind)
+  · exact (((h.yr x y).mul (k.yi x y)).add ((h.yi x y).mul (k.yr x y))).congr (fun _ => rfl) (by simp only [Cert.are, Cert.mre]; grind)
+theorem Hd.I {F F' : α → α → Co α} (h : Hd F F') : Hd (fun x y => I (F x y)) (fun x y => I (F' x y)) :=
+  ⟨fun x y => (h.xi x y).neg, h.xr, fun x y => (h.yi x y).neg, h.yr⟩
+/-- a real function with its first and second partial derivatives -/
+structure J2 (f fx fy fxx fyy : α → α → α) : Prop where
+  x : ∀ x y, HasD (fun t => f t y) (fx x y) x
+  y : ∀ x y, HasD (fun t => f x t) (fy x y) y
+  xx : ∀ x y, HasD (fun t => fx t y) (fxx x y) x
+  yy : ∀ x y, HasD (fun t => fy x t) (fyy x y) y
+theorem J2.add {f fx fy fxx fyy g gx gy gxx gyy : α → α → α} (h : J2 f fx fy fxx fyy) (k : J2 g gx gy gxx gyy) :
+    J2 (fun x y => f x y + g x y) (fun x y => fx x y + gx x y) (fun x y => fy x y + gy x y) (fun x y => fxx x y + gxx x y) (fun x y => fyy x y + gyy x y) :=
+  ⟨fun x y => (h.x x y).add (k.x x y), fun x y => (h.y x y).add (k.y x y), fun x y => (h.xx x y).add (k.xx x y), fun x y => (h.yy x y).add (k.yy x y)⟩
+theorem J2.smul {f fx fy fxx fyy : α → α → α} (c : α) (h : J2 f fx fy fxx fyy) :
+    J2 (fun x y => c * f x y) (fun x y => c * fx x y) (fun x y => c * fy x y) (fun x y => c * fxx x y) (fun x y => c * fyy x y) :=
+  ⟨fun x y => (h.x x y).smul c, fun x y => (h.y x y).smul c, fun x y => (h.xx x y).smul c, fun x y => (h.yy x y).smul c⟩
+theorem Rx {F F' G G' : α → α → Co α} (h : Hd F F') (k : Hd G G') (x y : α) : HasD (fun t => R (F t y) (G t y)) (R (F' x y) (G x y) + R (F x y) (G' x y)) x :=
+  (((h.xr x y).mul (k.xr x y)).add ((h.xi x y).mul (k.xi x y))).congr (fun _ => rfl) (by simp only [R, Co.reConj]; grind)
+theorem Ry {F F' G G' : α → α → Co α} (h : Hd F F') (k : Hd G G') (x y : α) : HasD (fun t => R (F x t) (G x t)) (R (I (F' x y)) (G x y) + R (F x y) (I (G' x y))) y :=
+  (((h.yr x y).mul (k.yr x y)).add ((h.yi x y).mul (k.yi x y))).congr (fun _ => rfl) (by simp only [R, I, Co.reConj]; grind)
+theorem J2.R {F F' F'' G G' G'' : α → α → Co α} (h : Hd F F') (h' : Hd F' F'') (k : Hd G G') (k' : Hd G' G'') :
+    J2 (fun x y => R (F x y) (G x y)) (fun x y => R (F' x y) (G x y) + R (F x y) (G' x y)) (fun x y => R (I (F' x y)) (G x y) + R (F x y) (I (G' x y)))
+      (fun x y => 2 * R (F' x y) (G' x y) + (R (F'' x y) (G x y) + R (F x y) (G'' x y))) (fun x y => 2 * R (F' x y) (G' x y) - (R (F'' x y) (G x y) + R (F x y) (G'' x y))) :=
+  ⟨Rx h k, Ry h k, fun x y => ((Rx h' k x y).add (Rx h k' x y)).congr (fun _ => rfl) (by grind),
+   fun x y => ((Ry h'.I k x y).add (Ry h k'.I x y)).congr (fun _ => rfl) (by simp only [Half.R, Half.I, Co.reConj]; grind)⟩
+theorem J2.ex {f fx fy fxx fyy gx gy gL : α → α → α} (h : J2 f fx fy fxx fyy) (e1 : ∀ x y, gx x y = fx x y) (e2 : ∀ x y, gy x y = fy x y) (e3 : ∀ x y, gL x y = fxx x y + fyy x y) {g : α → α → α} (e0 : ∀ x y, g x y = f x y) :
+    ∃ gxx gyy, J2 g gx gy gxx gyy ∧ ∀ x y, gxx x y + gyy x y = gL x y := by
+  have a : gx = fx := by funext x y; exact e1 x y
+  have b : gy = fy := by funext x y; exact e2 x y
+  have c : g = f := by funext x y; exact e0 x y
+  subst a; subst b; subst c; exact ⟨fxx, fyy, h, fun x y => (e3 x y).symm⟩
+
+def N2 (x y : α) : Fin 3 → Co α
+  | 0 => ⟨-(6*y), 6*x⟩
+  | 1 => ⟨6*x, 6*y⟩
+  | 2 => ⟨-(12*x*y), 6*(x^2-y^2)⟩
+abbrev z2 (x y : α) : Co α := zz x y * zz x y
+macro "co" : tactic => `(tactic| (intro x y; apply Cert.ce <;> simp only [z2, N2, D0, D1, D2, S0, S1, N0, N1, Co.real, zz, one, I, Cert.mre, Cert.mim, Cert.are, Cert.aim] <;> grind))
+theorem hz2 : Hd (α := α) z2 (fun x y => one * zz x y + zz x y * one) := Hd.z.mul Hd.z
+theorem hz3 : Hd (α := α) (fun x y => z2 x y * zz x y) (fun x y => (one * zz x y + zz x y * one) * zz x y + z2 x y * one) := hz2.mul Hd.z
+theorem hz4 : Hd (α := α) (fun x y => z2 x y * z2 x y) (fun x y => (one * zz x y + zz x y * one) * z2 x y + z2 x y * (one * zz x y + zz x y * one)) := hz2.mul hz2
+theorem hD (r : α) : Hd (D0 r) (D1 r) := ((hz4.add ((Hd.c (Co.real (2*r))).mul hz2)).add (Hd.c (Co.real (-1)))).congr (by co) (by co)
+theorem hD1 (r : α) : Hd (D1 r) (D2 r) := (((Hd.c (Co.real 4)).mul hz3).add ((Hd.c (Co.real (4*r))).mul Hd.z)).congr (by co) (by co)
+theorem hS (r : α) : Hd (S0 r) (S1 r) := ((hz4.add ((Hd.c (Co.real (-(2*r)))).mul hz2)).add (Hd.c (Co.real (-1)))).congr (by co) (by co)
+theorem hS1 (r : α) : Hd (S1 r) (fun x y => D2 (-r) x y) := (((Hd.c (Co.real 4)).mul hz3).add ((Hd.c (Co.real (-(4*r)))).mul Hd.z)).congr (by co) (by co)
+theorem hN (j : Fin 3) : Hd (α := α) (fun x y => N0 x y j) (fun x y => N1 x y j) := by
+  have t := two_e2 (α := α)
+  match j with
+  | 0 => exact (hz3.add ((Hd.c (Co.real (-1))).mul Hd.z)).I.congr (by co) (by co)
+  | 1 => exact (hz3.add Hd.z).congr (by co) (by co)
+  | 2 => exact ((Hd.c (Co.real e2)).mul (hz4.add (Hd.c (Co.real 1)))).I.congr (by co) (by co)
+theorem hN1 (j : Fin 3) : Hd (α := α) (fun x y => N1 x y j) (fun x y => N2 x y j) := by
+  match j with
+  | 0 => exact (((Hd.c (Co.real 3)).mul hz2).add (Hd.c (Co.real (-1)))).I.congr (by co) (by co)
+  | 1 => exact (((Hd.c (Co.real 3)).mul hz2).add (Hd.c (Co.real 1))).congr (by co) (by co)
+  | 2 => exact ((Hd.c (Co.real 2)).mul hz3).I.congr (by co) (by co)
+
+macro "rr" : tactic => `(tactic| (intro x y; simp only [Ax, Ay, AL, Cx, Cy, CL, Q, Qx, Qy, QL, I, R, Co.reConj]; grind))
+theorem jQ (r : α) : ∃ xx yy, J2 (Q r) (Qx r) (Qy r) xx yy ∧ ∀ x y, xx x y + yy x y = QL r x y :=
+  (J2.R (hD r) (hD1 r) (hD r) (hD1 r)).ex (by rr) (by rr) (by rr) (fun _ _ => rfl)
+theorem jA (r : α) (j : Fin 3) : ∃ xx yy, J2 (fun x y => A0 r x y j) (fun x y => Ax r x y j) (fun x y => Ay r x y j) xx yy ∧ ∀ x y, xx x y + yy x y = AL r x y j := by
+  obtain ⟨a, b, q, e⟩ := jQ r
+  exact ((J2.R (hN j) (hN1 j) (hD r) (hD1 r)).add (q.smul (e3 j))).ex (by intro x y; rfl) (by intro x y; rfl) (by intro x y; unfold AL; have := e x y; grind) (fun _ _ => rfl)
+theorem jC (r : α) : ∃ xx yy, J2 (C0 r) (Cx r) (Cy r) xx yy ∧ ∀ x y, xx x y + yy x y = CL r x y := by
+  have t := two_e2 (α := α)
+  obtain ⟨a, b, q, e⟩ := jQ r
+  have n := fun j : Fin 3 => J2.R (hN (α := α) j) (hN1 j) (hN j) (hN1 j)
+  have k := ((((((n 0).add (n 1)).add (n 2)).smul (e2 : α)).add ((J2.R (hS r) (hS1 r) (hD r) (hD1 r)).smul (-((e2 : α)^3)))).add ((J2.R (hN (α := α) 2) (hN1 2) (hD r) (hD1 r)).smul (2*(hh : α)))).add (q.smul ((hh : α)^2))
+  exact k.ex (by intro x y; unfold Cx R Co.reConj; grind) (by intro x y; unfold Cy R Co.reConj; grind)
+    (by intro x y; have := e x y; unfold CL; unfold R Co.reConj; grind) (by intro x y; unfold C0; grind)
+
+/-! ## The density of the halfway surface -/
+/-- partial derivatives of a surface given over the z-plane, z = x + iy -/
+structure PlanePartials (P : α → α → Vec α) where
+  x : α → α → Vec α
+  y : α → α → Vec α
+  xx : α → α → Vec α
+  xy : α → α → Vec α
+  yy : α → α → Vec α
+  hx : ∀ u v c, HasD (fun t => P t v c) (x u v c) u
+  hy : ∀ u v c, HasD (fun t => P u t c) (y u v c) v
+  hxx : ∀ u v c, HasD (fun t => x t v c) (xx u v c) u
+  hxy : ∀ u v c, HasD (fun t => x u t c) (xy u v c) v
+  hyy : ∀ u v c, HasD (fun t => y u t c) (yy u v c) v
+/-- squared area element, and H² times the area element, from the partial derivatives; the same formulas as `g` and `h` in Spec.lean, see `same_h` -/
+def area2 (Px Py : Vec α) : α := dot Px Px * dot Py Py - dot Px Py ^ 2
+def bend (rt : α → α) (Px Py Pxx Pxy Pyy : Vec α) : α :=
+  (dot Px Px * dot Pyy (cross Px Py) - 2 * dot Px Py * dot Pxy (cross Px Py) + dot Py Py * dot Pxx (cross Px Py)) ^ 2 * rt (area2 Px Py) / 4
+theorem same_h {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (k : Fin 4) (s x y : α) (rt : α → α) :
+    g d k s x y = area2 (d.x k s x y) (d.y k s x y) ∧
+    Spec.h d k s x y rt = bend rt (d.x k s x y) (d.y k s x y) (d.xx k s x y) (d.xy k s x y) (d.yy k s x y) := ⟨rfl, rfl⟩
+
+theorem uniq {f : α → α} {a b x : α} (h : HasD f a x) (k : HasD f b x) : a = b :=
+  Cert.HasD_inj (lo := x - 1) (hi := x + 1) (by have := OrderedRing.zero_lt_one (R := α); grind) (by have := OrderedRing.zero_lt_one (R := α); grind)
+    (by have := OrderedRing.zero_lt_one (R := α); grind) (fun _ _ _ => rfl) h k
+theorem gram (u v w W : Vec α) (l : α) (h1 : dot u u = l) (h2 : dot v v = l) (h3 : dot u v = 0) (h4 : dot W u = 0) (h5 : dot W v = 0) :
+    dot W W * dot w (cross u v) ^ 2 = l ^ 2 * dot W w ^ 2 := by
+  have a : dot W (cross u v) ^ 2 = dot W W * (l * l) := by
+    have : dot W (cross u v) ^ 2 = dot W W * (dot u u * dot v v - dot u v ^ 2) - dot W u * (dot W u * dot v v - dot u v * dot W v) + dot W v * (dot W u * dot u v - dot u u * dot W v) := by
+      simp only [dot, cross]; grind
+    rw [this, h1, h2, h3, h4, h5]; grind
+  have b : dot W (cross u v) * dot w (cross u v) = dot W w * (l * l) := by
+    have : dot W (cross u v) * dot w (cross u v) = dot W w * (dot u u * dot v v - dot u v ^ 2) - dot W u * (dot w u * dot v v - dot u v * dot w v) + dot W v * (dot w u * dot u v - dot u u * dot w v) := by
+      simp only [dot, cross]; grind
+    rw [this, h1, h2, h3, h4, h5]; grind
+  by_cases z : l = 0
+  · rw [z] at a b ⊢
+    by_cases w0 : dot w (cross u v) = 0
+    · rw [w0]; grind
+    · have u0 : u = fun _ => 0 := by
+        have := Cert.sqs (u 0); have := Cert.sqs (u 1); have := Cert.sqs (u 2); rw [z] at h1; unfold dot at h1
+        funext c; match c with | 0 | 1 | 2 => exact (sq2 (b := 0) (by grind)).1
+      exfalso; apply w0; subst u0; simp only [dot, cross]; grind
+  · generalize dot W (cross u v) = p at *; generalize dot w (cross u v) = q at *; generalize dot W w = m at *; generalize dot W W = n at *
+    have : (n * (l * l)) * q ^ 2 = m ^ 2 * (l * l) ^ 2 := by rw [← a, show p ^ 2 * q ^ 2 = (p * q) ^ 2 by grind, b]; grind
+    have k : (l * l) * (n * q ^ 2 - l ^ 2 * m ^ 2) = 0 := by grind
+    have : l * l ≠ 0 := by grind
+    grind
+/-- scalar steps of `density_alg` -/
+theorem quad {C a b Q Qa Qb d u v w K m : α} (h : m = C * C * d - C * b * u - a * C * v + a * b * w)
+    (e1 : 2 * d = a * Qb + b * Qa + 2 * K) (e2 : 2 * u = Qa * C + Q * a) (e3 : 2 * v = Qb * C + Q * b) (e4 : w = Q * C) : m = C ^ 2 * K := by
+  have : 2 * m = C * C * (2 * d) - C * b * (2 * u) - a * C * (2 * v) + 2 * (a * b * w) := by rw [h]; grind
+  rw [e1, e2, e3, e4] at this
+  have two : (2:α) ≠ 0 := by have := OrderedRing.zero_lt_one (R := α); grind
+  have : 2 * (m - C ^ 2 * K) = 0 := by grind
+  grind
+theorem perp {C B Q Qa a s t u v m : α} (h : m = 1 * C * C * s - 1 * C * a * t - 2 * B * C * u + 2 * B * a * v)
+    (e1 : s = B * Qa) (e2 : t = Q * B) (e3 : 2 * u = Qa * C + Q * a) (e4 : v = Q * C) : m = 0 := by
+  have : m = 1 * C * C * s - 1 * C * a * t - B * C * (2 * u) + 2 * B * a * v := by rw [h]; grind
+  rw [e1, e2, e3, e4] at this; grind
+theorem last {C S l n m B : α} (c2 : C ^ 2 ≠ 0) (s2 : S ^ 2 ≠ 0) (G : C ^ 2 * S ^ 2 * n ^ 2 = l ^ 2 * m ^ 2) (P : C * m = 4 * B * S ^ 2) (X : C ^ 2 * l = S ^ 2) :
+    C ^ 2 * n ^ 2 = 16 * l ^ 3 * B ^ 2 := by
+  have a : C ^ 2 * (C ^ 2 * S ^ 2 * n ^ 2) = l ^ 2 * (C * m) ^ 2 := by rw [G]; clear G P X; grind
+  rw [P] at a
+  have b : S ^ 2 * (C ^ 2 * (C ^ 2 * n ^ 2)) = S ^ 2 * (16 * l ^ 2 * B ^ 2 * S ^ 2) := by clear G P X; grind
+  rw [← X] at b
+  have c : C ^ 2 * l * (C ^ 2 * (C ^ 2 * n ^ 2 - 16 * l ^ 3 * B ^ 2)) = 0 := by clear G P a; grind
+  have d : C ^ 2 * l ≠ 0 := by rw [X]; exact s2
+  have e := (Field.of_mul_eq_zero c).resolve_left d
+  have := (Field.of_mul_eq_zero e).resolve_left c2
+  clear a b c d e G P X; grind
+/-- everything the density needs, at one point: C·P = A and its derivatives, and the identities i1 to j7 -/
+theorem density_alg {C Cx Cy CL Q Qx Qy QL S B : α} {P Px Py Pxx Pyy A Ax Ay AL V : Vec α}
+    (hC : 0 < C) (hS : 0 < S)
+    (p0 : ∀ c, C * P c = A c) (px : ∀ c, Cx * P c + C * Px c = Ax c) (py : ∀ c, Cy * P c + C * Py c = Ay c)
+    (pL : ∀ c, CL * P c + 2 * (Cx * Px c + Cy * Py c) + C * (Pxx c + Pyy c) = AL c)
+    (i1 : dot V V = S ^ 2) (i2 : dot V A = Q * B) (i3 : dot V Ax = B * Qx) (i4 : dot V Ay = B * Qy) (i5 : dot V AL = B * QL)
+    (j0 : dot A A = Q * C) (j1 : dot Ax Ax = Cx * Qx + S ^ 2) (j2 : dot Ay Ay = Cy * Qy + S ^ 2) (j3 : 2 * dot Ax Ay = Cx * Qy + Cy * Qx)
+    (j5 : 2 * dot A Ax = Qx * C + Q * Cx) (j6 : 2 * dot A Ay = Qy * C + Q * Cy) (j7 : 2 * dot A AL = QL * C + Q * CL - 4 * S ^ 2) :
+    C ^ 2 * dot Px Px = S ^ 2 ∧ C ^ 2 * dot Py Py = S ^ 2 ∧ dot Px Py = 0 ∧
+    C ^ 2 * dot (fun c => Pxx c + Pyy c) (cross Px Py) ^ 2 = 16 * dot Px Px ^ 3 * B ^ 2 := by
+  have dl : ∀ (a b a' b' : α) (u v u' v' : Vec α), dot (fun c => a * u c - b * v c) (fun c => a' * u' c - b' * v' c) =
+      a * a' * dot u u' - a * b' * dot u v' - b * a' * dot v u' + b * b' * dot v v' := by intros; simp only [dot]; grind
+  have dc : ∀ u v : Vec α, dot u v = dot v u := by intros; simp only [dot]; grind
+  have ds : ∀ (a b : α) (u v : Vec α), dot (fun c => a * u c) (fun c => b * v c) = a * b * dot u v := by intros; simp only [dot]; grind
+  have ex : (fun c => C ^ 2 * Px c) = fun c => C * Ax c - Cx * A c := by funext c; have := px c; have := p0 c; grind
+  have ey : (fun c => C ^ 2 * Py c) = fun c => C * Ay c - Cy * A c := by funext c; have := py c; have := p0 c; grind
+  have c1 : C ≠ 0 := by grind
+  have c2 : C ^ 2 ≠ 0 := by grind
+  have s2 : S ^ 2 ≠ 0 := by have s1 : S ≠ 0 := by grind
+                            clear p0 px py pL i1 i2 i3 i4 i5 j0 j1 j2 j3 j5 j6 j7; grind
+  have xx := ds (C ^ 2) (C ^ 2) Px Px; rw [ex, dl] at xx
+  have yy := ds (C ^ 2) (C ^ 2) Py Py; rw [ey, dl] at yy
+  have xy := ds (C ^ 2) (C ^ 2) Px Py; rw [ex, ey, dl] at xy
+  have j5' := j5; rw [dc A Ax] at j5'
+  have j6' := j6; rw [dc A Ay] at j6'
+  have q1 := quad xx.symm (K := S ^ 2) (by grind) j5' j5 j0
+  have q2 := quad yy.symm (K := S ^ 2) (by grind) j6' j6 j0
+  have q3 := quad xy.symm (K := 0) (by rw [j3]; clear p0 px py pL ex ey xx yy xy q1 q2; grind) j5' j6 j0
+  have cancel : ∀ {a b : α}, C ^ 2 * a = C ^ 2 * b → a = b := by intro a b k; have : C ^ 2 * (a - b) = 0 := by grind
+                                                                 grind
+  have X1 : C ^ 2 * dot Px Px = S ^ 2 := cancel (by rw [← q1]; grind)
+  have Y1 : C ^ 2 * dot Py Py = S ^ 2 := cancel (by rw [← q2]; grind)
+  have Z1 : dot Px Py = 0 := cancel (cancel (by rw [show C ^ 2 * (C ^ 2 * dot Px Py) = C ^ 2 * C ^ 2 * dot Px Py by grind, q3]; grind))
+  have E : dot Py Py = dot Px Px := cancel (by rw [X1, Y1])
+  refine ⟨X1, Y1, Z1, ?_⟩
+  -- W is C times S times the normal of the surface
+  let W : Vec α := fun c => C * V c - (2 * B) * A c
+  have WW : dot W W = C ^ 2 * S ^ 2 := by
+    show dot (fun c => C * V c - (2 * B) * A c) (fun c => C * V c - (2 * B) * A c) = _
+    rw [dl, dc A V, i1, i2, j0]; grind
+  have Wx : dot W Px = 0 := cancel (by
+    have := ds 1 (C ^ 2) W Px
+    rw [ex, show (fun c => 1 * W c) = fun c => (1 * C) * V c - (2 * B) * A c by funext c; show 1 * (C * V c - 2 * B * A c) = _; grind, dl] at this
+    have := perp this.symm i3 i2 j5 j0; grind)
+  have Wy : dot W Py = 0 := cancel (by
+    have := ds 1 (C ^ 2) W Py
+    rw [ey, show (fun c => 1 * W c) = fun c => (1 * C) * V c - (2 * B) * A c by funext c; show 1 * (C * V c - 2 * B * A c) = _; grind, dl] at this
+    have := perp this.symm i4 i2 j6 j0; grind)
+  have WA : dot W A = -(C * (Q * B)) := by
+    have : dot W A = C * dot V A - 2 * B * dot A A := by show dot (fun c => C * V c - (2 * B) * A c) A = _; simp only [dot]; grind
+    rw [this, i2, j0]; grind
+  have WL : dot W AL = -(Q * B * CL) + 4 * B * S ^ 2 := by
+    have : dot W AL = C * dot V AL - 2 * B * dot A AL := by show dot (fun c => C * V c - (2 * B) * A c) AL = _; simp only [dot]; grind
+    rw [this, i5, show C * (B * QL) - 2 * B * dot A AL = C * (B * QL) - B * (2 * dot A AL) by grind, j7]; grind
+  have WP : C * dot W (fun c => Pxx c + Pyy c) = 4 * B * S ^ 2 := by
+    have a : dot W AL = CL * dot W P + 2 * (Cx * dot W Px + Cy * dot W Py) + C * dot W (fun c => Pxx c + Pyy c) := by
+      rw [show AL = fun c => CL * P c + 2 * (Cx * Px c + Cy * Py c) + C * (Pxx c + Pyy c) from funext fun c => (pL c).symm]; simp only [dot]; grind
+    have b : C * dot W P = dot W A := by rw [show A = fun c => C * P c from funext fun c => (p0 c).symm]; simp only [dot]; grind
+    have : dot W P = -(Q * B) := by have : C * (dot W P + Q * B) = 0 := by grind
+                                    grind
+    rw [WL, this, Wx, Wy] at a; grind
+  have G := gram Px Py (fun c => Pxx c + Pyy c) W (dot Px Px) rfl E Z1 Wx Wy
+  rw [WW] at G
+  exact last c2 s2 G WP X1
+theorem bend_of {rt : α → α} (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1) {C S B : α} {Px Py Pxx Pxy Pyy : Vec α} (hS : 0 < S)
+    (X : C ^ 2 * dot Px Px = S ^ 2) (Y : C ^ 2 * dot Py Py = S ^ 2) (Z : dot Px Py = 0)
+    (N : C ^ 2 * dot (fun c => Pxx c + Pyy c) (cross Px Py) ^ 2 = 16 * dot Px Px ^ 3 * B ^ 2) :
+    0 < area2 Px Py ∧ C ^ 2 * bend rt Px Py Pxx Pxy Pyy = 4 * B ^ 2 := by
+  have c2 : C ^ 2 ≠ 0 := by grind
+  have E : dot Py Py = dot Px Px := by have : C ^ 2 * (dot Py Py - dot Px Px) = 0 := by grind
+                                       grind
+  have l0 : 0 < dot Px Px := by
+    have a : 0 < S * S := OrderedRing.mul_pos hS hS
+    have b := Cert.sqs C
+    by_cases k : 0 < dot Px Px
+    · exact k
+    · have := Cert.mul_nn b (show 0 ≤ - dot Px Px by grind); grind
+  have ad : dot Pyy (cross Px Py) + dot Pxx (cross Px Py) = dot (fun c => Pxx c + Pyy c) (cross Px Py) := by simp only [dot]; grind
+  have A : area2 Px Py = dot Px Px * dot Px Px := by unfold area2; rw [E, Z]; grind
+  have g0 : 0 < dot Px Px * dot Px Px := OrderedRing.mul_pos l0 l0
+  refine ⟨by rw [A]; exact g0, ?_⟩
+  unfold bend; rw [A, E, Z]
+  obtain ⟨r0, r1⟩ := hrt _ g0
+  generalize rt (dot Px Px * dot Px Px) = q at *
+  have eqn : (dot Px Px * dot Pyy (cross Px Py) - 2 * 0 * dot Pxy (cross Px Py) + dot Px Px * dot Pxx (cross Px Py)) = dot Px Px * dot (fun c => Pxx c + Pyy c) (cross Px Py) := by
+    rw [← ad]; grind
+  rw [eqn]
+  generalize dot (fun c => Pxx c + Pyy c) (cross Px Py) = n at *
+  generalize dot Px Px = l at *
+  have l5 : 0 < l * l * (l * l) * l := OrderedRing.mul_pos (OrderedRing.mul_pos g0 g0) l0
+  have u : 0 < q * (l * l * (l * l) * l) := OrderedRing.mul_pos r0 l5
+  have v : (q * (l * l * (l * l) * l) - 1) * (q * (l * l * (l * l) * l) + 1) = 0 := by grind
+  have o := OrderedRing.zero_lt_one (R := α)
+  have v' : q * (l * l * (l * l) * l) = 1 := by
+    have : q * (l * l * (l * l) * l) + 1 ≠ 0 := by grind
+    grind
+  have : C ^ 2 * ((l * n) ^ 2 * q / 4) = (C ^ 2 * n ^ 2) * l ^ 2 * q / 4 := by grind
+  rw [this, N]
+  have : 16 * l ^ 3 * B ^ 2 * l ^ 2 * q / 4 = 4 * B ^ 2 * (q * (l * l * (l * l) * l)) := by grind
+  rw [this, v']; grind
+
+/-- The halfway surface over the z-plane is an immersion, and H² dA = Δ log C dx dy, where Δ log C = (C ΔC - |∇C|²)/C². -/
+theorem density (r : α) (h : r ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
+    (d : PlanePartials (fun x y => Psi r (zz x y) one)) (x y : α) :
+    0 < area2 (d.x x y) (d.y x y) ∧
+    bend rt (d.x x y) (d.y x y) (d.xx x y) (d.xy x y) (d.yy x y) = (C0 r x y * CL r x y - Cx r x y ^ 2 - Cy r x y ^ 2) / C0 r x y ^ 2 := by
+  have hC := fun x y => Cpos r x y h
+  obtain ⟨cxx, cyy, jc, ec⟩ := jC r
+  have p0 : ∀ x y c, C0 r x y * Psi r (zz x y) one c = A0 r x y c := by
+    intro x y c; unfold Psi; rw [dA, dC]; have := hC x y; grind
+  have px : ∀ x y c, Cx r x y * Psi r (zz x y) one c + C0 r x y * d.x x y c = Ax r x y c := by
+    intro x y c; obtain ⟨_, _, ja, _⟩ := jA r c
+    exact uniq (((jc.x x y).mul (d.hx x y c)).congr (fun t => (p0 t y c).symm) rfl) (ja.x x y)
+  have py : ∀ x y c, Cy r x y * Psi r (zz x y) one c + C0 r x y * d.y x y c = Ay r x y c := by
+    intro x y c; obtain ⟨_, _, ja, _⟩ := jA r c
+    exact uniq (((jc.y x y).mul (d.hy x y c)).congr (fun t => (p0 x t c).symm) rfl) (ja.y x y)
+  have pL : ∀ c, CL r x y * Psi r (zz x y) one c + 2 * (Cx r x y * d.x x y c + Cy r x y * d.y x y c) + C0 r x y * (d.xx x y c + d.yy x y c) = AL r x y c := by
+    intro c; obtain ⟨_, _, ja, ea⟩ := jA r c
+    have a := uniq ((((jc.xx x y).mul (d.hx x y c)).add ((jc.x x y).mul (d.hxx x y c))).congr (fun t => (px t y c).symm) rfl) (ja.xx x y)
+    have b := uniq ((((jc.yy x y).mul (d.hy x y c)).add ((jc.y x y).mul (d.hyy x y c))).congr (fun t => (py x t c).symm) rfl) (ja.yy x y)
+    have := ec x y; have := ea x y; grind
+  obtain ⟨X, Y, Z, N⟩ := density_alg (hC x y) (Spos r x y h) (p0 x y) (px x y) (py x y) pL (i1 r x y h) (i2 r x y h) (i3 r x y h) (i4 r x y h) (i5 r x y h)
+    (j0 r x y h) (j1 r x y h) (j2 r x y h) (j3 r x y h) (j5 r x y h) (j6 r x y h) (j7 r x y h)
+  obtain ⟨g, b⟩ := bend_of (Pxy := d.xy x y) hrt (Spos r x y h) X Y Z N
+  refine ⟨g, ?_⟩
+  have := hC x y; have := j4 r x y h
+  generalize bend rt (d.x x y) (d.y x y) (d.xx x y) (d.xy x y) (d.yy x y) = q at *
+  have : C0 r x y ^ 2 ≠ 0 := by grind
+  grind
+
+/-! ## The integral -/
+/-- polynomials in x, y of degree less than n -/
+inductive Low (n : Nat) : (α → α → α) → Prop
+  | zero : Low n fun _ _ => 0
+  | term (c : α) (i j : Nat) (g : α → α → α) : i + j < n → Low n g → Low n fun x y => g x y + c * x ^ i * y ^ j
+/-- Textbook fact about the integral `Pl` over the whole plane: if f > 0 is a polynomial whose part of highest degree is k (x² + y²)^m, k > 0, then the
+    integral of Δ log f = (f Δf - |∇f|²)/f² is 4πm. (By the divergence theorem the integral over a disc of radius R is the flux of ∇ log f through
+    its edge, about 2πR · 2m/R.) -/
+def LogFlux (Pl : (α → α → α) → α) (pi : α) : Prop :=
+  ∀ (m : Nat) (k : α) (f fx fy fxx fyy : α → α → α), 0 < k → Low (2 * m) (fun x y => f x y - k * (x ^ 2 + y ^ 2) ^ m) → (∀ x y, 0 < f x y) → J2 f fx fy fxx fyy →
+    Pl (fun x y => (f x y * (fxx x y + fyy x y) - fx x y ^ 2 - fy x y ^ 2) / f x y ^ 2) = 4 * pi * (m : α)
+/-- C is a polynomial of degree 8 with top part (3/16)² |z|⁸ -/
+theorem C_top (r : α) : Low (2 * 4) (fun x y => C0 r x y - hh ^ 2 * (x ^ 2 + y ^ 2) ^ 4) := by
+  refine (show (fun x y => C0 r x y - hh ^ 2 * (x ^ 2 + y ^ 2) ^ 4) = _ from ?_) ▸ (.term ((-192/256)*r^1) 5 1 _ (by decide) (.term ((-384/256)*r^1) 3 3 _ (by decide) (.term ((-192/256)*r^1) 1 5 _ (by decide) (.term ((192/256)*r^1) 1 1 _ (by decide) (.term ((256/256) + (36/256)*r^1) 6 0 _ (by decide) (.term ((768/256) + (36/256)*r^1) 4 2 _ (by decide) (.term ((110/256) + (164/256)*r^2) 4 0 _ (by decide) (.term ((384/256)) 3 1 _ (by decide) (.term ((768/256) + (-36/256)*r^1) 2 4 _ (by decide) (.term ((-660/256) + (328/256)*r^2) 2 2 _ (by decide) (.term ((256/256) + (-36/256)*r^1) 2 0 _ (by decide) (.term ((-384/256)) 1 3 _ (by decide) (.term ((256/256) + (-36/256)*r^1) 0 6 _ (by decide) (.term ((110/256) + (164/256)*r^2) 0 4 _ (by decide) (.term ((256/256) + (36/256)*r^1) 0 2 _ (by decide) (.term ((9/256)) 0 0 _ (by decide) (.zero)))))))))))))))))
+  funext x y; simp only [C0, Q, D0, S0, N0, R, Co.reConj, hh, e2]; grind (ringSteps := 10000000)
+/-- The halfway surface costs 16π. E is the energy; `plane`: E(Ψ) is the integral of H² dA over the z-plane (the sphere without z = ∞), if Ψ is an immersion there. -/
+theorem halfway_16pi (r3 pi : α) (hr3 : r3 ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
+    (Pl : (α → α → α) → α) (flux : LogFlux Pl pi) (E : (Co α → Co α → Vec α) → α) (d : PlanePartials (fun x y => Psi r3 ⟨x, y⟩ ⟨1, 0⟩))
+    (plane : (∀ x y, 0 < area2 (d.x x y) (d.y x y)) → E (fun a b => Psi r3 a b) = Pl fun x y => bend rt (d.x x y) (d.y x y) (d.xx x y) (d.xy x y) (d.yy x y)) :
+    E (fun a b => Psi r3 a b) = 16 * pi := by
+  have D := density r3 hr3 rt hrt d
+  rw [plane fun x y => (D x y).1, show (fun x y => bend rt (d.x x y) (d.y x y) (d.xx x y) (d.xy x y) (d.yy x y)) = _ from funext fun x => funext fun y => (D x y).2]
+  obtain ⟨cxx, cyy, jc, ec⟩ := jC r3
+  have := flux 4 (hh ^ 2) (C0 r3) _ _ cxx cyy (by have := OrderedRing.zero_lt_one (R := α); unfold hh; grind) (C_top r3) (fun x y => Cpos r3 x y hr3) jc
+  simp only [ec] at this
+  rw [this]; grind
+end Half
+
+attribute [local instance] Semiring.natCast Ring.intCast
+variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
+/-- `price_is_16pi` with the hypothesis `half` (the halfway surface costs 16π) replaced by two others: `flux`, a textbook fact about polynomials in the plane
+    (see `LogFlux`), and `plane`: the energy of the halfway surface is the integral of H² dA over the z-plane, which is the sphere without one point. -/
+theorem price_is_16pi_from_flux
+    (r3 t u pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) (hu : u ^ 2 = 2 + r3) (hpi : 314159265 / 100000000 ≤ pi)
+    (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
+    (K : (α → α → α) → Prop) (J : (α → α → α) → α) (hJ : IsInt K J)
+    (d : PartialsOf r3 (O r3 0)) (e : PartialsOf r3 (O r3 1)) (E : Surf α → α) (W1 W2 : α → α)
+    (mvt : NegDeriv α)
+    (energy : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s ∧ Immersed e s) →
+      Energy d rt J K (fun s => E (Path r3 1 s)) ∧ Energy e rt J K (fun s => E (Path r3 s 1)) ∧ Nonempty (Analysis d rt J K (fun s => E (Path r3 1 s)) W1 W2))
+    (turn : ∀ f, E (fun a b => Cert.quart (f a b)) = E f)
+    (relabel : ∀ f, E (fun a b => f (Cert.imul (Cert.conj b)) (Cert.conj a)) = E f)
+    (Pl : (α → α → α) → α) (flux : Half.LogFlux Pl pi) (q : Half.PlanePartials (fun x y => Psi r3 ⟨x, y⟩ ⟨1, 0⟩))
+    (plane : (∀ x y, 0 < Half.area2 (q.x x y) (q.y x y)) →
+      E (fun a b => Psi r3 a b) = Pl fun x y => Half.bend rt (q.x x y) (q.y x y) (q.xx x y) (q.xy x y) (q.yy x y))
+    (Regular : (α → Surf α) → Prop)
+    (reg : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s ∧ Immersed e s) → Regular (flipAt r3))
+    (hughes : ∀ p, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
+    (liYau : ∀ p s, Regular p → -1 ≤ s → s ≤ 1 → FourSheets (p s) → 16 * pi ≤ E (p s)) :
+    (Regular (flipAt r3) ∧ OppositeEnds (flipAt r3)) ∧
+    (∀ s, -1 ≤ s → s ≤ 1 → E (flipAt r3 s) ≤ 16 * pi ∧ (E (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧
+    FourSheets (flipAt r3 0) ∧
+    (∀ p, Regular p → OppositeEnds p → ∀ b, (∀ s, -1 ≤ s → s ≤ 1 → E (p s) ≤ b) → 16 * pi ≤ b) :=
+  price_is_16pi r3 t u pi hr3 ht hu hpi rt hrt K J hJ d e E W1 W2 mvt energy turn relabel (Half.halfway_16pi r3 pi hr3.2 rt hrt Pl flux E q plane) Regular reg hughes liYau
+#print axioms Half.halfway_16pi
+#print axioms price_is_16pi_from_flux
+~~~~
+
+# FILE Geometry.lean
+
+~~~~text
+/- Three facts that connect `Spec.lean` with geometry. The theorems in `Result.lean` do not need them.
+   1. The integrand is H² times the area element. 2. The four rectangles cover the sphere up to z → -z, and interior points only once.
+   3. The surfaces depend only on the point of the sphere, and z → -z is a half turn of space. -/
+import Path
+open Lean Lean.Grind Std Spec
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+set_option linter.unusedSimpArgs false
+namespace Geo
+open Cert
+universe w
+attribute [local instance] Semiring.natCast Ring.intCast
+variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
+
+theorem _root_.Cert.Bd.sub {x y a b : α} (h : Bd x a) (k : Bd y b) : Bd (x - y) (a + b) := by
+  obtain ⟨h1, h2⟩ := h; obtain ⟨k1, k2⟩ := k; constructor <;> grind
+def qf (m t : α) : α := 2 * m + (1 - m) * ((1 + t * t) * (2:α)⁻¹)
+/-- for |t| ≤ 1 the map m ↦ q is strictly increasing (difference quotient (3-t²)/2 > 0), from (1+t²)/2 to 2 -/
+theorem b2_mono {t m m' : α} (ht : Bd t 1) (h : m < m') : qf m t < qf m' t ∧ qf 0 t = (1 + t * t) * (2:α)⁻¹ ∧ qf 1 t = 2 := by
+  have h2 : (2:α) * (2:α)⁻¹ = 1 := Field.mul_inv_cancel (by have := two_pos (α := α); grind)
+  have ht2 : t * t ≤ 1 := by obtain ⟨_, k⟩ := ht.mul ht; grind
+  have h3 := OrderedRing.mul_pos (OrderedRing.mul_pos (show 0 < m' - m by grind) (show 0 < 3 - t * t by grind)) (inv_pos (two_pos (α := α)))
+  unfold qf; refine ⟨by grind, by grind, by grind⟩
+/-- every q between the two end values is hit by exactly one m ∈ [0,1] -/
+theorem b2_surj {t q : α} (ht : Bd t 1) (h1 : (1 + t * t) * (2:α)⁻¹ ≤ q) (h2 : q ≤ 2) : ∃ m, 0 ≤ m ∧ m ≤ 1 ∧ qf m t = q := by
+  have hi : (2:α) * (2:α)⁻¹ = 1 := Field.mul_inv_cancel (by have := two_pos (α := α); grind)
+  have ht2 : t * t ≤ 1 := by obtain ⟨_, k⟩ := ht.mul ht; grind
+  have hip := inv_pos (two_pos (α := α))
+  have hD : 0 < (3 - t * t) * (2:α)⁻¹ := OrderedRing.mul_pos (by grind) hip
+  have hDi : (3 - t * t) * (2:α)⁻¹ * ((3 - t * t) * (2:α)⁻¹)⁻¹ = 1 := Field.mul_inv_cancel (by grind)
+  have hDp := inv_pos hD
+  refine ⟨(q - (1 + t * t) * (2:α)⁻¹) * ((3 - t * t) * (2:α)⁻¹)⁻¹, mul_nn (by grind) (lle hDp), ?_, ?_⟩
+  · have := OrderedRing.mul_le_mul_of_nonneg_right (show q - (1 + t * t) * (2:α)⁻¹ ≤ (3 - t * t) * (2:α)⁻¹ by grind) (lle hDp)
+    rwa [hDi] at this
+  · unfold qf; grind
+theorem bd_last {x y : α} (c1 : ¬ Bd y x) (c2 : ¬ Bd (-x) y) (c3 : ¬ Bd (-y) (-x)) : Bd x (-y) := by
+  have a1 : -x ≤ y → ¬ y ≤ x := fun h k => c1 ⟨h, k⟩
+  have a2 : -y ≤ -x → ¬ -x ≤ y := fun h k => c2 ⟨h, k⟩
+  have a3 : -(-x) ≤ -y → ¬ -y ≤ -x := fun h k => c3 ⟨h, k⟩
+  have b1 : y ≤ x := by
+    by_cases k : y ≤ x
+    · exact k
+    · have k1 : -y ≤ -x := by grind
+      have := a2 k1; have k2 : -(-x) ≤ -y := by grind
+      exact absurd k1 (a3 k2)
+  have b2 : x ≤ -y := by
+    by_cases k : x ≤ -y
+    · exact k
+    · exact absurd b1 (a1 (by grind))
+  constructor
+  · grind
+  · exact b2
+/-- Every z ≠ 0 lies in one of the four sectors i^k ρ(1+it), ρ>0, |t| ≤ 1. -/
+theorem b2_sectors (x y : α) (h : x ≠ 0 ∨ y ≠ 0) : ∃ r t : α, 0 < r ∧ Bd t 1 ∧
+    ((x = r ∧ y = r * t) ∨ (x = -(r * t) ∧ y = r) ∨ (x = -r ∧ y = -(r * t)) ∨ (x = r * t ∧ y = -r)) := by
+  have key : ∀ a b : α, 0 < a → Bd b a → Bd (b / a) 1 ∧ a * (b / a) = b := by
+    intro a b ha hb
+    have hi : a * a⁻¹ = 1 := Field.mul_inv_cancel (by grind)
+    have := hb.mul (Bd.self (lle (inv_pos ha))); rw [hi] at this
+    rw [Field.div_eq_mul_inv]; exact ⟨this, by grind⟩
+  by_cases c1 : Bd y x
+  · have hx : 0 < x := by have := c1.nonneg; obtain ⟨_, _⟩ := c1; grind
+    obtain ⟨b, e⟩ := key x y hx c1; exact ⟨x, y / x, hx, b, .inl ⟨rfl, e.symm⟩⟩
+  · by_cases c2 : Bd (-x) y
+    · have hy : 0 < y := by have := c2.nonneg; obtain ⟨_, _⟩ := c2; grind
+      obtain ⟨b, e⟩ := key y (-x) hy c2; exact ⟨y, -x / y, hy, b, .inr (.inl ⟨by grind, rfl⟩)⟩
+    · by_cases c3 : Bd (-y) (-x)
+      · have hx : 0 < -x := by have := c3.nonneg; obtain ⟨_, _⟩ := c3; grind
+        obtain ⟨b, e⟩ := key (-x) (-y) hx c3; exact ⟨-x, -y / -x, hx, b, .inr (.inr (.inl ⟨by grind, by grind⟩))⟩
+      · have c4 : Bd x (-y) := bd_last c1 c2 c3
+        have hy : 0 < -y := by have := c4.nonneg; obtain ⟨_, _⟩ := c4; grind
+        obtain ⟨b, e⟩ := key (-y) x hy c4; exact ⟨-y, x / -y, hy, b, .inr (.inr (.inr ⟨by grind, by grind⟩))⟩
+/-- In a sector z = ρ(1+it): |z|_∞ ≤ 1/2 ⇔ ρ ≤ 1/2 ; |1/z|_∞ ≤ 1/2 ⇔ ρ(1+t²) ≥ 2 (1/z = (1-it)/(ρ(1+t²))). So the rest
+    is (1+t²)/2 ≤ q ≤ 2 for q = ρ(1+t²), which b2_surj parametrises by m ∈ [0,1]; the pieces meet only in ρ=1/2 or q=2. -/
+theorem b2_cover {r t : α} (hr : 0 < r) (ht : Bd t 1) :
+    ((Bd r (2:α)⁻¹ ∧ Bd (r * t) (2:α)⁻¹) ↔ r ≤ (2:α)⁻¹) ∧
+    ((Bd (r * (1 + t * t))⁻¹ (2:α)⁻¹ ∧ Bd (-t * (r * (1 + t * t))⁻¹) (2:α)⁻¹) ↔ 2 ≤ r * (1 + t * t)) ∧
+    (r ≤ (2:α)⁻¹ ∨ 2 ≤ r * (1 + t * t) ∨ ∃ m, 0 ≤ m ∧ m ≤ 1 ∧ qf m t = r * (1 + t * t)) ∧
+    ¬ (r ≤ (2:α)⁻¹ ∧ 2 ≤ r * (1 + t * t)) ∧
+    (∀ m, 0 ≤ m → m ≤ 1 → qf m t = r * (1 + t * t) → (2:α)⁻¹ ≤ r ∧ r * (1 + t * t) ≤ 2) := by
+  have hi : (2:α) * (2:α)⁻¹ = 1 := Field.mul_inv_cancel (by have := two_pos (α := α); grind)
+  have ht2 : t * t ≤ 1 := by obtain ⟨_, k⟩ := ht.mul ht; grind
+  have ht0 := sqs t
+  have hip := inv_pos (two_pos (α := α))
+  have hq : 0 < r * (1 + t * t) := OrderedRing.mul_pos hr (by grind)
+  have hqi : r * (1 + t * t) * (r * (1 + t * t))⁻¹ = 1 := Field.mul_inv_cancel (by grind)
+  have hqp := inv_pos hq
+  have bnd : ∀ a s b : α, 0 < a → Bd s 1 → a ≤ b → Bd a b ∧ Bd (s * a) b := by
+    intro a s b ha hs hb
+    refine ⟨by constructor <;> grind, ?_⟩
+    have := hs.mul (Bd.self (lle ha)); rw [Semiring.one_mul] at this; exact this.mono hb
+  refine ⟨⟨fun h => h.1.2, fun h => ?_⟩, ⟨fun h => ?_, fun h => ?_⟩, ?_, ?_, ?_⟩
+  · have := bnd r t _ hr ht h; exact ⟨this.1, by rw [CommRing.mul_comm]; exact this.2⟩
+  · have := OrderedRing.mul_le_mul_of_nonneg_left h.1.2 (lle hq)
+    rw [hqi] at this; have := OrderedRing.mul_le_mul_of_nonneg_right this (lle (two_pos (α := α))); grind
+  · apply bnd _ _ _ hqp ht.neg
+    have := OrderedRing.mul_le_mul_of_nonneg_right h (mul_nn (lle hqp) (lle hip)); grind
+  · by_cases c : r ≤ (2:α)⁻¹
+    · exact .inl c
+    · by_cases c' : 2 ≤ r * (1 + t * t)
+      · exact .inr (.inl c')
+      · refine .inr (.inr (b2_surj ht ?_ (by grind)))
+        have := OrderedRing.mul_le_mul_of_nonneg_right (show (2:α)⁻¹ ≤ r by grind) (show 0 ≤ 1 + t * t by grind); grind
+  · intro ⟨h1, h2⟩
+    have := mle h1 (show 1 + t * t ≤ 2 by grind) (lle hr) (by grind); grind
+  · intro m m0 m1 he
+    have hD := mul_nn (mul_nn m0 (show 0 ≤ 3 - t * t by grind)) (lle hip)
+    have hE := mul_nn (mul_nn (show 0 ≤ 1 - m by grind) (show 0 ≤ 3 - t * t by grind)) (lle hip)
+    unfold qf at he
+    refine ⟨le_of_mul_le (c := 1 + t * t) (by grind) (by grind), by grind⟩
+/-- the points a/b and a'/b' of the Riemann sphere are equal or opposite -/
+def SameUpToSign (a b a' b' : Co α) : Prop :=
+  Co.mul a b' = Co.mul a' b ∨ Co.mul a b' = Co.mul ⟨-a'.re, -a'.im⟩ b
+/-- (x,y) is in the open rectangle k -/
+def InOpen (k : Fin 4) (x y : α) : Prop := cx k - hx k < x ∧ x < cx k + hx k ∧ -hy k < y ∧ y < hy k
+
+theorem q_eq (x y : α) : 2 * x + (1 - x) * (1 + y ^ 2) / 2 = qf x y := by
+  unfold qf; rw [Field.div_eq_mul_inv]; grind
+theorem half_i : (2:α) * (2:α)⁻¹ = 1 := Field.mul_inv_cancel (by have := two_pos (α := α); grind)
+
+/-- every finite z = X+iY -/
+theorem cover_fin (X Y : α) : ∃ k x y, InRect k x y ∧ SameUpToSign (⟨X, Y⟩ : Co α) ⟨1, 0⟩ (za k x y) (zb k x y) := by
+  have h2 := half_i (α := α)
+  have hp := inv_pos (two_pos (α := α))
+  have h1 : (0:α) < 1 := OrderedRing.zero_lt_one
+  -- rectangle 0
+  have R0 : ∀ X Y : α, Bd X (2:α)⁻¹ → Bd Y (2:α)⁻¹ → ∃ k x y, InRect k x y ∧ SameUpToSign (⟨X, Y⟩ : Co α) ⟨1, 0⟩ (za k x y) (zb k x y) := by
+    intro X Y hX hY
+    obtain ⟨a1, a2⟩ := hX; obtain ⟨b1, b2⟩ := hY
+    by_cases c : 0 ≤ X
+    · refine ⟨0, X, Y, ?_, .inl ?_⟩
+      · simp only [InRect, cx, hx, hy]; refine ⟨by grind, by grind, by grind, by grind⟩
+      · simp only [za, zb, Co.mul]
+    · refine ⟨0, -X, -Y, ?_, .inr ?_⟩
+      · simp only [InRect, cx, hx, hy]; refine ⟨by grind, by grind, by grind, by grind⟩
+      · simp only [za, zb, Co.mul]; congr 1 <;> grind
+  -- rectangle 1: w = 1/z
+  have R1 : ∀ X Y U V : α, X * U - Y * V = 1 → X * V + Y * U = 0 → Bd U (2:α)⁻¹ → Bd V (2:α)⁻¹ →
+      ∃ k x y, InRect k x y ∧ SameUpToSign (⟨X, Y⟩ : Co α) ⟨1, 0⟩ (za k x y) (zb k x y) := by
+    intro X Y U V e1 e2 hU hV
+    obtain ⟨a1, a2⟩ := hU; obtain ⟨b1, b2⟩ := hV
+    by_cases c : 0 ≤ U
+    · refine ⟨1, U, V, ?_, .inl ?_⟩
+      · simp only [InRect, cx, hx, hy]; refine ⟨by grind, by grind, by grind, by grind⟩
+      · simp only [za, zb, Co.mul]; congr 1 <;> grind
+    · refine ⟨1, -U, -V, ?_, .inr ?_⟩
+      · simp only [InRect, cx, hx, hy]; refine ⟨by grind, by grind, by grind, by grind⟩
+      · simp only [za, zb, Co.mul]; congr 1 <;> grind
+  by_cases h0 : X ≠ 0 ∨ Y ≠ 0
+  · obtain ⟨r, t, hr, ht, hs⟩ := b2_sectors X Y h0
+    obtain ⟨c1, c2, c3, _⟩ := b2_cover hr ht
+    have hq : 0 < r * (1 + t * t) := OrderedRing.mul_pos hr (by have := sqs t; grind)
+    have hqi : r * (1 + t * t) * (r * (1 + t * t))⁻¹ = 1 := Field.mul_inv_cancel (by grind)
+    rcases c3 with c | c | ⟨m, m0, m1, hm⟩
+    · obtain ⟨b1, b2⟩ := c1.mpr c
+      rcases hs with ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ <;> rw [e1, e2]
+      · exact R0 _ _ b1 b2
+      · exact R0 _ _ b2.neg b1
+      · exact R0 _ _ b1.neg b2.neg
+      · exact R0 _ _ b2 b1.neg
+    · obtain ⟨b1, b2⟩ := c2.mpr c
+      revert hqi b1 b2
+      generalize (r * (1 + t * t))⁻¹ = u
+      intro hqi b1 b2
+      rcases hs with ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ <;> rw [e1, e2]
+      · exact R1 _ _ u (-t * u) (by grind) (by grind) b1 b2
+      · exact R1 _ _ (-t * u) (-u) (by grind) (by grind) b2 b1.neg
+      · exact R1 _ _ (-u) (-(-t * u)) (by grind) (by grind) b1.neg b2.neg
+      · exact R1 _ _ (-(-t * u)) u (by grind) (by grind) b2.neg b1
+    · obtain ⟨t1, t2⟩ := ht
+      have I2 : InRect 2 m t := by simp only [InRect, cx, hx, hy]; refine ⟨by grind, by grind, by grind, by grind⟩
+      have I3 : InRect 3 m t := by simp only [InRect, cx, hx, hy]; refine ⟨by grind, by grind, by grind, by grind⟩
+      rcases hs with ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ <;> rw [e1, e2]
+      · refine ⟨2, m, t, I2, .inl ?_⟩
+        simp only [za, zb, Co.mul, q_eq, hm]; congr 1 <;> grind
+      · refine ⟨3, m, t, I3, .inl ?_⟩
+        simp only [za, zb, Co.mul, q_eq, hm]; congr 1 <;> grind
+      · refine ⟨2, m, t, I2, .inr ?_⟩
+        simp only [za, zb, Co.mul, q_eq, hm]; congr 1 <;> grind
+      · refine ⟨3, m, t, I3, .inr ?_⟩
+        simp only [za, zb, Co.mul, q_eq, hm]; congr 1 <;> grind
+  · have e1 : X = 0 := by grind
+    have e2 : Y = 0 := by grind
+    rw [e1, e2]; exact R0 0 0 (Bd.zero.mono (lle hp)) (Bd.zero.mono (lle hp))
+
+/-- Every point a/b of the sphere (b = 0 is ∞) is, up to sign, the point za/zb of one of the closed rectangles. -/
+theorem chart_cover (a b : Co α) (h : a.re ≠ 0 ∨ a.im ≠ 0 ∨ b.re ≠ 0 ∨ b.im ≠ 0) :
+    ∃ k x y, InRect k x y ∧ SameUpToSign a b (za k x y) (zb k x y) := by
+  obtain ⟨a1, a2⟩ := a; obtain ⟨b1, b2⟩ := b
+  by_cases hb : b1 = 0 ∧ b2 = 0
+  · have hp := inv_pos (two_pos (α := α)); have h2 := half_i (α := α)
+    refine ⟨1, 0, 0, ?_, .inl ?_⟩
+    · simp only [InRect, cx, hx, hy]; refine ⟨by grind, by grind, by grind, by grind⟩
+    · rw [hb.1, hb.2]; simp only [za, zb, Co.mul]; congr 1 <;> grind
+  · have hn : b1 * b1 + b2 * b2 ≠ 0 := by
+      intro e
+      have s1 := sqs b1; have s2 := sqs b2
+      have f1 : b1 * b1 = 0 := by grind
+      have f2 : b2 * b2 = 0 := by grind
+      apply hb; constructor <;> grind
+    have hi := Field.mul_inv_cancel hn
+    revert hi; generalize (b1 * b1 + b2 * b2)⁻¹ = n; intro hi
+    obtain ⟨k, x, y, hR, H⟩ := cover_fin ((a1 * b1 + a2 * b2) * n) ((a2 * b1 - a1 * b2) * n)
+    refine ⟨k, x, y, hR, ?_⟩
+    revert H; generalize za k x y = A; generalize zb k x y = B
+    obtain ⟨A1, A2⟩ := A; obtain ⟨B1, B2⟩ := B
+    intro H
+    have k1 : a1 = (a1 * b1 + a2 * b2) * n * b1 - (a2 * b1 - a1 * b2) * n * b2 := by grind
+    have k2 : a2 = (a1 * b1 + a2 * b2) * n * b2 + (a2 * b1 - a1 * b2) * n * b1 := by grind
+    revert H k1 k2
+    generalize (a1 * b1 + a2 * b2) * n = X; generalize (a2 * b1 - a1 * b2) * n = Y
+    unfold SameUpToSign Co.mul; simp only [Co.mk.injEq]
+    intro H k1 k2
+    rw [k1, k2]
+    rcases H with ⟨e1, e2⟩ | ⟨e1, e2⟩
+    · left; constructor <;> grind
+    · right; constructor <;> grind
+
+/-! ## interior points are met once -/
+theorem open_q {x y : α} (h1 : 0 < x) (h2 : x < 1) (h3 : Bd y 1) : 1 + y * y < 2 * qf x y ∧ qf x y < 2 := by
+  have i2 := half_i (α := α)
+  obtain ⟨a1, a2, a3⟩ := b2_mono h3 h1
+  obtain ⟨b1, _, b3⟩ := b2_mono h3 h2
+  constructor <;> grind
+theorem sq_lt {x c : α} (h1 : -c < x) (h2 : x < c) : x * x < c * c := by
+  have := OrderedRing.mul_pos (show 0 < c - x by grind) (show 0 < c + x by grind); grind
+theorem qf_inj {m m' t : α} (ht : Bd t 1) (e : qf m t = qf m' t) : m = m' := by
+  by_cases c : m < m'
+  · have := (b2_mono ht c).1; grind
+  · by_cases c' : m' < m
+    · have := (b2_mono ht c').1; grind
+    · grind
+/-- Two interior parameter points with the same or opposite z are the same parameter point. -/
+theorem chart_unique {k k' : Fin 4} {x y x' y' : α} (h : InOpen k x y) (h' : InOpen k' x' y')
+    (H : SameUpToSign (za k x y) (zb k x y) (za k' x' y') (zb k' x' y')) : k = k' ∧ x = x' ∧ y = y' := by
+  have h2 := half_i (α := α)
+  have hp := inv_pos (two_pos (α := α))
+  have h1 : (0:α) < 1 := OrderedRing.zero_lt_one
+  have small : ∀ {k : Fin 4} {x y : α}, k = 0 ∨ k = 1 → InOpen k x y → 0 < x ∧ x < (2:α)⁻¹ ∧ -(2:α)⁻¹ < y ∧ y < (2:α)⁻¹ := by
+    intro k x y hk h
+    rcases hk with rfl | rfl <;> (simp only [InOpen, cx, hx, hy] at h; obtain ⟨c1, c2, c3, c4⟩ := h; refine ⟨by grind, by grind, by grind, by grind⟩)
+  have big : ∀ {k : Fin 4} {x y : α}, k = 2 ∨ k = 3 → InOpen k x y → Bd y 1 ∧ -1 < y ∧ y < 1 ∧ 0 < qf x y ∧ 1 + y * y < 2 * qf x y ∧ qf x y < 2 := by
+    intro k x y hk h
+    have : 0 < x ∧ x < 1 ∧ -1 < y ∧ y < 1 := by
+      rcases hk with rfl | rfl <;> (simp only [InOpen, cx, hx, hy] at h; obtain ⟨c1, c2, c3, c4⟩ := h; refine ⟨by grind, by grind, by grind, by grind⟩)
+    obtain ⟨c1, c2, c3, c4⟩ := this
+    have b : Bd y 1 := ⟨lle c3, lle c4⟩
+    obtain ⟨q1, q2⟩ := open_q c1 c2 b
+    exact ⟨b, c3, c4, by have := sqs y; grind, q1, q2⟩
+  -- facts for the mixed cases
+  have m01 : ∀ x y u v : α, 0 < x ∧ x < (2:α)⁻¹ ∧ -(2:α)⁻¹ < y ∧ y < (2:α)⁻¹ → 0 < u ∧ u < (2:α)⁻¹ ∧ -(2:α)⁻¹ < v ∧ v < (2:α)⁻¹ →
+      ∀ e : α, e * e = 1 → x * u - y * v = e → False := by
+    intro x y u v ⟨a1, a2, a3, a4⟩ ⟨b1, b2, b3, b4⟩ e he h
+    have B1 : Bd (x * u) ((2:α)⁻¹ * (2:α)⁻¹) := Bd.mul ⟨by grind, by grind⟩ ⟨by grind, by grind⟩
+    have B2 : Bd (y * v) ((2:α)⁻¹ * (2:α)⁻¹) := Bd.mul ⟨by grind, by grind⟩ ⟨by grind, by grind⟩
+    have B := B1.sub B2
+    rw [h] at B
+    have := B.mul B
+    obtain ⟨_, k⟩ := this; rw [he] at k; grind
+  -- z = x+iy with |x|,|y|<1/2 against q/(1-it): x(1+t²) = ±q, or y instead of x
+  have m02 : ∀ x t q e : α, -(2:α)⁻¹ < x → x < (2:α)⁻¹ → 1 + t * t < 2 * q → e * e = 1 → x * (1 + t * t) = e * q → False := by
+    intro x t q e a1 a2 h he h3
+    have p : 0 < 1 + t * t := by have := sqs t; grind
+    have k1 := OrderedRing.mul_lt_mul_of_pos_right a1 p; have k2 := OrderedRing.mul_lt_mul_of_pos_right a2 p
+    have : e = 1 ∨ e = -1 := by
+      have : (e - 1) * (e + 1) = 0 := by grind
+      by_cases c : e - 1 = 0
+      · left; grind
+      · right; grind
+    rcases this with rfl | rfl <;> grind
+  -- 1/z = u+iv with |u|,|v|<1/2 against q/(1-it), q<2: q u = ±1
+  have m12 : ∀ u q e : α, -(2:α)⁻¹ < u → u < (2:α)⁻¹ → 0 < q → q < 2 → e * e = 1 → q * u = e → False := by
+    intro u q e a1 a2 q0 q2 he h3
+    have k1 := OrderedRing.mul_lt_mul_of_pos_left a1 q0; have k2 := OrderedRing.mul_lt_mul_of_pos_left a2 q0
+    have k3 := OrderedRing.mul_lt_mul_of_pos_right q2 hp
+    have := sq_lt (x := e) (c := 1) (by grind) (by grind)
+    grind
+  have m22 : ∀ m t m' t' e : α, Bd t 1 → 0 < qf m t → 0 < qf m' t' → e * e = 1 → qf m t = e * qf m' t' → qf m t * t' = e * (qf m' t' * t) → m = m' ∧ t = t' := by
+    intro m t m' t' e ht q0 q0' he e1 e2
+    have : e = 1 := by
+      have k : (e - 1) * (e + 1) = 0 := by grind
+      by_cases c : e - 1 = 0
+      · grind
+      · have : e = -1 := by grind
+        rw [this] at e1; grind
+    rw [this] at e1 e2
+    have e3 : t = t' := by
+      have k : qf m t * (t' - t) = 0 := by grind
+      by_cases c : t' - t = 0
+      · grind
+      · grind
+    refine ⟨?_, e3⟩
+    rw [← e3] at e1; exact qf_inj ht (by grind)
+  have m23 : ∀ q t q' t' e : α, 0 < q → 0 < q' → -1 < t → t < 1 → -1 < t' → t' < 1 → e * e = 1 → q = e * (q' * t) → q * t' = -(e * q') → False := by
+    intro q t q' t' e q0 q0' a1 a2 b1 b2 he h1 h2
+    have s1 := sq_lt a1 a2; have s2 := sq_lt b1 b2
+    have p1 := OrderedRing.mul_pos q0' q0'; have p2 := OrderedRing.mul_pos q0 q0
+    have k1 := OrderedRing.mul_lt_mul_of_pos_left s1 p1; have k2 := OrderedRing.mul_lt_mul_of_pos_left s2 p2
+    have e1 : q * q = q' * q' * (t * t) := by rw [h1]; grind
+    have e2 : q * q * (t' * t') = q' * q' := by grind
+    grind
+  have H' : ∃ e : α, e * e = 1 ∧ (Co.mul (za k x y) (zb k' x' y')).re = e * (Co.mul (za k' x' y') (zb k x y)).re ∧
+      (Co.mul (za k x y) (zb k' x' y')).im = e * (Co.mul (za k' x' y') (zb k x y)).im := by
+    rcases H with H | H
+    · exact ⟨1, by grind, by rw [H]; grind, by rw [H]; grind⟩
+    · refine ⟨-1, by grind, by rw [H]; simp only [Co.mul]; grind, by rw [H]; simp only [Co.mul]; grind⟩
+  clear H
+  obtain ⟨e, he, r1, r2⟩ := H'
+  have he1 : e = 1 ∨ e = -1 := by
+    have : (e - 1) * (e + 1) = 0 := by grind
+    by_cases c : e - 1 = 0
+    · left; grind
+    · right; grind
+  match k, k' with
+  | 0, 0 =>
+    have a := small (.inl rfl) h; have b := small (.inl rfl) h'
+    simp only [za, zb, Co.mul] at r1 r2
+    refine ⟨rfl, ?_, ?_⟩ <;> rcases he1 with rfl | rfl <;> grind
+  | 1, 1 =>
+    have a := small (.inr rfl) h; have b := small (.inr rfl) h'
+    simp only [za, zb, Co.mul] at r1 r2
+    refine ⟨rfl, ?_, ?_⟩ <;> rcases he1 with rfl | rfl <;> grind
+  | 0, 1 =>
+    have a := small (.inl rfl) h; have b := small (.inr rfl) h'
+    simp only [za, zb, Co.mul] at r1 r2
+    exact (m01 _ _ _ _ a b e he (by grind)).elim
+  | 1, 0 =>
+    have a := small (.inr rfl) h; have b := small (.inl rfl) h'
+    simp only [za, zb, Co.mul] at r1 r2
+    exact (m01 _ _ _ _ b a e he (by grind)).elim
+  | 0, 2 =>
+    obtain ⟨a1, a2, a3, a4⟩ := small (.inl rfl) h; obtain ⟨b1, b2, b3, b4, b5, b6⟩ := big (.inl rfl) h'
+    simp only [za, zb, Co.mul, q_eq] at r1 r2
+    exact (m02 x y' _ e (by grind) a2 b5 he (by grind)).elim
+  | 0, 3 =>
+    obtain ⟨a1, a2, a3, a4⟩ := small (.inl rfl) h; obtain ⟨b1, b2, b3, b4, b5, b6⟩ := big (.inr rfl) h'
+    simp only [za, zb, Co.mul, q_eq] at r1 r2
+    exact (m02 y y' _ e a3 a4 b5 he (by grind)).elim
+  | 2, 0 =>
+    obtain ⟨a1, a2, a3, a4⟩ := small (.inl rfl) h'; obtain ⟨b1, b2, b3, b4, b5, b6⟩ := big (.inl rfl) h
+    simp only [za, zb, Co.mul, q_eq] at r1 r2
+    exact (m02 x' y _ e (by grind) a2 b5 he (by grind)).elim
+  | 3, 0 =>
+    obtain ⟨a1, a2, a3, a4⟩ := small (.inl rfl) h'; obtain ⟨b1, b2, b3, b4, b5, b6⟩ := big (.inr rfl) h
+    simp only [za, zb, Co.mul, q_eq] at r1 r2
+    exact (m02 y' y _ e a3 a4 b5 he (by grind)).elim
+  | 1, 2 =>
+    obtain ⟨a1, a2, a3, a4⟩ := small (.inr rfl) h; obtain ⟨b1, b2, b3, b4, b5, b6⟩ := big (.inl rfl) h'
+    simp only [za, zb, Co.mul, q_eq] at r1 r2
+    exact (m12 x _ e (by grind) a2 b4 b6 he (by grind)).elim
+  | 1, 3 =>
+    obtain ⟨a1, a2, a3, a4⟩ := small (.inr rfl) h; obtain ⟨b1, b2, b3, b4, b5, b6⟩ := big (.inr rfl) h'
+    simp only [za, zb, Co.mul, q_eq] at r1 r2
+    exact (m12 y _ (-e) a3 a4 b4 b6 (by grind) (by grind)).elim
+  | 2, 1 =>
+    obtain ⟨a1, a2, a3, a4⟩ := small (.inr rfl) h'; obtain ⟨b1, b2, b3, b4, b5, b6⟩ := big (.inl rfl) h
+    simp only [za, zb, Co.mul, q_eq] at r1 r2
+    exact (m12 x' _ e (by grind) a2 b4 b6 he (by grind)).elim
+  | 3, 1 =>
+    obtain ⟨a1, a2, a3, a4⟩ := small (.inr rfl) h'; obtain ⟨b1, b2, b3, b4, b5, b6⟩ := big (.inr rfl) h
+    simp only [za, zb, Co.mul, q_eq] at r1 r2
+    exact (m12 y' _ (-e) a3 a4 b4 b6 (by grind) (by grind)).elim
+  | 2, 2 =>
+    obtain ⟨b1, b2, b3, b4, b5, b6⟩ := big (.inl rfl) h; obtain ⟨c1, c2, c3, c4, c5, c6⟩ := big (.inl rfl) h'
+    simp only [za, zb, Co.mul, q_eq] at r1 r2
+    exact ⟨rfl, m22 _ _ _ _ e b1 b4 c4 he (by grind) (by grind)⟩
+  | 3, 3 =>
+    obtain ⟨b1, b2, b3, b4, b5, b6⟩ := big (.inr rfl) h; obtain ⟨c1, c2, c3, c4, c5, c6⟩ := big (.inr rfl) h'
+    simp only [za, zb, Co.mul, q_eq] at r1 r2
+    exact ⟨rfl, m22 _ _ _ _ e b1 b4 c4 he (by grind) (by grind)⟩
+  | 2, 3 =>
+    obtain ⟨b1, b2, b3, b4, b5, b6⟩ := big (.inl rfl) h; obtain ⟨c1, c2, c3, c4, c5, c6⟩ := big (.inr rfl) h'
+    simp only [za, zb, Co.mul, q_eq] at r1 r2
+    exact (m23 _ y _ y' e b4 c4 b2 b3 c2 c3 he (by grind) (by grind)).elim
+  | 3, 2 =>
+    obtain ⟨b1, b2, b3, b4, b5, b6⟩ := big (.inr rfl) h; obtain ⟨c1, c2, c3, c4, c5, c6⟩ := big (.inl rfl) h'
+    simp only [za, zb, Co.mul, q_eq] at r1 r2
+    exact (m23 _ y _ y' (-e) b4 c4 b2 b3 c2 c3 (by grind) (by grind) (by grind)).elim
+
+/-! ## z and -z give points that differ by the half turn diag(-1,-1,1): the reason for the factor 2 in `Spec.total` -/
+def neg (a : Co α) : Co α := ⟨-a.re, -a.im⟩
+/-- the diagonal of the half turn about the third axis -/
+def turn : Fin 3 → α
+  | 0 => -1 | 1 => -1 | 2 => 1
+theorem mul_re (a b : Co α) : (a*b).re = a.re*b.re - a.im*b.im := rfl
+theorem mul_im (a b : Co α) : (a*b).im = a.re*b.im + a.im*b.re := rfl
+theorem add_re (a b : Co α) : (a+b).re = a.re+b.re := rfl
+theorem add_im (a b : Co α) : (a+b).im = a.im+b.im := rfl
+theorem sub_re (a b : Co α) : (a-b).re = a.re-b.re := rfl
+theorem sub_im (a b : Co α) : (a-b).im = a.im-b.im := rfl
+theorem co_ext {a b : Co α} (h : a.re = b.re) (k : a.im = b.im) : a = b := by cases a; cases b; simp only at h k; rw [h, k]
+theorem D_neg (r3 : α) (a b : Co α) : D r3 (neg a) b = D r3 a b := by
+  apply co_ext <;> simp only [D, neg, mul_re, mul_im, add_re, add_im, sub_re, sub_im, Co.real] <;> grind
+theorem Dst_neg (r3 : α) (a b : Co α) : Dst r3 (neg a) b = Dst r3 a b := by
+  apply co_ext <;> simp only [Dst, neg, mul_re, mul_im, add_re, add_im, sub_re, sub_im, Co.real] <;> grind
+theorem N_neg (a b : Co α) : N (neg a) b 0 = neg (N a b 0) ∧ N (neg a) b 1 = neg (N a b 1) ∧ N (neg a) b 2 = N a b 2 := by
+  refine ⟨?_, ?_, ?_⟩ <;> apply co_ext <;> simp only [N, neg, mul_re, mul_im, add_re, add_im, sub_re, sub_im, Co.real, Co.i] <;> grind
+theorem C_neg (r3 : α) (a b : Co α) : C r3 (neg a) b = C r3 a b := by
+  obtain ⟨n0, n1, n2⟩ := N_neg a b
+  unfold C; rw [n0, n1, n2, D_neg, Dst_neg]; simp only [neg, Co.reConj]; grind
+theorem Psi_neg (r3 : α) (a b : Co α) (c : Fin 3) : Psi r3 (neg a) b c = turn c * Psi r3 a b c := by
+  obtain ⟨n0, n1, n2⟩ := N_neg a b
+  unfold Psi; rw [C_neg]; simp only [Field.div_eq_mul_inv]
+  match c with
+  | 0 => simp only [A, turn]; rw [n0, D_neg]; simp only [neg, Co.reConj]; grind
+  | 1 => simp only [A, turn]; rw [n1, D_neg]; simp only [neg, Co.reConj]; grind
+  | 2 => simp only [A, turn]; rw [n2, D_neg]; grind
+theorem sph_neg (a b : Co α) (c : Fin 3) : sph (neg a) b c = turn c * sph a b c := by
+  match c with
+  | 0 | 1 | 2 =>
+    simp only [sph, turn, neg, Co.reConj, Field.div_eq_mul_inv]
+    rw [show -a.re * -a.re + -a.im * -a.im = a.re * a.re + a.im * a.im by grind]; grind
+/-- the half turn: the surface at -z is diag(-1,-1,1) times the surface at z. So the four rectangles, which contain one of each pair z, -z, give half of the energy. -/
+theorem _root_.path_half (r3 u v : α) (a b : Co α) (c : Fin 3) : Path r3 u v (neg a) b c = turn c * Path r3 u v a b c := by
+  have h := sph_neg a b
+  unfold Path; rw [Psi_neg]
+  match c with
+  | 0 | 1 | 2 => simp only [U1, U2, U3, h, turn]; grind
 def four (c : Co α) : Co α := c*c*c*c
 theorem D_scale (r3 : α) (c a b : Co α) : D r3 (c*a) (c*b) = four c * D r3 a b := by
   apply co_ext <;> simp only [D, four, mul_re, mul_im, add_re, add_im, sub_re, sub_im, Co.real] <;> grind
@@ -644,735 +1497,56 @@ theorem sph_scale (c a b : Co α) (h : c.re ≠ 0 ∨ c.im ≠ 0) : sph (c*a) (c
          · simp only [mul_re, mul_im, Co.reConj]; grind
          · grind
   | 2 => simp only [sph, rc_scale]; rw [← cancel l (x := Co.reConj b b - Co.reConj a a)]; congr 1 <;> grind
-end Cert
-theorem flip_depends_on_z (r3 : α) (c a b : Co α) (h : c.re ≠ 0 ∨ c.im ≠ 0) (s : α) : Flip r3 (c*a) (c*b) s = Flip r3 a b s := by
-  funext j
-  match j with
-  | 0 | 1 | 2 => simp only [Flip, Spec.P]; rw [Cert.Psi_scale r3 c a b h, Cert.sph_scale c a b h]
-~~~~
-
-# FILE src/Cross.lean
-
-~~~~text
-/- The four-sheet point of the halfway surface: exact numbers for the lower bound.
-   At s = 0 the four sheets through the origin belong to the four zeros of D. Lean checks where they are, their normals,
-   the speeds with which they move, and that the four normals in space-time are linearly independent. -/
-import Spec
-import Cover
-import SV
-open Lean Lean.Grind Std Spec
-set_option linter.unusedSectionVars false
-set_option linter.unusedSimpArgs false
+/-- multiplying a and b by the same complex number c ≠ 0 changes nothing, so the surface depends only on z = a/b -/
+theorem _root_.path_depends_on_z (r3 u v : α) (c a b : Co α) (h : c.re ≠ 0 ∨ c.im ≠ 0) : Path r3 u v (c*a) (c*b) = Path r3 u v a b := by
+  funext j; unfold Path; rw [Geo.Psi_scale r3 c a b h, Geo.sph_scale c a b h]
+end Geo
 universe w
 attribute [local instance] Semiring.natCast Ring.intCast
 variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
+/-- EG - F² is the squared length of P_x × P_y (Lagrange) -/
+theorem _root_.area_is_cross {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (k : Fin 4) (s x y : α) :
+    g d k s x y = dot (normal d k s x y) (normal d k s x y) := by
+  simp only [g, E1, F1, G1, normal, dot, cross]; grind
 
-/-- the vectors Re N(z) and Im N(z), which span the tangent plane of Psi at a zero of D (paper, proof that Psi is an immersion) -/
-def reN (z : Co α) : Vec α := fun c => (N z (Co.real 1) c).re
-def imN (z : Co α) : Vec α := fun c => (N z (Co.real 1) c).im
-
-/-- real zeros: z = t with t² = 2 - √3. The point of the sphere is p = (X, 0, √3/3) with X² = 2/3, and p itself is normal to the sheet. -/
-theorem zero_real (r3 t : α) (h3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) :
-    D r3 ⟨t, 0⟩ (Co.real 1) = ⟨0, 0⟩ ∧ (sph ⟨t, 0⟩ (Co.real 1) 0) ^ 2 = 2/3 ∧ sph ⟨t, 0⟩ (Co.real 1) 1 = 0 ∧ sph ⟨t, 0⟩ (Co.real 1) 2 = r3 / 3 ∧
-    dot (sph ⟨t, 0⟩ (Co.real 1)) (reN ⟨t, 0⟩) = 0 ∧ dot (sph ⟨t, 0⟩ (Co.real 1)) (imN ⟨t, 0⟩) = 0 := by
-  obtain ⟨_, h3⟩ := h3
-  have k : (3 - r3) * ((3 + r3) / 6) = 1 := by grind
-  have d : t * t + 0 * 0 + (1 * 1 + 0 * 0) = 3 - r3 := by grind
-  have i : (3 - r3)⁻¹ = (3 + r3) / 6 := by
-    have : (3 - r3) ≠ 0 := by intro e; rw [e] at k; grind
-    have := Field.mul_inv_cancel this; grind
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · apply Cert.co_ext <;> simp only [D, Cert.mul_re, Cert.mul_im, Cert.add_re, Cert.add_im, Cert.sub_re, Cert.sub_im, Co.real] <;> grind
-  all_goals simp only [dot, sph, reN, imN, N, Co.reConj, Co.real, Co.i, Cert.mul_re, Cert.mul_im, Cert.add_re, Cert.add_im, Cert.sub_re, Cert.sub_im, d, Field.div_eq_mul_inv, i]
-  all_goals grind
-
-/-- imaginary zeros: z = i t with t² = 2 + √3. The point is p = (0, Y, -√3/3) with Y² = 2/3, and (0, Y, √3/3) is normal to the sheet. -/
-theorem zero_imag (r3 t : α) (h3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 + r3) :
-    D r3 ⟨0, t⟩ (Co.real 1) = ⟨0, 0⟩ ∧ sph ⟨0, t⟩ (Co.real 1) 0 = 0 ∧ (sph ⟨0, t⟩ (Co.real 1) 1) ^ 2 = 2/3 ∧ sph ⟨0, t⟩ (Co.real 1) 2 = -(r3 / 3) ∧
-    (sph ⟨0, t⟩ (Co.real 1) 1) * reN ⟨0, t⟩ 1 + r3 / 3 * reN ⟨0, t⟩ 2 = 0 ∧ (sph ⟨0, t⟩ (Co.real 1) 1) * imN ⟨0, t⟩ 1 + r3 / 3 * imN ⟨0, t⟩ 2 = 0 := by
-  obtain ⟨_, h3⟩ := h3
-  have k : (3 + r3) * ((3 - r3) / 6) = 1 := by grind
-  have d : 0 * 0 + t * t + (1 * 1 + 0 * 0) = 3 + r3 := by grind
-  have i : (3 + r3)⁻¹ = (3 - r3) / 6 := by
-    have : (3 + r3) ≠ 0 := by intro e; rw [e] at k; grind
-    have := Field.mul_inv_cancel this; grind
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · apply Cert.co_ext <;> simp only [D, Cert.mul_re, Cert.mul_im, Cert.add_re, Cert.add_im, Cert.sub_re, Cert.sub_im, Co.real] <;> grind
-  all_goals simp only [dot, sph, reN, imN, N, Co.reConj, Co.real, Co.i, Cert.mul_re, Cert.mul_im, Cert.add_re, Cert.add_im, Cert.sub_re, Cert.sub_im, d, Field.div_eq_mul_inv, i]
-  all_goals grind
-
-/-- the speed v = (3/2)(1129471/9 + 85784/√3)/65536 = 4.0059… (1/√3 is written √3/3) -/
-def speed (r3 : α) : α := 3/2 * ((1129471/9 + 85784 * (r3 / 3)) / 65536)
-theorem speed_big (r3 : α) (h3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) : 4 < speed r3 := by
-  have : 173/100 < r3 := by
-    by_cases h : 173/100 < r3
-    · exact h
-    · have a : r3 ≤ 173/100 := by grind
-      have b := OrderedRing.mul_le_mul_of_nonneg_left a h3.1
-      grind
-  unfold speed; grind
-/-- d/ds F_s = (3/2) C1 at s = 0. At the two real zeros its normal component is +v, at the two imaginary ones -v. -/
-theorem speed_real (r3 : α) (h3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (p : Vec α) (h0 : p 0 ^ 2 = 2/3) (h1 : p 1 = 0) (h2 : p 2 = r3 / 3) :
-    3/2 * (corr 1 p 0 * p 0 + corr 1 p 1 * p 1 + corr 1 p 2 * (r3 / 3)) = speed r3 := by
-  obtain ⟨_, h3⟩ := h3
-  obtain ⟨⟨a0, a1, a2⟩, _⟩ := Cert.corr_v p
-  have z0 : ((0:Int):α) = 0 := Ring.intCast_zero
-  rw [← a0, ← a1, ← a2]; unfold speed
-  simp only [Cert.corrM, List.getD_cons_zero, List.getD_cons_succ, Cert.monV, Cert.linV, z0, Cert.c1', Cert.P_zero, Cert.P16, reduceIte, Int.reduceEq, Int.reduceNeg, Ring.intCast_neg, Ring.intCast_ofNat, h1, h2]
-  generalize p 0 = X at *
-  grind
-theorem speed_imag (r3 : α) (h3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (p : Vec α) (h0 : p 0 = 0) (h1 : p 1 ^ 2 = 2/3) (h2 : p 2 = -(r3 / 3)) :
-    3/2 * (corr 1 p 0 * p 0 + corr 1 p 1 * p 1 + corr 1 p 2 * (r3 / 3)) = - speed r3 := by
-  obtain ⟨_, h3⟩ := h3
-  obtain ⟨⟨a0, a1, a2⟩, _⟩ := Cert.corr_v p
-  have z0 : ((0:Int):α) = 0 := Ring.intCast_zero
-  rw [← a0, ← a1, ← a2]; unfold speed
-  simp only [Cert.corrM, List.getD_cons_zero, List.getD_cons_succ, Cert.monV, Cert.linV, z0, Cert.c1', Cert.P_zero, Cert.P16, reduceIte, Int.reduceEq, Int.reduceNeg, Ring.intCast_neg, Ring.intCast_ofNat, h0, h2]
-  generalize p 1 = Y at *
-  grind
-/-- The four sheets of the track in space-time have normals (n_j, -v_j) with n = (±q, 0, r), (0, ±q, r) and v = (v, v, -v, -v).
-    They are linearly independent: the crossing is clean. This is the statement that the 4×4 determinant is not 0. -/
-theorem clean_crossing (q r v : α) (hq : q ≠ 0) (hr : r ≠ 0) (hv : v ≠ 0) (a b c d : α)
-    (e0 : a * q + b * (-q) + c * 0 + d * 0 = 0) (e1 : a * 0 + b * 0 + c * q + d * (-q) = 0)
-    (e2 : a * r + b * r + c * r + d * r = 0) (e3 : a * (-v) + b * (-v) + c * v + d * v = 0) : a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0 := by
-  have f0 : (a - b) * q = 0 := by grind
-  have f1 : (c - d) * q = 0 := by grind
-  have f2 : (a + b + c + d) * r = 0 := by grind
-  have f3 : (c + d - a - b) * v = 0 := by grind
-  have g0 := (Field.of_mul_eq_zero f0).resolve_right hq
-  have g1 := (Field.of_mul_eq_zero f1).resolve_right hq
-  have g2 := (Field.of_mul_eq_zero f2).resolve_right hr
-  have g3 := (Field.of_mul_eq_zero f3).resolve_right hv
-  refine ⟨by grind, by grind, by grind, by grind⟩
-~~~~
-
-# FILE src/Main.lean
-
-~~~~text
-/- HOW THE PIECES JOIN, for the one formula. This replaces `Assembly.lean` (which belongs to the first version of the route):
-   no Willmore flow, no theorem on diffeomorphisms of the sphere, no separate last stretch.
-   Facts of geometry that Lean does not have are hypotheses; each is named. -/
-import Statement2
-import Bridge
-import Cross
-open Lean Lean.Grind Std Spec
-set_option linter.unusedSectionVars false
-universe w
-attribute [local instance] Semiring.natCast Ring.intCast
-variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
-
-/-- The whole flip, -1 ≤ s ≤ 1. V s is the energy of F_s.
-    `mirror`: V(-s) = V(s), because by `flip_mirror` F_(-s) is F_s relabelled and turned, and the energy ignores both.
-    `half`: the halfway surface costs 16π (paper, Section 3; not checked by Lean).
-    Conclusion: the energy never exceeds 16π, and equals it only at s = 0.
-    About negative s Lean knows only `mirror` here. That F_s is an immersion there too follows from `flip_mirror` on paper. -/
-theorem whole_flip
-    (check : Cert.checkOne 30 = true)
-    (r3 pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (hpi : 314159265 / 100000000 ≤ pi)
+/-- Let w > 0 be the area element (w² = EG - F²), ν = (P_x × P_y)/w the unit normal, and k1, k2 the principal curvatures: the two numbers for which
+    det(II - k I) = (EG - F²)(k - k1)(k - k2) for all k, where I = (E, F, G) and II = (P_xx·ν, P_xy·ν, P_yy·ν) are the two fundamental forms.
+    Then ((k1 + k2)/2)² w, that is H² dA, is the integrand `h`. -/
+theorem _root_.integrand_is_H2dA {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (k : Fin 4) (s x y : α)
     (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
-    (K : (α → α → α) → Prop) (J : (α → α → α) → α) (hJ : IsInt K J)
-    (d : PartialsOf r3 (O r3)) (V W1 W2 : α → α)
-    (mvt : NegDeriv α)
-    (paper : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s) → Analysis d rt J K V W1 W2)
-    (mirror : ∀ s, V (-s) = V s) (half : V 0 = 16 * pi) :
-    ∀ s, -1 ≤ s → s ≤ 1 → V s ≤ 16 * pi ∧ (V s = 16 * pi → s = 0) := by
-  obtain ⟨_, _, dec, last⟩ := flip_path check r3 pi hr3 hpi rt hrt K J hJ d V W1 W2 mvt paper
-  have key : ∀ s, 0 ≤ s → s ≤ 1 → V s ≤ 16 * pi ∧ (V s = 16 * pi → s = 0) := fun s h0 h1 => by
-    by_cases e : s = 0
-    · rw [e]; exact ⟨by grind, fun _ => rfl⟩
-    · by_cases q : s ≤ 98/100
-      · have := dec 0 s (by grind) (by grind) q
-        exact ⟨by grind, by grind⟩
-      · have := last s (by grind) h1
-        exact ⟨by grind, by grind⟩
-  intro s h0 h1
-  by_cases p : 0 ≤ s
-  · exact key s p h1
-  · have := key (-s) (by grind) (by grind)
-    rw [mirror] at this; exact ⟨this.1, fun h => by have := this.2 h; grind⟩
-
-/-- 16π is the exact price. `Path` is the type of eversions, E p t the energy of p at time t, `four p t`: four sheets of p meet at time t.
-    `fourSheets`: every eversion has such a time (paper, Section 6: Hughes, with Smale's classification and the example F).
-    `liYau`: four sheets through a point cost 16π (Li and Yau 1982, Theorem 6).
-    This is pure logic: `Path`, `E`, `four` and `F` are arbitrary here. That `F` is the flip, that it is an eversion, and that `cost` is the conclusion of
-    `whole_flip` is the intended reading and is not stated in Lean. -/
-theorem exact_cost (pi : α) {Path : Type} (E : Path → α → α) (four : Path → α → Prop)
-    (fourSheets : ∀ p, ∃ t, -1 ≤ t ∧ t ≤ 1 ∧ four p t)
-    (liYau : ∀ p t, four p t → 16 * pi ≤ E p t)
-    (F : Path) (cost : ∀ s, -1 ≤ s → s ≤ 1 → E F s ≤ 16 * pi) :
-    (∀ p b, (∀ t, -1 ≤ t → t ≤ 1 → E p t ≤ b) → 16 * pi ≤ b) ∧ (∀ s, -1 ≤ s → s ≤ 1 → E F s ≤ 16 * pi) :=
-  ⟨fun p b h => by obtain ⟨t, a, c, q⟩ := fourSheets p; exact Std.le_trans (liYau p t q) (h t a c), cost⟩
-~~~~
-
-# FILE src/Price.lean
-
-~~~~text
-/- THE CLAIM IN ONE THEOREM, stated for the actual formula `Spec.Flip`.
-   `exact_cost` in Main.lean is pure logic about arbitrary objects. Here the objects are the real ones:
-   a surface is a map from points z = a/b of the sphere to space, the path is `Spec.Flip`, "four sheets meet" is a definition,
-   the two ends are a definition, and the four-sheet point of the flip at s = 0 is proved.
-   What Lean does not have (the energy as an integral over a surface, smoothness, Hughes, Li-Yau, the value 16π) stays a named hypothesis. -/
-import Main
-open Lean Lean.Grind Std Spec
-set_option linter.unusedSectionVars false
-universe w
-attribute [local instance] Semiring.natCast Ring.intCast
-variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
-
-/-- a map of the sphere to space, written in homogeneous coordinates z = a/b -/
-abbrev Surf (α : Type w) := Co α → Co α → Vec α
-/-- F_s as a surface -/
-def flipAt (r3 s : α) : Surf α := fun a b => Flip r3 a b s
-/-- a/b and c/d are different points of the sphere (this also excludes the meaningless pair a = b = 0) -/
-def Differ (z w : Co α × Co α) : Prop := z.1 * w.2 ≠ w.1 * z.2
-/-- four different points of the sphere are sent to the same point of space -/
-def FourSheets (f : Surf α) : Prop :=
-  ∃ z1 z2 z3 z4 : Co α × Co α, Differ z1 z2 ∧ Differ z1 z3 ∧ Differ z1 z4 ∧ Differ z2 z3 ∧ Differ z2 z4 ∧ Differ z3 z4 ∧
-    f z1.1 z1.2 = f z2.1 z2.2 ∧ f z1.1 z1.2 = f z3.1 z3.2 ∧ f z1.1 z1.2 = f z4.1 z4.2
-/-- the linear map with columns e0, e1, e2 -/
-def lin (e0 e1 e2 : Vec α) (p : Vec α) : Vec α := fun c => p 0 * e0 c + p 1 * e1 c + p 2 * e2 c
-/-- at time 1 the path is a round sphere (the standard one, enlarged by r and rotated or reflected), at time -1 the same with every point at the opposite place -/
-def OppositeEnds (p : α → Surf α) : Prop :=
-  ∃ (r : α) (e0 e1 e2 : Vec α), 0 < r ∧ dot e0 e0 = r^2 ∧ dot e1 e1 = r^2 ∧ dot e2 e2 = r^2 ∧ dot e0 e1 = 0 ∧ dot e0 e2 = 0 ∧ dot e1 e2 = 0 ∧
-    (∀ a b, p 1 a b = lin e0 e1 e2 (sph a b)) ∧ (∀ a b c, p (-1) a b c = - lin e0 e1 e2 (sph a b) c)
-
-theorem flip_opposite_ends (r3 : α) : OppositeEnds (flipAt r3) := by
-  refine ⟨6, (fun | 0 => 0 | 1 => 6 | 2 => 0), (fun | 0 => 6 | 1 => 0 | 2 => 0), (fun | 0 => 0 | 1 => 0 | 2 => -6), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have := OrderedRing.zero_lt_one (R := α); grind
-  all_goals try (simp only [dot]; grind)
-  · intro a b; obtain ⟨_, ⟨h0, h1, h2⟩, _⟩ := flip_ends r3 a b
-    funext c; match c with | 0 | 1 | 2 => simp only [flipAt, lin, h0, h1, h2]; grind
-  · intro a b c; obtain ⟨_, ⟨h0, h1, h2⟩, h⟩ := flip_ends r3 a b
-    simp only [flipAt, h c]; match c with | 0 | 1 | 2 => simp only [lin, h0, h1, h2]; grind
-
-/-- where D = 0 the halfway surface passes through the origin -/
-theorem psi_origin (r3 : α) (a b : Co α) (h : D r3 a b = ⟨0, 0⟩) : flipAt r3 0 a b = fun _ => 0 := by
-  funext c
-  simp only [flipAt]; rw [(flip_ends r3 a b).1 c]
-  match c with | 0 | 1 | 2 => simp only [Psi, A, h, Co.reConj, Field.div_eq_mul_inv]; grind
-
-/-- At s = 0 four sheets of the flip pass through the origin. t and u are the square roots of 2 - √3 and 2 + √3. -/
-theorem flip_four_sheets (r3 t u : α) (h3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) (hu : u ^ 2 = 2 + r3) :
-    FourSheets (flipAt r3 0) := by
-  have pr : t ^ 2 * u ^ 2 = 1 := by have := h3.2; grind
-  have t0 : t ≠ 0 := by intro e; rw [e] at pr; grind
-  have u0 : u ≠ 0 := by intro e; rw [e] at pr; grind
-  have a := psi_origin r3 _ _ (zero_real r3 t h3 ht).1
-  have b := psi_origin r3 _ _ (zero_real r3 (-t) h3 (by grind)).1
-  have c := psi_origin r3 _ _ (zero_imag r3 u h3 hu).1
-  have d := psi_origin r3 _ _ (zero_imag r3 (-u) h3 (by grind)).1
-  refine ⟨(⟨t, 0⟩, Co.real 1), (⟨-t, 0⟩, Co.real 1), (⟨0, u⟩, Co.real 1), (⟨0, -u⟩, Co.real 1), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  case refine_7 => exact a.trans b.symm
-  case refine_8 => exact a.trans c.symm
-  case refine_9 => exact a.trans d.symm
-  all_goals
-    intro e
-    have e1 := congrArg Co.re e
-    have e2 := congrArg Co.im e
-    simp only [Cert.mul_re, Cert.mul_im, Co.real] at e1 e2
+    (w : α) (hw : 0 < w) (hg : w ^ 2 = g d k s x y) (ν : Vec α) (hν : ∀ c, ν c = normal d k s x y c / w)
+    (k1 k2 : α)
+    (hk : ∀ κ : α, (dot (d.xx k s x y) ν - κ * E1 d k s x y) * (dot (d.yy k s x y) ν - κ * G1 d k s x y)
+        - (dot (d.xy k s x y) ν - κ * F1 d k s x y) ^ 2 = g d k s x y * (κ - k1) * (κ - k2)) :
+    ((k1 + k2) / 2) ^ 2 * w = h d k s x y rt := by
+  have hgpos : 0 < g d k s x y := by rw [← hg]; have := OrderedRing.mul_pos hw hw; grind
+  obtain ⟨r0, r1⟩ := hrt _ hgpos
+  rw [← hg] at r1
+  have dv : ∀ u : Vec α, dot u ν * w = dot u (normal d k s x y) := fun u => by
+    simp only [dot, hν]; have : w ≠ 0 := by grind
     grind
+  have e := dv (d.xx k s x y); have f := dv (d.xy k s x y); have g' := dv (d.yy k s x y)
+  have a := hk 1; have b := hk (-1)
+  -- the middle coefficient: (k1 + k2) (EG - F²) = e G - 2 f F + g E
+  have c : 2 * (g d k s x y * (k1 + k2)) = 2 * (E1 d k s x y * dot (d.yy k s x y) ν - 2 * F1 d k s x y * dot (d.xy k s x y) ν + G1 d k s x y * dot (d.xx k s x y) ν) := by grind
+  have m : (k1 + k2) * w ^ 3 = M d k s x y := by
+    simp only [M]; rw [← e, ← f, ← g']; rw [← hg] at c; grind
+  have p5 : 0 < rt (w ^ 2) * w ^ 5 := by
+    have h2 := OrderedRing.mul_pos hw hw; have h4 := OrderedRing.mul_pos h2 h2; have h5 := OrderedRing.mul_pos h4 hw
+    rw [← hg] at r0; have := OrderedRing.mul_pos r0 h5; grind
+  have one : rt (w ^ 2) * w ^ 5 = 1 := by
+    generalize rt (w ^ 2) = q at p5 r1
+    have sq : (q * w ^ 5) * (q * w ^ 5) = 1 := by grind
+    generalize q * w ^ 5 = z at p5 sq
+    have : (z - 1) * (z + 1) = 0 := by grind
+    have hz : z + 1 ≠ 0 := by grind
+    grind
+  simp only [h]; rw [← m, ← hg]; generalize rt (w ^ 2) = q at one ⊢; generalize k1 + k2 = T; grind
 
-/-- THE CLAIM. E f is the energy of the surface f; `Regular p`: p is a regular homotopy (a C¹-continuous path of C² immersions of the sphere).
-    Hypotheses about the energy: `turn`, `relabel` (it ignores a quarter turn of space and the relabelling z ↦ i/conj z of the sphere),
-    `half` (the halfway surface costs 16π; paper, Section 3), `paper` (calculus, as in `flip_path`).
-    Hypotheses from topology and geometry: `reg` (Lean's immersion statement gives a regular homotopy), `hughes` (every eversion has four sheets
-    meeting at some time; paper, Section 6), `liYau` (that costs 16π; Li and Yau 1982).
-    Conclusions: the flip is an eversion; it costs at most 16π, and 16π only at s = 0, where four sheets meet; no eversion has a lower peak. -/
-theorem price_is_16pi
-    (check : Cert.checkOne 30 = true)
-    (r3 t u pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) (hu : u ^ 2 = 2 + r3) (hpi : 314159265 / 100000000 ≤ pi)
-    (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
-    (K : (α → α → α) → Prop) (J : (α → α → α) → α) (hJ : IsInt K J)
-    (d : PartialsOf r3 (O r3)) (E : Surf α → α) (W1 W2 : α → α)
-    (mvt : NegDeriv α)
-    (paper : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s) → Analysis d rt J K (fun s => E (flipAt r3 s)) W1 W2)
-    (turn : ∀ f, E (fun a b => Cert.quart (f a b)) = E f)
-    (relabel : ∀ f, E (fun a b => f (Cert.imul (Cert.conj b)) (Cert.conj a)) = E f)
-    (half : E (fun a b => Psi r3 a b) = 16 * pi)
-    (Regular : (α → Surf α) → Prop)
-    (reg : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s) → Regular (flipAt r3))
-    (hughes : ∀ p, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
-    (liYau : ∀ p s, Regular p → -1 ≤ s → s ≤ 1 → FourSheets (p s) → 16 * pi ≤ E (p s)) :
-    (Regular (flipAt r3) ∧ OppositeEnds (flipAt r3)) ∧
-    (∀ s, -1 ≤ s → s ≤ 1 → E (flipAt r3 s) ≤ 16 * pi ∧ (E (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧
-    FourSheets (flipAt r3 0) ∧
-    (∀ p, Regular p → OppositeEnds p → ∀ b, (∀ s, -1 ≤ s → s ≤ 1 → E (p s) ≤ b) → 16 * pi ≤ b) := by
-  have mirror : ∀ s, E (flipAt r3 (-s)) = E (flipAt r3 s) := fun s => by
-    rw [← relabel (flipAt r3 (-s)), ← turn (flipAt r3 s)]
-    congr 1; funext a b c; exact flip_mirror r3 a b s c
-  have h0 : E (flipAt r3 0) = 16 * pi := by
-    rw [← half]; congr 1; funext a b c; exact (flip_ends r3 a b).1 c
-  have imm := (flip_path check r3 pi hr3 hpi rt hrt K J hJ d _ W1 W2 mvt paper).1
-  have cost := whole_flip check r3 pi hr3 hpi rt hrt K J hJ d _ W1 W2 mvt paper mirror h0
-  refine ⟨⟨reg imm, flip_opposite_ends r3⟩, fun s a b => ⟨(cost s a b).1, (cost s a b).2, fun e => by rw [e]; exact h0⟩,
-    flip_four_sheets r3 t u hr3 ht hu, fun p rp ep b hb => ?_⟩
-  obtain ⟨s, a, c, q⟩ := hughes p rp ep
-  exact Std.le_trans (liYau p s rp a c q) (hb s a c)
+#print axioms integrand_is_H2dA
+#print axioms Geo.chart_cover
+#print axioms Geo.chart_unique
+#print axioms path_half
+#print axioms path_depends_on_z
 ~~~~
 
-# FILE src/RunFlip.lean
-
-~~~~text
-import Main
-open Lean Lean.Grind Std Spec
-universe w
-attribute [local instance] Semiring.natCast Ring.intCast
-variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
-/-- The computation for the one-formula path, done by compiled code. The tactic below evaluates the instance
-    `instDecidableEqBool (Cert.checkOne 30) true`, that is, it runs `checkOne 30` and compares the answer with `true`. -/
-theorem computedFlip : Cert.checkOne 30 = true := by native_decide
-/-- `whole_flip` with the computation plugged in: the final statement -/
-theorem result_flip
-    (r3 pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (hpi : 314159265 / 100000000 ≤ pi)
-    (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
-    (K : (α → α → α) → Prop) (J : (α → α → α) → α) (hJ : IsInt K J)
-    (d : PartialsOf r3 (O r3)) (V W1 W2 : α → α)
-    (mvt : NegDeriv α)
-    (paper : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s) → Analysis d rt J K V W1 W2)
-    (mirror : ∀ s, V (-s) = V s) (half : V 0 = 16 * pi) :
-    ∀ s, -1 ≤ s → s ≤ 1 → V s ≤ 16 * pi ∧ (V s = 16 * pi → s = 0) :=
-  whole_flip computedFlip r3 pi hr3 hpi rt hrt K J hJ d V W1 W2 mvt paper mirror half
-#print axioms whole_flip
-#print axioms computedFlip
-#print axioms result_flip
-~~~~
-
-# FILE src/One.lean
-
-~~~~text
-/- The checker for the one-formula path F_s = (1 - s²) P_(3s/2) + 6 s⁵ (y, x, -ζ), 0 ≤ s ≤ 1.
-   It uses the cell arithmetic of Fast.lean unchanged; only the surface and its polynomials in s are new. -/
-import Line
-namespace Cert
-open Ar
-universe uA
-variable {A : Type uA} [Ar A]
-/-- 6 (y, x, -ζ) times 2^16 on the 16 monomials of `monos` -/
-def bM : List (List Int) := [[0, 0, 393216], [0, 0, 0, 0, 0, 0, 0, 393216], [0, -393216]]
-def D5.sc (a : D5 A) (k j : Int) : D5 A := ⟨Ar.sc a.x k j, Ar.sc a.y k j, Ar.sc a.xx k j, Ar.sc a.xy k j, Ar.sc a.yy k j⟩
-/-- the six coefficients of (1 - s²)(q0 + (3s/2) q1 + (3s/2)² q2 + (3s/2)³ q3) + s⁵ b -/
-def oneOf (c : Cub A) (b : D5 A) : List (D5 A) :=
-  let a1 := c.q1.sc 3 1; let a2 := c.q2.sc 9 2; let a3 := c.q3.sc 27 3
-  [c.q0, a1, a2.sub c.q0, a3.sub a1, a2.sc (-1) 0, b.sub a3]
-abbrev T3 (A : Type uA) := List (D5 A) × List (D5 A) × List (D5 A)
-def ocubs (psi XYZ : J A × J A × J A) : T3 A :=
-  let c := cubs psi XYZ
-  let ms := (monos XYZ.1 XYZ.2.1 XYZ.2.2).map J.d5
-  (oneOf c.1 (linD (bM.getD 0 []) ms), oneOf c.2.1 (linD (bM.getD 1 []) ms), oneOf c.2.2 (linD (bM.getD 2 []) ms))
-/-- coefficients in sigma of Σ f(q_i) s^i, s = m/2^20 + sigma h/2^20 (Horner) -/
-def recP (m h : Int) (f : D5 A → A) : List (D5 A) → List A
-  | [] => []
-  | q :: qs => let t := recP m h f qs; addL [f q] (addL (scL t m 20) (zr :: scL t h 20))
-/-- `gM` for polynomials of any degree -/
-def gMP (m h : Int) (c : T3 A) : List A × List A :=
-  let v := fun f => (⟨recP m h f c.1, recP m h f c.2.1, recP m h f c.2.2⟩ : V3 A)
-  let px := v D5.x; let py := v D5.y
-  let n := V3.cross px py
-  (n.sq, addL (subL (mulL 0 px.sq ((v D5.yy).dot n)) (scL (mulL 0 (px.dot py) ((v D5.xy).dot n)) 2 0)) (mulL 0 py.sq ((v D5.xx).dot n)))
-def cellCubO (c : Cell) : Option (T3 F) := do
-  let ab := chart c.ch (⟨F.affu c.x c.kx, cst 1 0, zr, zr, zr, zr⟩ : J F) ⟨F.affv c.y c.ky, zr, cst 1 0, zr, zr, zr⟩
-  let (n, d) := psiND r3F ab
-  let i ← inverse d.v
-  let (m, e) := sphND ab
-  let k ← inverse e.v
-  return ocubs (n.1.div d i, n.2.1.div d i, n.2.2.div d i) (m.1.div e k, m.2.1.div e k, m.2.2.div e k)
-/-- i-th derivative of the energy density with respect to sigma -/
-def cellOutO (i : Nat) (m h : Int) (tol : Int) (c : Cell) : Except Bool Out :=
-  match cellCubO c with
-  | none => .error (c.kx > c.ky)
-  | some q =>
-    let gm := gMP m h q
-    let p := guessP gm.1
-    match cellTail i tol c.kx c.ky gm.1 gm.2 p with
-    | some o => .ok o
-    | none => .error (dirOf (p.headD F.zero))
-def runOne (fuel : Nat) (j : Job) : Task (Option Out) × Task (Option Out) × Task (Option Out) × Task (Option Out) :=
-  let t := fun r => Task.spawn fun _ => sweep (cellOutO j.i j.m j.h j.tol) fuel (roots.getD r default)
-  (t 0, t 1, t 2, t 3)
-/-- lower bound of Σ_k c_k σ^k - error over |σ| ≤ 1, times 2^50 -/
-def Out.lower (o : Out) : Int := o.lo.headD 0 - maxAbs o.lo.tail o.hi.tail - o.er
-end Cert
-namespace Cert
-/-- stretches s = (m + σ h)/2^20, |σ| ≤ 1: W'' < 0 on the first group, W' < 0 on the second, W ≤ 7.71 π on the third.
-    The second group ends at 0.98875 and the third starts at 0.9775, so they overlap. Near s = 1 the sign of W' is not checked: W' tends to 0 there and its sign would be costly to compute. -/
-def oneA : List Job := [
-  ⟨2, 6991, 6991, 841235836⟩,
-  ⟨2, 20972, 6990, 1029781453⟩,
-  ⟨2, 34952, 6990, 1267748615⟩]
-def oneB : List Job := [
-  ⟨1, 48933, 6991, 8344390012⟩,
-  ⟨1, 62915, 6991, 11467545430⟩,
-  ⟨1, 76896, 6990, 11941839005⟩,
-  ⟨1, 92624, 8738, 10782221463⟩,
-  ⟨1, 110100, 8738, 34359738368⟩,
-  ⟨1, 129324, 10486, 34359738368⟩,
-  ⟨1, 150296, 10486, 137438953472⟩,
-  ⟨1, 173015, 12233, 137438953472⟩,
-  ⟨1, 191365, 6117, 68719476736⟩,
-  ⟨1, 203598, 6116, 29527738327⟩,
-  ⟨1, 216705, 6991, 22937652972⟩,
-  ⟨1, 230687, 6991, 68719476736⟩,
-  ⟨1, 251658, 13980, 137438953472⟩,
-  ⟨1, 281367, 15729, 137438953472⟩,
-  ⟨1, 312825, 15729, 137438953472⟩,
-  ⟨1, 346030, 17476, 137438953472⟩,
-  ⟨1, 380982, 17476, 137438953472⟩,
-  ⟨1, 417682, 19224, 137438953472⟩,
-  ⟨1, 456130, 19224, 137438953472⟩,
-  ⟨1, 496326, 20972, 137438953472⟩,
-  ⟨1, 538269, 20971, 137438953472⟩,
-  ⟨1, 581959, 22719, 137438953472⟩,
-  ⟨1, 627398, 22720, 137438953472⟩,
-  ⟨1, 674584, 24466, 137438953472⟩,
-  ⟨1, 715847, 16797, 137438953472⟩,
-  ⟨1, 749440, 16796, 137438953472⟩,
-  ⟨1, 783033, 16797, 137438953472⟩,
-  ⟨1, 816627, 16797, 137438953472⟩,
-  ⟨1, 850220, 16796, 137438953472⟩,
-  ⟨1, 883813, 16797, 137438953472⟩,
-  ⟨1, 917407, 16797, 137438953472⟩,
-  ⟨1, 951000, 16796, 137438953472⟩,
-  ⟨1, 984593, 16797, 137438953472⟩,
-  ⟨1, 1007289, 5899, 34359738368⟩,
-  ⟨1, 1019087, 5899, 34359738368⟩,
-  ⟨1, 1030883, 5897, 17179869184⟩]
-def oneC : List Job := [
-  ⟨0, 1030883, 5897, 137438953472⟩,
-  ⟨0, 1042678, 5898, 137438953472⟩]
-/-- where the third group starts: 0.9775, below 98/100 -/
-def startC : Int := 1024986
-/-- the stretches of a group start at a, follow each other without gaps and end at b; all bound the i-th derivative -/
-def frameR (i : Nat) (b : Int) : Int → List Job → Bool
-  | _, [] => false
-  | e, [j] => j.i == i && decide (0 < j.h) && j.m - j.h == e && j.m + j.h == b
-  | e, j :: k :: js => j.i == i && decide (0 < j.h) && j.m - j.h == e && frameR i b (j.m + j.h) (k :: js)
-def totO (t : Task (Option Out) × Task (Option Out) × Task (Option Out) × Task (Option Out)) : Option Out := do
-  let a ← t.1.get; let b ← t.2.1.get; let c ← t.2.2.1.get; let d ← t.2.2.2.get
-  return ((a.add b).add c).add d
-def endOf (js : List Job) : Int := match js.getLast? with | some j => j.m + j.h | none => 0
-def checkOne (fuel : Nat) : Bool :=
-  let ta := oneA.map (runOne fuel); let tb := oneB.map (runOne fuel); let tc := oneC.map (runOne fuel)
-  frameR 2 (endOf oneA) 0 oneA && frameR 1 (endOf oneB) (endOf oneA) oneB && frameR 0 (2 ^ 20) startC oneC && decide (0 ≤ startC ∧ 100 * startC ≤ 98 * 2 ^ 20 ∧ 98 * 2 ^ 20 ≤ 100 * endOf oneB ∧ endOf oneB ≤ 2 ^ 20) &&
-  ta.all (fun t => (totO t).any (fun o => o.upper < 0)) && tb.all (fun t => (totO t).any (fun o => o.upper < 0)) &&
-  tc.all (fun t => (totO t).any (fun o => endOK o.upper))
-end Cert
-~~~~
-
-# FILE check.log
-
-~~~~text
-### 1. The one formula, with the final files (30 Dec 2026 UTC)
-Lean version 4.37.1
-== words that could hide a gap
-none, except the native_decide in Run.lean, RunFlip.lean and RunLine.lean (one each)
-== build
-all files compiled
-'whole_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
-'exact_cost' does not depend on any axioms
-'integrand_is_H2dA' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_half' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_depends_on_z' depends on axioms: [propext, Classical.choice, Quot.sound]
-'speed_real' depends on axioms: [propext, Classical.choice, Quot.sound]
-'speed_imag' depends on axioms: [propext, Classical.choice, Quot.sound]
-'speed_big' depends on axioms: [propext, Classical.choice, Quot.sound]
-'zero_real' depends on axioms: [propext, Classical.choice, Quot.sound]
-'zero_imag' depends on axioms: [propext, Classical.choice, Quot.sound]
-'clean_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_path' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_mirror' depends on axioms: [propext, Classical.choice, Quot.sound]
-'line_path' depends on axioms: [propext, Classical.choice, Quot.sound]
-'willmore_path' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Cert.chart_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Cert.chart_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Cert.P_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
-== computation
-Wed Dec 30 00:32:39 UTC 2026
--- RunFlip
-'whole_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
-'computedFlip' depends on axioms: [propext, Classical.choice, Quot.sound, computedFlip._native.native_decide.ax_1_1]
-'result_flip' depends on axioms: [propext, Classical.choice, Quot.sound, computedFlip._native.native_decide.ax_1_1]
-
-real	19m55.686s
-user	75m47.572s
-sys	0m0.287s
-Wed Dec 30 00:52:41 UTC 2026
-OK: everything checked
-
-### 2. The straight line (29 Dec 2026). The files this computation uses have not changed since.
-== computation
-Tue Dec 29 23:17:05 UTC 2026
--- RunLine
-'computedLine' depends on axioms: [propext, Classical.choice, Quot.sound, computedLine._native.native_decide.ax_1_1]
-
-real	5m46.180s
-user	17m23.360s
-sys	0m0.351s
-
-### 3. The cubic path (29 Dec 2026). The files this computation uses have not changed since.
-== computation
-Tue Dec 29 23:50:52 UTC 2026
--- Run
-'willmore_path' depends on axioms: [propext, Classical.choice, Quot.sound]
-'computed' depends on axioms: [propext, Classical.choice, Quot.sound, computed._native.native_decide.ax_1_1]
-'result' depends on axioms: [propext, Classical.choice, Quot.sound, computed._native.native_decide.ax_1_1]
-
-real	26m15.821s
-user	49m20.928s
-sys	0m0.228s
-Wed Dec 30 00:17:13 UTC 2026
-OK: everything checked
-
-### 4. All proofs once more after some comments were corrected (30 Dec 2026 UTC, ./check.sh --norun). The code without comments is the same as in runs 1 to 3.
-Lean version 4.37.1
-== words that could hide a gap
-none, except the native_decide in Run.lean, RunFlip.lean and RunLine.lean (one each)
-== build
-all files compiled
-'whole_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
-'exact_cost' does not depend on any axioms
-'integrand_is_H2dA' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_half' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_depends_on_z' depends on axioms: [propext, Classical.choice, Quot.sound]
-'speed_real' depends on axioms: [propext, Classical.choice, Quot.sound]
-'speed_imag' depends on axioms: [propext, Classical.choice, Quot.sound]
-'speed_big' depends on axioms: [propext, Classical.choice, Quot.sound]
-'zero_real' depends on axioms: [propext, Classical.choice, Quot.sound]
-'zero_imag' depends on axioms: [propext, Classical.choice, Quot.sound]
-'clean_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_path' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_mirror' depends on axioms: [propext, Classical.choice, Quot.sound]
-'line_path' depends on axioms: [propext, Classical.choice, Quot.sound]
-'willmore_path' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Cert.chart_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Cert.chart_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Cert.P_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
-== kernel replay of all proofs (leanchecker)
-accepted
-
-### 5. All proofs once more after `Price.lean` was added and the word scan in check.sh made longer (30 Dec 2026 UTC, ./check.sh --norun). No other file in src/ changed, so the computation was not repeated.
-Lean version 4.37.1
-== words that could hide a gap
-none, except the native_decide in Run.lean, RunFlip.lean and RunLine.lean (one each)
-== build
-all files compiled
-'price_is_16pi' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_four_sheets' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_opposite_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
-'whole_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
-'exact_cost' does not depend on any axioms
-'integrand_is_H2dA' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_half' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_depends_on_z' depends on axioms: [propext, Classical.choice, Quot.sound]
-'speed_real' depends on axioms: [propext, Classical.choice, Quot.sound]
-'speed_imag' depends on axioms: [propext, Classical.choice, Quot.sound]
-'speed_big' depends on axioms: [propext, Classical.choice, Quot.sound]
-'zero_real' depends on axioms: [propext, Classical.choice, Quot.sound]
-'zero_imag' depends on axioms: [propext, Classical.choice, Quot.sound]
-'clean_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_path' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
-'flip_mirror' depends on axioms: [propext, Classical.choice, Quot.sound]
-'line_path' depends on axioms: [propext, Classical.choice, Quot.sound]
-'willmore_path' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Cert.chart_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Cert.chart_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Cert.P_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
-== kernel replay of all proofs (leanchecker)
-accepted
-~~~~
-
-# FILE check.sh
-
-~~~~text
-#!/bin/bash
-# Rebuild everything from scratch in a temporary folder, print the axioms, run the computation (about 2.5 h of CPU time, 4 threads).
-# usage: ./check.sh [--norun]      --norun: proofs only, without the computation;  ONLY=RunFlip ./check.sh runs only the one the paper uses
-# Lean 4.37.1 is taken from ./toolchain (its bin folder at any depth ≤ 2) or, if there is none, from PATH.
-here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit 1
-for b in "$here"/toolchain/bin "$here"/toolchain/*/bin; do [ -x "$b/lean" ] && export PATH="$b:$PATH" && break; done
-command -v lean >/dev/null && command -v leanc >/dev/null || { echo "lean/leanc not found"; exit 1; }
-lean --version | cut -d, -f1 | tr -d '('
-case "$(lean --version)" in *4.37.1*) ;; *) echo "note: written for Lean 4.37.1";; esac
-F="Basic0 TM Geo Cell Spec Fast PA EV FA FB FM FN FR GR GL HD SJ SK SV SP SE HI CT IN SW Check JB FI Statement Cover Line LP One OP OF Statement2 Bridge Cross Main Price"
-RUNS="RunLine RunFlip Run"
-O=$(mktemp -d) || exit 1; trap 'rm -r "$O"' EXIT
-for f in $F $RUNS; do cp "$here/src/$f.lean" "$O/" || exit 1; done
-cd "$O" || exit 1; export LEAN_PATH=$O
-echo "== words that could hide a gap"
-bad=$(grep -nwE "sorry|sorryAx|axiom|admit|implemented_by|extern|unsafe|partial def|initialize|builtin_initialize|run_cmd|elab|reduceBool|ofReduceBool|debug.skipKernelTC|csimp|opaque|native_decide" *.lean | grep -vE "^Run(Flip|Line)?.lean:.*theorem computed(Flip|Line)? .* := by native_decide$")
-[ -z "$bad" ] && echo "none, except the native_decide in Run.lean, RunFlip.lean and RunLine.lean (one each)" || { echo "$bad"; exit 1; }
-echo "== build"
-for f in $F; do
-  lean -M 8000 -o $f.olean -c $f.c $f.lean > $f.log 2>&1 || { echo "$f FAILED"; head -c 3000 $f.log; exit 1; }
-  if grep -q "declaration uses" $f.log; then echo "$f uses sorry"; exit 1; fi
-done; echo "all files compiled"
-printf 'import Statement\nimport Statement2\nimport Cover\nimport Main\nimport Price\n#print axioms price_is_16pi\n#print axioms flip_four_sheets\n#print axioms flip_opposite_ends\n#print axioms whole_flip\n#print axioms exact_cost\n#print axioms integrand_is_H2dA\n#print axioms flip_half\n#print axioms flip_depends_on_z\n#print axioms speed_real\n#print axioms speed_imag\n#print axioms speed_big\n#print axioms zero_real\n#print axioms zero_imag\n#print axioms clean_crossing\n#print axioms flip_path\n#print axioms flip_ends\n#print axioms flip_mirror\n#print axioms line_path\n#print axioms willmore_path\n#print axioms Cert.chart_cover\n#print axioms Cert.chart_unique\n#print axioms Cert.P_neg\n' > Ax.lean
-lean Ax.lean || exit 1
-if command -v leanchecker >/dev/null; then echo "== kernel replay of all proofs (leanchecker)"; leanchecker $F && echo "accepted" || exit 1; else echo "leanchecker not found: replay skipped"; fi
-[ "$1" = --norun ] && exit 0
-echo "== computation"; date -u
-leanc -O3 -DLEAN_EXPORTING -shared -fPIC -o libchk.so Basic0.c TM.c Geo.c Cell.c Fast.c Check.c Line.c One.c || exit 1
-for f in ${ONLY:-$RUNS}; do echo "-- $f"; time lean --load-dynlib=./libchk.so $f.lean || { echo "COMPUTATION FAILED: $f"; exit 1; }; done
-date -u; echo "OK: everything checked"
-~~~~
-
-# FILE Halfway.lean (separate from the zip: exact algebra of the halfway surface)
-
-~~~~text
-/- Exact algebra behind the 16π draft, checked in core Lean (no Mathlib). 29 Dec 2026.
-   z, w stand for a complex number and its conjugate; s for √3; i for the imaginary unit.
-   Everything is proved in an arbitrary commutative ring, so it holds in ℂ. Denominators are cleared. -/
-open Lean.Grind
-variable {R : Type} [CommRing R]
-
-def D  (s z : R) : R := z^4 + 2*s*z^2 - 1
-def Ds (s z : R) : R := z^4 - 2*s*z^2 - 1
-/-- twice the numerator N of the paper; pass `-i` for `i` to get the conjugate -/
-def M1 (i z : R) : R := 2*i*(z^3 - z)
-def M2 (z : R) : R := 2*(z^3 + z)
-def M3 (i z : R) : R := i*(z^4 + 1)
-/- derivatives in z -/
-def D'  (s z : R) : R := 4*z^3 + 4*s*z
-def M1' (i z : R) : R := 2*i*(3*z^2 - 1)
-def M2' (z : R) : R := 2*(3*z^2 + 1)
-def M3' (i z : R) : R := 4*i*z^3
-
-/-- N·N = -¼ D D* -/
-theorem N_dot_N (i s z : R) (hi : i^2 = -1) (hs : s^2 = 3) :
-    M1 i z^2 + M2 z^2 + M3 i z^2 = -(D s z * Ds s z) := by
-  simp only [M1, M2, M3, D, Ds]; grind
-
-/-- Φ'·Φ' = 0 for Φ = N/D (multiplied by 4 D⁴): Re Φ is conformal, and harmonic, so minimal -/
-theorem null_curve (i s z : R) (hi : i^2 = -1) (hs : s^2 = 3) :
-    (M1' i z * D s z - M1 i z * D' s z)^2 + (M2' z * D s z - M2 z * D' s z)^2
-      + (M3' i z * D s z - M3 i z * D' s z)^2 = 0 := by
-  simp only [M1, M2, M3, M1', M2', M3', D, D']; grind
-
-/-- N has no zero in common with D (nor any two of its first parts): 1 is a combination of them -/
-theorem no_common_zero (s z : R) (h1 : z^3 - z = 0) (h2 : z^3 + z = 0) (hD : D s z = 0) :
-    (2:R) = 0 := by
-  simp only [D] at hD; grind
-
-/-- D has only simple zeros (√3 ± 2 are nonzero): a common zero of D and D' forces 16 = 0 -/
-theorem simple_zeros (s z : R) (hs : s^2 = 3) (h : D s z = 0) (h' : D' s z = 0) : (16:R) = 0 := by
-  simp only [D] at h; simp only [D'] at h'; grind
-
-/-- A·A = |D|² C (Lemma 3.1(2)), so A/C = X/|X|². Left: (4A)·(4A). Right: |D|² times 16C. -/
-theorem A_dot_A (i s z w : R) (hi : i^2 = -1) (hs : s^2 = 3) :
-    (M1 i z * D s w + M1 (-i) w * D s z)^2 + (M2 z * D s w + M2 w * D s z)^2
-      + (M3 i z * D s w + M3 (-i) w * D s z + 2 * D s z * D s w)^2
-    = D s z * D s w * (2*(M1 i z * M1 (-i) w + M2 z * M2 w + M3 i z * M3 (-i) w)
-        - (Ds s z * D s w + Ds s w * D s z)
-        + 4*(M3 i z * D s w + M3 (-i) w * D s z) + 4 * D s z * D s w) := by
-  simp only [M1, M2, M3, D, Ds]; grind
-
-/-- Quarter-turn symmetry, σ(z) = i/z̄. With u·w = 1 and z' = i·u: D(z') = -u⁴ D(w), and
-    N(z') = u⁴·(N̄₂, -N̄₁, -N̄₃), so Φ(σz) = (-Φ̄₂, Φ̄₁, Φ̄₃) = R Φ̄. -/
-theorem sigma_symmetry (i s u w : R) (hi : i^2 = -1) (hu : u*w = 1) :
-    D s (i*u) = -(u^4 * D s w) ∧ M1 i (i*u) = u^4 * M2 w ∧
-    M2 (i*u) = -(u^4 * M1 (-i) w) ∧ M3 i (i*u) = -(u^4 * M3 (-i) w) := by
-  have h4 : u^4*w^4 = 1 := by grind
-  have h3 : u^4*w^3 = u := by grind
-  have h2 : u^4*w^2 = u^2 := by grind
-  have h1 : u^4*w = u^3 := by grind
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [M1, M2, M3, D] <;> grind
-
-/-- Half-turn symmetry -/
-theorem half_turn (i s z : R) :
-    D s (-z) = D s z ∧ M1 i (-z) = -M1 i z ∧ M2 (-z) = -M2 z ∧ M3 i (-z) = M3 i z := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [M1, M2, M3, D] <;> grind
-
-/-- Second-order coefficient of (H-eK)²/(1-2eH+e²K), and its rewriting by principal curvatures
-    (H = h/2 with h = k1+k2). The paper's Lemma on c; not used in the argument. -/
-theorem second_order (k1 k2 : R) :
-    4*((k1+k2)^4 - 5*(k1+k2)^2*(k1*k2) + 4*(k1*k2)^2)
-      = 4*((k1-k2)^2*(k1^2 + k1*k2 + k2^2)) := by grind
-theorem parallel_expansion (H K e : R) :
-    ∃ r : R, (H - e*K)^2 = (1 - 2*e*H + e^2*K) *
-      (H^2 + e*(2*H^3 - 2*H*K) + e^2*(4*H^4 - 5*H^2*K + K^2)) + e^3*r :=
-  ⟨-( (2*H^3-2*H*K)*K - 2*H*(4*H^4-5*H^2*K+K^2)) - e*K*(4*H^4-5*H^2*K+K^2), by grind⟩
-
-/-- Jorge-Meeks/Osserman count: 4 embedded ends, genus 0, plus Gauss-Bonnet, in units of π -/
-theorem sixteen : -(2*((2-4:Int) - 4)) + 4 = 16 := by decide
-
-/-! ### The halfway surface is smooth and has no pinch point (exact, no computer bounds)
-    Up to a constant change of basis Φ is (z³/D, z/D, (z⁴+1)/D). -/
-
-/-- numerator of (z/D)': D - z D' = -(√3 z² + 1)² -/
-theorem deriv_g (s z : R) (hs : s^2 = 3) : D s z - z * D' s z = -(s*z^2 + 1)^2 := by
-  simp only [D, D']; grind
-/-- numerator of (z³/D)': 3z² D - z³ D' = -z² (z² - √3)² -/
-theorem deriv_f (s z : R) (hs : s^2 = 3) : 3*z^2 * D s z - z^3 * D' s z = -(z^2 * (z^2 - s)^2) := by
-  simp only [D, D']; grind
-/-- They have no common zero, so Φ' ≠ 0 wherever D ≠ 0 -/
-theorem phi'_ne (s z : R) (hs : s^2 = 3) (h1 : s*z^2 + 1 = 0) (h2 : z^2 * (z^2 - s)^2 = 0) :
-    (48:R) = 0 := by grind
-
-/-- X = 0 forces |z| = 1 or z = 0. Here p, q are real with (z³-z)/D = p and (z³+z)/D = i q, written as
-    z³ - z = p D, z³ + z = i q D and the conjugates. Then z³ w = ... gives (z w)³ = z w up to the factor D D̄. -/
-theorem unit_circle (i s z w p q : R)
-    (h1 : z^3 - z = p * D s z) (h2 : z^3 + z = i*q * D s z)
-    (h3 : w^3 - w = p * D s w) (h4 : w^3 + w = -(i*q) * D s w) :
-    4*(z^3 * w^3) = 4*(z * w) := by
-  have a : 2*z^3 = (p + i*q) * D s z := by grind
-  have b : 2*w^3 = (p - i*q) * D s w := by grind
-  have c : 2*z = (i*q - p) * D s z := by grind
-  have d : 2*w = (-(i*q) - p) * D s w := by grind
-  have e : (2*z^3)*(2*w^3) = (2*z)*(2*w) := by rw [a, b, c, d]; grind
-  grind
-
-/-- On |z| = 1 put z² = c + i t with c² + t² = 1. Then D z̄² = 2(√3 + i t), z̄²(z⁴+1) = 2c -/
-theorem on_circle (i s c t : R) (hi : i^2 = -1) (h : c^2 + t^2 = 1) :
-    ((c + i*t)^2 + 2*s*(c + i*t) - 1) * (c - i*t) = 2*(s + i*t) ∧
-    ((c + i*t)^2 + 1) * (c - i*t) = 2*c := by
-  constructor <;> grind
-/-- so Re Φ₃ = Re( i c / (2(√3 + i t)) ) = c t / (2(3 + t²)), and Re Φ₃ + 1/2 has the sign of
-    2(c t + 3 + t²) = (c + t)² + 2t² + 5 > 0 -/
-theorem re_phi3 (i s c t : R) (hi : i^2 = -1) (hs : s^2 = 3) :
-    i*c*(s - i*t) = c*t + i*(s*c) ∧ (s + i*t)*(s - i*t) = 3 + t^2 := by constructor <;> grind
-theorem positive_form (c t : R) (h : c^2 + t^2 = 1) :
-    2*(c*t + 3 + t^2) = (c + t)^2 + 2*t^2 + 5 := by grind
-
-/- The Gauss map of the minimal surface X = Re Φ, Φ = N/D: a second way to the energy 16π.
-   With φ = Φ' the three numerators below are complete products, so g = φ₃/(φ₁ - iφ₂) = z(z²-√3)/(√3z²+1),
-   of degree 3. Added 29 Dec 2026. -/
-/-- 2D²(φ₁ - iφ₂) = 4i(√3z²+1)² , with φ = Φ' -/
-theorem gauss_minus (i s z : R) (hi : i^2 = -1) (hs : s^2 = 3) :
-    (M1' i z * D s z - M1 i z * D' s z) - i*(M2' z * D s z - M2 z * D' s z) = 4*i*(s*z^2 + 1)^2 := by
-  simp only [M1, M2, M1', M2', D, D']; grind
-/-- 2D²(φ₁ + iφ₂) = -4i z²(z²-√3)² -/
-theorem gauss_plus (i s z : R) (hi : i^2 = -1) (hs : s^2 = 3) :
-    (M1' i z * D s z - M1 i z * D' s z) + i*(M2' z * D s z - M2 z * D' s z) = -4*i*(z*(z^2 - s))^2 := by
-  simp only [M1, M2, M1', M2', D, D']; grind
-/-- 2D²φ₃ = 4iz(z²-√3)(√3z²+1) -/
-theorem gauss_three (i s z : R) (hs : s^2 = 3) :
-    M3' i z * D s z - M3 i z * D' s z = 4*i*(z*(z^2 - s))*(s*z^2 + 1) := by
-  simp only [M3, M3', D, D']; grind
-/-- numerator z(z²-√3) and denominator √3z²+1 have no common zero, so the degree of g is exactly 3 -/
-theorem gauss_degree (s z : R) (hs : s^2 = 3) (h1 : z*(z^2 - s) = 0) (h2 : s*z^2 + 1 = 0) : (4:R) = 0 := by
-  grind
-
-#print axioms N_dot_N
-#print axioms null_curve
-#print axioms no_common_zero
-#print axioms simple_zeros
-#print axioms A_dot_A
-#print axioms sigma_symmetry
-#print axioms half_turn
-#print axioms second_order
-#print axioms parallel_expansion
-#print axioms sixteen
-#print axioms deriv_g
-#print axioms deriv_f
-#print axioms phi'_ne
-#print axioms unit_circle
-#print axioms on_circle
-#print axioms re_phi3
-#print axioms positive_form
-#print axioms gauss_minus
-#print axioms gauss_plus
-#print axioms gauss_three
-#print axioms gauss_degree
-~~~~
