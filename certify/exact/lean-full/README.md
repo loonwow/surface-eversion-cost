@@ -88,8 +88,9 @@ invertible derivative there. So nothing has to match along the edges.
 - Lean's kernel, for `willmore_path`. It uses only Lean's three usual axioms (propext, Classical.choice, Quot.sound).
 - For the numerical part, `computed`, `computedFlip` and `computedLine` in the three `Run` files: also Lean's compiler and runtime and the C compiler that
   comes with Lean. The check is run as compiled code (`native_decide`, one extra axiom), not by the kernel. What is evaluated is
-  `instDecidableEqBool (Cert.checkOne 30) true`. The kernel alone would be far too slow: about 0.6 ms for one fixed-point multiplication step, by estimate 10^5 times
-  as long as compiled code, for a run that takes more than an hour of processor time.
+  `instDecidableEqBool (Cert.checkOne 30) true`. For the check as written here the kernel alone would be far too slow: about 0.6 ms
+  for one fixed-point multiplication step, by estimate 10^5 times as long as compiled code, for a run that takes more than an hour of processor time.
+  That is not a limit in principle: `../lean-kernel/` checks one of the 41 stretches with other arithmetic and the kernel alone, in 9 minutes. The other 40 rest on the compiler.
   `result` is `willmore_path` with `computed` put in.
 
 ## How to run
