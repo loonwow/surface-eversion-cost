@@ -1,0 +1,33 @@
+name: Full Lean check (16pi path)
+on:
+  push:
+    paths: ['certify/exact/lean-kernel/**', '.github/workflows/lean-kernel.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.37.1
+        run: |
+          curl -sSfL https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst -o /tmp/lean.tar.zst
+          tar --zstd -xf /tmp/lean.tar.zst -C /tmp
+          echo /tmp/lean-4.37.1-linux/bin >> "$GITHUB_PATH"
+          nproc; free -g
+      - name: Check every proof with Lean's kernel, then with nanoda
+        run: |
+          set -o pipefail
+          SECOND=1 bash certify/exact/lean-kernel/check.sh 2>&1 | tee /tmp/check.log
+      - name: Only Lean's three standard axioms were used
+        run: |
+          log=$(tr '\n' ' ' < /tmp/check.log)
+          found=$(grep -oE "depends on axioms: \[[^]]*\]|does not depend on any axioms" <<<"$log")
+          echo "$found"
+          test "$(wc -l <<<"$found")" -ge 7
+          extra=$(sed -n 's/.*\[\(.*\)\]/\1/p' <<<"$found" | tr ',' '\n' | tr -d ' ' | grep -vxE "propext|Classical.choice|Quot.sound" || true)
+          test -z "$extra"
+          grep -q "SECOND CHECKER: ACCEPTED" /tmp/check.log
+          grep -q "ALL CHECKED" /tmp/check.log

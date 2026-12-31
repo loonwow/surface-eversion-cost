@@ -33,6 +33,21 @@ The Lean theorem `flip_path` shows the energy falling up to 98% of the way and a
 
 The full argument is in `paper/` (draft paper) and `notes/` (study notes with more explanation).
 
+## The public Lean check
+
+[![Full Lean check](https://github.com/loonwow/surface-eversion-cost/actions/workflows/lean-kernel.yml/badge.svg)](https://github.com/loonwow/surface-eversion-cost/actions/workflows/lean-kernel.yml)
+
+GitHub runs `certify/exact/lean-kernel/check.sh` on its own machine whenever those files change. Anyone with a fork can run it too.
+
+**A green check shows** that Lean's kernel, and then nanoda, a separately written checker, accept the proofs of the theorems as written in
+`src/Result.lean` (no `sorry`, no compiled code, only Lean's three standard axioms). The central one is `price_is_16pi`.
+
+**It does not show** that those theorems say what is meant, or that their hypotheses hold. They are taken as given: standard calculus, the 16π energy
+of the halfway surface (proved by hand in the paper), the four-sheet theorem (Max and Banchoff, Hughes, Nowik) and the Li-Yau bound. The full list is in
+`certify/exact/lean-kernel/TRUST.md`. No mathematician has reviewed any of it.
+
+The other automatic check ("Lean check") covers only the small algebra file in `lean/`.
+
 ## Status of each claim
 
 **Proven (published theorems, assumed here, not re-proved)**
