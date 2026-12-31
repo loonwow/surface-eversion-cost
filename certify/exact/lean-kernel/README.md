@@ -5,11 +5,12 @@ Axioms used: propext, Classical.choice, Quot.sound (Lean's three standard ones).
 
 **What is proved:** two theorems at the end of `src/Result.lean`, about the actual real numbers.
 1. `flip_costs_16pi`, with no assumptions: the path is a regular homotopy that turns the round sphere inside out; it costs at most 16 pi, and 16 pi only at the halfway surface, where four sheets meet.
-2. `price_is_16pi`, with one assumption: every eversion costs at least 16 pi at some time. The assumption is the published theorem that every eversion has four sheets through a point at some time (Max and Banchoff; Hughes).
+2. `price_is_16pi`, with no assumptions: every eversion from a round sphere to the same sphere with every point at the opposite place has a time at which four sheets meet, and at that time it costs at least 16 pi.
 
-That n sheets through a point cost at least 4 pi n (Li and Yau 1982) is proved on the way (`Plane.li_yau`). `TRUST.md` says what a reader has to judge.
+Two known theorems are proved on the way: every such eversion has four sheets through a point at some time (Max and Banchoff; Hughes; `Sheets.four_sheets`), and n sheets through a point cost at least 4 pi n (Li and Yau 1982; `Plane.li_yau`). `TRUST.md` says what a reader has to judge.
 
 **How it works.** The halfway surface: its bending density is the Laplacian of log C, with a positive polynomial C of degree 8, and by the divergence theorem on the six faces of the sphere the integral of that is 16 pi. After it, the time is cut into 28 stretches. On two of them, next to the halfway surface, the second derivative of the energy is shown to be negative; on the others the energy itself is bounded by 15.999 pi. For each stretch the surface is cut into patches, and on each patch every quantity is a polynomial plus a proved bound for the error.
+- *Four sheets.* The number of pairs of opposite points that meet during an eversion is odd; if four sheets never met it would be even. Lean counts with sums over a fine grid, so nothing has to be in general position. The argument is in `FOUR-SHEETS.md`.
 - *Large numbers.* All coefficients of a polynomial are packed into one large whole number, 128 bits for each. One multiplication of whole numbers then multiplies two polynomials (Kronecker substitution, a standard method). Lean's kernel hands such multiplications to the GMP library, so GMP is trusted, as it is for the kernel in general.
 - *One rule for all stretches.* The stretches use 24,116 patches in all, but only 7,208 different ones. The kernel works out the shape of a patch once and uses it for every stretch that needs it (`AccR.run` in `src/Path.lean`).
 
@@ -25,11 +26,14 @@ That n sheets through a point cost at least 4 pi n (Li and Yau 1982) is proved o
 | Change, Energy, Faces | change of variables in the integral and in H^2 dA; the energy is twice the integral over the four rectangles that the program uses, and the same at the times s and -s | no |
 | Smooth | the path is a regular homotopy | no |
 | Plane, Stokes, Simon, Turn, Bump, Local, LiYau | n sheets through a point cost at least 4 pi n: smooth functions of two variables, the divergence theorem on the six faces, L. Simon's monotonicity identity, moving the points inside a face, the share of each sheet | no; `li_yau` in LiYau can be read by itself |
+| Cochain, Signs, OddEnd | four sheets, the counting tools: sums over a grid, Stokes' formula for them, signs of slowly varying functions | no |
+| Param, Push, Grid | four sheets, the geometry: the sphere in two parameters, a field transverse to all sheets, nearby points on pushed sheets stay apart, and all of it on a fine grid | no |
+| Counts, Halve, Slide, Ends, Four | four sheets, the argument: the same count is even (Halve) and odd (Slide, Ends) | no; `four_sheets` in Four can be read by itself |
 | Real | the real numbers, constructed from fractions, and the least upper bound property | no |
 | Reals, Integral, Bounds, Pi | square roots, integrals and their rules, differentiation under the integral, 3.14159265 <= pi, all from the least upper bound property | no |
 | Density | the energy has the two derivatives in time that the program bounds | no |
 | Numbers, Model, Calculus, Patch, Path | the proof that the answers of the program enclose the exact integrals, that the derivatives are the right ones, and that the stretches cover the path | no |
 
-**Checked besides:** nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (31 December 2026, 18 minutes on four cores). Asking for slightly more than was proved (a limit of 15.998 pi, or either range one step of 2^-20 longer) is rejected. So were, in an earlier version of these files, the ones with one sign changed in the table of coefficients.
+**Checked besides:** nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (31 December 2026, 19 minutes on four cores). Asking for slightly more than was proved (a limit of 15.998 pi, or either range one step of 2^-20 longer) is rejected. So were, in an earlier version of these files, the ones with one sign changed in the table of coefficients.
 
-Run `./check.sh` (22 minutes on four cores, 2.3 GB of memory for each of four jobs). `SECOND=1 ./check.sh` also runs nanoda. Written and checked by AI; no mathematician has reviewed it.
+Run `./check.sh` (25 minutes on four cores, 2.3 GB of memory for each of four jobs). `SECOND=1 ./check.sh` also runs nanoda. Written and checked by AI; no mathematician has reviewed it.

@@ -158,4 +158,10 @@ def Differ (z w : Co α × Co α) : Prop := z.1 * w.2 ≠ w.1 * z.2
 def FourSheets (f : Surf α) : Prop :=
   ∃ z1 z2 z3 z4 : Co α × Co α, Differ z1 z2 ∧ Differ z1 z3 ∧ Differ z1 z4 ∧ Differ z2 z3 ∧ Differ z2 z4 ∧ Differ z3 z4 ∧
     f z1.1 z1.2 = f z2.1 z2.2 ∧ f z1.1 z1.2 = f z3.1 z3.2 ∧ f z1.1 z1.2 = f z4.1 z4.2
+/-- the linear map with columns e0, e1, e2 -/
+def frame (e0 e1 e2 : Vec α) (p : Vec α) : Vec α := fun c => p 0 * e0 c + p 1 * e1 c + p 2 * e2 c
+/-- at time 1 the path p is a round sphere (the standard one, enlarged by r and rotated or reflected), at time -1 the same with every point at the opposite place -/
+def OppositeEnds (p : α → Surf α) : Prop :=
+  ∃ (r : α) (e0 e1 e2 : Vec α), 0 < r ∧ dot e0 e0 = r^2 ∧ dot e1 e1 = r^2 ∧ dot e2 e2 = r^2 ∧ dot e0 e1 = 0 ∧ dot e0 e2 = 0 ∧ dot e1 e2 = 0 ∧
+    (∀ a b, p 1 a b = frame e0 e1 e2 (sph a b)) ∧ (∀ a b c, p (-1) a b c = - frame e0 e1 e2 (sph a b) c)
 end Spec

@@ -21,7 +21,7 @@ Pick any one:
 | Ask your own Claude | Attach `for-friends/Can you find a mistake in this.md` to a new chat and paste the prompt under "A." inside it | Nothing installed (no clone needed) | Varies. It is a large file, so expect noticeable usage |
 | Read the argument | `paper/short/` (two pages), then `paper/` for the full draft | Nothing | |
 | Ordinary numerics (no guaranteed bounds) | `python3 simple-path/path.py -2 -0.5 0 0.5 1 2 10` | Python 3 with numpy | A few seconds |
-| The full Lean check | `cd certify/exact/lean-kernel && bash check.sh` (`SECOND=1 bash check.sh` also runs nanoda) | Lean 4.37.1, about 9 GB of memory (`JOBS=1` needs less and is slower) | About 22 minutes on 4 cores, about 40 with nanoda |
+| The full Lean check | `cd certify/exact/lean-kernel && bash check.sh` (`SECOND=1 bash check.sh` also runs nanoda) | Lean 4.37.1, about 9 GB of memory (`JOBS=1` needs less and is slower) | About 25 minutes on 4 cores, about 45 with nanoda |
 
 `for-friends/Lean check.zip` holds the same Lean files without the rest of the repository.
 
@@ -38,18 +38,18 @@ GitHub runs `certify/exact/lean-kernel/check.sh` on its own machine whenever tho
 
 **A green check shows** that Lean's kernel, and then nanoda, a separately written checker, accept the proofs of the theorems as written in
 `src/Result.lean` (no `sorry`, no compiled code, only Lean's three standard axioms). There are two final theorems: `flip_costs_16pi`
-(this flip never costs more than 16π; it assumes nothing) and `price_is_16pi` (no flip does better; it assumes only that every flip has a moment
-with four sheets through one point, from Max and Banchoff, Hughes and Nowik).
+(this flip never costs more than 16π) and `price_is_16pi` (no flip does better). Neither assumes anything beyond those axioms.
 
-**It does not show** that those theorems and the definitions they use say what is meant, or that the four-sheet hypothesis holds. Lean defines the energy
-and regular homotopy itself, constructs the real numbers, and proves the Li-Yau bound for smooth spheres. The full list is in
+**It does not show** that those theorems and the definitions they use say what is meant. Lean defines the energy and regular homotopy itself, constructs
+the real numbers, and proves the Li-Yau bound for smooth spheres and the four-sheet theorem (due to Max and Banchoff; the argument used is in
+`certify/exact/lean-kernel/FOUR-SHEETS.md`). The covered flips are stated in
 `certify/exact/lean-kernel/TRUST.md`. No mathematician has reviewed any of it.
 
 The other automatic check ("Lean check") covers only the small algebra file in `lean/`.
 
 ## Status of each claim
 
-**Proven (published theorems; the 16π Lean check now proves the Li and Yau bound for smooth spheres and assumes the four-sheet theorem)**
+**Proven (published theorems; the 16π Lean check now proves the four-sheet theorem and the Li and Yau bound, for the smooth sphere flips described in `certify/exact/lean-kernel/README.md`)**
 - Every sphere eversion passes through a point where four sheets meet (Max and Banchoff, 1981).
 - k sheets through a point cost at least 4πk (Li and Yau, 1982). So a sphere eversion costs at least 16π.
 - A 16π halfway shape exists (as stated in Rivière 2019). Below 8π a sphere relaxes to a round one (Kuwert and Schätzle, 2004).
@@ -67,8 +67,8 @@ neighbourhood. Details and the strength of each check are in `taylor/RESULT.md`.
 **Draft computer-assisted argument that 16π is enough (`certify/`), not a proven result**
 The paper draft is in `paper/`, a two-page version in `paper/short/`. It argues that a sphere eversion never needs more than 16π, along one short
 formula with small numbers (`simple-path/`). The bounds on that path are computed and checked inside Lean by its kernel alone
-(`certify/exact/lean-kernel/`, about 22 minutes, three standard axioms, no `sorry`); nanoda, a second checker, accepts the same proof.
-Lean defines the energy and regular homotopy; the upper bound assumes nothing, and the lower bound assumes only the four-sheet theorem. A previous, longer formula was checked
+(`certify/exact/lean-kernel/`, about 25 minutes, three standard axioms, no `sorry`); nanoda, a second checker, accepts the same proof.
+Lean defines the energy and regular homotopy; neither the upper nor the lower bound assumes anything beyond Lean's three standard axioms. A previous, longer formula was checked
 in the same way and by two programs outside Lean. **No mathematician has reviewed it.** An AI literature search found no earlier proof or disproof,
 which does not show that none exists. `sphere-live/` is a page that replays the runs of earlier versions.
 

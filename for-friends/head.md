@@ -28,7 +28,7 @@ U₃ is a round sphere and wins for large s. For s going to minus infinity the s
 | The halfway shape costs 16π | Short argument, Part 2 Lemma 3.3. Lean has checked it |
 | For s > 0 the surface never creases and costs less than 16π | **A computation whose every step was accepted by the core of the proof assistant Lean**, starting from the definition of the energy, with nothing assumed |
 | Negative s is the mirrored half, and the whole is a real inside-out turn | Short algebra, Part 2 Lemma 4.1; also in Lean |
-| No route can do better than 16π | Published theorems (Max and Banchoff; Hughes; Nowik; Li and Yau) plus a short argument by hand that any route could be nudged until those theorems apply. Lean has also checked that four sheets cost 16π (Li and Yau). The theorem that every flip has four sheets meeting is taken as given; it uses a known example of a flip; the computed route could take its place |
+| No route can do better than 16π | Known theorems: every route has a moment when four sheets meet (Max and Banchoff; Hughes; Nowik), and that costs 16π (Li and Yau). **Lean has checked a proof of both, with nothing assumed.** For the first it is a different, more direct argument, Part 2 Section 5 |
 
 An older, longer formula reached the same claim. It was checked by Lean in the same way, and by two programs outside Lean.
 
@@ -52,17 +52,17 @@ python3 path.py -2 -0.5 0 0.5 1 2 10
 Each line shows s and then W divided by π. It should be 16 at s = 0, the same at -0.5 and 0.5, and close to 4 for large s. A stronger version: write your own code from Part 2 alone and compare.
 
 ### C. With Lean (optional): the strongest check of the computed part
-Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 22 minutes on four cores, about 9 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean.
+Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 25 minutes on four cores, about 9 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean.
 
 - **You only need to read** `Spec.lean` (what the surface, a crease, the energy and a regular homotopy are) and the statements of the two final theorems in `Result.lean`. Both are in Part 4.
-- **The first theorem** (this route never costs more than 16π) assumes nothing. **The second** (no route does better) takes one published theorem as given, as a visible assumption: every flip has a moment with four sheets through one point. `TRUST.md` in Part 4 explains this.
+- **The first theorem** says that this route never costs more than 16π, **the second** that no route does better. Neither assumes anything beyond Lean's three standard axioms. `TRUST.md` in Part 4 explains this.
 
 A Lean user could help most by checking that `Spec.lean` really describes this surface and this energy.
 
 ## Where a mistake is most likely to hide
 1. Between `Spec.lean` and the real surface: does the file say what the draft says?
 2. The definitions `energy` and `Regular` in `Spec.lean`: are they the usual Willmore energy and the usual regular homotopies? They are written on six faces that cover the sphere.
-3. Part 2, lower bound (section 5): is the theorem on four sheets quoted with its real conditions, and can every route really be nudged to meet them (Lemmas 5.3 and 5.4)?
+3. Part 2, lower bound (section 5): do `OppositeEnds` and `FourSheets` in `Spec.lean` mean what the text says? The argument given there for four sheets is an outline; the complete finite version is in Lean and in `FOUR-SHEETS.md` in the zip.
 4. Part 2, Lemma 4.1: does changing the sign of s really give a true inside-out turn and not a loop back to the start?
 5. Whether the claim is already in print somewhere. An AI search found nothing, which is weak evidence.
 

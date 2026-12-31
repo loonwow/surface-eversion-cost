@@ -8,7 +8,7 @@ into an AI chat with the file attached. This is an unreviewed, AI-made draft, an
 | `Can you find a mistake in this.md` | Start here. The only file most readers need |
 | `Lean check.zip` | The whole Lean proof, only if you want to run it yourself |
 | `Lean files as text.md` | The Lean files that say what is claimed, as text, for chats that cannot open the zip |
-| `Lean trust report.md` | What Lean proved and what it takes as given |
+| `Lean trust report.md` | What Lean proved and what is trusted |
 | `head.md`, `mk.py` | Used to build the first file. Ignore them |
 
 A two-page version of the argument is in [`../paper/short/`](../paper/short/).

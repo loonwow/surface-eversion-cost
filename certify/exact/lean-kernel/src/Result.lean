@@ -3,6 +3,7 @@ import Join
 import Faces
 import Smooth
 import LiYau
+import Four
 import Real
 import Part1
 import Part2
@@ -36,21 +37,15 @@ theorem corner_0 : corner (0 : α) = (1, 0) := by
   have := OrderedRing.zero_lt_one (R := α); unfold corner; grind
 theorem corner_1 : corner (1 : α) = (0, 1) := by
   have := OrderedRing.zero_lt_one (R := α); unfold corner; grind
-/-- the linear map with columns e0, e1, e2 -/
-def lin (e0 e1 e2 : Vec α) (p : Vec α) : Vec α := fun c => p 0 * e0 c + p 1 * e1 c + p 2 * e2 c
-/-- at time 1 the path is a round sphere (the standard one, enlarged by r and rotated or reflected), at time -1 the same with every point at the opposite place -/
-def OppositeEnds (p : α → Surf α) : Prop :=
-  ∃ (r : α) (e0 e1 e2 : Vec α), 0 < r ∧ dot e0 e0 = r^2 ∧ dot e1 e1 = r^2 ∧ dot e2 e2 = r^2 ∧ dot e0 e1 = 0 ∧ dot e0 e2 = 0 ∧ dot e1 e2 = 0 ∧
-    (∀ a b, p 1 a b = lin e0 e1 e2 (sph a b)) ∧ (∀ a b c, p (-1) a b c = - lin e0 e1 e2 (sph a b) c)
 /-- the flip ends in the round sphere and in the same sphere with opposite places -/
 theorem flip_opposite_ends (r3 : α) : OppositeEnds (flipAt r3) := by
   have o := OrderedRing.zero_lt_one (R := α)
   refine ⟨1, (fun | 0 => 0 | 1 => 1 | 2 => 0), (fun | 0 => 1 | 1 => 0 | 2 => 0), (fun | 0 => 0 | 1 => 0 | 2 => -1), o, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   all_goals try (simp only [dot]; grind)
   · intro a b; funext c; unfold flipAt; rw [corner_1]; refine (path_ends r3 a b c).2.1.trans ?_
-    match c with | 0 | 1 | 2 => simp only [lin, U3]; grind
+    match c with | 0 | 1 | 2 => simp only [frame, U3]; grind
   · intro a b c; unfold flipAt; rw [corner_neg (by grind), corner_1]; refine (path_ends r3 a b c).2.2.trans ?_
-    match c with | 0 | 1 | 2 => simp only [lin, U3]; grind
+    match c with | 0 | 1 | 2 => simp only [frame, U3]; grind
 /-- where D = 0 the halfway surface passes through the origin -/
 theorem psi_origin (r3 : α) (a b : Co α) (h : D r3 a b = ⟨0, 0⟩) : flipAt r3 0 a b = fun _ => 0 := by
   funext c
@@ -124,11 +119,11 @@ theorem flip_over (H : Complete α) {r3 : α} (hr3 : r3 = sqrt 3) : Regular (fli
     The flip is an eversion; it costs at most 16π, and 16π only at s = 0, where four sheets meet. -/
 theorem flip_costs_16pi : let F : Real → Surf Real := flipAt (sqrt 3)
     Regular F ∧ OppositeEnds F ∧ (∀ s, -1 ≤ s → s ≤ 1 → energy (F s) ≤ 16 * pi ∧ (energy (F s) = 16 * pi ↔ s = 0)) ∧ FourSheets (F 0) := flip_over Real.complete rfl
-/-- CLAIM 2. One published theorem is assumed, `hughes`: every eversion has four sheets meeting at some time (paper, Section 5). Then no eversion has a lower peak.
-    That four sheets through a point cost 16π (Li and Yau 1982) is proved, in LiYau.lean. -/
-theorem price_is_16pi (hughes : ∀ p : Real → Surf Real, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
-    (p : Real → Surf Real) (rp : Regular p) (ep : OppositeEnds p) : ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ 16 * pi ≤ energy (p s) := by
-  obtain ⟨s, a, c, q⟩ := hughes p rp ep
-  exact ⟨s, a, c, Plane.four_sheets Real.complete p s rp a c q⟩
+/-- CLAIM 2, also without any assumption. An eversion here is a regular homotopy from the round sphere to the same sphere with
+    every point at the opposite place (`OppositeEnds`). It has a time at which four sheets meet, and at that time it costs at least 16π. So 16π is the lowest possible peak.
+    The four sheets: Four.lean, after Hughes 1985 but with a different argument. That four sheets through a point cost 16π (Li and Yau 1982): LiYau.lean. -/
+theorem price_is_16pi (p : Real → Surf Real) (rp : Regular p) (ep : OppositeEnds p) : ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s) ∧ 16 * pi ≤ energy (p s) := by
+  obtain ⟨s, a, c, q⟩ := Sheets.four_sheets Real.complete rp ep
+  exact ⟨s, a, c, q, Plane.four_sheets Real.complete p s rp a c q⟩
 #print axioms flip_costs_16pi
 #print axioms price_is_16pi

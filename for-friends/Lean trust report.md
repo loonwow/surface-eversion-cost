@@ -12,21 +12,20 @@
 | The derivatives used are the derivatives of the surfaces, of the density and of the energy in time, and W' = 0 at s = 0 | yes | - |
 | Rules for integrals, π ≥ 3.14159265 | yes (`Integral.lean`, `Bounds.lean`, `Pi.lean`). The integral of f from a to b is defined as F(b) - F(a) with F' = f, over the square as an integral of integrals | - |
 | The halfway surface costs 16π, and four sheets meet there | yes (`Half.half16`, `Energy.energy_half`, `flip_four_sheets`) | - |
-| Every eversion has a moment with four sheets through a point | no | Max and Banchoff, Hughes, Nowik, and a limit argument (`hughes`) |
+| Every eversion has a moment with four sheets through a point | yes (`Sheets.four_sheets`), by an argument of its own, see `FOUR-SHEETS.md`; the theorem is due to Max and Banchoff, with later proofs by Hughes and Nowik | - |
 | That costs 16π | yes, for smooth spheres and any number of sheets (`Plane.li_yau`; Li and Yau 1982, by L. Simon's identity) | - |
 | The numbers are the real numbers | yes: constructed from Cauchy sequences of fractions, with least upper bounds (`Real.lean`) | - |
 
 **Axioms.** `propext`, `Classical.choice`, `Quot.sound`, Lean's three standard ones. `check.sh` prints them. No `sorry`, no compiled code.
-**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (18 minutes on four cores).
+**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (19 minutes on four cores).
 
 ## What is assumed
-- `flip_costs_16pi` (this flip never costs more than 16π): nothing.
-- `price_is_16pi` (no flip does better): `hughes`, every regular homotopy from a round sphere (of any size, turned or mirrored) to the same with every point at the opposite place has four sheets through a point at some time. Paper, Section 5: Lemma 5.5, from the published theorem 5.1.
+Nothing beyond the three axioms, in `flip_costs_16pi` (this flip never costs more than 16π) and in `price_is_16pi` (no flip does better).
 
 ## What a reader has to judge
-Whether the definitions in `Spec.lean` (161 lines) and before the theorems in `Result.lean` say what they should. Two facts behind them are not written out in Lean:
+Whether the definitions in `Spec.lean` (167 lines) and before the theorems in `Result.lean` say what they should. Two facts behind them are not written out in Lean:
 - *The faces are local coordinates.* Each is a smooth map of the plane to the sphere, and near its closed square it is invertible (faces 2 to 5: ∂q/∂u = (3 - v²)/4 > 0 and q > 0). So smooth on the faces means smooth on the sphere, and `Regular` is the usual notion: C^∞ immersions, continuous in the C¹ topology.
 - *The integral is the usual one.* `integral` is 0 for a function without an antiderivative. For a smooth immersion H² dA is continuous, so that case does not occur.
-- *Which eversions.* Those from a round sphere to the same sphere with every point at the opposite place, by C^∞ surfaces. Other parametrisations of the end sphere, and rougher surfaces, are not covered.
+- *Which eversions.* Those from a round sphere (of any size, turned or mirrored) to the same sphere with every point at the opposite place, by C^∞ surfaces. Other parametrisations of the end sphere, and rougher surfaces, are not covered.
 
 `Calculus.lean` defines a small tactic, `krfl`: it proposes that two sides compute to the same thing, and the kernel decides. It adds nothing to trust.

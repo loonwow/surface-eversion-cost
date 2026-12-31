@@ -56,7 +56,7 @@ We started from the same halfway shape as Francis, Sullivan, Kusner and their co
 So the energy climbs from $4\pi$ to $16\pi$ and comes down again. There is one small dip and rise on each side, by about $0.03\pi$, well below the top.
 
 \subsection*{What became simpler}
-This is the fifth version. Each change replaced something hard to check by something easier.
+This is the sixth version. Each change replaced something hard to check by something easier.
 \begin{center}\small\begin{tabular}{p{.40\textwidth}p{.50\textwidth}}\toprule Before&Now\\\midrule
 Four straight stretches with two bumps, then a cubic path, then a separate last stretch&One formula, no corners\\
 $36$ fitted numbers in the formula, with up to seven digits&Eight simple ones: $\frac3{16},7,5,\frac14,4,\frac12,3,5$\\
@@ -64,7 +64,7 @@ Three programs, each needing trust in a compiler or a library&One computation, e
 Two published theorems on the flow that rounds off a sphere, and one on relabelling a sphere&Not needed; the end is exactly round, with every point where it belongs\\
 A lemma on how the two halves join&The sign of $s$\\
 The fact that the halfway shape is balanced&Not needed; it follows from the symmetry that the energy is level at $s=0$\\
-A known example (one flip with exactly one meeting of four sheets) hidden inside the quoted theorem&Said openly (Section \ref{lower}); our own flip can take its place (Step \ref{own})\\\bottomrule\end{tabular}\end{center}
+A quoted theorem that every flip has four sheets meeting, which itself needs a known example of a flip&A more direct argument that needs no example (Section \ref{lower}), checked by Lean\\\bottomrule\end{tabular}\end{center}
 All of this is new here and checked by AI only.
 
 \subsection*{What the enclosed volume says}
@@ -109,7 +109,7 @@ What speaks for caution:
 \begin{itemize}
 \item \textbf{No mathematician has looked at it.} One AI system wrote the argument, the programs and the checks, so they may share a blind spot.
 \item A conjecture that has been open since 1984 is a strong reason to suspect a mistake we have not found.
-\item Lean takes one published theorem as given, that every eversion has four sheets through a point at some moment. It is needed only for the lower bound. And it cannot say whether the definitions are the right ones.
+\item Lean takes no theorem as given any more. But it cannot say whether the definitions are the right ones.
 \item What was read, how, and what was not is listed below.
 \item Our search for earlier work was limited, so someone may have done this already.
 \end{itemize}
@@ -118,7 +118,7 @@ What speaks for caution:
 \begin{enumerate}
 \item Has this already been done, or is there a known reason why it cannot work?
 \item Is the one formula right, and does the change of sign really give the second half (Step \ref{sym})?
-\item Is the theorem on four sheets (Published result \ref{MBpub}) quoted with its real conditions, and can every flip really be moved slightly so that it meets them (Steps \ref{smooth} and \ref{generic})?
+\item Is the short argument that four sheets must meet (Steps \ref{aodd} and \ref{aeven}) known in this form?
 \item Is the way the program bounds the energy sound in principle (Section \ref{comp})?
 \end{enumerate}
 
@@ -127,7 +127,7 @@ What speaks for caution:
 We also use Sard's theorem and the divergence theorem. The energy is named after Willmore. Rivi\`ere \cite{Riv} studies the cost of eversions from another side.
 \emph{Methods.} Interval arithmetic \cite{Rump} and Taylor models \cite{MakBerz} are standard tools.
 \emph{Software.} Python, NumPy, Rust, Lean 4, nanoda and \LaTeX.
-\emph{Who did the work.} Claude, an AI system made by Anthropic, wrote the argument, programs, checks and notes. A person set the direction, asked the questions and supplied nine of the papers. None of the mathematicians named here has seen or endorsed these notes.
+\emph{Who did the work.} Claude, an AI system made by Anthropic, wrote the argument, programs, checks and notes. A person set the direction, asked the questions and supplied ten of the papers. None of the mathematicians named here has seen or endorsed these notes.
 
 \clearpage
 \part*{Part B. The working, unverified}

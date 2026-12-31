@@ -12,6 +12,8 @@ on Sard's theorem and on Gauss-Bonnet; Bryant is used for the halfway surface. L
 Morin-Petit 1979 has now been read in the original (all 14 pages): exactly one quadruple point in their model (p. 49); they say they illustrate a proof and do not give one (p. 49). Nothing rests on it.
 Still not seen: Max-Banchoff 1981 (used only as Hughes and Nowik state and reprove it), Jorge-Meeks 1983 (nothing rests on it). The rest of this file describes earlier versions.
 
+Update, 31 December 2026, evening: the four-sheet theorem and Li-Yau (for spheres) are now proved in Lean, the first by an argument of its own (`exact/lean-kernel/FOUR-SHEETS.md`). The paper no longer rests on the published proofs, on Sard's theorem or on a known example of an eversion.
+
 ## UPDATE, later on 29 December 2026: two originals read directly
 The originals have now been read. This replaces what is said below about them.
 - **Kuwert-Schätzle 2001, Theorem 5.1 (p. 435):** if W(f0) = ∫|A°|² < ε0 then the flow "exists smoothly for all times and converges exponentially to a round sphere as t → ∞". Lemma 5.4: subsequences converge smoothly, up to diffeomorphisms and translations, to an embedded round sphere. Lemma 5.5 and p. 438: exponential decay of A° and all derivatives, "from this one obtains smooth convergence". **Match**, stronger than what we use. Their W is 2(∫H² - 4π) on a sphere, a different normalisation from the 2004 paper; it only matters for "small".
