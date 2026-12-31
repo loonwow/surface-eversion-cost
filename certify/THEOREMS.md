@@ -4,6 +4,7 @@
 
 ## UPDATE, 31 December 2026: a simpler path, the same theorems
 The new path (../paper/, Section 4) needs no further theorem. The value 16π of the halfway shape no longer uses Gauss-Bonnet; the divergence theorem in the plane is enough (Lemma 3.3). Section numbers of the lower bound changed: it is now Section 5.
+What the theorem on four sheets rests on: Hughes (p. 504) and Nowik (p. 3) both use one known eversion with exactly one quadruple point, that of Morin and Petit or of Froissart and Morin. So the argument does depend on that example, second-hand. Section 5.1 shows that our own path can take its place. Where this file says below that nothing rests on Morin and Petit, read it with this.
 
 ## UPDATE, evening of 29 December 2026: the one-formula version needs fewer theorems
 The current argument (one-formula/, ../paper/) no longer uses rows on Kuwert-Schaetzle, Smale's Diff(S^2), Mather, Osserman or Jorge-Meeks. It rests on Li-Yau, on the theorem of Max and Banchoff as Hughes and Nowik state it (paper, Theorem 6.1),

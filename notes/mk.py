@@ -37,7 +37,7 @@ It does not depend on size, and every round sphere has $\W=4\pi$, the smallest v
 
 \section{What is known, and who found it}
 \begin{itemize}
-\item \textbf{It must reach at least $16\pi$.} \known{} Max and Banchoff showed that at some moment four sheets of the surface pass through one point; in 1981 (as reported by Hughes \cite{Hughes}); he gave another proof, and Nowik \cite{Nowik} a shorter route through part of theirs. Li and Yau \cite{LY} showed that $k$ sheets through one point cost at least $4\pi k$.
+\item \textbf{It must reach at least $16\pi$.} \known{} Max and Banchoff showed that at some moment four sheets of the surface pass through one point; in 1981 (as reported by Hughes \cite{Hughes}). He gave another proof, and Nowik \cite{Nowik} a shorter route through part of theirs. Li and Yau \cite{LY} showed that $k$ sheets through one point cost at least $4\pi k$.
 \item \textbf{There is a natural halfway shape at exactly $16\pi$.} \known{} Morin found the kind of halfway shape \cite{MP}. Bryant \cite{Bryant} classified the spheres where the bending energy is balanced (its critical points), and Kusner \cite{Kusner} gave explicit formulas \cite{Kusner89} for the one used here.
 \item \textbf{From below $8\pi$ the way down is known.} \known{} Kuwert and Sch\"atzle \cite{KS04} showed that a sphere with energy at most $8\pi$ relaxes smoothly to a round one.
 \item \textbf{Kusner's conjecture (1984): $16\pi$ is enough.} \known{} as a conjecture. We found it still listed as open in \cite{MBS}, which settles a related question up to $12\pi$.
@@ -64,7 +64,7 @@ Three programs, each needing trust in a compiler or a library&One computation, e
 Two published theorems on the flow that rounds off a sphere, and one on relabelling a sphere&Not needed; the end is exactly round, with every point where it belongs\\
 A lemma on how the two halves join&The sign of $s$\\
 The fact that the halfway shape is balanced&Not needed; it follows from the symmetry that the energy is level at $s=0$\\
-An example taken from a paper we had not read&None needed now (Step \ref{floor})\\\bottomrule\end{tabular}\end{center}
+A known example (one flip with exactly one meeting of four sheets) hidden inside the quoted theorem&Said openly (Section \ref{lower}); our own flip can take its place (Step \ref{own})\\\bottomrule\end{tabular}\end{center}
 All of this is new here and checked by AI only.
 
 \subsection*{What the enclosed volume says}
@@ -100,16 +100,16 @@ If every step held up, the route would show that $16\pi$ is enough. \textbf{We a
 \section{How far we trust it}
 What speaks for it:
 \begin{itemize}
-\item Lean \cite{Lean} accepts a proof of the whole computation, apart from standard calculus facts that are listed as assumptions (Section \ref{lean}). Its core does all the arithmetic. A second checker, nanoda, accepts it too.
+\item Lean \cite{Lean} accepts a proof of the whole computation, apart from rules for integrals and facts about the energy that are listed as assumptions (Section \ref{lean}). Its core does all the arithmetic. A second checker, nanoda, accepts it too.
 \item Two programs with ordinary numerics give the same energies.
 \item The previous version of the path, a longer formula, was checked in the same way, and by two more programs with other methods. So the claim was reached along two different paths.
 \item AI helpers asked to find faults in the earlier versions found several, which were fixed, and none that sinks the argument.
 \end{itemize}
 What speaks for caution:
 \begin{itemize}
-\item \textbf{No mathematician has looked at it.} One AI system wrote the argument, the programs and the checks, so they may share a blind spot. The latest simplifications have not even had a second AI reader.
+\item \textbf{No mathematician has looked at it.} One AI system wrote the argument, the programs and the checks, so they may share a blind spot.
 \item A conjecture that has been open since 1984 is a strong reason to suspect a mistake we have not found.
-\item Lean takes some calculus facts as given. For the value $16\pi$ of the halfway shape it takes one textbook fact about integrals over the plane as given. It did not check the published theorems or the lower bound.
+\item Lean takes rules for integrals and basic facts about the energy as given, among them one textbook fact about integrals over the plane. It did not check the published theorems or the lower bound.
 \item What was read, how, and what was not is listed below.
 \item Our search for earlier work was limited, so someone may have done this already.
 \end{itemize}

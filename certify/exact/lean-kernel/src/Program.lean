@@ -56,10 +56,6 @@ def F.neg (a : F) : F := ⟨Int.neg a.c, a.m, a.e⟩
 def F.zm (a : F) (k : Int) : F := ⟨Int.mul a.c k, Nat.mul a.m k.natAbs, Nat.mul a.e k.natAbs⟩
 /-- n 2^-j for 0 ≤ j ≤ 40 -/
 def F.cst (n j : Int) : F := bif decide (0 ≤ j) && decide (j ≤ 40) then ⟨n * 2 ^ (40 - j).toNat, n.natAbs * 2 ^ (40 - j).toNat, 0⟩ else bad
-end Cert
-end
-section
-namespace Cert
 def H2 : Nat := L2.H
 def LM2 : Nat := L2.LM
 def K2 : Nat := L2.K
@@ -77,12 +73,12 @@ def norm2 (c : Int) (e : Nat) : F := nrC H2 LM2 KH2 K2 kb2 nk2 e (Int.toNat (Int
 def E114 : Nat := 2 ^ 114
 @[reducible] def mmp (a b : F) : Nat := Nat.mul (Nat.succ a.m) (Nat.succ b.m)
 @[reducible] def eep (a b : F) : Nat := Nat.add (Nat.add (Nat.mul a.m b.e) (Nat.mul b.m a.e)) (Nat.mul a.e b.e)
-def q1 (a0 b0 : F) : F := bif Nat.blt (mmp a0 b0) E114 then norm2 (Int.mul a0.c b0.c) (eep a0 b0) else bad
-def q2 (a0 b0 a1 b1 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (mmp a1 b1)) E114 then norm2 (Int.add (Int.mul a0.c b0.c) (Int.mul a1.c b1.c)) (Nat.add (eep a0 b0) (eep a1 b1)) else bad
-def q3 (a0 b0 a1 b1 a2 b2 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (mmp a2 b2))) E114 then norm2 (Int.add (Int.mul a0.c b0.c) (Int.add (Int.mul a1.c b1.c) (Int.mul a2.c b2.c))) (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (eep a2 b2))) else bad
-def q4 (a0 b0 a1 b1 a2 b2 a3 b3 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (Nat.add (mmp a2 b2) (mmp a3 b3)))) E114 then norm2 (Int.add (Int.mul a0.c b0.c) (Int.add (Int.mul a1.c b1.c) (Int.add (Int.mul a2.c b2.c) (Int.mul a3.c b3.c)))) (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (Nat.add (eep a2 b2) (eep a3 b3)))) else bad
-def q5 (a0 b0 a1 b1 a2 b2 a3 b3 a4 b4 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (Nat.add (mmp a2 b2) (Nat.add (mmp a3 b3) (mmp a4 b4))))) E114 then norm2 (Int.add (Int.mul a0.c b0.c) (Int.add (Int.mul a1.c b1.c) (Int.add (Int.mul a2.c b2.c) (Int.add (Int.mul a3.c b3.c) (Int.mul a4.c b4.c))))) (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (Nat.add (eep a2 b2) (Nat.add (eep a3 b3) (eep a4 b4))))) else bad
-def q6 (a0 b0 a1 b1 a2 b2 a3 b3 a4 b4 a5 b5 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (Nat.add (mmp a2 b2) (Nat.add (mmp a3 b3) (Nat.add (mmp a4 b4) (mmp a5 b5)))))) E114 then norm2 (Int.add (Int.mul a0.c b0.c) (Int.add (Int.mul a1.c b1.c) (Int.add (Int.mul a2.c b2.c) (Int.add (Int.mul a3.c b3.c) (Int.add (Int.mul a4.c b4.c) (Int.mul a5.c b5.c)))))) (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (Nat.add (eep a2 b2) (Nat.add (eep a3 b3) (Nat.add (eep a4 b4) (eep a5 b5)))))) else bad
+/-- sums of 1, 2, 3, 4 and 6 products, `sop` written out so that the kernel is fast; `nr` is norm2 or norm3 -/
+def pr1 (nr : Int → Nat → F) (a0 b0 : F) : F := bif Nat.blt (mmp a0 b0) E114 then nr (Int.mul a0.c b0.c) (eep a0 b0) else bad
+def pr2 (nr : Int → Nat → F) (a0 b0 a1 b1 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (mmp a1 b1)) E114 then nr (Int.add (Int.mul a0.c b0.c) (Int.mul a1.c b1.c)) (Nat.add (eep a0 b0) (eep a1 b1)) else bad
+def pr3 (nr : Int → Nat → F) (a0 b0 a1 b1 a2 b2 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (mmp a2 b2))) E114 then nr (Int.add (Int.mul a0.c b0.c) (Int.add (Int.mul a1.c b1.c) (Int.mul a2.c b2.c))) (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (eep a2 b2))) else bad
+def pr4 (nr : Int → Nat → F) (a0 b0 a1 b1 a2 b2 a3 b3 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (Nat.add (mmp a2 b2) (mmp a3 b3)))) E114 then nr (Int.add (Int.mul a0.c b0.c) (Int.add (Int.mul a1.c b1.c) (Int.add (Int.mul a2.c b2.c) (Int.mul a3.c b3.c)))) (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (Nat.add (eep a2 b2) (eep a3 b3)))) else bad
+def pr6 (nr : Int → Nat → F) (a0 b0 a1 b1 a2 b2 a3 b3 a4 b4 a5 b5 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (Nat.add (mmp a2 b2) (Nat.add (mmp a3 b3) (Nat.add (mmp a4 b4) (mmp a5 b5)))))) E114 then nr (Int.add (Int.mul a0.c b0.c) (Int.add (Int.mul a1.c b1.c) (Int.add (Int.mul a2.c b2.c) (Int.add (Int.mul a3.c b3.c) (Int.add (Int.mul a4.c b4.c) (Int.mul a5.c b5.c)))))) (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (Nat.add (eep a2 b2) (Nat.add (eep a3 b3) (Nat.add (eep a4 b4) (eep a5 b5)))))) else bad
 def H3 : Nat := L3.H
 def LM3 : Nat := L3.LM
 def K3 : Nat := L3.K
@@ -90,12 +86,16 @@ def KH3 : Nat := L3.KH
 def kb3 : Int := (L3.kb : Nat)
 def nk3 : Nat := L3.nk
 def norm3 (c : Int) (e : Nat) : F := nrC H3 LM3 KH3 K3 kb3 nk3 e (Int.toNat (Int.add c (Int.ofNat H3)))
-def t1 (a0 b0 : F) : F := bif Nat.blt (mmp a0 b0) E114 then norm3 (Int.mul a0.c b0.c) (eep a0 b0) else bad
-def t2 (a0 b0 a1 b1 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (mmp a1 b1)) E114 then norm3 (Int.add (Int.mul a0.c b0.c) (Int.mul a1.c b1.c)) (Nat.add (eep a0 b0) (eep a1 b1)) else bad
-def t3 (a0 b0 a1 b1 a2 b2 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (mmp a2 b2))) E114 then norm3 (Int.add (Int.mul a0.c b0.c) (Int.add (Int.mul a1.c b1.c) (Int.mul a2.c b2.c))) (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (eep a2 b2))) else bad
-def t4 (a0 b0 a1 b1 a2 b2 a3 b3 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (Nat.add (mmp a2 b2) (mmp a3 b3)))) E114 then norm3 (Int.add (Int.mul a0.c b0.c) (Int.add (Int.mul a1.c b1.c) (Int.add (Int.mul a2.c b2.c) (Int.mul a3.c b3.c)))) (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (Nat.add (eep a2 b2) (eep a3 b3)))) else bad
-def t5 (a0 b0 a1 b1 a2 b2 a3 b3 a4 b4 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (Nat.add (mmp a2 b2) (Nat.add (mmp a3 b3) (mmp a4 b4))))) E114 then norm3 (Int.add (Int.mul a0.c b0.c) (Int.add (Int.mul a1.c b1.c) (Int.add (Int.mul a2.c b2.c) (Int.add (Int.mul a3.c b3.c) (Int.mul a4.c b4.c))))) (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (Nat.add (eep a2 b2) (Nat.add (eep a3 b3) (eep a4 b4))))) else bad
-def t6 (a0 b0 a1 b1 a2 b2 a3 b3 a4 b4 a5 b5 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (Nat.add (mmp a2 b2) (Nat.add (mmp a3 b3) (Nat.add (mmp a4 b4) (mmp a5 b5)))))) E114 then norm3 (Int.add (Int.mul a0.c b0.c) (Int.add (Int.mul a1.c b1.c) (Int.add (Int.mul a2.c b2.c) (Int.add (Int.mul a3.c b3.c) (Int.add (Int.mul a4.c b4.c) (Int.mul a5.c b5.c)))))) (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (Nat.add (eep a2 b2) (Nat.add (eep a3 b3) (Nat.add (eep a4 b4) (eep a5 b5)))))) else bad
+def q1 := pr1 norm2
+def q2 := pr2 norm2
+def q3 := pr3 norm2
+def q4 := pr4 norm2
+def q6 := pr6 norm2
+def t1 := pr1 norm3
+def t2 := pr2 norm3
+def t3 := pr3 norm3
+def t4 := pr4 norm3
+def t6 := pr6 norm3
 end Cert
 end
 section
@@ -112,7 +112,6 @@ class Ar (A : Type uA) extends Add A, Sub A, Mul A, Neg A where
   d2 : A → A → A → A → A       -- a b + c d, rounded once
   d3 : A → A → A → A → A → A → A
   d4 : A → A → A → A → A → A → A → A → A
-  d5 : A → A → A → A → A → A → A → A → A → A → A
   d6 : A → A → A → A → A → A → A → A → A → A → A → A → A
   s1 : A → A → A → A           -- a - b c
   s2 : A → A → A → A → A → A   -- a - b c - d e
@@ -127,7 +126,6 @@ instance : Ar F where
   d2 := fun a b c d => q2 a b c d
   d3 := fun a b c d e f => q3 a b c d e f
   d4 := fun a b c d e f g h => q4 a b c d e f g h
-  d5 := fun a b c d e f g h i j => q5 a b c d e f g h i j
   d6 := fun a b c d e f g h i j k l => q6 a b c d e f g h i j k l
   s1 := fun a b c => q2 a F.one (b.neg) c
   s2 := fun a b c d e => q3 a F.one (b.neg) c (d.neg) e
@@ -289,7 +287,6 @@ instance : Ar G where
   d2 := fun a b c d => t2 a b c d
   d3 := fun a b c d e f => t3 a b c d e f
   d4 := fun a b c d e f g h => t4 a b c d e f g h
-  d5 := fun a b c d e f g h i j => t5 a b c d e f g h i j
   d6 := fun a b c d e f g h i j k l => t6 a b c d e f g h i j k l
   s1 := fun a b c => t2 a F.one (b.neg) c
   s2 := fun a b c d e => t3 a F.one (b.neg) c (d.neg) e
@@ -343,7 +340,6 @@ def gm (s : A) (q : T3 A) : GM A :=
   ⟨dot n n, sc (dot n n') 2 0, d3 E l (-F2) m G k, d6 E' l E l' (-F2') m (-F2) m' G' k G k'⟩
 /-- 1 - g p² -/
 def dfc (g p : A) : A := s1 (cst 1 0) g (p * p)
-
 /-! ## the untrusted guess p -/
 def rtS (n x : Nat) : Nat := Nat.div (Nat.add x (Nat.div n x)) 2
 def rt4 (n x : Nat) : Nat := rtS n (rtS n (rtS n (rtS n x)))
@@ -354,7 +350,6 @@ def guessP (g : F) : F :=
   let p0 : F := F.cst (Nat.div (2 ^ 60) (rt4 n (rt4 n (rt4 n (rt4 n (2 ^ 31))))) : Nat) 40
   let g2 := t1 g (F.cst 1 1)
   nwP g2 (nwP g2 (nwP g2 p0))
-
 /-! ## integration -/
 /-- a0 + a1 σ + ... + a4 σ⁴ with error er -/
 structure Out where

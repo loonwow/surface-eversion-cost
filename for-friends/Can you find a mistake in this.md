@@ -25,10 +25,10 @@ U₃ is a round sphere and wins for large s. For s going to minus infinity the s
 ## What rests on what
 | Step | Rests on |
 |---|---|
-| The halfway shape costs 16π | Short argument, Part 2 Lemma 3.3. Lean has checked its algebra; the last integral (a flux through a large circle) is a textbook fact taken as given |
-| For s > 0 the surface never creases and costs less than 16π | **A computation whose every step was accepted by the core of the proof assistant Lean**, with standard calculus facts as stated assumptions |
+| The halfway shape costs 16π | Short argument, Part 2 Lemma 3.3. Lean has checked its algebra and derivatives; the last integral (a flux through a large circle) is a textbook fact taken as given |
+| For s > 0 the surface never creases and costs less than 16π | **A computation whose every step was accepted by the core of the proof assistant Lean**, with rules for integrals as stated assumptions |
 | Negative s is the mirrored half, and the whole is a real inside-out turn | Short algebra, Part 2 Lemma 4.1; also in Lean |
-| No route can do better than 16π | Published theorems (Max and Banchoff; Hughes; Nowik; Li and Yau) plus a short argument by hand that any route could be nudged until those theorems apply. It does not use the computed route |
+| No route can do better than 16π | Published theorems (Max and Banchoff; Hughes; Nowik; Li and Yau) plus a short argument by hand that any route could be nudged until those theorems apply. The theorem on four sheets itself uses a known example of a flip; the computed route could take its place |
 
 An older, longer formula reached the same claim. It was checked by Lean in the same way, and by two programs outside Lean.
 
@@ -54,8 +54,8 @@ Each line shows s and then W divided by π. It should be 16 at s = 0, the same a
 ### C. With Lean (optional): the strongest check of the computed part
 Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 24 minutes on four cores, about 9 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean.
 
-- **You only need to read** `Spec.lean` (what the surface, a crease and the energy are) and the statements in `Result.lean` and at the end of `Halfway.lean`. All are in Part 4.
-- **It takes some things as given,** as visible assumptions: standard calculus, one textbook fact about integrals over the plane, and the published theorems. `TRUST.md` in Part 4 lists all of them.
+- **You only need to read** `Spec.lean` (what the surface, a crease and the energy density are) and the statement of the one final theorem in `Result.lean`. Both are in Part 4.
+- **It takes some things as given,** as visible assumptions: rules for integrals, what the energy is, and the published theorems. `TRUST.md` in Part 4 lists all of them.
 
 A Lean user could help most by checking that `Spec.lean` really describes this surface and this energy.
 
@@ -116,17 +116,17 @@ The least possible value of $\max_\theta\W(E_\theta)$ over all eversions by path
 Halfway surface: smooth, energy $16\pi$&\S\ref{half}&hand; Lean has checked all of it on the $z$-plane except the last integral (\S\ref{lean})\\
 For $s>0$ the energy is below $16\pi$ and no surface has a crease&Prop.\ \ref{below}&\textbf{computed} with error bounds, checked by Lean's kernel\\
 The second half, and why it is an eversion&Lemma \ref{sym}&hand, exact algebra (the identity also checked by Lean)\\
-Every eversion has four sheets through a point&\S\ref{lower}&quoted: Max and Banchoff, Hughes, Nowik, for eversions with clean crossings; that every eversion below $16\pi$ could be moved to such a one is by hand. The computed path is not used\\
+Every eversion has four sheets through a point&\S\ref{lower}&quoted: Max and Banchoff, Hughes, Nowik, for eversions with clean crossings; that every eversion is a limit of such ones is by hand\\
 Four sheets cost $16\pi$&Thm.\ \ref{LYf}&quoted: Li and Yau\\\bottomrule\end{tabular}\end{center}
 
 \subsection*{What is not new} The halfway surface, its energy, the lower bound, the existence of exactly one downhill direction \cite{HMB,HKMB} and a numerical eversion \cite{Sul} were known. In \cite{MBS} spheres are studied up to energy $12\pi$.
-Sullivan \cite{Sul} describes the same route as ours: push off Kusner's surface downhill, flow to the round sphere, and repeat with a quarter turn. He reports that Francis, Kusner, Brakke, Hartman, Chappell and he \emph{computed} this on surfaces made of a few thousand triangles, without error bounds, and notes that ``there's not enough theory'' to know in advance that the surface stays smooth.
+Sullivan \cite{Sul} describes the same route as ours: push off Kusner's surface downhill, flow to the round sphere, and repeat with a quarter turn. He reports that he and others (see Credits) \emph{computed} this on surfaces made of a few thousand triangles, without error bounds, and notes that ``there's not enough theory'' to know in advance that the surface stays smooth.
 What the present argument would add, if it holds, is guaranteed bounds: every surface on an explicit path is smooth and below $16\pi$, all the way to a round sphere. An AI-run literature search found no proof, disproof or rigorous computation for the range up to $16\pi$. That does not show that none exists.
 
 \section{Definitions}
 Immersions are $C^\infty$ unless stated. A \emph{regular homotopy} is a path of immersions continuous in the $C^2$ topology.
 \begin{defn} An \emph{eversion} is a regular homotopy from $\iota$ to $\iota\circ a$, or back, where $\iota\colon\Sp\to\R^3$ is the inclusion and $a(p)=-p$ the antipodal map.\end{defn}
-We use $z\in\C\cup\{\infty\}$ for the stereographic coordinate on $\Sp$ and $p=(x,y,\zeta)$ for the point of the sphere itself, with $x+iy=2z/(1+|z|^2)$ and $\zeta=(1-|z|^2)/(1+|z|^2)$. $K$ is the Gauss curvature.
+We use $z\in\C\cup\{\infty\}$ for the stereographic coordinate on $\Sp$ and $p=(x,y,\zeta)$ for the point of the sphere itself, with $x+iy=2z/(1+|z|^2)$ and $\zeta=(1-|z|^2)/(1+|z|^2)$.
 
 \section{The halfway surface}\label{half}
 The surface in this section is not ours. It is a version of Morin's halfway model \cite{MP,Sul}; Ap\'ery \cite{Apery} gave algebraic versions by other formulas. Bryant \cite{Bryant} classified the critical spheres of $\W$ as inverted minimal surfaces with flat ends, found a $4$-parameter family at $16\pi$, and showed that no critical sphere has energy strictly between $4\pi$ and $16\pi$.
@@ -163,11 +163,11 @@ The computation of \S\ref{comp} finds both facts again, separately.
 
 \emph{After inversion.} Let $\rho(v)=v-2X(X\cdot v)/|X|^2$. Then $d\Ps=|X|^{-2}\rho\,dX$, and $n'=\rho n=n-2(X\cdot n)X/|X|^2$ is a unit normal of $\Ps$. If $dn=-k\,dX$ in a principal direction, then $dn'=-\big(k|X|^2+2X\cdot n\big)\,d\Ps$. The principal curvatures of $X$ are $k$ and $-k$, so those of $\Ps$ have the average $H=2X\cdot n$. The area element of $\Ps$ is $L|X|^{-4}dx\,dy$. Hence
 \[ H^2\,dA=\frac{4L\,(X\cdot n)^2}{|X|^4}\,dx\,dy=\Delta\log|X|^2\,dx\,dy=\Delta\log C\,dx\,dy. \]
-The last step uses $|X|^2=C/|D|^2$ and that $\log|D|^2$ is harmonic where $D\ne0$. Both ends of the formula are continuous, so it also holds at the four zeros of $D$.
+The last step uses $|X|^2=C/|D|^2$ and that $\log|D|^2$ is harmonic where $D\ne0$. Both sides are continuous, so it also holds at the four zeros of $D$.
 
 \emph{The integral.} $C$ is a polynomial in $x,y$ of degree $8$. Its part of degree $8$ is $\big(\frac12\cdot\frac14-\frac18+0+\frac9{256}\big)|z|^8=\frac9{256}|z|^8$. So the derivative of $\log C$ in the direction away from $0$ is $\frac8r+O(r^{-2})$ on the circle $|z|=r$. By the divergence theorem
 \[ \W(\Ps)=\lim_{r\to\infty}\int_{|z|<r}\Delta\log C\,dx\,dy=\lim_{r\to\infty}2\pi r\Big(\frac8r+O(r^{-2})\Big)=16\pi.\qedhere \]\end{proof}
-So $16\pi$ is $2\pi$ times the degree of $C$. The value is not new: an inverted minimal surface with $d$ flat ends costs $4\pi d$ \cite[(4.2)--(4.4)]{Bryant}, \cite{Kusner}. The ingredients are standard as well; compare \cite{HMB,HKMB}. An earlier version of this text took the way through the total curvature of $X$, the Gauss--Bonnet theorem and the invariance of $(H^2-K)\,dA$; it is kept in \texttt{before-halfway-shortcut/}.
+The value is not new: an inverted minimal surface with $d$ flat ends costs $4\pi d$ \cite[(4.2)--(4.4)]{Bryant}, \cite{Kusner}. The ingredients are standard as well; compare \cite{HMB,HKMB}.
 
 \section{One formula for the whole flip}\label{comp}
 Write $w=x+iy$ for a point $p=(w,\zeta)$ of the sphere, and write points of $\R^3$ in the same way, as (complex number, height). The flip is
@@ -180,7 +180,7 @@ $\W$ ignores the size of a surface. So we may multiply $F_s$ by any positive num
 Then $G_\theta=\cos^3\theta\;F_{\tan\theta}$ for $|\theta|<\frac\pi2$, and $G_{\pm\pi/2}=\pm U_3$ are round spheres. $U_3=M$ is the half turn $M(x,y,\zeta)=(y,x,-\zeta)$. Put $E_\theta=M\circ G_\theta$, the same surface turned. As $M^2=1$, $E_{\pi/2}(p)=p$ and $E_{-\pi/2}(p)=-p$.
 \begin{lemma}\label{sym} $F_{-s}\circ\sigma=R\circ F_s$ for all $s$, and $P(u,-v)\circ\sigma=R\circ P(u,v)$, with $\sigma,R$ from Lemma \ref{alg}. So $F_{-s}$ is the surface $F_s$ after a quarter turn, $\W(F_{-s})=\W(F_s)$, and $\frac d{ds}\W(F_s)=0$ at $s=0$.\end{lemma}
 \begin{proof} On the sphere $\sigma(w,\zeta)=(iw,-\zeta)$, and $R(w,\zeta)=(iw,\zeta)$. For $\Ps$ this is Lemma \ref{alg}(3). In \eqref{U}, $\bar w$ becomes $-i\bar w$, $w^3$ becomes $-iw^3$, $w^2$ becomes $-w^2$, and $|w|^2$ stays. So $U_1\circ\sigma=-RU_1$, $U_2\circ\sigma=RU_2$ and $U_3\circ\sigma=-RU_3$. As $\sigma$ is a diffeomorphism and $R$ an isometry, the energies agree, and an even function has slope $0$ at $0$.\end{proof}
-Building the second half from the first by a quarter turn is not new: Morin and Petit \cite[p.~38]{MP} explain it for the central model, where a quarter turn exchanges the two colours, it is the symmetry $f_{-t}=\rho_{\pi/2}\circ f_t\circ\rho'$ of Morin's eversions \cite[\S3]{Apery}, and it is the plan described in \cite{Sul}. Here it becomes the sign of $s$.
+Building the second half from the first by a quarter turn is not new: see Morin and Petit \cite[p.~38]{MP} for the central model, \cite[\S3]{Apery} for Morin's eversions, and the plan in \cite{Sul}. Here it becomes the sign of $s$.
 
 \begin{prop}\label{below} $P(1,s)$ and $P(s,1)$ are immersions for $0\le s\le1$, and
 \begin{center}\begin{tabular}{ll}
@@ -189,15 +189,17 @@ $\W(P(1,s))\le15.999\,\pi$&for $s_0=\frac{124000}{2^{20}}=0.1182\ldots\le s\le1$
 $\W(P(s,1))\le15.999\,\pi$&for $0\le s\le1$.
 \end{tabular}\end{center}\end{prop}
 \begin{proof}[Derivation of Claim \ref{main}] $\W(F_0)=16\pi$ by Lemma \ref{sixteen}, and there the slope is $0$ by Lemma \ref{sym}. So by the first line $\W(F_s)<16\pi$ for $0<s\le s_1$. The second line covers $s_0\le s\le1$. The third covers $s\ge1$ and the round sphere at the end, since $P(s,1)$ is a multiple of $F_{1/s}$. By Lemma \ref{sym} the same holds for $s<0$. All these surfaces are immersions by Lemma \ref{whole}. $E_\theta$ has the same energy as $F_{\tan\theta}$ and is a polynomial in $\cos\theta$ and $\sin\theta$, so it has no corner in time.\end{proof}
-The computation works on pieces that cover half of the sphere. These are the steps from there to the whole sphere.
+The computation works on four pieces that cover half of the sphere:
+\begin{equation}\label{pieces} \begin{aligned} &z=x+iy&&\text{and}\quad z=1/(x+iy)&&\text{for }0\le x\le\tfrac12,\ |y|\le\tfrac12,\\ &z=q/(1-iy)&&\text{and}\quad z=iq/(1-iy)&&\text{for }0\le x\le1,\ |y|\le1,\quad\text{with }q=2x+\tfrac12(1-x)(1+y^2). \end{aligned}\end{equation}
+The first two are half squares around $0$ and $\infty$, the others lie between the squares. These are the steps from there to the whole sphere.
 \begin{lemma}\label{whole}\begin{enumerate}
-\item If the derivative of $P(u,v)$ is injective at the points of the four closed pieces used by the program, then $P(u,v)$ is an immersion of the whole sphere.
-\item $G_\theta$ is then an immersion for all $\theta$, and $\W(G_\theta)$ is a smooth function of $\theta$, also at $\theta=0$ and $\theta=\pm\frac\pi2$.
+\item If the derivative of $P(u,v)$ is injective at the points of the four closed pieces, then $P(u,v)$ is an immersion of the whole sphere, and $\W(P(u,v))$ is twice the integral of $H^2\,dA$ over the four pieces.
+\item If (1) applies to $P(1,s)$ and $P(s,1)$ for all $0\le s\le1$, then $G_\theta$ is an immersion for all $\theta$, and $\W(G_\theta)$ is a smooth function of $\theta$, also at $\theta=0$ and $\theta=\pm\frac\pi2$.
 \end{enumerate}\end{lemma}
-\begin{proof} (1) The four pieces are $\{\re z\ge0\}$ in the square $|\re z|,|\im z|\le\frac12$, the same half square for $1/z$, and two pieces between the squares, each the image of a rectangle under a map with invertible derivative. Together with their images under $z\mapsto-z$ they cover $\C\cup\{\infty\}$. Whether the derivative is injective at a point does not depend on the coordinate used there. For the images use $P(u,v)(-z)=\mathrm{diag}(-1,-1,1)P(u,v)(z)$, which holds for $\Ps$ by Lemma \ref{alg}(3) and can be read off from \eqref{U} for the $U_k$.
+\begin{proof} (1) Each piece is the image of its rectangle under a map with invertible derivative. The four pieces and their images under $z\mapsto-z$ cover $\C\cup\{\infty\}$ and overlap only in their edges (both checked by Lean). Now $P(u,v)(-z)=\mathrm{diag}(-1,-1,1)P(u,v)(z)$, which holds for $\Ps$ by Lemma \ref{alg}(3) and can be read off from \eqref{U} for the $U_k$. The matrix is an isometry. So the derivative is injective at $-z$ if it is at $z$, and a piece and its image contribute the same energy.
 (2) Every $G_\theta$ with $\theta\ge0$ is a positive multiple of $P(1,s)$ or $P(s,1)$ for some $0\le s\le1$; for $\theta<0$ use Lemma \ref{sym}. $G_\theta$ depends smoothly on $\theta$, and the only denominators of $H^2\,dA$ are powers of the area element, which is nowhere $0$. So $\W$ can be differentiated under the integral over the compact sphere, as often as we like.\end{proof}
 
-\subsection{Where the numbers come from}\label{numbers} $16\pi$ is forced: four sheets, each costing $4\pi$. $2\sqrt3$ is forced by the choice of Kusner's surface. The other eight numbers in \eqref{flip}, the height $\frac3{16}$ and $7,5,\frac14,4,\frac12,3,5$, were found by a numerical search and then rounded. They have no deeper meaning. Proposition \ref{below} consists of strict inequalities, so nearby numbers work too. Table \ref{tab:range} shows how far each may move while the others stay (ordinary numerics on a coarse grid, so the last digits are not certain). The search started from a path with $36$ fitted numbers. Dropping any one more term, with the rest fitted again, failed each time; that does not show that fewer is impossible.
+\subsection{Where the numbers come from}\label{numbers} $16\pi$ is forced: four sheets, each costing $4\pi$. $2\sqrt3$ is forced by the choice of Kusner's surface. The other eight numbers in \eqref{flip}, the height $\frac3{16}$ and $7,5,\frac14,4,\frac12,3,5$, were found by a numerical search and then rounded. Proposition \ref{below} consists of strict inequalities, so nearby numbers work too. Table \ref{tab:range} shows how far each may move while the others stay (ordinary numerics on a coarse grid, so the last digits are not certain). The search started from a path with $36$ fitted numbers. Dropping any one more term, with the rest fitted again, failed each time; that does not show that fewer is impossible.
 \begin{table}[h]\footnotesize\begin{tabular}{lcccccccc}\toprule
 Number&$\frac3{16}$&$7$&$5$&$\frac14$&$4$&$\frac12$&$3$&$5$\\
 Where&height&$\bar w$&$|w|^2\bar w$&$w^3$&$\zeta$&$\im w^2$&$i\bar w\zeta$&$|w|^2$ in $U_2$\\\midrule
@@ -208,70 +210,83 @@ from&$0.10$&$6.3$&$4.6$&$0.16$&$3.3$&$0.16$&$1.8$&$3.7$\\ to&$0.21$&$7.4$&$5.6$&
 Sampling the energy at many times, as in Figure \ref{fig:flip}, proves nothing about the times in between. The program cuts the sphere into patches and the time into short stretches, and bounds the energy, or its second derivative, on a whole patch and a whole stretch at once.
 \begin{itemize}
 \item \emph{One patch.} The patch is a rectangle with coordinates $a,b\in[-1,1]$, and the stretch is $s=m+h\sigma$, $\sigma\in[-1,1]$. Every quantity is a polynomial in $a,b$ (degree at most $6$) and $\sigma$ (degree at most $4$) with whole-number coefficients, in units of $2^{-40}$, plus a whole number that bounds the error (a Taylor model \cite{MakBerz}). Terms of higher degree go into the error.
-\item \emph{The integrand.} With $g=|P_a\times P_b|^2$, first and second fundamental forms $E,F,G$ and $L,M,N$, and $m=(EN-2FM+GL)\sqrt g$, the integrand is $H^2\,dA=\frac14m^2g^{-5/2}$. The program guesses a polynomial $q$ close to $g^{-1/2}$ and checks $|1-gq^2|\le d<\frac14$. So $g>0$, which means no crease, and $g^{-5/2}$ differs from $q^5$ by at most the factor $(1-d)^{-5/2}$.
+\item \emph{The integrand.} With $g=|P_a\times P_b|^2$, first and second fundamental forms $E,F,G$ and $L,M,N$, and $m=(EN-2FM+GL)\sqrt g$, the integrand is $H^2\,dA=\frac14m^2g^{-5/2}$. The program guesses a polynomial $q$ close to $g^{-1/2}$ and checks that $q>0$ (its constant term outweighs the others) and $|1-gq^2|\le d<\frac14$. So $g>0$, which means no crease, and $g^{-5/2}$ differs from $q^5$ by at most the factor $(1-d)^{-5/2}$. Near $s=0$ the program bounds the second derivative of the integrand in $s$ in the same way, from its formula in $g,g',g'',m,m',m''$.
 \item \emph{Adding up.} The polynomials are integrated exactly over the patches and added. This gives a polynomial in $\sigma$ and an error, and so a bound for the whole stretch.
 \end{itemize}
 There are $28$ stretches and $24{,}116$ patches in all, of which $7{,}208$ are different. Two devices make this small enough for Lean's kernel. All coefficients of a polynomial are packed into one large whole number, so that one multiplication of whole numbers multiplies two polynomials (Kronecker substitution, a standard method). And the shape of a patch is worked out once and used for every stretch that needs it.
 
-\emph{Results.} For $0\le s\le126000/2^{20}$ (about $0.1202$) the bound on $\W''$ is negative on both stretches; for $124000/2^{20}$ (about $0.1183$) $\le s\le1$, and for the times $1/s$ with $0\le s\le1$, all bounds on the energy are below $15.999\,\pi$. The tightest is $15.9986\,\pi$, on the stretch next to the overlap. The kernel accepted all of this on 31 December 2026. As a test we also asked for a little more than was proved: a limit of $15.998\,\pi$, or either range one step of $2^{-20}$ longer. Lean rejected each. It also rejected the files when one sign in the table of coefficients was changed.
+\emph{Results.} For $0\le s\le126000/2^{20}$ (about $0.1202$) the bound on $\W''$ is negative on both stretches; for $124000/2^{20}$ (about $0.1183$) $\le s\le1$, and for the times $1/s$ with $0\le s\le1$, all bounds on the energy are below $15.999\,\pi$. The tightest is $15.9986\,\pi$, on the stretch next to the overlap. The kernel accepted all of this on 31 December 2026. It rejected slightly stronger claims (a limit of $15.998\,\pi$, or either range one step of $2^{-20}$ longer), and the files with one sign changed in the table of coefficients.
 
-\subsection{Other checks}\label{other} Two separately written programs with ordinary numerics give the same energies for \eqref{flip}, among them $15.3574\,\pi$ at $s=\frac12$, $13.8707\,\pi$ at $s=1$ and $10.5145\,\pi$ at $s=2$. At the centres of four stretches we compared them with the values of the program inside Lean before its error allowance is added; they agree to $0.0001\,\pi$.
+\subsection{Other checks}\label{other} Several separately written programs with ordinary numerics give the same energies for \eqref{flip}, among them $15.3574\,\pi$ at $s=\frac12$, $13.8707\,\pi$ at $s=1$ and $10.5145\,\pi$ at $s=2$. At the centres of four stretches the program inside Lean agrees with them to $0.0001\,\pi$ before its error allowance is added.
 
-\emph{An older path.} Before \eqref{flip} was found, Claim \ref{main} was checked with a longer formula, $(1-s^2)(\Ps+uC_1+u^2C_2+u^3C_3)+6s^5U_3$ with $u=\frac32s$, height $\frac12$, and polynomials $C_k$ with $36$ fitted numbers. On that path the energy falls all the way. Lean's kernel accepted it too. So did two programs outside Lean, by other methods: one with exact fractions, complex discs and Cauchy's estimate, one with the library Arb \cite{Arb}, Gauss quadrature and other coordinates on the sphere. So the claim has been reached along two different paths. The programs were all written by the same AI system. They are in the folders \texttt{one-formula/}, \texttt{one-formula-arb/} and \texttt{exact/lean-kernel-long-path/}; the earlier version of this text, with their descriptions and the attempts to break them, is in \texttt{before-simple-path/}. \texttt{one-formula/} and \texttt{one-formula-arb/} have not been run on \eqref{flip}.
+\emph{An older path.} Claim \ref{main} was checked before with a longer formula with $36$ fitted numbers, on which the energy falls all the way. Lean's kernel accepted it too, and so did two programs outside Lean, by other methods: one with exact fractions, complex discs and Cauchy's estimate, one with the library Arb \cite{Arb}, Gauss quadrature and other coordinates on the sphere. These two have not been run on \eqref{flip}. All programs were written by the same AI system. See \texttt{before-simple-path/}, \texttt{one-formula/}, \texttt{one-formula-arb/} and \texttt{exact/lean-kernel-long-path/}.
 
 \section{The lower bound}\label{lower}
-The argument is short: an eversion that stays below $16\pi$ could be moved slightly so that its sheets cross cleanly, still below $16\pi$. By a published theorem four of its sheets then meet in a point at some moment, and that costs at least $16\pi$. Nothing here uses the path of Section \ref{comp}.
+Every eversion is a limit of eversions whose sheets cross cleanly. By a published theorem four sheets of those meet in a point at some moment. This stays true in the limit, and four sheets through a point cost at least $16\pi$.
 
 The \emph{track} of a family $F_t$, $0\le t\le1$, is the map $(x,t)\mapsto(F_t(x),t)$ into $\R^3\times[0,1]$. An immersion has \emph{normal crossings} if at every multiple point the normals of the sheets are linearly independent.
 \begin{fact}[Max--Banchoff; Hughes {\cite[Theorem 1]{Hughes}}; Nowik {\cite[Theorem 2.3]{Nowik}}]\label{MBpub} Let $F$ be an eversion that is smooth in $(x,t)$ and constant near $t=0$ and $t=1$, and whose track has normal crossings. Then some $F_t$ sends four distinct points to one point.\end{fact}
-Hughes states this for every eversion and adds that the number of such moments is odd. His proof counts the quadruple points of tracks with normal crossings, so we quote only that case. Nowik states the odd number for every ``generic'' eversion, without defining the word, and credits Max and Banchoff, whose paper we have not seen. If generic is read to include more conditions, for instance on how double curves touch, one more small change reaches it: Morin calls it well known that generic regular homotopies are open and dense \cite[Appendix]{Apery}.
+Hughes states this for every eversion and adds that the number of such moments is odd. His proof counts the quadruple points of tracks with normal crossings, so we quote only that case. Nowik states it for every ``generic'' eversion, without defining the word, and credits Max and Banchoff, whose paper we have not seen. If generic is read to include more conditions, for instance on how double curves touch, one more small change reaches it: Morin calls it well known that generic regular homotopies are open and dense \cite[Appendix]{Apery}.
+
+\emph{What the theorem rests on.} Both proofs show that the parity of the number is the same for all eversions, and then need one eversion for which it is odd. Hughes takes that of Morin and Petit \cite{MP}, Nowik that of Froissart and Morin; both say it has exactly one quadruple point. Morin and Petit describe such an eversion in $14$ elementary steps, but write that they ``proved nothing'' there and only illustrate an existing proof (p.~49). So the theorem, and with it our lower bound, depends second-hand on that known example. The path of Section \ref{comp} can take its place, see \S\ref{count}.
 \begin{fact}[Li--Yau {\cite[Theorem 6]{LY}}]\label{LYf} If an immersion of a compact surface sends $k$ distinct points to one point, then $\W\ge4\pi k$.\end{fact}
-Checked against the original (p.~286). Their $H$ is the average of the principal curvatures, as here: their (5.3) reads $m^2\int|H|^2=\sum\int(\Delta X_i)^2$ with $m$ the dimension. (On p.~270 they also report Willmore's computation that $\int H^2\ge2\pi^2$ for circular tori, with equality only for the Clifford torus.)
-
-Bryant quotes this theorem \cite[(4.5)]{Bryant} with the same $H$ as ours: his $\int(H^2-K)\,dA$ vanishes exactly for round spheres.
-
-
-\begin{lemma}\label{smooth} Let $k\ge1$, let $F_t$ be a path of immersions between the ends of an eversion, continuous in the $C^k$ topology, and let $\varepsilon>0$. There is a family $G_t$, smooth in $(x,t)$, equal to $F_0$ near $t=0$ and to $F_1$ near $t=1$, with $\|G_t-F_t\|_{C^k}<\varepsilon$ for all $t$. For small $\varepsilon$ it is an eversion.\end{lemma}
-\begin{proof} The path is uniformly continuous. So there are times $0=t_0<\dots<t_N=1$ such that $\|F_t-F_{t'}\|_{C^k}<\varepsilon/2$ whenever $t,t'$ lie in $[t_{i-1},t_{i+1}]$. Smooth maps are dense in $C^k$. Choose smooth $g_i$ with $\|g_i-F_{t_i}\|_{C^k}<\varepsilon/2$, and $g_0=F_0$, $g_N=F_1$, which are smooth already. Choose smooth functions $\chi_i\ge0$ on $[0,1]$ with sum $1$, with $\chi_i=0$ outside $(t_{i-1},t_{i+1})$, $\chi_0=1$ near $0$ and $\chi_N=1$ near $1$. Put $G_t=\sum_i\chi_i(t)\,g_i$. Then $G_t-F_t$ is an average of differences $g_i-F_t$ with $|t-t_i|$ so small that each is less than $\varepsilon$.
+Checked against the original (p.~286). Their $H$ is the average of the principal curvatures, as here: their (5.3) reads $m^2\int|H|^2=\sum\int(\Delta X_i)^2$ with $m$ the dimension. Bryant quotes the theorem with the same $H$ \cite[(4.5)]{Bryant}.
+\begin{lemma}\label{smooth} Let $F_t$ be a path of immersions between the ends of an eversion, continuous in the $C^1$ topology, and let $\varepsilon>0$. There is a family $G_t$, smooth in $(x,t)$, equal to $F_0$ near $t=0$ and to $F_1$ near $t=1$, with $\|G_t-F_t\|_{C^1}<\varepsilon$ for all $t$. For small $\varepsilon$ it is an eversion.\end{lemma}
+\begin{proof} The path is uniformly continuous. So there are times $0=t_0<\dots<t_N=1$ such that $\|F_t-F_{t'}\|_{C^1}<\varepsilon/2$ whenever $t,t'$ lie in $[t_{i-1},t_{i+1}]$. Smooth maps are dense in $C^1$. Choose smooth $g_i$ with $\|g_i-F_{t_i}\|_{C^1}<\varepsilon/2$, and $g_0=F_0$, $g_N=F_1$, which are smooth already. Choose smooth functions $\chi_i\ge0$ on $[0,1]$ with sum $1$, with $\chi_i=0$ outside $(t_{i-1},t_{i+1})$, $\chi_0=1$ near $0$ and $\chi_N=1$ near $1$. Put $G_t=\sum_i\chi_i(t)\,g_i$. Then $G_t-F_t$ is an average of differences $g_i-F_t$ with $|t-t_i|$ so small that each is less than $\varepsilon$.
 The surfaces $F_t$ form a compact family of immersions, and immersions are open in $C^1$. So one $\varepsilon$ serves for all $t$.\end{proof}
-\begin{lemma}\label{generic} Let $G$ be an eversion that is smooth in $(x,t)$ and constant near the ends. Arbitrarily close to it, in every $C^k$ and uniformly in $t$, there is one with the same ends, also smooth and constant near the ends, whose track has normal crossings.\end{lemma}
-\begin{proof} Let $G$ be constant for $t\le2\eta$ and for $t\ge1-2\eta$. Let $\chi$ be a smooth function that is $0$ for $t\le\eta$ and for $t\ge1-\eta$, positive in between, and $1$ on $[2\eta,1-2\eta]$. Let $V$ be the finite-dimensional space of polynomial maps $q\colon\R^3\to\R^3$ of degree at most $4$, and put $G^q_t=G_t+\chi(t)\,q|_{\Sp}$. For small $q$ these are immersions close to $G_t$. Where $\chi=0$ the surface is a round sphere, without multiple points.
+\begin{lemma}\label{generic} Let $G$ be an eversion that is smooth in $(x,t)$ and constant near the ends. Arbitrarily close to it, in $C^1$ and uniformly in $t$, there is one with the same ends, also smooth and constant near the ends, whose track has normal crossings.\end{lemma}
+\begin{proof} Let $G$ be constant for $t\le2\eta$ and for $t\ge1-2\eta$. Let $\chi$ be a smooth function that is $0$ for $t\le\eta$ and for $t\ge1-\eta$, positive in between, and $1$ on $[2\eta,1-2\eta]$. Let $V$ be the finite-dimensional space of polynomial maps $q\colon\R^3\to\R^3$ of degree at most $4$, and put $G^q_t=G_t+\chi(t)\,q|_{\Sp}$. For small $q$ these are immersions close to $G_t$, and the change $\chi(t)\,q$ is small together with its derivatives in $x$ and $t$. Where $\chi=0$ the surface is a round sphere, without multiple points.
 
 Let $2\le m\le5$ and let $T_m$ be the manifold of tuples $(x_1,\dots,x_m,t)$ with distinct $x_j\in\Sp$ and $\eta<t<1-\eta$, of dimension $2m+1$. The set $\Delta\subset(\R^3)^m$ of tuples of equal points has codimension $3(m-1)$. The map $(x_1,\dots,x_m,t,q)\mapsto(G^q_t(x_1),\dots,G^q_t(x_m))$ is a submersion already in the direction of $V$: a product of $m-1$ affine functions, each $0$ at one $x_j$ and $1$ at $x_i$, is $1$ at $x_i$ and $0$ at the other points, and $\chi(t)>0$.
 By Sard's theorem, for almost every $q$ the map $T_m\to(\R^3)^m$ is transversal to $\Delta$. Choose one small $q$ that is good for $m=2,3,4,5$.
 
 For $m=5$ the dimension $11$ is less than the codimension $12$, so five sheets never meet. For $m\le4$ let $x_1,\dots,x_m$ have one image at time $t$, with unit normals $n_j$ and normal speeds $v_j=n_j\cdot\partial_tG^q_t(x_j)$. A linear form on $(\R^3)^m$ that vanishes on $\Delta$ and on the image of the derivative is $(a_1n_1,\dots,a_mn_m)$ with $\sum a_jn_j=0$ and, from the direction of $t$, $\sum a_jv_j=0$. By transversality it is $0$. So the normals $(n_j,-v_j)$ of the sheets of the track are linearly independent.\end{proof}
-\begin{lemma}\label{floor} Every eversion $F$ satisfies $\max_t\W(F_t)\ge16\pi$.\end{lemma}
-\begin{proof} Suppose $\max_t\W(F_t)<16\pi$. By definition $F$ is continuous in the $C^2$ topology. $H^2\,dA$ is a continuous expression in the first and second derivatives, as long as the map is an immersion, and the $F_t$ form a compact family. So for some $\varepsilon>0$ every map closer than $\varepsilon$ in $C^2$ to some $F_t$ is an immersion with $\W<16\pi$.
-Lemma \ref{smooth} with $\varepsilon/2$ and then Lemma \ref{generic} give an eversion that stays within $\varepsilon$ of $F$, so below $16\pi$, and that satisfies the conditions of Theorem \ref{MBpub}. At some time it sends four distinct points to one point, and there $\W\ge16\pi$ by Theorem \ref{LYf}, a contradiction.\end{proof}
-Claim \ref{sharp} follows from Lemma \ref{floor} and Claim \ref{main}. The first gives ``at least'' and does not depend on the computation. The second gives ``at most''.
 \begin{lemma}\label{quadlem} Every eversion, also every path between the same ends that is only continuous in the $C^1$ topology, passes through an immersion that sends four distinct points to one point.\end{lemma}
-\begin{proof} This is more than Claim \ref{sharp} needs. The Lean files assume it for paths of smooth immersions, with ends that may also be scaled, turned or mirrored; a linear map of space brings these back to the case here.
-
-\emph{Points do not merge.} Let $f$ run through a family of $C^1$ immersions of a compact manifold that is compact in the $C^1$ topology. Then $|df(v)|\ge2m|v|$ for some $m>0$, and the $df$ have a common modulus of continuity. So there is $r>0$ with $|f(x)-f(y)|\ge m\,|x-y|$ whenever $|x-y|\le r$, and the same with $m/2$ for all maps close enough to the family in $C^1$.
+\begin{proof} \emph{Points do not merge.} Let $f$ run through a family of $C^1$ immersions of a compact manifold that is compact in the $C^1$ topology. Then $|df(v)|\ge2m|v|$ for some $m>0$, and the $df$ have a common modulus of continuity. So there is $r>0$ with $|f(x)-f(y)|\ge m\,|x-y|$ whenever $|x-y|\le r$, and the same with $m/2$ for all maps close enough to the family in $C^1$.
 Hence distinct points with a common image under such a map are more than $r$ apart.
 
-\emph{The limit.} By Lemmas \ref{smooth} and \ref{generic} with $k=1$ there are eversions $F^n$ as in Theorem \ref{MBpub} with $F^n_t\to F_t$ in $C^1$, uniformly in $t$. Each has a time $t_n$ and four distinct points with one image under $F^n_{t_n}$. These points are more than $r$ apart. So a convergent subsequence gives a time $t$ and four distinct points with one image under $F_t$.\end{proof}
+\emph{The limit.} By Lemmas \ref{smooth} and \ref{generic} there are eversions $F^n$ as in Theorem \ref{MBpub} with $F^n_t\to F_t$ in $C^1$, uniformly in $t$. Each has a time $t_n$ and four distinct points with one image under $F^n_{t_n}$. These points are more than $r$ apart. So a convergent subsequence gives a time $t$ and four distinct points with one image under $F_t$.\end{proof}
+With Theorem \ref{LYf} every eversion has $\max_t\W(F_t)\ge16\pi$. That is the ``at least'' in Claim \ref{sharp}, and it does not depend on the computation of Section \ref{comp}. Claim \ref{main} gives the ``at most''.
+
+The Lean files assume Lemma \ref{quadlem} for paths of smooth immersions, with ends $L\iota$ and $L\iota\circ a$ for one linear map $L$ that scales, turns or mirrors; $L^{-1}$ brings these back to the case here.
+
+
+\subsection{Our own example for the count}\label{count} This uses the computed bounds of Section \ref{comp}, so we keep the published theorem as the main route.
+\begin{lemma}\label{own} The path \eqref{flip} has exactly one quadruple point, at $s=0$, and there its track has normal crossings. A small change gives an eversion whose whole track has normal crossings and exactly one quadruple point.\end{lemma}
+\begin{proof} \emph{Other times.} For $s\ne0$ the energy is below $16\pi$ (Claim \ref{main}), so no four points have a common image (Theorem \ref{LYf}).
+
+\emph{At $s=0$ there is one such point.} $\Ps$ sends exactly the four zeros of $D$ to $0$. Suppose it sent four points to $b\ne0$. The inversion of $\Ps$ about $b$ would then have energy $16\pi-4\cdot4\pi=0$ \cite[\S4]{Bryant}, so it would be a minimal surface. Up to a similarity it is the inversion of $X$ about $c=b/|b|^2$, whose mean curvature is $\pm2(X-c)\cdot n$ (as in Lemma \ref{sixteen}). So $(X-c)\cdot n=0$ everywhere: every line through $c$ and a point of $X$ is tangent to $X$, so $X$ is locally a cone and has curvature $0$. But a minimal surface with curvature $0$ is flat, and then $\Ps$ would be a round sphere, with energy $4\pi$.
+
+\emph{The crossing is clean.} At a zero of $D$ the tangent plane of $\Ps$ is spanned by the real and imaginary parts of $N$. At $z^2=2-\sqrt3$ and $z^2=-2-\sqrt3$ this gives the unit normals
+\[ n_{1,2}=\big(\pm\sqrt{2/3},\,0,\,1/\sqrt3\big),\qquad n_{3,4}=\big(0,\,\pm\sqrt{2/3},\,1/\sqrt3\big), \]
+whose only linear relation is $n_1+n_2-n_3-n_4=0$. The sheets move with the normal speeds $v_j=U_1\cdot n_j$. The first zero lies at $w=\sqrt{2/3}$, $\zeta=1/\sqrt3$, so $v_1=\frac23\big(7-\frac{10}3+\frac16\big)+\frac43=\frac{35}9$. In the same way $v_2=\frac{35}9$ and $v_3=v_4=-\frac{35}9$. As $v_1+v_2-v_3-v_4=\frac{140}9\ne0$, the normals $(n_j,-v_j)$ of the four sheets of the track are linearly independent: two sheets move one way and two the other.
+
+\emph{The small change.} Slow the path to a stop at its ends and apply Lemma \ref{generic}; its proof makes the new track $C^1$-close to the old one. Points with a common image stay a fixed distance apart (first part of the proof of Lemma \ref{quadlem}). So quadruple points of the new track lie near the old one, where four transversal sheets still meet in exactly one point.\end{proof}
+Hughes's proof needs one eversion whose track has normal crossings and an odd number of quadruple points. This one can replace that of Morin and Petit there, and gives Theorem \ref{MBpub} as stated.
 
 \section{What the proof assistant has checked}\label{lean}
-Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof only if every step follows from its axioms. It says nothing about whether the statement is the one we want, nor about hypotheses. The kernel is the small part of Lean that accepts or rejects a proof. In \texttt{exact/lean-kernel/} the kernel does all the arithmetic itself, so no compiled program is trusted. One short file, \texttt{Spec.lean}, defines $\Ps$, \eqref{U}, $P(u,v)$, immersion and the integrand. For the surfaces so defined Lean accepts:
+Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof only if every step follows from its axioms. It does not say whether the statement is the one we want. The kernel is the small part of Lean that accepts or rejects a proof. In \texttt{exact/lean-kernel/} the kernel does all the arithmetic itself, so no compiled program is trusted. One short file, \texttt{Spec.lean}, defines $\Ps$, \eqref{U}, $P(u,v)$, immersion and the integrand. For the surfaces so defined there is one final theorem, \texttt{price\_is\_16pi} in \texttt{Result.lean}: the path is an eversion with round ends; its energy is at most $16\pi$, and equal to it only at the halfway surface; there four different points of the sphere go to one point; and no eversion has a lower peak. The path runs along $(0,-1),(1,-1),(1,1),(0,1)$ in the $(u,v)$-plane, which gives the same surfaces as $G_\theta$ up to size. On the way Lean proves:
 \begin{itemize}
-\item \texttt{path\_energy}: $P(1,s)$ and $P(s,1)$ are immersions on the four pieces for $0\le s\le1$; $\W(P(1,s))<\W(\Ps)$ or $\W(P(1,s))\le15.999\,\pi$ for $0<s\le1$; and $\W(P(s,1))\le15.999\,\pi$ for $0\le s\le1$;
-\item \texttt{path\_ends}, \texttt{path\_mirror}: $P(1,0)=\Ps$, $P(0,\pm1)=\pm U_3$, and the identity in Lemma \ref{sym};
-\item \texttt{price\_is\_16pi}: the whole claim as one theorem. The path is an eversion with round ends, its energy is at most $16\pi$ and equal to it only at the halfway surface, there four different points of the sphere go to one point, and no eversion has a lower peak. There the path runs along $(0,-1),(1,-1),(1,1),(0,1)$ in the $(u,v)$-plane, which gives the same surfaces as $G_\theta$ up to size;
-\item (\texttt{Halfway.lean}) $C>0$, $\Ps$ is an immersion on the whole $z$-plane, $H^2\,dA=\Delta\log C\,dx\,dy$ there, and $C$ has the top part $\frac9{256}|z|^8$ (Lemmas \ref{regular} and \ref{sixteen}). From this and the flux statement below it gets $\W(\Ps)=16\pi$ and \texttt{price\_is\_16pi\_from\_flux}, the whole claim without the value $16\pi$ as an assumption;
-\item (\texttt{Geometry.lean}) the integrand is $H^2\,dA$: with $k_1,k_2$ the solutions of $\det(\mathrm{II}-k\,\mathrm I)=0$ and $\omega$ the area element, it equals $(\frac{k_1+k_2}2)^2\omega$; the four pieces cover the sphere up to $z\mapsto-z$ and meet interior points only once; $P(u,v)(-z)=\mathrm{diag}(-1,-1,1)P(u,v)(z)$; and the surfaces depend only on the point $z$.
+\item the immersion statement on the four pieces \eqref{pieces}, and the three bounds of Proposition \ref{below} (\texttt{chainA}, \texttt{chainB}, \texttt{chainC});
+\item \texttt{path\_ends}, \texttt{path\_mirror}: $P(1,0)=\Ps$, $P(0,\pm1)=\pm U_3$, and the identity in Lemma \ref{sym}, from which it gets $\W'=0$ at $s=0$;
+\item \texttt{halfway\_16pi}: $C>0$, $\Ps$ is an immersion on the whole $z$-plane, $H^2\,dA=\Delta\log C\,dx\,dy$ there, $C$ has the top part $\frac9{256}|z|^8$, and so $\W(\Ps)=16\pi$ by the flux statement below;
+\item that all first and second derivatives used are the derivatives of the surfaces, and that the integrand has the two time derivatives that the program bounds;
+\item facts about how to read the statement (\texttt{Geometry.lean}): with $k_1,k_2$ the solutions of $\det(\mathrm{II}-k\,\mathrm I)=0$ and $\omega$ the area element, the integrand is $(\frac{k_1+k_2}2)^2\omega$; the four pieces cover the sphere up to $z\mapsto-z$ and meet interior points only once; $P(u,v)(-z)=\mathrm{diag}(-1,-1,1)P(u,v)(z)$; and the surfaces depend only on the point $z$.
 \end{itemize}
-\emph{Axioms.} All use only Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), and the script prints them. The kernel passes multiplications of large whole numbers to the library GMP, which is therefore trusted. The finished proof was also given to nanoda, a checker written separately from Lean's kernel. It accepted it, with the same three axioms (18 minutes on four cores).
+\emph{Axioms.} Only Lean's three standard axioms are used (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The kernel passes multiplications of large whole numbers to the library GMP, which is therefore trusted. The finished proof was also given to nanoda, a checker written separately from Lean's kernel. It accepted it, with the same three axioms (20 minutes on four cores).
 
-\emph{What this assumes}, written out as hypotheses: that $\sqrt3$, $\sqrt{2\pm\sqrt3}$, $t^{-5/2}$, the partial derivatives of the surfaces and an integral with the usual properties exist, $\pi\ge3.14159265$, the mean value theorem, that $\W$ is the integral of the integrand, that $\W'$ and $\W''$ are its $s$-derivatives and are obtained by differentiating under the integral (Lemma \ref{whole}(2)), and $\W'=0$ at $s=0$ (Lemma \ref{sym}). \texttt{price\_is\_16pi} assumes further that $\W$ ignores a relabelling of the sphere and a rotation of space, that the immersion statement makes the path a regular homotopy (Lemma \ref{whole}), and the two theorems of Section \ref{lower}. ``Regular homotopy'' and the energy of a general surface are not defined in the Lean files; they enter only through these hypotheses. So the lower bound is assumed there, not proved. In place of the value $16\pi$, \texttt{price\_is\_16pi\_from\_flux} assumes two general statements: $\W(\Ps)$ is the integral of $H^2\,dA$ over the $z$-plane, the sphere without one point; and if a positive polynomial in $x,y$ has the top part $k(x^2+y^2)^m$ with $k>0$, then the integral of the Laplacian of its logarithm over the plane is $4\pi m$ (the divergence theorem, as at the end of the proof of Lemma \ref{sixteen}). \texttt{price\_is\_16pi} is the same theorem with the value $16\pi$ itself as an assumption.
-
-\emph{Not checked by Lean:} that the immersion on the four pieces gives one of the whole sphere (Lemma \ref{whole}(1)); the flux statement and that the plane carries the whole energy of $\Ps$; Section \ref{lower}; and every quoted theorem.
+\emph{What the theorem assumes}, written out as hypotheses:
+\begin{itemize}
+\item \emph{the real numbers}, given as an ordered field in which bounded sets have least upper bounds, and $\pi\ge3.14159265$;
+\item \emph{integrals}: one over the square that is linear, monotone, right on monomials and additive under halving; and the flux statement: if a positive polynomial in $x,y$ has the top part $k(x^2+y^2)^m$ with $k>0$, then the integral of the Laplacian of its logarithm over the plane is $4\pi m$ (the divergence theorem, as at the end of the proof of Lemma \ref{sixteen});
+\item \emph{the energy}: for $P(1,s)$ and $P(s,1)$ it is twice the integral of the integrand over the four pieces, and for $P(1,s)$ it may be differentiated twice under the integral (Lemma \ref{whole}); for $\Ps$ it is also the integral of $H^2\,dA$ over the $z$-plane, the sphere without one point; and it ignores a relabelling of the sphere and a rotation of space;
+\item \emph{topology and geometry}: the immersion statement makes the path a regular homotopy (Lemma \ref{whole}), every eversion has a moment with four sheets through one point (Lemma \ref{quadlem}, which rests on Theorem \ref{MBpub}), and that costs $16\pi$ (Theorem \ref{LYf}).
+\end{itemize}
+``Regular homotopy'' and the energy of a general surface are not defined in the Lean files; they enter only through these hypotheses. So the lower bound is assumed there, not proved.
 
 \section{Limitations}
 \begin{itemize}
-\item \textbf{No human has reviewed any part.} All argument, code and checks come from one AI system and its helpers, so they may share a blind spot. The path \eqref{flip}, its Lean files and Section \ref{comp} were written on 30 and 31 December, and one AI helper has read them since. It found no error in the argument but several inexact sentences, now corrected.
-\item \textbf{Trust in software.} The computation relies on Lean's kernel and the GMP library, and on the hypotheses listed in Section \ref{lean}.
+\item \textbf{No human has reviewed any part.} All argument, code and checks come from one AI system and its helpers, so they may share a blind spot. The computation relies on Lean's kernel, GMP and the hypotheses in Section \ref{lean}. Other AI readers have gone through the text and the Lean statements, last on 31 December. They found nothing that breaks the argument; the small gaps and inexact sentences they found are corrected here.
 \item \textbf{Homotopy class.} Rivière's minmax number \cite{Riv} is defined for paths homotopic to the Froissart--Morin eversion. Whether \eqref{flip} is in that class was not checked, so nothing is claimed about that number.
 \item \textbf{Weaker paths.} The lower bound is argued for paths continuous in $C^1$ and says nothing about $W^{2,2}$ paths.
 \item \textbf{Novelty.} We rely on a limited literature search. Bibliographic details should be checked before any use.
@@ -280,13 +295,11 @@ Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof
 \section{Which sources were read, and what rests on them}\label{sources}
 ``Read'' here means read by an AI system. A person should check the exact hypotheses of the quoted results, first of all Theorem \ref{MBpub}.
 \begin{itemize}
-\item \textbf{The argument rests on these.} \cite{LY} (pp.~269--291) and \cite{Hughes} (all) were read in the original. The lower bound uses the theorem of Max and Banchoff (Theorem \ref{MBpub}) as Hughes states and proves it. Nowik \cite{Nowik}, also read in the original (arXiv version, all 18 pages), states the same theorem for generic eversions (Theorem 2.3, p.~3). That is a second source, but not an independent proof: it uses a lemma of Max and Banchoff. The lower bound does not need it in addition to Hughes.
+\item \textbf{The argument rests on these.} \cite{LY} (pp.~269--291) and \cite{Hughes} (all) were read in the original. The lower bound uses the theorem of Max and Banchoff (Theorem \ref{MBpub}) as Hughes states and proves it. Nowik \cite{Nowik}, also read in the original (arXiv version, all 18 pages), states the same theorem for generic eversions (Theorem 2.3, p.~3). That is a second source, but not an independent proof: it uses a lemma of Max and Banchoff. Hughes also uses his own thesis, Steenrod's book on fibre bundles (neither read by us) and Smale's classification of immersed spheres \cite{SmaleSph}, which was read through an automated reader only. Both use a known eversion with exactly one quadruple point (\S\ref{lower}).
 \item \textbf{Read in the original; for the formula, history or comparison.} \cite{Bryant} (all), \cite{Kusner89}, \cite{Sul}, \cite{MP}, \cite{Sauv} (its text without the figures), and \cite{Apery} (the text; its algebra was not checked).
 \item \textbf{Cited for credit and background; read through an automated reader only.} \cite{HMB}, \cite{HKMB}, \cite{Kusner}, \cite{Lean}, \cite{MBS}, \cite{Riv}, \cite{SmaleImm}, and in part \cite{Rump,MakBerz}.
 \end{itemize}
-\emph{What Morin and Petit say.} Their article describes an eversion in $14$ elementary steps, of which exactly one is a quadruple point, at the central model (p.~49), and states that every eversion has at least one (p.~45). They stress that they ``proved nothing'' there and only illustrate an existing proof (p.~49). So the article supports the picture, and we do not use it as a proof.
-
-\emph{Credited but not seen.} The following works are part of the history. We could not open them, take their content from the source named, and rest nothing on them.
+\emph{Credited but not seen.} The following works are part of the history. We could not open them and take their content from the source named. The argument uses them only through Theorem \ref{MBpub}.
 \begin{itemize}
 \item N. Max and T. Banchoff, \emph{Every sphere eversion has a quadruple point} (1981): the first proof, as reported by \cite{Hughes}.
 \item G. Francis, J. M. Sullivan, R. B. Kusner, K. A. Brakke, C. Hartman and G. Chappell, \emph{The minimax sphere eversion} (1997): the numerical eversion, as reported by \cite{Sul}. 
@@ -296,9 +309,9 @@ Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof
 \end{itemize}
 
 \section*{Credits}
-\emph{Ideas and theorems.} The question and the plan (start from a critical halfway surface and go downhill on both sides, using symmetry) are Kusner's; the plan was carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell with Brakke's Surface Evolver \cite{Sul}. Sullivan notes that theory did not guarantee in advance that the descent stays smooth. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul,MP}; Froissart simplified the one by Phillips, and a symmetric version of his led to the halfway models of the type used here (\cite[pp.~38--42]{MP}, \cite[p.~136]{Apery}). The classification of critical spheres is Bryant's, the explicit formulas Kusner's.
-The lower bound is due to Max and Banchoff together with Li and Yau, with a later proof of the first part by Hughes, a shorter route through part of the original proof by Nowik, and a formal version of the original by Morin in \cite{Apery}; we quote the theorem in the form in which Hughes proves it. That there is exactly one downhill direction is due to Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}. The energy is named after Willmore.
-\emph{Methods.} Interval arithmetic \cite{Rump} and Taylor models \cite{MakBerz} are standard tools; the program here is a new implementation of them. Kronecker substitution is a standard method too. The check of the older path uses Arb by F.~Johansson \cite{Arb} through python-flint.
+\emph{Ideas and theorems.} The question and the plan (start from a critical halfway surface and go downhill on both sides, using symmetry) are Kusner's; the plan was carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell with Brakke's Surface Evolver \cite{Sul}. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul,MP}; Froissart simplified the one by Phillips, and a symmetric version of his led to the halfway models of the type used here (\cite[pp.~38--42]{MP}, \cite[p.~136]{Apery}). The classification of critical spheres is Bryant's, the explicit formulas Kusner's.
+The lower bound is due to Max and Banchoff together with Li and Yau, with a later proof of the first part by Hughes, a shorter route through part of the original proof by Nowik, and a formal version of the original by Morin in \cite{Apery}. In \S\ref{count} our path only takes the place of the eversion of Morin and Petit in Hughes's argument. That there is exactly one downhill direction is due to Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}. The energy is named after Willmore.
+\emph{Methods.} Interval arithmetic \cite{Rump}, Taylor models \cite{MakBerz} and Kronecker substitution are standard; the program is a new implementation of them. The check of the older path uses Arb by F.~Johansson \cite{Arb} through python-flint.
 \emph{Software.} Python and NumPy, Rust, Lean 4, nanoda and \LaTeX. Google's Gemini and other Claude sessions reviewed earlier versions and found several mistakes in the text, now corrected.
 \emph{Who did the work.} The argument beyond the cited results, the programs, the checks and this text were produced by Claude, an AI system made by Anthropic, at the request of a person who set the direction, asked for the simplifications and for the origin of every number, and supplied nine of the papers. None of the people named here has seen or endorsed it.
 
@@ -321,17 +334,18 @@ The lower bound is due to Max and Banchoff together with Li and Yau, with a late
 \bibitem{Rump} S. M. Rump, \emph{Verification methods: rigorous results using floating-point arithmetic}, Acta Numer. 19 (2010), 287--449.
 \bibitem{Sauv} D. Sauvaget, \emph{A simple eversion of the $2$-sphere with a unique quadruple point}, arXiv:2209.01865 (2022).
 \bibitem{SmaleImm} S. Smale, \emph{A classification of immersions of the two-sphere}, Trans. Amer. Math. Soc. 90 (1959), 281--290.
+\bibitem{SmaleSph} S. Smale, \emph{The classification of immersions of spheres in Euclidean spaces}, Ann. of Math. (2) 69 (1959), 327--344.
 \bibitem{Sul} J. M. Sullivan, \emph{``The Optiverse'' and other sphere eversions}, in: Bridges 1999, 265--274; arXiv:math/9905020.
 \end{thebibliography}
 
 \appendix
 \section{Code}
-The files are in the folder \texttt{certify/exact/lean-kernel/} of the project repository. \texttt{src/Spec.lean} says what is claimed and \texttt{src/Result.lean} holds the theorems. \texttt{check.sh} repeats the whole check (about 24 minutes on $4$ cores, about $9$ GB of memory); \texttt{SECOND=1 ./check.sh} also runs the second checker. SHA-256:
+The files are in the folder \texttt{certify/exact/lean-kernel/} of the project repository. \texttt{src/Spec.lean} holds the definitions and \texttt{src/Result.lean} the final theorem. \texttt{check.sh} repeats the whole check (about 24 minutes on $4$ cores, about $9$ GB of memory); \texttt{SECOND=1 ./check.sh} also runs the second checker. SHA-256:
 \begin{verbatim}
-Spec.lean    9cfd20565089fada1c8da3a7841e3d8121565c948964ef09d1251a017c9caac2
-Result.lean  526dd52ec60d974d642e8572e72c6923847faa2afb64d836d21486c53ebab940
-Halfway.lean 0ba751cb19841e4d6d584b320b6795551a2fd9d605083ab1ff483c10c746f0e1
-Program.lean 54d6fba6e5678a382992583af1f121f517ad02415becfc8d0daaf19f0aa68ebc
+Spec.lean    fb3485e4cbd9c6c577728b3324d9bfa54d8b78ce80a8531d4721a9124e9fe682
+Result.lean  7310dfa9ce25e97cf6f07d6eb535a08d68051093f5ae6b09ac7faaa826a7dbea
+Halfway.lean 07c96c86e9877b488dd295b16ef018becc61501a9bcd07088c1187f5a279ff0f
+Program.lean 71b3fecf68c3b04696bdf2103200ad89651e67d3267d15622bf6342927862bd2
 Data.lean    32e2667a9815a59afef06506faea985cf3171ff64abcacc613bc7197af091dc4
 \end{verbatim}
 \end{document}
@@ -388,34 +402,34 @@ The other Lean files hold the computation and the proof that it is right. They a
 
 | Step | Lean's kernel | Taken from outside Lean |
 |---|---|---|
-| No crease along the formula | yes, on the four rectangles of `Spec.lean` (`path_energy`) | that the partial derivatives exist (`PartialsOf`) |
-| The four rectangles are half of the sphere, and the other half is its half turn | yes (`chart_cover`, `chart_unique`, `path_half`) | that this makes the whole surface an immersion |
-| The energy is below 16π after the halfway moment | yes, the whole computation included (`path_energy`) | calculus (`IsInt`, `Energy`, `Analysis`, `NegDeriv`, `rt`, π ≥ 3.14159265) |
-| What is added up is H² dA | yes (`integrand_is_H2dA`) | - |
+| No crease along the formula | yes, on the four rectangles of `Spec.lean` | that this makes the whole surface an immersion (part of `reg`) |
+| The four rectangles are half of the sphere, and the other half is its half turn | yes (`chart_cover`, `chart_unique`, `path_half`) | - |
+| After the halfway moment the energy is at most 15.999π, or its second derivative is negative | yes, the whole computation included (`chainA`, `chainB`, `chainC`) | rules for integrals (`hJ`), what the energy is (`energy`), π ≥ 3.14159265 |
+| The derivatives used are the derivatives of the surfaces, of the density in time, and W' = 0 at s = 0 | yes | that W may be differentiated under the integral (part of `energy`); for W' = 0 also `turn` and `relabel` |
+| What is added up is H² dA | yes (`integrand_is_H2dA`), with the textbook formulas for the area element and the principal curvatures as definitions | - |
 | Mirror half, both ends, four sheets meeting halfway | yes (`path_mirror`, `path_ends`, `flip_four_sheets`) | that the energy ignores a turn and a relabelling (`turn`, `relabel`) |
-| The halfway surface costs 16π | the algebra: C > 0, no crease on the z-plane, H² dA = Δ log C dx dy, C has degree 8 with top part (3/16)²\|z\|⁸ (`Halfway.lean`) | the integral of Δ log C over the plane (`flux`), and that the plane carries the whole energy (`plane`) |
+| The halfway surface costs 16π | the algebra: C > 0, no crease on the z-plane, H² dA = Δ log C dx dy, C has degree 8 with top part (3/16)²\|z\|⁸ (`Half.halfway_16pi`) | the integral of Δ log C over the plane (`flux`), and that the plane carries the whole energy (`plane`) |
 | Four sheets through a point cost 16π | no | Li and Yau 1982 (`liYau`) |
 | Every eversion has such a moment | no | Max and Banchoff, Hughes, Nowik, and a limit argument (`hughes`) |
 
 **Axioms.** `propext`, `Classical.choice`, `Quot.sound`, Lean's three standard ones. `check.sh` prints them. No `sorry`, no compiled code.
-**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. The finished proof was also given to nanoda, a checker written separately from Lean's kernel. It accepted it, with the same three axioms (18 minutes on four cores).
+**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (20 minutes on four cores).
 
-## The hypotheses of `price_is_16pi_from_flux`
-This is the final theorem (`Halfway.lean`). `price_is_16pi` (`Result.lean`) is the same with one hypothesis `half`, the value 16π itself, in place of `q`, `plane` and `flux`.
+## The hypotheses of `price_is_16pi` (`Result.lean`)
 | Name | Content | Where it is justified |
 |---|---|---|
-| `r3`, `t`, `u`, `rt`, `hpi` | √3, √(2-√3), √(2+√3) and t^(-5/2) exist; π ≥ 3.14159265 | textbook |
-| `hJ : IsInt K J` | an integral over the square: linear, monotone, right on u^i v^j, additive under halving | textbook (Riemann integral of continuous functions) |
-| `d`, `e : PartialsOf` | the partial derivatives exist on the closed rectangles | quotients of polynomials with nonzero denominator |
-| `mvt : NegDeriv` | negative derivative on [a,b] gives f(b) < f(a) | mean value theorem; true for the reals, false in some other ordered fields |
-| `energy` | the energy is the integral of the integrand; at (1, s), 0 ≤ s ≤ 1, its first two derivatives in time exist, the second is the integral of the second derivative, and the first is 0 at s = 0 | differentiation under the integral; the energy is the same at -s and s |
-| `turn`, `relabel` | the energy ignores a quarter turn of space and a relabelling of the sphere | the energy is defined by the shape alone |
-| `q : PlanePartials` | the partial derivatives of the halfway surface exist in the z-plane | quotients of polynomials with positive denominator |
-| `plane` | if the halfway surface has no crease over the z-plane, its energy is the integral of H² dA over that plane | the plane is the sphere without one point |
+| `H : Complete` | nonempty sets with an upper bound have a least one | this is what makes the ordered field the real numbers |
+| `hpi` | π ≥ 3.14159265 | textbook |
+| `hJ : IsInt K J` | an integral over the square: linear, monotone, right on u^i v^j, additive under halving | textbook (Riemann integral of functions continuous on the closed square) |
 | `flux : LogFlux` | a positive polynomial f in x, y with top part k(x²+y²)^m, k > 0: the integral of Δ log f over the plane is 4πm | divergence theorem on a large disc (paper, end of Lemma 3.3) |
+| `energy` | if the surfaces have no crease, their energy is 2 times the sum over the four rectangles of the integral of the density (the change of variables is part of this, and that the densities are continuous on the closed rectangles); at (1, s) it may be differentiated twice under the integral, two-sided also at s = 0 and 1, and the second derivative of the density is continuous on the closed rectangles too | paper, Lemma 4.3 |
+| `plane` | if the halfway surface has no crease over the z-plane, its energy is the integral of H² dA over that plane. This is about that one surface, not a textbook fact | the plane is the sphere without one point |
+| `turn`, `relabel` | the energy ignores a quarter turn of space and a relabelling of the sphere | the energy is defined by the shape alone |
 | `reg` | the immersion statement makes the path a regular homotopy (`Regular`, and the energy `E` of a general surface, are not defined in Lean) | paper, Lemma 4.3 |
-| `hughes` | every eversion has four sheets through a point at some time | paper, Section 5: the published theorem and Lemma 5.6 |
+| `hughes` | every regular homotopy from a round sphere (of any size, turned or mirrored) to the same with every point at the opposite place has four sheets through a point at some time | paper, Section 5: Lemma 5.5, from the published theorem 5.1 |
 | `liYau` | that costs at least 16π | Li and Yau 1982, Theorem 6 |
+
+`r3 = sqrt 3` only gives √3 a name. No longer assumed, but proved: the other square roots, that the partial derivatives exist, the mean value theorem, the derivatives of the density in time, and W' = 0 at the halfway moment.
 ~~~~
 
 ## FILE Spec.lean
@@ -424,12 +438,10 @@ This is the final theorem (`Halfway.lean`). `price_is_16pi` (`Result.lean`) is t
 /- What is claimed, in ordinary notation over an arbitrary ordered field α (the reals are an instance).
    Nothing in this file mentions the checker. -/
 open Lean Lean.Grind Std
-set_option linter.unusedSectionVars false
 namespace Spec
 universe w
 attribute [local instance] Semiring.natCast Ring.intCast
 variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
-
 /-! ## Vectors and complex numbers -/
 abbrev Vec (α : Type w) := Fin 3 → α
 def dot (u v : Vec α) : α := u 0 * v 0 + u 1 * v 1 + u 2 * v 2
@@ -453,7 +465,6 @@ def i : Co α := ⟨0, 1⟩
 def reConj (a b : Co α) : α := a.re * b.re + a.im * b.im
 end Co
 open Co
-
 /-! ## The surfaces
 A point of the sphere is z = a/b (z = ∞ is b = 0). With b = 1 the formulas are the usual ones in z; for general b they are
 the same formulas with numerators and denominators multiplied by |b|⁸ (Psi) and |b|² (p). r3 stands for the square root of 3. -/
@@ -520,7 +531,6 @@ def InRect (k : Fin 4) (x y : α) : Prop := cx k - hx k ≤ x ∧ x ≤ cx k + h
 /-- the two pieces of the second half of the path in rectangle k: j = 0: (u,v) = (1,s), and j = 1: (u,v) = (s,1), both for 0 ≤ s ≤ 1 -/
 def O (r3 : α) (j : Nat) (k : Fin 4) (s x y : α) : Vec α :=
   if j = 1 then Path r3 s 1 (za k x y) (zb k x y) else Path r3 1 s (za k x y) (zb k x y)
-
 /-! ## Derivatives and integrals, by their properties -/
 /-- f has derivative f' at x: |f(x+t) - f(x) - t f'| ≤ ε|t| for |t| < δ -/
 def HasD (f : α → α) (f' x : α) : Prop :=
@@ -529,7 +539,7 @@ def HasD (f : α → α) (f' x : α) : Prop :=
 /-- ∫ u^n over [-1,1] -/
 def mom (n : Nat) : α := (if n % 2 = 0 then 2 else 0) / ((n + 1 : Nat) : α)
 /-- J is an integral over [-1,1]² on a class K of functions: linear, monotone, right on monomials, and additive under
-    halving the square in either direction. (Riemann integral, K = continuous functions.) -/
+    halving the square in either direction. (Riemann integral, K = functions continuous on the closed square [-1,1]².) -/
 structure IsInt (K : (α → α → α) → Prop) (J : (α → α → α) → α) : Prop where
   add : ∀ f g, K f → K g → K (fun u v => f u v + g u v) ∧ J (fun u v => f u v + g u v) = J f + J g
   smul : ∀ c f, K f → K (fun u v => c * f u v) ∧ J (fun u v => c * f u v) = c * J f
@@ -544,160 +554,68 @@ def pull (k : Fin 4) (f : α → α → α) : α → α → α := fun u v => f (
 /-- 2 · Σ over the four rectangles of ∫ f_k dx dy  (2 because of the symmetry z → -z) -/
 def total (J : (α → α → α) → α) (f : Fin 4 → α → α → α) : α :=
   2 * (hx 0 * hy 0 * J (pull 0 (f 0)) + hx 1 * hy 1 * J (pull 1 (f 1)) + hx 2 * hy 2 * J (pull 2 (f 2)) + hx 3 * hy 3 * J (pull 3 (f 3)))
-
 /-! ## Geometry of the surfaces -/
-/-- first and second parameter derivatives of a family F of surfaces at the points of the closed rectangles where the
-    denominator C is not 0; elsewhere the fields x, y, xx, xy, yy are not constrained. Arguments k s x y -/
-structure PartialsOf (r3 : α) (F : Fin 4 → α → α → α → Vec α) where
-  x : Fin 4 → α → α → α → Vec α
-  y : Fin 4 → α → α → α → Vec α
-  xx : Fin 4 → α → α → α → Vec α
-  xy : Fin 4 → α → α → α → Vec α
-  yy : Fin 4 → α → α → α → Vec α
-  hx : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => F k s t v c) (x k s u v c) u
-  hy : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => F k s u t c) (y k s u v c) v
-  hxx : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => x k s t v c) (xx k s u v c) u
-  hxy : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => x k s u t c) (xy k s u v c) v
-  hyy : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => y k s u t c) (yy k s u v c) v
+/-- the first and second partial derivatives of a surface P given over the plane, at the points of `dom`; elsewhere x, y, xx, xy, yy are not constrained -/
+structure Partials (P : α → α → Vec α) (dom : α → α → Prop) where
+  x : α → α → Vec α
+  y : α → α → Vec α
+  xx : α → α → Vec α
+  xy : α → α → Vec α
+  yy : α → α → Vec α
+  hx : ∀ u v c, dom u v → HasD (fun t => P t v c) (x u v c) u
+  hy : ∀ u v c, dom u v → HasD (fun t => P u t c) (y u v c) v
+  hxx : ∀ u v c, dom u v → HasD (fun t => x t v c) (xx u v c) u
+  hxy : ∀ u v c, dom u v → HasD (fun t => x u t c) (xy u v c) v
+  hyy : ∀ u v c, dom u v → HasD (fun t => y u t c) (yy u v c) v
 section
-variable {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (k : Fin 4) (s x y : α)
-def normal : Vec α := cross (d.x k s x y) (d.y k s x y)
-def E1 : α := dot (d.x k s x y) (d.x k s x y)
-def F1 : α := dot (d.x k s x y) (d.y k s x y)
-def G1 : α := dot (d.y k s x y) (d.y k s x y)
+variable {P : α → α → Vec α} {dom : α → α → Prop} (d : Partials P dom) (x y : α)
+def normal : Vec α := cross (d.x x y) (d.y x y)
+def E1 : α := dot (d.x x y) (d.x x y)
+def F1 : α := dot (d.x x y) (d.y x y)
+def G1 : α := dot (d.y x y) (d.y x y)
 /-- squared area element EG - F² -/
-def g : α := E1 d k s x y * G1 d k s x y - F1 d k s x y ^ 2
+def g : α := E1 d x y * G1 d x y - F1 d x y ^ 2
 /-- E (P_yy·n) - 2F (P_xy·n) + G (P_xx·n), n = P_x × P_y; the average of the principal curvatures is H = M/(2 g^(3/2)) -/
-def M : α := E1 d k s x y * dot (d.yy k s x y) (normal d k s x y) - 2 * F1 d k s x y * dot (d.xy k s x y) (normal d k s x y)
-  + G1 d k s x y * dot (d.xx k s x y) (normal d k s x y)
+def M : α := E1 d x y * dot (d.yy x y) (normal d x y) - 2 * F1 d x y * dot (d.xy x y) (normal d x y) + G1 d x y * dot (d.xx x y) (normal d x y)
 /-- H² dA = M²/(4 g^(5/2)) dx dy; `rt t` stands for t^(-5/2) -/
-def h (rt : α → α) : α := M d k s x y ^ 2 * rt (g d k s x y) / 4
+def h (rt : α → α) : α := M d x y ^ 2 * rt (g d x y) / 4
 end
+/-- the partial derivatives of the piece j of the path, on all four rectangles at all times, where the denominator C is not 0 -/
+abbrev PathPartials (r3 : α) (j : Nat) := (k : Fin 4) → (s : α) → Partials (O r3 j k s) fun x y => C r3 (za k x y) (zb k x y) ≠ 0
 /-- the surface at s is an immersion (and Psi has a nonzero denominator) on all four rectangles -/
-def Immersed {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (s : α) : Prop :=
-  ∀ k x y, InRect k x y → C r3 (za k x y) (zb k x y) ≠ 0 ∧ 0 < g d k s x y
-
+def Immersed {r3 : α} {j : Nat} (d : PathPartials r3 j) (s : α) : Prop := ∀ k x y, InRect k x y → C r3 (za k x y) (zb k x y) ≠ 0 ∧ 0 < g (d k s) x y
 /-- W is the energy: the integral of the density h = H² dA -/
-structure Energy {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (rt : α → α) (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W : α → α) : Prop where
-  k0 : ∀ k s, 0 ≤ s → s ≤ 1 → K (pull k fun x y => h d k s x y rt)
-  W_eq : ∀ s, 0 ≤ s → s ≤ 1 → W s = total J fun k x y => h d k s x y rt
-/-- The calculus taken from paper, for a family of immersions: the energy W has a first and a second derivative W1, W2 in s, W2 is the integral of the
-    second s-derivative h2 of h (continuity, differentiation under the integral sign), and W1(0) = 0 (because the energy at -s is the energy at s,
-    see `path_mirror`). At s = 0 and s = 1 the derivatives are two-sided: the surfaces are defined for all s and stay immersed for s slightly outside [0,1]. -/
-structure Analysis {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (rt : α → α) (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W W1 W2 : α → α) where
-  h1 : Fin 4 → α → α → α → α
-  h2 : Fin 4 → α → α → α → α
-  d1 : ∀ k s x y, 0 ≤ s → s ≤ 1 → InRect k x y → HasD (fun t => h d k t x y rt) (h1 k s x y) s
-  d2 : ∀ k s x y, 0 ≤ s → s ≤ 1 → InRect k x y → HasD (fun t => h1 k t x y) (h2 k s x y) s
-  k2 : ∀ k s, 0 ≤ s → s ≤ 1 → K (pull k (h2 k s))
-  W2_eq : ∀ s, 0 ≤ s → s ≤ 1 → W2 s = total J fun k => h2 k s
-  dW : ∀ s, 0 ≤ s → s ≤ 1 → HasD W (W1 s) s
-  dW1 : ∀ s, 0 ≤ s → s ≤ 1 → HasD W1 (W2 s) s
-  crit : W1 0 = 0
-/-- Textbook consequence of the mean value theorem: a function with negative derivative on [a,b] is smaller at b than at a.
-    True for the reals; together with roots, the integral and `Analysis` it is what is used about the reals beyond the axioms of an ordered field. -/
-def NegDeriv (α : Type w) [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α] : Prop :=
-  ∀ (f f' : α → α) (a b : α), a < b → (∀ s, a ≤ s → s ≤ b → HasD f (f' s) s ∧ f' s < 0) → f b < f a
+structure Energy {r3 : α} {j : Nat} (d : PathPartials r3 j) (rt : α → α) (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W : α → α) : Prop where
+  k0 : ∀ k s, 0 ≤ s → s ≤ 1 → K (pull k fun x y => h (d k s) x y rt)
+  W_eq : ∀ s, 0 ≤ s → s ≤ 1 → W s = total J fun k x y => h (d k s) x y rt
+/-- Differentiation under the integral sign, twice: if f1 and f2 are the first and second derivatives in s of the density f, then the integral W of f
+    has a first derivative W1 and a second derivative W2, and W2 is the integral of f2. (True for the densities here,
+    which are smooth up to and slightly beyond the edges; nothing is said outside the rectangles. The derivatives at s = 0 and s = 1 are two-sided.) -/
+def UnderIntegral (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W : α → α) (f : Fin 4 → α → α → α → α) : Prop :=
+  ∀ f1 f2 : Fin 4 → α → α → α → α, (∀ k s x y, 0 ≤ s → s ≤ 1 → InRect k x y → HasD (fun t => f k t x y) (f1 k s x y) s ∧ HasD (fun t => f1 k t x y) (f2 k s x y) s) →
+    ∃ W1 W2 : α → α, ∀ s, 0 ≤ s → s ≤ 1 → HasD W (W1 s) s ∧ HasD W1 (W2 s) s ∧ (∀ k, K (pull k (f2 k s))) ∧ W2 s = total J fun k => f2 k s
+/-! ## The real numbers -/
+/-- Every nonempty set with an upper bound has a least one. The ordered field with this property is ℝ. -/
+def Complete (α : Type w) [LE α] : Prop :=
+  ∀ S : α → Prop, (∃ x, S x) → (∃ b, ∀ x, S x → x ≤ b) → ∃ m, (∀ x, S x → x ≤ m) ∧ ∀ b, (∀ x, S x → x ≤ b) → m ≤ b
+open Classical in
+/-- the square root of a positive number (0 if there is none; `sqrt_ok` in Reals.lean excludes that) -/
+noncomputable def sqrt (x : α) : α := if h : ∃ y, 0 < y ∧ y ^ 2 = x then h.choose else 0
+/-- t^(-5/2) -/
+noncomputable def pow52 (t : α) : α := (sqrt (t ^ 5))⁻¹
 end Spec
 ~~~~
 
 ## FILE Result.lean
 
 ~~~~text
-/- THE FINAL THEOREMS. Every bit of arithmetic is checked by Lean's kernel (no compiled code). -/
+/- THE FINAL THEOREM. Every bit of arithmetic is checked by Lean's kernel (no compiled code). -/
 import Join
+import Halfway
 import Part1
 import Part2
 import Part3
 import Part4
-section
-open Lean Lean.Grind Std Spec
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-set_option linter.unusedSimpArgs false
-universe w
-attribute [local instance] Semiring.natCast Ring.intCast
-variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
-namespace Cert
-def neg (a : Co α) : Co α := ⟨-a.re, -a.im⟩
-/-- the diagonal of the half turn about the third axis -/
-def turn : Fin 3 → α
-  | 0 => -1 | 1 => -1 | 2 => 1
-theorem mul_re (a b : Co α) : (a*b).re = a.re*b.re - a.im*b.im := rfl
-theorem mul_im (a b : Co α) : (a*b).im = a.re*b.im + a.im*b.re := rfl
-theorem add_re (a b : Co α) : (a+b).re = a.re+b.re := rfl
-theorem add_im (a b : Co α) : (a+b).im = a.im+b.im := rfl
-theorem sub_re (a b : Co α) : (a-b).re = a.re-b.re := rfl
-theorem sub_im (a b : Co α) : (a-b).im = a.im-b.im := rfl
-theorem co_ext {a b : Co α} (h : a.re = b.re) (k : a.im = b.im) : a = b := by cases a; cases b; simp only at h k; rw [h, k]
-/-! ## the ends and the middle, and the symmetry that gives the other half -/
-def conj (a : Co α) : Co α := ⟨a.re, -a.im⟩
-def imul (a : Co α) : Co α := ⟨-a.im, a.re⟩
-/-- the quarter turn R(x1,x2,x3) = (-x2, x1, x3) -/
-def quart (p : Vec α) : Vec α
-  | 0 => - p 1
-  | 1 => p 0
-  | 2 => p 2
-/-- σ(z) = i/z̄ : (a,b) ↦ (i b̄, ā); on the sphere (X,Y,Z) ↦ (-Y, X, -Z) -/
-theorem sph_sig (a b : Co α) : sph (imul (conj b)) (conj a) 0 = - sph a b 1 ∧ sph (imul (conj b)) (conj a) 1 = sph a b 0 ∧ sph (imul (conj b)) (conj a) 2 = - sph a b 2 := by
-  refine ⟨?_, ?_, ?_⟩ <;>
-  · simp only [sph, imul, conj, Co.reConj, Field.div_eq_mul_inv]
-    rw [show - -b.im * - -b.im + b.re * b.re + (a.re * a.re + -a.im * -a.im) = a.re * a.re + a.im * a.im + (b.re * b.re + b.im * b.im) by grind]; grind
-theorem D_sig (r3 : α) (a b : Co α) : D r3 (imul (conj b)) (conj a) = neg (conj (D r3 a b)) := by
-  apply co_ext <;> simp only [D, neg, imul, conj, mul_re, mul_im, add_re, add_im, sub_re, sub_im, Co.real] <;> grind
-theorem Dst_sig (r3 : α) (a b : Co α) : Dst r3 (imul (conj b)) (conj a) = neg (conj (Dst r3 a b)) := by
-  apply co_ext <;> simp only [Dst, neg, imul, conj, mul_re, mul_im, add_re, add_im, sub_re, sub_im, Co.real] <;> grind
-theorem N_sig (a b : Co α) : N (imul (conj b)) (conj a) 0 = conj (N a b 1) ∧ N (imul (conj b)) (conj a) 1 = neg (conj (N a b 0)) ∧
-    N (imul (conj b)) (conj a) 2 = neg (conj (N a b 2)) := by
-  refine ⟨?_, ?_, ?_⟩ <;> apply co_ext <;> simp only [N, neg, imul, conj, mul_re, mul_im, add_re, add_im, sub_re, sub_im, Co.real, Co.i] <;> grind
-theorem C_sig (r3 : α) (a b : Co α) : C r3 (imul (conj b)) (conj a) = C r3 a b := by
-  obtain ⟨n0, n1, n2⟩ := N_sig a b
-  unfold C; rw [n0, n1, n2, D_sig, Dst_sig]; simp only [neg, conj, Co.reConj]; grind
-theorem Psi_sig (r3 : α) (a b : Co α) (c : Fin 3) : Psi r3 (imul (conj b)) (conj a) c = quart (Psi r3 a b) c := by
-  obtain ⟨n0, n1, n2⟩ := N_sig a b
-  match c with
-  | 0 => simp only [quart]; unfold Psi; rw [C_sig]; simp only [Field.div_eq_mul_inv, A]; rw [n0, D_sig]; simp only [neg, conj, Co.reConj]; grind
-  | 1 => simp only [quart]; unfold Psi; rw [C_sig]; simp only [Field.div_eq_mul_inv, A]; rw [n1, D_sig]; simp only [neg, conj, Co.reConj]; grind
-  | 2 => simp only [quart]; unfold Psi; rw [C_sig]; simp only [Field.div_eq_mul_inv, A]; rw [n2, D_sig]; simp only [neg, conj, Co.reConj]; grind
-theorem corr_sig {p p' : Vec α} (h0 : p' 0 = - p 1) (h1 : p' 1 = p 0) (h2 : p' 2 = - p 2) (c : Fin 3) :
-    U1 p' c = - quart (U1 p) c ∧ U2 p' c = quart (U2 p) c ∧ U3 p' c = - quart (U3 p) c := by
-  match c with
-  | 0 | 1 | 2 => refine ⟨?_, ?_, ?_⟩ <;> simp only [quart, U1, U2, U3, h0, h1, h2] <;> grind
-end Cert
-/-- the vectors Re N(z) and Im N(z), which span the tangent plane of Psi at a zero of D (paper, proof that Psi is an immersion) -/
-def reN (z : Co α) : Vec α := fun c => (N z (Co.real 1) c).re
-def imN (z : Co α) : Vec α := fun c => (N z (Co.real 1) c).im
-
-/-- real zeros: z = t with t² = 2 - √3. The point of the sphere is p = (X, 0, √3/3) with X² = 2/3, and p itself is normal to the sheet. -/
-theorem zero_real (r3 t : α) (h3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) :
-    D r3 ⟨t, 0⟩ (Co.real 1) = ⟨0, 0⟩ ∧ (sph ⟨t, 0⟩ (Co.real 1) 0) ^ 2 = 2/3 ∧ sph ⟨t, 0⟩ (Co.real 1) 1 = 0 ∧ sph ⟨t, 0⟩ (Co.real 1) 2 = r3 / 3 ∧
-    dot (sph ⟨t, 0⟩ (Co.real 1)) (reN ⟨t, 0⟩) = 0 ∧ dot (sph ⟨t, 0⟩ (Co.real 1)) (imN ⟨t, 0⟩) = 0 := by
-  obtain ⟨_, h3⟩ := h3
-  have k : (3 - r3) * ((3 + r3) / 6) = 1 := by grind
-  have d : t * t + 0 * 0 + (1 * 1 + 0 * 0) = 3 - r3 := by grind
-  have i : (3 - r3)⁻¹ = (3 + r3) / 6 := by
-    have : (3 - r3) ≠ 0 := by intro e; rw [e] at k; grind
-    have := Field.mul_inv_cancel this; grind
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · apply Cert.co_ext <;> simp only [D, Cert.mul_re, Cert.mul_im, Cert.add_re, Cert.add_im, Cert.sub_re, Cert.sub_im, Co.real] <;> grind
-  all_goals simp only [dot, sph, reN, imN, N, Co.reConj, Co.real, Co.i, Cert.mul_re, Cert.mul_im, Cert.add_re, Cert.add_im, Cert.sub_re, Cert.sub_im, d, Field.div_eq_mul_inv, i]
-  all_goals grind
-
-/-- imaginary zeros: z = i t with t² = 2 + √3. The point is p = (0, Y, -√3/3) with Y² = 2/3, and (0, Y, √3/3) is normal to the sheet. -/
-theorem zero_imag (r3 t : α) (h3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 + r3) :
-    D r3 ⟨0, t⟩ (Co.real 1) = ⟨0, 0⟩ ∧ sph ⟨0, t⟩ (Co.real 1) 0 = 0 ∧ (sph ⟨0, t⟩ (Co.real 1) 1) ^ 2 = 2/3 ∧ sph ⟨0, t⟩ (Co.real 1) 2 = -(r3 / 3) ∧
-    (sph ⟨0, t⟩ (Co.real 1) 1) * reN ⟨0, t⟩ 1 + r3 / 3 * reN ⟨0, t⟩ 2 = 0 ∧ (sph ⟨0, t⟩ (Co.real 1) 1) * imN ⟨0, t⟩ 1 + r3 / 3 * imN ⟨0, t⟩ 2 = 0 := by
-  obtain ⟨_, h3⟩ := h3
-  have k : (3 + r3) * ((3 - r3) / 6) = 1 := by grind
-  have d : 0 * 0 + t * t + (1 * 1 + 0 * 0) = 3 + r3 := by grind
-  have i : (3 + r3)⁻¹ = (3 - r3) / 6 := by
-    have : (3 + r3) ≠ 0 := by intro e; rw [e] at k; grind
-    have := Field.mul_inv_cancel this; grind
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · apply Cert.co_ext <;> simp only [D, Cert.mul_re, Cert.mul_im, Cert.add_re, Cert.add_im, Cert.sub_re, Cert.sub_im, Co.real] <;> grind
-  all_goals simp only [dot, sph, reN, imN, N, Co.reConj, Co.real, Co.i, Cert.mul_re, Cert.mul_im, Cert.add_re, Cert.add_im, Cert.sub_re, Cert.sub_im, d, Field.div_eq_mul_inv, i]
-  all_goals grind
-end
 section
 set_option maxRecDepth 100000
 join_patches
@@ -711,41 +629,9 @@ theorem chainC : Chain 1 Out.low 0 1048576 := chain_ok piece_0 piece_1 piece_2 p
 end Cert
 end
 open Lean Lean.Grind Std Spec
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
 universe w
 attribute [local instance] Semiring.natCast Ring.intCast
 variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
-
-/-- From the halfway surface (1,0) to (1,1), and from there to the round sphere (0,1): all surfaces are immersions, and the energy is below that of
-    the halfway surface or at most 15.999 π. W s and V s are the energies of the surfaces at (1,s) and (s,1). -/
-theorem path_energy
-    (r3 pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (hpi : 314159265 / 100000000 ≤ pi)
-    (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
-    (K : (α → α → α) → Prop) (J : (α → α → α) → α) (hJ : IsInt K J)
-    (d : PartialsOf r3 (O r3 0)) (e : PartialsOf r3 (O r3 1)) (W V W1 W2 : α → α)
-    (mvt : NegDeriv α)
-    (energy : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s ∧ Immersed e s) → Energy d rt J K W ∧ Energy e rt J K V ∧ Nonempty (Analysis d rt J K W W1 W2)) :
-    (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s ∧ Immersed e s) ∧
-    (∀ s, 0 < s → s ≤ 1 → W s < W 0 ∨ W s ≤ 15999 / 1000 * pi) ∧
-    (∀ s, 0 ≤ s → s ≤ 1 → V s ≤ 15999 / 1000 * pi) :=
-  Cert.path_core Cert.chainA Cert.chainB Cert.chainC (by decide) (by decide) (by decide) r3 pi hr3 hpi rt hrt K J hJ d e W V W1 W2 mvt energy
-
-/-- (1,0) is the halfway surface, (0,1) the round sphere (Y, X, -Z), and (0,-1) the same sphere with every point sent to its opposite -/
-theorem path_ends (r3 : α) (a b : Co α) (c : Fin 3) :
-    Path r3 1 0 a b c = Psi r3 a b c ∧ Path r3 0 1 a b c = U3 (sph a b) c ∧ Path r3 0 (-1) a b c = - U3 (sph a b) c := by
-  unfold Path; refine ⟨?_, ?_, ?_⟩ <;> grind
-
-/-- negative times: the surface at (u,-v) at the point i/conj(z) is the surface at (u,v) at z, turned by 90 degrees about the axis:
-    quart (x,y,z) = (-y,x,z); conj and imul are conjugation and multiplication by i -/
-theorem path_mirror (r3 u v : α) (a b : Co α) (c : Fin 3) :
-    Path r3 u (-v) (Cert.imul (Cert.conj b)) (Cert.conj a) c = Cert.quart (Path r3 u v a b) c := by
-  obtain ⟨s0, s1, s2⟩ := Cert.sph_sig a b
-  obtain ⟨k1, k2, k3⟩ := Cert.corr_sig s0 s1 s2 c
-  unfold Path; rw [Cert.Psi_sig, k1, k2, k3]
-  match c with
-  | 0 | 1 | 2 => simp only [Cert.quart]; grind
-
 /-- a map of the sphere to space, written in homogeneous coordinates z = a/b -/
 abbrev Surf (α : Type w) := Co α → Co α → Vec α
 open Classical in
@@ -777,7 +663,6 @@ def lin (e0 e1 e2 : Vec α) (p : Vec α) : Vec α := fun c => p 0 * e0 c + p 1 *
 def OppositeEnds (p : α → Surf α) : Prop :=
   ∃ (r : α) (e0 e1 e2 : Vec α), 0 < r ∧ dot e0 e0 = r^2 ∧ dot e1 e1 = r^2 ∧ dot e2 e2 = r^2 ∧ dot e0 e1 = 0 ∧ dot e0 e2 = 0 ∧ dot e1 e2 = 0 ∧
     (∀ a b, p 1 a b = lin e0 e1 e2 (sph a b)) ∧ (∀ a b c, p (-1) a b c = - lin e0 e1 e2 (sph a b) c)
-
 theorem flip_opposite_ends (r3 : α) : OppositeEnds (flipAt r3) := by
   have o := OrderedRing.zero_lt_one (R := α)
   refine ⟨1, (fun | 0 => 0 | 1 => 1 | 2 => 0), (fun | 0 => 1 | 1 => 0 | 2 => 0), (fun | 0 => 0 | 1 => 0 | 2 => -1), o, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -786,23 +671,24 @@ theorem flip_opposite_ends (r3 : α) : OppositeEnds (flipAt r3) := by
     match c with | 0 | 1 | 2 => simp only [lin, U3]; grind
   · intro a b c; unfold flipAt; rw [corner_neg (by grind), corner_1]; refine (path_ends r3 a b c).2.2.trans ?_
     match c with | 0 | 1 | 2 => simp only [lin, U3]; grind
-
 /-- where D = 0 the halfway surface passes through the origin -/
 theorem psi_origin (r3 : α) (a b : Co α) (h : D r3 a b = ⟨0, 0⟩) : flipAt r3 0 a b = fun _ => 0 := by
   funext c
   unfold flipAt; rw [corner_0]; refine (path_ends r3 a b c).1.trans ?_
   match c with | 0 | 1 | 2 => simp only [Psi, A, h, Co.reConj, Field.div_eq_mul_inv]; grind
-
-/-- At s = 0 four sheets of the flip pass through the origin. t and u are the square roots of 2 - √3 and 2 + √3. -/
-theorem flip_four_sheets (r3 t u : α) (h3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) (hu : u ^ 2 = 2 + r3) :
-    FourSheets (flipAt r3 0) := by
-  have pr : t ^ 2 * u ^ 2 = 1 := by have := h3.2; grind
+/-- At s = 0 four sheets of the flip pass through the origin: z = ±t and z = ±iu, where t and u are the square roots of 2 - √3 and 2 + √3. -/
+theorem flip_four_sheets (r3 t u : α) (h3 : r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) (hu : u ^ 2 = 2 + r3) : FourSheets (flipAt r3 0) := by
+  have pr : t ^ 2 * u ^ 2 = 1 := by grind
   have t0 : t ≠ 0 := by intro e; rw [e] at pr; grind
   have u0 : u ≠ 0 := by intro e; rw [e] at pr; grind
-  have a := psi_origin r3 _ _ (zero_real r3 t h3 ht).1
-  have b := psi_origin r3 _ _ (zero_real r3 (-t) h3 (by grind)).1
-  have c := psi_origin r3 _ _ (zero_imag r3 u h3 hu).1
-  have d := psi_origin r3 _ _ (zero_imag r3 (-u) h3 (by grind)).1
+  have zr : ∀ t : α, t ^ 2 = 2 - r3 → D r3 ⟨t, 0⟩ (Co.real 1) = ⟨0, 0⟩ := fun t ht => by
+    apply Cert.ce <;> simp only [D, Cert.mre, Cert.mim, Cert.are, Cert.aim, Cert.sre, Cert.sim, Co.real] <;> grind
+  have zi : ∀ t : α, t ^ 2 = 2 + r3 → D r3 ⟨0, t⟩ (Co.real 1) = ⟨0, 0⟩ := fun t ht => by
+    apply Cert.ce <;> simp only [D, Cert.mre, Cert.mim, Cert.are, Cert.aim, Cert.sre, Cert.sim, Co.real] <;> grind
+  have a := psi_origin r3 _ _ (zr t ht)
+  have b := psi_origin r3 _ _ (zr (-t) (by grind))
+  have c := psi_origin r3 _ _ (zi u hu)
+  have d := psi_origin r3 _ _ (zi (-u) (by grind))
   refine ⟨(⟨t, 0⟩, Co.real 1), (⟨-t, 0⟩, Co.real 1), (⟨0, u⟩, Co.real 1), (⟨0, -u⟩, Co.real 1), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   case refine_7 => exact a.trans b.symm
   case refine_8 => exact a.trans c.symm
@@ -811,28 +697,27 @@ theorem flip_four_sheets (r3 t u : α) (h3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 
     intro e
     have e1 := congrArg Co.re e
     have e2 := congrArg Co.im e
-    simp only [Cert.mul_re, Cert.mul_im, Co.real] at e1 e2
+    simp only [Cert.mre, Cert.mim, Co.real] at e1 e2
     grind
-
-/-- THE CLAIM. E f is the energy of the surface f; `Regular p`: p is a regular homotopy (a C¹-continuous path of smooth immersions of the sphere).
-    Hypotheses about the energy: `turn`, `relabel` (it ignores a quarter turn of space and the relabelling z ↦ i/conj z of the sphere),
-    `half` (the halfway surface costs 16π; paper, Section 3), `energy` (calculus, as in `path_energy`).
-    Hypotheses from topology and geometry: `reg` (Lean's immersion statement gives a regular homotopy), `hughes` (every eversion has four sheets
-    meeting at some time; paper, Section 5), `liYau` (that costs 16π; Li and Yau 1982).
+/-- THE CLAIM. α is the field of real numbers: `H` says that bounded sets have least upper bounds. E f is the energy of the surface f, and `Regular p` says
+    that p is a regular homotopy (a C¹-continuous path of smooth immersions of the sphere). Neither is defined here; what is used about them is in the hypotheses.
+    `Cert.parts r3 j` are the partial derivatives of the two halves of the path, (1, s) and (s, 1); that they are the derivatives is part of their type.
+    About integrals: `hJ` (J is the integral over a square), `flux` (a textbook integral over the plane), `hpi` (π is at least 3.14159265).
+    About the energy: `energy` (the energy is the integral of H² dA over the sphere, and one may differentiate under the integral), `plane` (at s = 0 the sphere
+    without one point serves as well), `turn`, `relabel` (it ignores a quarter turn of space and the relabelling z ↦ i/conj z of the sphere).
+    From topology and geometry: `reg` (Lean's immersion statement gives a regular homotopy), `hughes` (every eversion has four sheets meeting at some time;
+    paper, Section 5), `liYau` (that costs 16π; Li and Yau 1982).
     Conclusions: the flip is an eversion; it costs at most 16π, and 16π only at s = 0, where four sheets meet; no eversion has a lower peak. -/
-theorem price_is_16pi
-    (r3 t u pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) (hu : u ^ 2 = 2 + r3) (hpi : 314159265 / 100000000 ≤ pi)
-    (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
-    (K : (α → α → α) → Prop) (J : (α → α → α) → α) (hJ : IsInt K J)
-    (d : PartialsOf r3 (O r3 0)) (e : PartialsOf r3 (O r3 1)) (E : Surf α → α) (W1 W2 : α → α)
-    (mvt : NegDeriv α)
-    (energy : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s ∧ Immersed e s) →
-      Energy d rt J K (fun s => E (Path r3 1 s)) ∧ Energy e rt J K (fun s => E (Path r3 s 1)) ∧ Nonempty (Analysis d rt J K (fun s => E (Path r3 1 s)) W1 W2))
-    (turn : ∀ f, E (fun a b => Cert.quart (f a b)) = E f)
-    (relabel : ∀ f, E (fun a b => f (Cert.imul (Cert.conj b)) (Cert.conj a)) = E f)
-    (half : E (fun a b => Psi r3 a b) = 16 * pi)
+theorem price_is_16pi (H : Complete α) (r3 pi : α) (hr3 : r3 = sqrt 3) (hpi : 314159265 / 100000000 ≤ pi)
+    (K : (α → α → α) → Prop) (J : (α → α → α) → α) (hJ : IsInt K J) (Pl : (α → α → α) → α) (flux : Half.LogFlux Pl pi) (E : Surf α → α)
+    (energy : (∀ s, 0 ≤ s → s ≤ 1 → Immersed (Cert.parts r3 0) s ∧ Immersed (Cert.parts r3 1) s) →
+      Energy (Cert.parts r3 0) pow52 J K (fun s => E (Path r3 1 s)) ∧ Energy (Cert.parts r3 1) pow52 J K (fun s => E (Path r3 s 1)) ∧
+      UnderIntegral J K (fun s => E (Path r3 1 s)) fun k s x y => h (Cert.parts r3 0 k s) x y pow52)
+    (plane : (∀ x y, C r3 ⟨x, y⟩ ⟨1, 0⟩ ≠ 0 ∧ 0 < g (Cert.parts r3 0 0 0) x y) → E (Path r3 1 0) = Pl fun x y => h (Cert.parts r3 0 0 0) x y pow52)
+    (turn : ∀ f, E (fun a b => Geo.quart (f a b)) = E f)
+    (relabel : ∀ f, E (fun a b => f (Geo.imul (Geo.conj b)) (Geo.conj a)) = E f)
     (Regular : (α → Surf α) → Prop)
-    (reg : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s ∧ Immersed e s) → Regular (flipAt r3))
+    (reg : (∀ s, 0 ≤ s → s ≤ 1 → Immersed (Cert.parts r3 0) s ∧ Immersed (Cert.parts r3 1) s) → Regular (flipAt r3))
     (hughes : ∀ p, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
     (liYau : ∀ p s, Regular p → -1 ≤ s → s ≤ 1 → FourSheets (p s) → 16 * pi ≤ E (p s)) :
     (Regular (flipAt r3) ∧ OppositeEnds (flipAt r3)) ∧
@@ -840,12 +725,18 @@ theorem price_is_16pi
     FourSheets (flipAt r3 0) ∧
     (∀ p, Regular p → OppositeEnds p → ∀ b, (∀ s, -1 ≤ s → s ≤ 1 → E (p s) ≤ b) → 16 * pi ≤ b) := by
   have o := OrderedRing.zero_lt_one (R := α)
+  obtain ⟨r0, r1⟩ : 0 < r3 ∧ r3 ^ 2 = 3 := hr3 ▸ Cert.sqrt_ok H (by grind)
+  have r2 : 0 < 2 - r3 := by
+    by_cases c : 0 < 2 - r3
+    · exact c
+    · have := Cert.mul_nn (show 0 ≤ r3 - 2 by grind) (show 0 ≤ r3 + 2 by grind); grind
+  have rt := Cert.pow52_ok H
+  have h0 : E (Path r3 1 0) = 16 * pi := Half.halfway_16pi r3 pi r1 pow52 rt Pl flux _ plane
   have mirror : ∀ u v, E (Path r3 u (-v)) = E (Path r3 u v) := fun u v => by
     rw [← relabel (Path r3 u (-v)), ← turn (Path r3 u v)]
     congr 1; funext a b c; exact path_mirror r3 u v a b c
-  have h0 : E (Path r3 1 0) = 16 * pi := by
-    rw [← half]; congr 1; funext a b c; exact (path_ends r3 a b c).1
-  obtain ⟨imm, low, last⟩ := path_energy r3 pi hr3 hpi rt hrt K J hJ d e _ _ W1 W2 mvt energy
+  obtain ⟨imm, low, last⟩ := Cert.path_core Cert.chainA Cert.chainB Cert.chainC (by decide) (by decide) (by decide) H r3 pi ⟨Cert.lle r0, r1⟩ hpi pow52 rt K J hJ _ _
+    (fun s => mirror 1 s) energy
   have key : ∀ s, 0 ≤ s → s ≤ 1 → E (flipAt r3 s) ≤ 16 * pi ∧ (E (flipAt r3 s) = 16 * pi ↔ s = 0) := fun s s0 s1 => by
     by_cases z : s = 0
     · subst z; unfold flipAt; rw [corner_0]; exact ⟨by grind, by grind⟩
@@ -853,7 +744,7 @@ theorem price_is_16pi
       by_cases c : 2 * s ≤ 1
       · rw [ite_eq_left c]; have := low (2 * s) (by grind) c; constructor <;> grind
       · rw [ite_eq_right c]; have := last (2 - 2 * s) (by grind) (by grind); constructor <;> grind
-  refine ⟨⟨reg imm, flip_opposite_ends r3⟩, fun s a b => ?_, flip_four_sheets r3 t u hr3 ht hu, fun p rp ep b hb => ?_⟩
+  refine ⟨⟨reg imm, flip_opposite_ends r3⟩, fun s a b => ?_, flip_four_sheets r3 (sqrt (2 - r3)) (sqrt (2 + r3)) r1 (Cert.sqrt_ok H r2).2 (Cert.sqrt_ok H (by grind)).2, fun p rp ep b hb => ?_⟩
   · by_cases c : 0 ≤ s
     · exact key s c b
     · obtain ⟨k1, k2⟩ := key (-s) (by grind) (by grind)
@@ -864,34 +755,18 @@ theorem price_is_16pi
       rw [q]; exact ⟨k1, k2.trans ⟨by grind, by grind⟩⟩
   · obtain ⟨s, a, c, q⟩ := hughes p rp ep
     exact Std.le_trans (liYau p s rp a c q) (hb s a c)
-#print axioms path_energy
 #print axioms price_is_16pi
 ~~~~
 
-## FILE Halfway.lean, only the definitions and the last theorems (the whole file is in the zip)
+## The other definitions that the final theorem uses (from Halfway.lean and Geometry.lean)
 
 ~~~~text
-/- The halfway surface costs 16π. The theorems of Result.lean take this as the hypothesis `half`; here it is replaced by two more general statements,
-   the hypotheses `plane` and `flux` of `price_is_16pi_from_flux` below.
-   Over the z-plane, z = x + iy, the surface is Ψ = A/C with polynomials A, C. Lean checks: C > 0, Ψ is an immersion, H² dA = Δ log C dx dy, and C is a
-   polynomial with top part (3/16)² |z|⁸. The rest is the divergence theorem: the integral of Δ log C over the plane is 2π · 8 = 16π. -/
-/-- partial derivatives of a surface given over the z-plane, z = x + iy -/
-structure PlanePartials (P : α → α → Vec α) where
-  x : α → α → Vec α
-  y : α → α → Vec α
-  xx : α → α → Vec α
-  xy : α → α → Vec α
-  yy : α → α → Vec α
-  hx : ∀ u v c, HasD (fun t => P t v c) (x u v c) u
-  hy : ∀ u v c, HasD (fun t => P u t c) (y u v c) v
-  hxx : ∀ u v c, HasD (fun t => x t v c) (xx u v c) u
-  hxy : ∀ u v c, HasD (fun t => x u t c) (xy u v c) v
-  hyy : ∀ u v c, HasD (fun t => y u t c) (yy u v c) v
-/-- squared area element, and H² times the area element, from the partial derivatives; the same formulas as `g` and `h` in Spec.lean, see `same_h` -/
-def area2 (Px Py : Vec α) : α := dot Px Px * dot Py Py - dot Px Py ^ 2
-def bend (rt : α → α) (Px Py Pxx Pxy Pyy : Vec α) : α :=
-  (dot Px Px * dot Pyy (cross Px Py) - 2 * dot Px Py * dot Pxy (cross Px Py) + dot Py Py * dot Pxx (cross Px Py)) ^ 2 * rt (area2 Px Py) / 4
-/-! ## The integral -/
+/-- a real function with its first and second partial derivatives -/
+structure J2 (f fx fy fxx fyy : α → α → α) : Prop where
+  x : ∀ x y, HasD (fun t => f t y) (fx x y) x
+  y : ∀ x y, HasD (fun t => f x t) (fy x y) y
+  xx : ∀ x y, HasD (fun t => fx t y) (fxx x y) x
+  yy : ∀ x y, HasD (fun t => fy x t) (fyy x y) y
 /-- polynomials in x, y of degree less than n -/
 inductive Low (n : Nat) : (α → α → α) → Prop
   | zero : Low n fun _ _ => 0
@@ -900,38 +775,14 @@ inductive Low (n : Nat) : (α → α → α) → Prop
     integral of Δ log f = (f Δf - |∇f|²)/f² is 4πm. (By the divergence theorem the integral over a disc of radius R is the flux of ∇ log f through
     its edge, about 2πR · 2m/R.) -/
 def LogFlux (Pl : (α → α → α) → α) (pi : α) : Prop :=
-  ∀ (m : Nat) (k : α) (f fx fy fxx fyy : α → α → α), 0 < k → Low (2 * m) (fun x y => f x y - k * (x ^ 2 + y ^ 2) ^ m) → (∀ x y, 0 < f x y) → J2 f fx fy fxx fyy →
+  ∀ (m : Nat) (k : α) (f fx fy fxx fyy : α → α → α), 0 < k → Low (2 * m) (fun x y => f x y - k * (x ^ 2 + y ^ 2) ^ m) →
+    (∀ x y, 0 < f x y) → J2 f fx fy fxx fyy →
     Pl (fun x y => (f x y * (fxx x y + fyy x y) - fx x y ^ 2 - fy x y ^ 2) / f x y ^ 2) = 4 * pi * (m : α)
-/-- The halfway surface costs 16π. E is the energy; `plane`: E(Ψ) is the integral of H² dA over the z-plane (the sphere without z = ∞), if Ψ is an immersion there. -/
-theorem halfway_16pi (r3 pi : α) (hr3 : r3 ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
-    (Pl : (α → α → α) → α) (flux : LogFlux Pl pi) (E : (Co α → Co α → Vec α) → α) (d : PlanePartials (fun x y => Psi r3 ⟨x, y⟩ ⟨1, 0⟩))
-    (plane : (∀ x y, 0 < area2 (d.x x y) (d.y x y)) → E (fun a b => Psi r3 a b) = Pl fun x y => bend rt (d.x x y) (d.y x y) (d.xx x y) (d.xy x y) (d.yy x y)) :
-    E (fun a b => Psi r3 a b) = 16 * pi := by
-  ...
-/-- `price_is_16pi` with the hypothesis `half` (the halfway surface costs 16π) replaced by two others: `flux`, a textbook fact about polynomials in the plane
-    (see `LogFlux`), and `plane`: the energy of the halfway surface is the integral of H² dA over the z-plane, which is the sphere without one point. -/
-theorem price_is_16pi_from_flux
-    (r3 t u pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) (hu : u ^ 2 = 2 + r3) (hpi : 314159265 / 100000000 ≤ pi)
-    (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
-    (K : (α → α → α) → Prop) (J : (α → α → α) → α) (hJ : IsInt K J)
-    (d : PartialsOf r3 (O r3 0)) (e : PartialsOf r3 (O r3 1)) (E : Surf α → α) (W1 W2 : α → α)
-    (mvt : NegDeriv α)
-    (energy : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s ∧ Immersed e s) →
-      Energy d rt J K (fun s => E (Path r3 1 s)) ∧ Energy e rt J K (fun s => E (Path r3 s 1)) ∧ Nonempty (Analysis d rt J K (fun s => E (Path r3 1 s)) W1 W2))
-    (turn : ∀ f, E (fun a b => Cert.quart (f a b)) = E f)
-    (relabel : ∀ f, E (fun a b => f (Cert.imul (Cert.conj b)) (Cert.conj a)) = E f)
-    (Pl : (α → α → α) → α) (flux : Half.LogFlux Pl pi) (q : Half.PlanePartials (fun x y => Psi r3 ⟨x, y⟩ ⟨1, 0⟩))
-    (plane : (∀ x y, 0 < Half.area2 (q.x x y) (q.y x y)) →
-      E (fun a b => Psi r3 a b) = Pl fun x y => Half.bend rt (q.x x y) (q.y x y) (q.xx x y) (q.xy x y) (q.yy x y))
-    (Regular : (α → Surf α) → Prop)
-    (reg : (∀ s, 0 ≤ s → s ≤ 1 → Immersed d s ∧ Immersed e s) → Regular (flipAt r3))
-    (hughes : ∀ p, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
-    (liYau : ∀ p s, Regular p → -1 ≤ s → s ≤ 1 → FourSheets (p s) → 16 * pi ≤ E (p s)) :
-    (Regular (flipAt r3) ∧ OppositeEnds (flipAt r3)) ∧
-    (∀ s, -1 ≤ s → s ≤ 1 → E (flipAt r3 s) ≤ 16 * pi ∧ (E (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧
-    FourSheets (flipAt r3 0) ∧
-    (∀ p, Regular p → OppositeEnds p → ∀ b, (∀ s, -1 ≤ s → s ≤ 1 → E (p s) ≤ b) → 16 * pi ≤ b) :=
-  price_is_16pi r3 t u pi hr3 ht hu hpi rt hrt K J hJ d e E W1 W2 mvt energy turn relabel (Half.halfway_16pi r3 pi hr3.2 rt hrt Pl flux E q plane) Regular reg hughes liYau
-#print axioms Half.halfway_16pi
-#print axioms price_is_16pi_from_flux
+def conj (a : Co α) : Co α := ⟨a.re, -a.im⟩
+def imul (a : Co α) : Co α := ⟨-a.im, a.re⟩
+/-- the quarter turn R(x1,x2,x3) = (-x2, x1, x3) -/
+def quart (p : Vec α) : Vec α
+  | 0 => - p 1
+  | 1 => p 0
+  | 2 => p 2
 ~~~~

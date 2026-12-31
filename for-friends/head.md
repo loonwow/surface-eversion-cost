@@ -25,10 +25,10 @@ U₃ is a round sphere and wins for large s. For s going to minus infinity the s
 ## What rests on what
 | Step | Rests on |
 |---|---|
-| The halfway shape costs 16π | Short argument, Part 2 Lemma 3.3. Lean has checked its algebra; the last integral (a flux through a large circle) is a textbook fact taken as given |
-| For s > 0 the surface never creases and costs less than 16π | **A computation whose every step was accepted by the core of the proof assistant Lean**, with standard calculus facts as stated assumptions |
+| The halfway shape costs 16π | Short argument, Part 2 Lemma 3.3. Lean has checked its algebra and derivatives; the last integral (a flux through a large circle) is a textbook fact taken as given |
+| For s > 0 the surface never creases and costs less than 16π | **A computation whose every step was accepted by the core of the proof assistant Lean**, with rules for integrals as stated assumptions |
 | Negative s is the mirrored half, and the whole is a real inside-out turn | Short algebra, Part 2 Lemma 4.1; also in Lean |
-| No route can do better than 16π | Published theorems (Max and Banchoff; Hughes; Nowik; Li and Yau) plus a short argument by hand that any route could be nudged until those theorems apply. It does not use the computed route |
+| No route can do better than 16π | Published theorems (Max and Banchoff; Hughes; Nowik; Li and Yau) plus a short argument by hand that any route could be nudged until those theorems apply. The theorem on four sheets itself uses a known example of a flip; the computed route could take its place |
 
 An older, longer formula reached the same claim. It was checked by Lean in the same way, and by two programs outside Lean.
 
@@ -54,8 +54,8 @@ Each line shows s and then W divided by π. It should be 16 at s = 0, the same a
 ### C. With Lean (optional): the strongest check of the computed part
 Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 24 minutes on four cores, about 9 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean.
 
-- **You only need to read** `Spec.lean` (what the surface, a crease and the energy are) and the statements in `Result.lean` and at the end of `Halfway.lean`. All are in Part 4.
-- **It takes some things as given,** as visible assumptions: standard calculus, one textbook fact about integrals over the plane, and the published theorems. `TRUST.md` in Part 4 lists all of them.
+- **You only need to read** `Spec.lean` (what the surface, a crease and the energy density are) and the statement of the one final theorem in `Result.lean`. Both are in Part 4.
+- **It takes some things as given,** as visible assumptions: rules for integrals, what the energy is, and the published theorems. `TRUST.md` in Part 4 lists all of them.
 
 A Lean user could help most by checking that `Spec.lean` really describes this surface and this energy.
 

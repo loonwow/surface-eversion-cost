@@ -1,12 +1,10 @@
 /- What is claimed, in ordinary notation over an arbitrary ordered field α (the reals are an instance).
    Nothing in this file mentions the checker. -/
 open Lean Lean.Grind Std
-set_option linter.unusedSectionVars false
 namespace Spec
 universe w
 attribute [local instance] Semiring.natCast Ring.intCast
 variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
-
 /-! ## Vectors and complex numbers -/
 abbrev Vec (α : Type w) := Fin 3 → α
 def dot (u v : Vec α) : α := u 0 * v 0 + u 1 * v 1 + u 2 * v 2
@@ -30,7 +28,6 @@ def i : Co α := ⟨0, 1⟩
 def reConj (a b : Co α) : α := a.re * b.re + a.im * b.im
 end Co
 open Co
-
 /-! ## The surfaces
 A point of the sphere is z = a/b (z = ∞ is b = 0). With b = 1 the formulas are the usual ones in z; for general b they are
 the same formulas with numerators and denominators multiplied by |b|⁸ (Psi) and |b|² (p). r3 stands for the square root of 3. -/
@@ -97,7 +94,6 @@ def InRect (k : Fin 4) (x y : α) : Prop := cx k - hx k ≤ x ∧ x ≤ cx k + h
 /-- the two pieces of the second half of the path in rectangle k: j = 0: (u,v) = (1,s), and j = 1: (u,v) = (s,1), both for 0 ≤ s ≤ 1 -/
 def O (r3 : α) (j : Nat) (k : Fin 4) (s x y : α) : Vec α :=
   if j = 1 then Path r3 s 1 (za k x y) (zb k x y) else Path r3 1 s (za k x y) (zb k x y)
-
 /-! ## Derivatives and integrals, by their properties -/
 /-- f has derivative f' at x: |f(x+t) - f(x) - t f'| ≤ ε|t| for |t| < δ -/
 def HasD (f : α → α) (f' x : α) : Prop :=
@@ -106,7 +102,7 @@ def HasD (f : α → α) (f' x : α) : Prop :=
 /-- ∫ u^n over [-1,1] -/
 def mom (n : Nat) : α := (if n % 2 = 0 then 2 else 0) / ((n + 1 : Nat) : α)
 /-- J is an integral over [-1,1]² on a class K of functions: linear, monotone, right on monomials, and additive under
-    halving the square in either direction. (Riemann integral, K = continuous functions.) -/
+    halving the square in either direction. (Riemann integral, K = functions continuous on the closed square [-1,1]².) -/
 structure IsInt (K : (α → α → α) → Prop) (J : (α → α → α) → α) : Prop where
   add : ∀ f g, K f → K g → K (fun u v => f u v + g u v) ∧ J (fun u v => f u v + g u v) = J f + J g
   smul : ∀ c f, K f → K (fun u v => c * f u v) ∧ J (fun u v => c * f u v) = c * J f
@@ -121,58 +117,53 @@ def pull (k : Fin 4) (f : α → α → α) : α → α → α := fun u v => f (
 /-- 2 · Σ over the four rectangles of ∫ f_k dx dy  (2 because of the symmetry z → -z) -/
 def total (J : (α → α → α) → α) (f : Fin 4 → α → α → α) : α :=
   2 * (hx 0 * hy 0 * J (pull 0 (f 0)) + hx 1 * hy 1 * J (pull 1 (f 1)) + hx 2 * hy 2 * J (pull 2 (f 2)) + hx 3 * hy 3 * J (pull 3 (f 3)))
-
 /-! ## Geometry of the surfaces -/
-/-- first and second parameter derivatives of a family F of surfaces at the points of the closed rectangles where the
-    denominator C is not 0; elsewhere the fields x, y, xx, xy, yy are not constrained. Arguments k s x y -/
-structure PartialsOf (r3 : α) (F : Fin 4 → α → α → α → Vec α) where
-  x : Fin 4 → α → α → α → Vec α
-  y : Fin 4 → α → α → α → Vec α
-  xx : Fin 4 → α → α → α → Vec α
-  xy : Fin 4 → α → α → α → Vec α
-  yy : Fin 4 → α → α → α → Vec α
-  hx : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => F k s t v c) (x k s u v c) u
-  hy : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => F k s u t c) (y k s u v c) v
-  hxx : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => x k s t v c) (xx k s u v c) u
-  hxy : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => x k s u t c) (xy k s u v c) v
-  hyy : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => y k s u t c) (yy k s u v c) v
+/-- the first and second partial derivatives of a surface P given over the plane, at the points of `dom`; elsewhere x, y, xx, xy, yy are not constrained -/
+structure Partials (P : α → α → Vec α) (dom : α → α → Prop) where
+  x : α → α → Vec α
+  y : α → α → Vec α
+  xx : α → α → Vec α
+  xy : α → α → Vec α
+  yy : α → α → Vec α
+  hx : ∀ u v c, dom u v → HasD (fun t => P t v c) (x u v c) u
+  hy : ∀ u v c, dom u v → HasD (fun t => P u t c) (y u v c) v
+  hxx : ∀ u v c, dom u v → HasD (fun t => x t v c) (xx u v c) u
+  hxy : ∀ u v c, dom u v → HasD (fun t => x u t c) (xy u v c) v
+  hyy : ∀ u v c, dom u v → HasD (fun t => y u t c) (yy u v c) v
 section
-variable {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (k : Fin 4) (s x y : α)
-def normal : Vec α := cross (d.x k s x y) (d.y k s x y)
-def E1 : α := dot (d.x k s x y) (d.x k s x y)
-def F1 : α := dot (d.x k s x y) (d.y k s x y)
-def G1 : α := dot (d.y k s x y) (d.y k s x y)
+variable {P : α → α → Vec α} {dom : α → α → Prop} (d : Partials P dom) (x y : α)
+def normal : Vec α := cross (d.x x y) (d.y x y)
+def E1 : α := dot (d.x x y) (d.x x y)
+def F1 : α := dot (d.x x y) (d.y x y)
+def G1 : α := dot (d.y x y) (d.y x y)
 /-- squared area element EG - F² -/
-def g : α := E1 d k s x y * G1 d k s x y - F1 d k s x y ^ 2
+def g : α := E1 d x y * G1 d x y - F1 d x y ^ 2
 /-- E (P_yy·n) - 2F (P_xy·n) + G (P_xx·n), n = P_x × P_y; the average of the principal curvatures is H = M/(2 g^(3/2)) -/
-def M : α := E1 d k s x y * dot (d.yy k s x y) (normal d k s x y) - 2 * F1 d k s x y * dot (d.xy k s x y) (normal d k s x y)
-  + G1 d k s x y * dot (d.xx k s x y) (normal d k s x y)
+def M : α := E1 d x y * dot (d.yy x y) (normal d x y) - 2 * F1 d x y * dot (d.xy x y) (normal d x y) + G1 d x y * dot (d.xx x y) (normal d x y)
 /-- H² dA = M²/(4 g^(5/2)) dx dy; `rt t` stands for t^(-5/2) -/
-def h (rt : α → α) : α := M d k s x y ^ 2 * rt (g d k s x y) / 4
+def h (rt : α → α) : α := M d x y ^ 2 * rt (g d x y) / 4
 end
+/-- the partial derivatives of the piece j of the path, on all four rectangles at all times, where the denominator C is not 0 -/
+abbrev PathPartials (r3 : α) (j : Nat) := (k : Fin 4) → (s : α) → Partials (O r3 j k s) fun x y => C r3 (za k x y) (zb k x y) ≠ 0
 /-- the surface at s is an immersion (and Psi has a nonzero denominator) on all four rectangles -/
-def Immersed {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (s : α) : Prop :=
-  ∀ k x y, InRect k x y → C r3 (za k x y) (zb k x y) ≠ 0 ∧ 0 < g d k s x y
-
+def Immersed {r3 : α} {j : Nat} (d : PathPartials r3 j) (s : α) : Prop := ∀ k x y, InRect k x y → C r3 (za k x y) (zb k x y) ≠ 0 ∧ 0 < g (d k s) x y
 /-- W is the energy: the integral of the density h = H² dA -/
-structure Energy {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (rt : α → α) (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W : α → α) : Prop where
-  k0 : ∀ k s, 0 ≤ s → s ≤ 1 → K (pull k fun x y => h d k s x y rt)
-  W_eq : ∀ s, 0 ≤ s → s ≤ 1 → W s = total J fun k x y => h d k s x y rt
-/-- The calculus taken from paper, for a family of immersions: the energy W has a first and a second derivative W1, W2 in s, W2 is the integral of the
-    second s-derivative h2 of h (continuity, differentiation under the integral sign), and W1(0) = 0 (because the energy at -s is the energy at s,
-    see `path_mirror`). At s = 0 and s = 1 the derivatives are two-sided: the surfaces are defined for all s and stay immersed for s slightly outside [0,1]. -/
-structure Analysis {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (rt : α → α) (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W W1 W2 : α → α) where
-  h1 : Fin 4 → α → α → α → α
-  h2 : Fin 4 → α → α → α → α
-  d1 : ∀ k s x y, 0 ≤ s → s ≤ 1 → InRect k x y → HasD (fun t => h d k t x y rt) (h1 k s x y) s
-  d2 : ∀ k s x y, 0 ≤ s → s ≤ 1 → InRect k x y → HasD (fun t => h1 k t x y) (h2 k s x y) s
-  k2 : ∀ k s, 0 ≤ s → s ≤ 1 → K (pull k (h2 k s))
-  W2_eq : ∀ s, 0 ≤ s → s ≤ 1 → W2 s = total J fun k => h2 k s
-  dW : ∀ s, 0 ≤ s → s ≤ 1 → HasD W (W1 s) s
-  dW1 : ∀ s, 0 ≤ s → s ≤ 1 → HasD W1 (W2 s) s
-  crit : W1 0 = 0
-/-- Textbook consequence of the mean value theorem: a function with negative derivative on [a,b] is smaller at b than at a.
-    True for the reals; together with roots, the integral and `Analysis` it is what is used about the reals beyond the axioms of an ordered field. -/
-def NegDeriv (α : Type w) [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α] : Prop :=
-  ∀ (f f' : α → α) (a b : α), a < b → (∀ s, a ≤ s → s ≤ b → HasD f (f' s) s ∧ f' s < 0) → f b < f a
+structure Energy {r3 : α} {j : Nat} (d : PathPartials r3 j) (rt : α → α) (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W : α → α) : Prop where
+  k0 : ∀ k s, 0 ≤ s → s ≤ 1 → K (pull k fun x y => h (d k s) x y rt)
+  W_eq : ∀ s, 0 ≤ s → s ≤ 1 → W s = total J fun k x y => h (d k s) x y rt
+/-- Differentiation under the integral sign, twice: if f1 and f2 are the first and second derivatives in s of the density f, then the integral W of f
+    has a first derivative W1 and a second derivative W2, and W2 is the integral of f2. (True for the densities here,
+    which are smooth up to and slightly beyond the edges; nothing is said outside the rectangles. The derivatives at s = 0 and s = 1 are two-sided.) -/
+def UnderIntegral (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W : α → α) (f : Fin 4 → α → α → α → α) : Prop :=
+  ∀ f1 f2 : Fin 4 → α → α → α → α, (∀ k s x y, 0 ≤ s → s ≤ 1 → InRect k x y → HasD (fun t => f k t x y) (f1 k s x y) s ∧ HasD (fun t => f1 k t x y) (f2 k s x y) s) →
+    ∃ W1 W2 : α → α, ∀ s, 0 ≤ s → s ≤ 1 → HasD W (W1 s) s ∧ HasD W1 (W2 s) s ∧ (∀ k, K (pull k (f2 k s))) ∧ W2 s = total J fun k => f2 k s
+/-! ## The real numbers -/
+/-- Every nonempty set with an upper bound has a least one. The ordered field with this property is ℝ. -/
+def Complete (α : Type w) [LE α] : Prop :=
+  ∀ S : α → Prop, (∃ x, S x) → (∃ b, ∀ x, S x → x ≤ b) → ∃ m, (∀ x, S x → x ≤ m) ∧ ∀ b, (∀ x, S x → x ≤ b) → m ≤ b
+open Classical in
+/-- the square root of a positive number (0 if there is none; `sqrt_ok` in Reals.lean excludes that) -/
+noncomputable def sqrt (x : α) : α := if h : ∃ y, 0 < y ∧ y ^ 2 = x then h.choose else 0
+/-- t^(-5/2) -/
+noncomputable def pow52 (t : α) : α := (sqrt (t ^ 5))⁻¹
 end Spec

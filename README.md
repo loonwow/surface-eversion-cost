@@ -21,7 +21,7 @@ Pick any one:
 | Ask your own Claude | Attach `for-friends/Can you find a mistake in this.md` to a new chat and paste the prompt under "A." inside it | Nothing installed (no clone needed) | Varies. It is a large file, so expect noticeable usage |
 | Read the argument | `paper/short/` (two pages), then `paper/` for the full draft | Nothing | |
 | Ordinary numerics (no guaranteed bounds) | `python3 simple-path/path.py -2 -0.5 0 0.5 1 2 10` | Python 3 with numpy | A few seconds |
-| The full Lean check | `cd certify/exact/lean-kernel && bash check.sh` (`SECOND=1 bash check.sh` also runs nanoda) | Lean 4.37.1, about 9 GB of memory (`JOBS=1` needs less and is slower) | About 24 minutes on 4 cores, about 40 with nanoda |
+| The full Lean check | `cd certify/exact/lean-kernel && bash check.sh` (`SECOND=1 bash check.sh` also runs nanoda) | Lean 4.37.1, about 9 GB of memory (`JOBS=1` needs less and is slower) | About 24 minutes on 4 cores, about 44 with nanoda |
 
 `for-friends/Lean check.zip` holds the same Lean files without the rest of the repository.
 
@@ -37,10 +37,11 @@ lines that say `CERTIFIED`), `certify/one-formula-arb/` (Arb, about 90 minutes),
 GitHub runs `certify/exact/lean-kernel/check.sh` on its own machine whenever those files change. Anyone with a fork can run it too.
 
 **A green check shows** that Lean's kernel, and then nanoda, a separately written checker, accept the proofs of the theorems as written in
-`src/Result.lean` and `src/Halfway.lean` (no `sorry`, no compiled code, only Lean's three standard axioms). The central one is `price_is_16pi_from_flux`.
+`src/Result.lean` (no `sorry`, no compiled code, only Lean's three standard axioms). The final theorem is `price_is_16pi`.
 
-**It does not show** that those theorems say what is meant, or that their hypotheses hold. They are taken as given: standard calculus, one textbook
-integral over the plane (Lean checks the rest of the algebra behind the 16π of the halfway surface), the four-sheet theorem (Max and Banchoff, Hughes, Nowik) and the Li-Yau bound. The full list is in
+**It does not show** that those theorems say what is meant, or that their hypotheses hold. They are taken as given: the completeness of the real numbers,
+rules for integrals and what the energy of a surface is, one textbook integral over the plane, the four-sheet theorem (Max and Banchoff, Hughes, Nowik)
+and the Li-Yau bound. The full list is in
 `certify/exact/lean-kernel/TRUST.md`. No mathematician has reviewed any of it.
 
 The other automatic check ("Lean check") covers only the small algebra file in `lean/`.
@@ -65,7 +66,7 @@ neighbourhood. Details and the strength of each check are in `taylor/RESULT.md`.
 **Draft computer-assisted argument that 16π is enough (`certify/`), not a proven result**
 The paper draft is in `paper/`, a two-page version in `paper/short/`. It argues that a sphere eversion never needs more than 16π, along one short
 formula with small numbers (`simple-path/`). The bounds on that path are computed and checked inside Lean by its kernel alone
-(`certify/exact/lean-kernel/`, about 23 minutes, three standard axioms, no `sorry`); nanoda, a second checker, accepts the same proof.
+(`certify/exact/lean-kernel/`, about 24 minutes, three standard axioms, no `sorry`); nanoda, a second checker, accepts the same proof.
 Standard calculus, one textbook integral and the published theorems are written-out hypotheses. A previous, longer formula was checked
 in the same way and by two programs outside Lean. **No mathematician has reviewed it.** An AI literature search found no earlier proof or disproof,
 which does not show that none exists. `sphere-live/` is a page that replays the runs of earlier versions.

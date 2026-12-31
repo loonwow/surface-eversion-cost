@@ -4,8 +4,10 @@ rd=lambda p:open(p,encoding='utf8').read().rstrip('\n')+'\n'
 def box(name,p,lang=''):
     t=rd(p); assert '~~~~' not in t; return f'\n## FILE {name}\n\n~~~~{lang}\n{t}~~~~\n'
 def part():
-    t=rd(K+'src/Halfway.lean'); c=lambda a,b:t[t.index(a):t.index(b,t.index(a))]
-    return '\n## FILE Halfway.lean, only the definitions and the last theorems (the whole file is in the zip)\n\n~~~~text\n'+c('/- The halfway','import Result')+c('/-- partial derivatives of a surface','theorem same_h')+c('/-! ## The integral','/-- C is a polynomial')+c('/-- The halfway surface costs','  have D :=')+'  ...\n'+t[t.index('/-- `price_is_16pi` with'):]+'~~~~\n'
+    h=rd(K+'src/Halfway.lean'); g=rd(K+'src/Geometry.lean'); c=lambda t,a,b:t[t.index(a):t.index(b,t.index(a))]
+    q=g[g.index('def conj'):].split('\n'); n=next(i for i,l in enumerate(q) if l.startswith('def quart')); n+=1
+    while q[n].startswith(' '): n+=1
+    return '\n## The other definitions that the final theorem uses (from Halfway.lean and Geometry.lean)\n\n~~~~text\n'+c(h,'/-- a real function with its first','theorem Low.list')+'\n'.join(q[:n])+'\n~~~~\n'
 o=[rd(R+'for-friends/head.md')]
 o.append('\n# PART 2. The full argument (LaTeX source of the draft)\n\nPictures and data files named in it are not included; nothing depends on them.\n\n~~~~latex\n'+rd(R+'paper/paper.tex')+'~~~~\n')
 o.append('\n# PART 3. The energy with ordinary numerics\n'+box('path.py',R+'simple-path/path.py','text'))
