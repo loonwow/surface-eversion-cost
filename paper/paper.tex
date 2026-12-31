@@ -18,7 +18,7 @@ orientation along which the Willmore energy $\int H^2\,dA$ never exceeds $16\pi$
 \section{Introduction}
 Smale \cite{SmaleImm} showed that the sphere can be turned inside out through immersions. For an immersion $f\colon\Sp\to\R^3$ with principal curvatures $\kappa_1,\kappa_2$ let
 \[ \W(f)=\int_{\Sp}H^2\,dA,\qquad H=\tfrac12(\kappa_1+\kappa_2), \]
-so round spheres have $\W=4\pi$, the least possible value. How large must $\W$ become during an eversion? Every eversion has a moment with four sheets through one point (Max and Banchoff; proofs in \cite{Hughes,Nowik}), and
+so round spheres have $\W=4\pi$, the least possible value. How large must $\W$ become during an eversion? Every eversion has a moment with four sheets through one point (Max and Banchoff; see \cite{Hughes,Nowik}), and
 four sheets through one point cost at least $16\pi$ \cite{LY}. Kusner conjectured in 1984 that $16\pi$ is enough; see \cite{Sul} for the numerical eversion, \cite{Riv} for the minmax approach, and
 \cite{MBS}, where the conjecture is stated as: there exists a sphere eversion with energy at most $16\pi$ throughout.
 
@@ -37,7 +37,7 @@ The least possible value of $\max_\theta\W(E_\theta)$ over all eversions by path
 
 \subsection*{What is computed, what is argued by hand, what is quoted}
 \begin{center}\footnotesize\begin{tabular}{p{.36\textwidth}p{.18\textwidth}p{.40\textwidth}}\toprule Step&Where&Kind\\\midrule
-Halfway surface: smooth, energy $16\pi$&\S\ref{half}&hand, with algebra also checked by Lean\\
+Halfway surface: smooth, energy $16\pi$&\S\ref{half}&hand; Lean has checked all of it on the $z$-plane except the last integral (\S\ref{lean})\\
 For $s>0$ the energy is below $16\pi$ and no surface has a crease&Prop.\ \ref{below}&\textbf{computed} with error bounds, checked by Lean's kernel\\
 The second half, and why it is an eversion&Lemma \ref{sym}&hand, exact algebra (the identity also checked by Lean)\\
 Every eversion has four sheets through a point&\S\ref{lower}&quoted: Max and Banchoff, Hughes, Nowik, for eversions with clean crossings; that every eversion below $16\pi$ could be moved to such a one is by hand. The computed path is not used\\
@@ -64,29 +64,34 @@ $X$ is a minimal surface with four flat ends going to infinity. The inversion $X
 \item $\Ps=A/C$ with $A=\re(N\bar D)+\tfrac3{16}|D|^2e_3$ and $C=\tfrac12|N|^2-\tfrac18\re(D^*\bar D)+\tfrac38\re(N_3\bar D)+\tfrac9{256}|D|^2$.
 \item $\Ps(-z)=\mathrm{diag}(-1,-1,1)\Ps(z)$, and $\Ps(\sigma z)=R\,\Ps(z)$ for $\sigma(z)=i/\bar z$ and the quarter turn $R(x_1,x_2,x_3)=(-x_2,x_1,x_3)$.
 \end{enumerate}\end{lemma}
-\begin{proof} (1) $\Phi'\cdot\Phi'=0$ follows from the three products in the proof of Lemma \ref{sixteen}, since $\Phi'\cdot\Phi'=(\varphi_1-i\varphi_2)(\varphi_1+i\varphi_2)+\varphi_3^2$. If $N(z)=0$ then $z^3=z=-z$, so $z=0$, but $N_3(0)\ne0$. (2) $N\cdot N=4z^4-\frac14(z^4+1)^2=-\frac14(z^8-14z^4+1)=-\frac14DD^*$. So $|\re\Phi|^2=\frac12|\Phi|^2+\frac12\re(\Phi\cdot\Phi)=\frac12|\Phi|^2-\frac18\re(D^*/D)$ and $|X|^2=|\re\Phi|^2+\frac38\re\Phi_3+\frac9{256}$; multiply by $|D|^2$. (3) Under $z\mapsto-z$ the polynomials $D,D^*,N_3$ stay and $N_1,N_2$ change sign. With $w=i/\bar z$ one finds $\bar z^4D(w)=-\overline{D(z)}$, the same for $D^*$, and $\bar z^4N(w)=(\overline{N_2},-\overline{N_1},-\overline{N_3})(z)$; insert this in (2). Lean has checked (3) as well.
+\begin{proof} (1) Put $p=\sqrt3z^2+1$ and $q=z(z^2-\sqrt3)$. Expanding gives
+\begin{equation}\label{pq} D^2\,\Phi'=\big(i(p^2-q^2),\;-(p^2+q^2),\;2i\,pq\big), \end{equation}
+so $D^4\,\Phi'\cdot\Phi'=-(p^2-q^2)^2+(p^2+q^2)^2-4p^2q^2=0$. If $N(z)=0$ then $z^3=z=-z$, so $z=0$, but $N_3(0)\ne0$. (2) $N\cdot N=4z^4-\frac14(z^4+1)^2=-\frac14(z^8-14z^4+1)=-\frac14DD^*$. So $|\re\Phi|^2=\frac12|\Phi|^2+\frac12\re(\Phi\cdot\Phi)=\frac12|\Phi|^2-\frac18\re(D^*/D)$ and $|X|^2=|\re\Phi|^2+\frac38\re\Phi_3+\frac9{256}$; multiply by $|D|^2$. (3) Under $z\mapsto-z$ the polynomials $D,D^*,N_3$ stay and $N_1,N_2$ change sign. With $w=i/\bar z$ one finds $\bar z^4D(w)=-\overline{D(z)}$, the same for $D^*$, and $\bar z^4N(w)=(\overline{N_2},-\overline{N_1},-\overline{N_3})(z)$; insert this in (2). Lean has checked (3) as well.
 \end{proof}
 \begin{lemma}\label{regular} $C>0$ on all of $\Sp$, and $\Ps$ is a real-analytic immersion.\end{lemma}
-\begin{proof} \emph{$C>0$.} Where $D=0$, $C=\frac12|N|^2>0$. Elsewhere $C=|D|^2|X|^2$, so suppose $X(z)=0$. Then $\Phi_1=ip$, $\Phi_2=iq$ with $p,q$ real, that is $z^3-z=pD$ and $z^3+z=iqD$. So $2z^3=(p+iq)D$ and $2z=-(p-iq)D$, hence $|z|^3=|z|$. If $z=0$ then $\Phi_3=-\frac i2$ and $X_3=\frac3{16}$.
+\begin{proof} \emph{$C>0$.} Where $D=0$, $C=\frac12|N|^2>0$. Elsewhere $C=|D|^2|X|^2$, so suppose $X(z)=0$. Then $\Phi_1=ia$, $\Phi_2=ib$ with $a,b$ real, that is $z^3-z=aD$ and $z^3+z=ibD$. So $2z^3=(a+ib)D$ and $2z=-(a-ib)D$, hence $|z|^3=|z|$. If $z=0$ then $\Phi_3=-\frac i2$ and $X_3=\frac3{16}$.
 If $|z|=1$, write $z^2=\cos\theta+i\sin\theta$. Then $\Phi_3=\frac{i\cos\theta}{2(\sqrt3+i\sin\theta)}$, so
 \[ X_3=\frac3{16}+\frac{\cos\theta\sin\theta}{2(3+\sin^2\theta)}=\frac3{16}+\frac{\sin2\theta}{14-2\cos2\theta}\ \ge\ \frac3{16}-\frac1{\sqrt{192}}>0, \]
 because $|\sqrt{192}\,\sin t+2\cos t|\le14$ for all $t$.
 By Lemma \ref{alg}(3) the point $z=\infty$ is like $z=0$. After division by $(1+|z|^2)^4$, $A$ and $C$ are polynomials on $\Sp$, so $\Ps$ is real-analytic.
 
-\emph{Immersion.} $D^2\,(z/D)'=-(\sqrt3z^2+1)^2$ and $D^2\,(z^3/D)'=-z^2(z^2-\sqrt3)^2$ have no common zero, so $\Phi'\ne0$ where $D\ne0$. As $\Phi'\cdot\Phi'=0$, $\re\Phi$ is then an immersion, and so is its inversion. Near a zero $z_0$ of $D$, with $\zeta=z-z_0$, $\Phi=a/\zeta+O(1)$ with $a\ne0$, $a\cdot a=0$, so $\re a$ and $\operatorname{Im}a$ are orthogonal of equal length, and
-$\Ps=2|a|^{-2}\re(a\bar\zeta)+O(|\zeta|^2)$ has injective derivative at $z_0$. The point $\infty$ follows from $0$ by symmetry.\end{proof}
+\emph{Immersion.} Let $S=|p|^2+|q|^2$ with $p,q$ from \eqref{pq}. They have no common zero, so $S>0$. As $X$ is $\re\Phi$ plus a constant, $\Phi'=X_x-iX_y$. So $\Phi'\cdot\Phi'=0$ says that $X_x$ and $X_y$ are orthogonal of equal length, and $|X_x|^2=\frac12|\Phi'|^2=S^2/|D|^4$ by \eqref{pq}. An inversion keeps angles and multiplies lengths by $|X|^{-2}=|D|^2/C$. Hence $\Ps_x$ and $\Ps_y$ are orthogonal, both of length
+\[ |\Ps_x|=|\Ps_y|=S/C>0, \]
+where $D\ne0$, and by continuity on all of $\C$. The point $\infty$ follows from $0$ by symmetry.\end{proof}
 The computation of \S\ref{comp} finds both facts again, separately.
 \begin{lemma}\label{sixteen} $\W(\Ps)=16\pi$.\end{lemma}
-\begin{proof} \emph{Total curvature of $X$.} Write $\varphi=\Phi'$. Expanding gives three complete products:
-\[ \varphi_1-i\varphi_2=\frac{2i(\sqrt3z^2+1)^2}{D^2},\qquad \varphi_1+i\varphi_2=\frac{-2i\,z^2(z^2-\sqrt3)^2}{D^2},\qquad \varphi_3=\frac{2i\,z(z^2-\sqrt3)(\sqrt3z^2+1)}{D^2}. \]
-The unit normal of $X=\re\Phi+\mathrm{const}$, seen in the stereographic coordinate, is $g=\varphi_3/(\varphi_1-i\varphi_2)$ up to orientation, the usual formula for minimal surfaces. Here
-\[ g(z)=\frac{z\,(z^2-\sqrt3)}{\sqrt3\,z^2+1}, \]
-a rational function of degree $3$, since top and bottom have no common zero. So the normal covers the unit sphere exactly three times, always with the same sense, and $\int(-K_X)\,dA_X=3\cdot4\pi=12\pi$. (Gauss--Bonnet gives the same: near each of the four ends $X$ is close to a plane, so cutting off the ends leaves $\int K_X\,dA_X+4\cdot2\pi=2\pi(2-4)$. Compare \cite[(4.2)--(4.4)]{Bryant}.)
+\begin{proof} The idea: the bending density of $\Ps$ is the Laplacian of $\log C$, and the integral of a Laplacian over the plane can be read off at infinity. Let $L=|X_x|^2=|X_y|^2$ and let $n$ be the unit normal of $X$.
 
-\emph{Inversion.} Let $\nu$ be the normal of $X$, $h=X\cdot\nu$ and $\rho(v)=v-2X(X\cdot v)/|X|^2$. Then $d\Ps=|X|^{-2}\rho\,dX$, and $\nu'=\rho\nu=\nu-2hX/|X|^2$ is a unit normal of $\Ps$. If $d\nu=-k\,dX$ in a principal direction, then $d\nu'=-(k+2h/|X|^2)\,\rho\,dX=-(|X|^2k+2h)\,d\Ps$. So the principal curvatures $k_1,k_2$ become $|X|^2k_1+2h$ and $|X|^2k_2+2h$, while $dA_\Ps=|X|^{-4}dA_X$. Hence $H^2-K=\frac14(k_1-k_2)^2$ gives
-\[ (H^2-K)_\Ps\,dA_\Ps=(H^2-K)_X\,dA_X. \]
-This is a classical fact (\cite{White}, \cite[\S1]{Bryant}). With $\int K_\Ps\,dA=4\pi$ (Gauss--Bonnet on the smooth closed surface $\Ps$; the four points over $0$ do not matter for the integral) and $H_X=0$,
-\[ \W(\Ps)=\int(0-K_X)\,dA_X+4\pi=12\pi+4\pi=16\pi.\qedhere \]\end{proof}
+\emph{Before inversion.} $X$ is harmonic, so $\Delta|X|^2=2|X_x|^2+2|X_y|^2=4L$. The vectors $X_x/\sqrt L$, $X_y/\sqrt L$, $n$ are orthonormal, so $|\nabla|X|^2|^2=4(X\cdot X_x)^2+4(X\cdot X_y)^2=4L\big(|X|^2-(X\cdot n)^2\big)$. Therefore
+\[ \Delta\log|X|^2=\frac{\Delta|X|^2}{|X|^2}-\frac{|\nabla|X|^2|^2}{|X|^4}=\frac{4L\,(X\cdot n)^2}{|X|^4}. \]
+
+\emph{After inversion.} Let $\rho(v)=v-2X(X\cdot v)/|X|^2$. Then $d\Ps=|X|^{-2}\rho\,dX$, and $n'=\rho n=n-2(X\cdot n)X/|X|^2$ is a unit normal of $\Ps$. If $dn=-k\,dX$ in a principal direction, then $dn'=-\big(k|X|^2+2X\cdot n\big)\,d\Ps$. The principal curvatures of $X$ are $k$ and $-k$, so those of $\Ps$ have the average $H=2X\cdot n$. The area element of $\Ps$ is $L|X|^{-4}dx\,dy$. Hence
+\[ H^2\,dA=\frac{4L\,(X\cdot n)^2}{|X|^4}\,dx\,dy=\Delta\log|X|^2\,dx\,dy=\Delta\log C\,dx\,dy. \]
+The last step uses $|X|^2=C/|D|^2$ and that $\log|D|^2$ is harmonic where $D\ne0$. Both ends of the formula are continuous, so it also holds at the four zeros of $D$.
+
+\emph{The integral.} $C$ is a polynomial in $x,y$ of degree $8$. Its part of degree $8$ is $\big(\frac12\cdot\frac14-\frac18+0+\frac9{256}\big)|z|^8=\frac9{256}|z|^8$. So the derivative of $\log C$ in the direction away from $0$ is $\frac8r+O(r^{-2})$ on the circle $|z|=r$. By the divergence theorem
+\[ \W(\Ps)=\lim_{r\to\infty}\int_{|z|<r}\Delta\log C\,dx\,dy=\lim_{r\to\infty}2\pi r\Big(\frac8r+O(r^{-2})\Big)=16\pi.\qedhere \]\end{proof}
+So $16\pi$ is $2\pi$ times the degree of $C$. The value is not new: an inverted minimal surface with $d$ flat ends costs $4\pi d$ \cite[(4.2)--(4.4)]{Bryant}, \cite{Kusner}. The ingredients are standard as well; compare \cite{HMB,HKMB}. An earlier version of this text took the way through the total curvature of $X$, the Gauss--Bonnet theorem and the invariance of $(H^2-K)\,dA$; it is kept in \texttt{before-halfway-shortcut/}.
 
 \section{One formula for the whole flip}\label{comp}
 Write $w=x+iy$ for a point $p=(w,\zeta)$ of the sphere, and write points of $\R^3$ in the same way, as (complex number, height). The flip is
@@ -143,7 +148,7 @@ The argument is short: an eversion that stays below $16\pi$ could be moved sligh
 
 The \emph{track} of a family $F_t$, $0\le t\le1$, is the map $(x,t)\mapsto(F_t(x),t)$ into $\R^3\times[0,1]$. An immersion has \emph{normal crossings} if at every multiple point the normals of the sheets are linearly independent.
 \begin{fact}[Max--Banchoff; Hughes {\cite[Theorem 1]{Hughes}}; Nowik {\cite[Theorem 2.3]{Nowik}}]\label{MBpub} Let $F$ be an eversion that is smooth in $(x,t)$ and constant near $t=0$ and $t=1$, and whose track has normal crossings. Then some $F_t$ sends four distinct points to one point.\end{fact}
-Hughes states this for every eversion and adds that the number of such moments is odd. His proof counts the quadruple points of tracks with normal crossings, so we quote only that case. Nowik states the odd number for every ``generic'' eversion and credits Max and Banchoff, whose paper we have not seen. If generic is read to include more conditions, for instance on how double curves touch, one more small change reaches it: Morin calls it well known that generic regular homotopies are open and dense \cite[Appendix]{Apery}.
+Hughes states this for every eversion and adds that the number of such moments is odd. His proof counts the quadruple points of tracks with normal crossings, so we quote only that case. Nowik states the odd number for every ``generic'' eversion, without defining the word, and credits Max and Banchoff, whose paper we have not seen. If generic is read to include more conditions, for instance on how double curves touch, one more small change reaches it: Morin calls it well known that generic regular homotopies are open and dense \cite[Appendix]{Apery}.
 \begin{fact}[Li--Yau {\cite[Theorem 6]{LY}}]\label{LYf} If an immersion of a compact surface sends $k$ distinct points to one point, then $\W\ge4\pi k$.\end{fact}
 Checked against the original (p.~286). Their $H$ is the average of the principal curvatures, as here: their (5.3) reads $m^2\int|H|^2=\sum\int(\Delta X_i)^2$ with $m$ the dimension. (On p.~270 they also report Willmore's computation that $\int H^2\ge2\pi^2$ for circular tori, with equality only for the Clifford torus.)
 
@@ -178,13 +183,14 @@ Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof
 \item \texttt{path\_energy}: $P(1,s)$ and $P(s,1)$ are immersions on the four pieces for $0\le s\le1$; $\W(P(1,s))<\W(\Ps)$ or $\W(P(1,s))\le15.999\,\pi$ for $0<s\le1$; and $\W(P(s,1))\le15.999\,\pi$ for $0\le s\le1$;
 \item \texttt{path\_ends}, \texttt{path\_mirror}: $P(1,0)=\Ps$, $P(0,\pm1)=\pm U_3$, and the identity in Lemma \ref{sym};
 \item \texttt{price\_is\_16pi}: the whole claim as one theorem. The path is an eversion with round ends, its energy is at most $16\pi$ and equal to it only at the halfway surface, there four different points of the sphere go to one point, and no eversion has a lower peak. There the path runs along $(0,-1),(1,-1),(1,1),(0,1)$ in the $(u,v)$-plane, which gives the same surfaces as $G_\theta$ up to size;
+\item (\texttt{Halfway.lean}) $C>0$, $\Ps$ is an immersion on the whole $z$-plane, $H^2\,dA=\Delta\log C\,dx\,dy$ there, and $C$ has the top part $\frac9{256}|z|^8$ (Lemmas \ref{regular} and \ref{sixteen}). From this and the flux statement below it gets $\W(\Ps)=16\pi$ and \texttt{price\_is\_16pi\_from\_flux}, the whole claim without the value $16\pi$ as an assumption;
 \item (\texttt{Geometry.lean}) the integrand is $H^2\,dA$: with $k_1,k_2$ the solutions of $\det(\mathrm{II}-k\,\mathrm I)=0$ and $\omega$ the area element, it equals $(\frac{k_1+k_2}2)^2\omega$; the four pieces cover the sphere up to $z\mapsto-z$ and meet interior points only once; $P(u,v)(-z)=\mathrm{diag}(-1,-1,1)P(u,v)(z)$; and the surfaces depend only on the point $z$.
 \end{itemize}
-\emph{Axioms.} All use only Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), and the script prints them. The kernel passes multiplications of large whole numbers to the library GMP, which is therefore trusted. The finished proof was also given to nanoda, a checker written separately from Lean's kernel. It accepted it, with the same three axioms (17 minutes on four cores).
+\emph{Axioms.} All use only Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), and the script prints them. The kernel passes multiplications of large whole numbers to the library GMP, which is therefore trusted. The finished proof was also given to nanoda, a checker written separately from Lean's kernel. It accepted it, with the same three axioms (18 minutes on four cores).
 
-\emph{What this assumes}, written out as hypotheses: that $\sqrt3$, $\sqrt{2\pm\sqrt3}$, $t^{-5/2}$, the partial derivatives of the surfaces and an integral with the usual properties exist, $\pi\ge3.14159265$, the mean value theorem, that $\W$ is the integral of the integrand, that $\W'$ and $\W''$ are its $s$-derivatives and are obtained by differentiating under the integral (Lemma \ref{whole}(2)), and $\W'=0$ at $s=0$ (Lemma \ref{sym}). \texttt{price\_is\_16pi} assumes further that $\W$ ignores a relabelling of the sphere and a rotation of space, the value $16\pi$ (Lemma \ref{sixteen}), that the immersion statement makes the path a regular homotopy (Lemma \ref{whole}), and the two theorems of Section \ref{lower}. ``Regular homotopy'' and the energy of a general surface are not defined in the Lean files; they enter only through these hypotheses. So the lower bound is assumed there, not proved.
+\emph{What this assumes}, written out as hypotheses: that $\sqrt3$, $\sqrt{2\pm\sqrt3}$, $t^{-5/2}$, the partial derivatives of the surfaces and an integral with the usual properties exist, $\pi\ge3.14159265$, the mean value theorem, that $\W$ is the integral of the integrand, that $\W'$ and $\W''$ are its $s$-derivatives and are obtained by differentiating under the integral (Lemma \ref{whole}(2)), and $\W'=0$ at $s=0$ (Lemma \ref{sym}). \texttt{price\_is\_16pi} assumes further that $\W$ ignores a relabelling of the sphere and a rotation of space, that the immersion statement makes the path a regular homotopy (Lemma \ref{whole}), and the two theorems of Section \ref{lower}. ``Regular homotopy'' and the energy of a general surface are not defined in the Lean files; they enter only through these hypotheses. So the lower bound is assumed there, not proved. In place of the value $16\pi$, \texttt{price\_is\_16pi\_from\_flux} assumes two general statements: $\W(\Ps)$ is the integral of $H^2\,dA$ over the $z$-plane, the sphere without one point; and if a positive polynomial in $x,y$ has the top part $k(x^2+y^2)^m$ with $k>0$, then the integral of the Laplacian of its logarithm over the plane is $4\pi m$ (the divergence theorem, as at the end of the proof of Lemma \ref{sixteen}). \texttt{price\_is\_16pi} is the same theorem with the value $16\pi$ itself as an assumption.
 
-\emph{Not checked by Lean:} that the immersion on the four pieces gives one of the whole sphere (Lemma \ref{whole}(1)); the geometry in Lemma \ref{sixteen}, that is, the value $16\pi$; Section \ref{lower}; and every quoted theorem.
+\emph{Not checked by Lean:} that the immersion on the four pieces gives one of the whole sphere (Lemma \ref{whole}(1)); the flux statement and that the plane carries the whole energy of $\Ps$; Section \ref{lower}; and every quoted theorem.
 
 \section{Limitations}
 \begin{itemize}
@@ -198,9 +204,9 @@ Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof
 \section{Which sources were read, and what rests on them}\label{sources}
 ``Read'' here means read by an AI system. A person should check the exact hypotheses of the quoted results, first of all Theorem \ref{MBpub}.
 \begin{itemize}
-\item \textbf{The argument rests on these.} \cite{LY} (pp.~269--291), \cite{Hughes} (all) and \cite{Bryant} (all) were read in the original. The lower bound uses the theorem of Max and Banchoff as Hughes and Nowik state it (Theorem \ref{MBpub}).
-\item \textbf{Read in the original; for the formula, history or comparison.} \cite{Kusner89}, \cite{Sul}, \cite{MP}, \cite{Sauv} (its text without the figures), and \cite{Apery} (the text; its algebra was not checked).
-\item \textbf{Read through an automated reader only; nothing rests on them.} \cite{HMB}, \cite{HKMB}, \cite{Kusner}, \cite{Lean}, \cite{MBS}, \cite{Nowik}, \cite{Riv}, \cite{SmaleImm}, and in part \cite{Rump,MakBerz}. Of \cite{White} we saw only the abstract; the invariance it is cited for is proved here, in Lemma \ref{sixteen}.
+\item \textbf{The argument rests on these.} \cite{LY} (pp.~269--291) and \cite{Hughes} (all) were read in the original. The lower bound uses the theorem of Max and Banchoff (Theorem \ref{MBpub}) as Hughes states and proves it. Nowik \cite{Nowik}, also read in the original (arXiv version, all 18 pages), states the same theorem for generic eversions (Theorem 2.3, p.~3). That is a second source, but not an independent proof: it uses a lemma of Max and Banchoff. The lower bound does not need it in addition to Hughes.
+\item \textbf{Read in the original; for the formula, history or comparison.} \cite{Bryant} (all), \cite{Kusner89}, \cite{Sul}, \cite{MP}, \cite{Sauv} (its text without the figures), and \cite{Apery} (the text; its algebra was not checked).
+\item \textbf{Cited for credit and background; read through an automated reader only.} \cite{HMB}, \cite{HKMB}, \cite{Kusner}, \cite{Lean}, \cite{MBS}, \cite{Riv}, \cite{SmaleImm}, and in part \cite{Rump,MakBerz}.
 \end{itemize}
 \emph{What Morin and Petit say.} Their article describes an eversion in $14$ elementary steps, of which exactly one is a quadruple point, at the central model (p.~49), and states that every eversion has at least one (p.~45). They stress that they ``proved nothing'' there and only illustrate an existing proof (p.~49). So the article supports the picture, and we do not use it as a proof.
 
@@ -215,7 +221,7 @@ Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof
 
 \section*{Credits}
 \emph{Ideas and theorems.} The question and the plan (start from a critical halfway surface and go downhill on both sides, using symmetry) are Kusner's; the plan was carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell with Brakke's Surface Evolver \cite{Sul}. Sullivan notes that theory did not guarantee in advance that the descent stays smooth. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul,MP}; Froissart simplified the one by Phillips, and a symmetric version of his led to the halfway models of the type used here (\cite[pp.~38--42]{MP}, \cite[p.~136]{Apery}). The classification of critical spheres is Bryant's, the explicit formulas Kusner's.
-The lower bound is due to Max and Banchoff together with Li and Yau, with later proofs of the first part by Hughes and Nowik and a formal version of the original by Morin in \cite{Apery}; we quote the theorem in the form in which Hughes proves it. That there is exactly one downhill direction is due to Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}. The energy is named after Willmore.
+The lower bound is due to Max and Banchoff together with Li and Yau, with a later proof of the first part by Hughes, a shorter route through part of the original proof by Nowik, and a formal version of the original by Morin in \cite{Apery}; we quote the theorem in the form in which Hughes proves it. That there is exactly one downhill direction is due to Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}. The energy is named after Willmore.
 \emph{Methods.} Interval arithmetic \cite{Rump} and Taylor models \cite{MakBerz} are standard tools; the program here is a new implementation of them. Kronecker substitution is a standard method too. The check of the older path uses Arb by F.~Johansson \cite{Arb} through python-flint.
 \emph{Software.} Python and NumPy, Rust, Lean 4, nanoda and \LaTeX. Google's Gemini and other Claude sessions reviewed earlier versions and found several mistakes in the text, now corrected.
 \emph{Who did the work.} The argument beyond the cited results, the programs, the checks and this text were produced by Claude, an AI system made by Anthropic, at the request of a person who set the direction, asked for the simplifications and for the origin of every number, and supplied nine of the papers. None of the people named here has seen or endorsed it.
@@ -240,15 +246,15 @@ The lower bound is due to Max and Banchoff together with Li and Yau, with later 
 \bibitem{Sauv} D. Sauvaget, \emph{A simple eversion of the $2$-sphere with a unique quadruple point}, arXiv:2209.01865 (2022).
 \bibitem{SmaleImm} S. Smale, \emph{A classification of immersions of the two-sphere}, Trans. Amer. Math. Soc. 90 (1959), 281--290.
 \bibitem{Sul} J. M. Sullivan, \emph{``The Optiverse'' and other sphere eversions}, in: Bridges 1999, 265--274; arXiv:math/9905020.
-\bibitem{White} J. H. White, \emph{A global invariant of conformal mappings in space}, Proc. Amer. Math. Soc. 38 (1973), 162--164.
 \end{thebibliography}
 
 \appendix
 \section{Code}
-The files are in the folder \texttt{certify/exact/lean-kernel/} of the project repository. \texttt{src/Spec.lean} says what is claimed and \texttt{src/Result.lean} holds the theorems. \texttt{check.sh} repeats the whole check (about 23 minutes on $4$ cores, about $9$ GB of memory); \texttt{SECOND=1 ./check.sh} also runs the second checker. SHA-256:
+The files are in the folder \texttt{certify/exact/lean-kernel/} of the project repository. \texttt{src/Spec.lean} says what is claimed and \texttt{src/Result.lean} holds the theorems. \texttt{check.sh} repeats the whole check (about 24 minutes on $4$ cores, about $9$ GB of memory); \texttt{SECOND=1 ./check.sh} also runs the second checker. SHA-256:
 \begin{verbatim}
 Spec.lean    9cfd20565089fada1c8da3a7841e3d8121565c948964ef09d1251a017c9caac2
 Result.lean  526dd52ec60d974d642e8572e72c6923847faa2afb64d836d21486c53ebab940
+Halfway.lean 0ba751cb19841e4d6d584b320b6795551a2fd9d605083ab1ff483c10c746f0e1
 Program.lean 54d6fba6e5678a382992583af1f121f517ad02415becfc8d0daaf19f0aa68ebc
 Data.lean    32e2667a9815a59afef06506faea985cf3171ff64abcacc613bc7197af091dc4
 \end{verbatim}

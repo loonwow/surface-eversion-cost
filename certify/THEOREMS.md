@@ -3,7 +3,7 @@
 29 December 2026, by Claude (AI). Citation check only; it does not check the computation. Not reviewed by a mathematician.
 
 ## UPDATE, 31 December 2026: a simpler path, the same theorems
-The new path (../paper/, Section 4) needs no further theorem. Section numbers of the lower bound changed: it is now Section 5.
+The new path (../paper/, Section 4) needs no further theorem. The value 16π of the halfway shape no longer uses Gauss-Bonnet; the divergence theorem in the plane is enough (Lemma 3.3). Section numbers of the lower bound changed: it is now Section 5.
 
 ## UPDATE, evening of 29 December 2026: the one-formula version needs fewer theorems
 The current argument (one-formula/, ../paper/) no longer uses rows on Kuwert-Schaetzle, Smale's Diff(S^2), Mather, Osserman or Jorge-Meeks. It rests on Li-Yau, on the theorem of Max and Banchoff as Hughes and Nowik state it (paper, Theorem 6.1),
@@ -37,7 +37,7 @@ poor scans. A person should still compare the rows marked * with the page.
 | 1b | Kuwert-Schaetzle 2001, Thm 5.1 | yes, read in the original | match; smooth convergence from Lemmas 5.4 and 5.5 |
 | 2 | Max-Banchoff 1981 | NO (no copy found) | secondary only; genericity matters |
 | 2b | Hughes 1985, Thm 1 * | yes, via reader | says "every", proof counts generic points |
-| 2c | Nowik, Thms 2.3 and 3.9 | yes, via reader (arXiv and author's copy) | generic only; match after the limit argument |
+| 2c | Nowik, Thms 2.3 and 3.9 | yes: arXiv version in the original, all 18 pages, 31 Dec 2026 | generic only; match after the limit argument |
 | 3 | Li-Yau 1982, Thm 6 * | yes, read in the original (p. 286) | match; H is the average |
 | 4 | Bryant 1984 | NO (blocked); author's abstract page only | not needed by the steps, except inside Kuwert-Schaetzle |
 | 4b | Kusner 1987 (Bull. AMS) | yes, via reader, poor scan | not needed; Psi is explicit |
@@ -61,7 +61,8 @@ Source: annals.math.princeton.edu/wp-content/uploads/annals-v160-n1-p07.pdf
 ## 2. Max-Banchoff, Hughes, Nowik (used in step 8)
 Sources: cs.brown.edu/~jhughes/papers/Hughes-APT-1985/paper.pdf ; arxiv.org/pdf/math/9808046 ; u.math.biu.ac.il/~tahl/papers/Quadruple.pdf
 - Hughes, title and Theorem 1: every eversion of S^2 in R^3 has a quadruple point. No hypothesis is stated, but the proof is "Counting generic quadruple points, mod 2", and he does not discuss degenerate eversions. He says Max-Banchoff "have shown that every eversion" has one.
-- Nowik on Max-Banchoff: "any generic regular homotopy of S2 in R3 which 'turns S2 inside out' has an odd number of quadruple points." His Theorem 2.3: "Every generic eversion of the sphere has an odd number of quadruple points." Theorem 3.9: closed generic homotopies in R^3 have an even number. "Generic" is only "defined in a natural way", with a pointer to Max-Banchoff.
+- Nowik on Max-Banchoff: "any generic regular homotopy of S2 in R3 which 'turns S2 inside out' has an odd number of quadruple points." His Theorem 2.3: "Every generic eversion of the sphere has an odd number of quadruple points." Theorem 3.9: closed generic homotopies in R^3 have an even number. "Generic" is not defined in the arXiv version; the author's copy (seen through a reader) says "defined in a natural way", with a pointer to Max-Banchoff.
+- Update, 31 Dec 2026: Nowik read in the original (arXiv:math/9808046v1, 11 Aug 1998). The first quotation is on p. 1, Theorem 2.3 on p. 3, Theorem 3.9 on p. 9; all match. An eversion there is a regular homotopy from one isotopy class of embeddings of S^2 in R^3 to the other (p. 3). Generic homotopies have generic ends (p. 4). Theorem 2.3 follows from Theorem 2.2 (closed generic homotopies of the sphere have an even number) and the one quadruple point of the Froissart-Morin eversion. Theorem 2.2 uses Lemma 1 of Max-Banchoff, so this is not an independent proof. The paper's lower bound rests on Hughes and does not need it.
 - 2506.23359, Theorem B, cites Max-Banchoff as "Every regular homotopy between two round spheres of opposite orientation has a quadruple point."
 - **Does step 8's limit argument work? Yes, in my judgement, with these details added:**
   a. The path is continuous into C^1 immersions (true for ours, and part of the usual definition). A path continuous only in C^0 would not do.

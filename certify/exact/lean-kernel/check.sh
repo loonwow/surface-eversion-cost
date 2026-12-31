@@ -10,8 +10,9 @@ for f in Program Data Fill Spec Numbers Model Calculus Patch Path Join; do lean 
 printf '%s\n' Part1 Part2 Part3 Part4 | xargs -P${JOBS:-4} -I{} sh -c 'lean -j1 -o {}.olean {}.lean || exit 255'
 lean -o Result.olean Result.lean
 lean -o Geometry.olean Geometry.lean
+lean -o Halfway.olean Halfway.lean
 if [ -n "$SECOND" ]; then
-  leanexport Result Geometry -- path_energy price_is_16pi path_ends path_mirror path_half path_depends_on_z integrand_is_H2dA Geo.chart_cover Geo.chart_unique > all.ndjson
+  leanexport Result Geometry Halfway -- price_is_16pi_from_flux Half.halfway_16pi path_energy price_is_16pi path_ends path_mirror path_half path_depends_on_z integrand_is_H2dA Geo.chart_cover Geo.chart_unique > all.ndjson
   echo '{"export_file_path":"all.ndjson","use_stdin":false,"permitted_axioms":["propext","Classical.choice","Quot.sound"],"unpermitted_axiom_hard_error":true,"nat_extension":true,"string_extension":true,"num_threads":'${JOBS:-4}',"stack_size_bytes":2147483648}' > nanoda.json
   nanoda_bin nanoda.json && echo "SECOND CHECKER: ACCEPTED"
 fi
