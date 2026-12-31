@@ -11,6 +11,7 @@ The claim being checked: a sphere can be turned inside out without ever costing 
 Finding a mistake is a useful result.
 
 The route is **one formula for the whole flip**: a round sphere (4π), up to a halfway shape (16π), and down to the sphere inside out (4π).
+The newest draft uses a shorter formula (`simple-path/`), checked by the "Current path" row below. The other rows and `for-friends/` check the previous, longer formula.
 
 Get the files: `git clone https://github.com/loonwow/surface-eversion-cost && cd surface-eversion-cost`
 
@@ -22,6 +23,7 @@ Pick any one:
 | Small stand-alone check (ordinary numerics and exact algebra) | `python3 certify/one-formula/audit/audit_independent.py` | Python 3 | Under a minute |
 | Full guaranteed check | `sh certify/one-formula/run.sh` | Rust (rustup.rs), Python 3, Mac or Linux | About 5 minutes on 4 cores |
 | Third check, in the Arb library (no crease, energy falls) | `cd certify/one-formula-arb && pip install python-flint==0.9.0 && ./run.sh` | Python 3 | About 90 minutes on 4 cores |
+| Current path, Lean kernel alone | `cd certify/exact/lean-kernel && ./check.sh` (`SECOND=1` also runs nanoda) | Lean 4.37.1 | About 23 minutes |
 | Separate check inside Lean | `cd certify/exact/lean-full && ONLY=RunFlip ./check.sh` (`--norun` for the proofs only) | Lean 4.37.1 | About 20 minutes on 4 cores (`--norun`: a few minutes) |
 
 The full check should end with two lines that say `CERTIFIED`. It rewrites the saved files in `certify/one-formula/out/`; `git checkout .` puts them back.
@@ -49,12 +51,12 @@ plus exact and random-point checks, and the downhill direction is already in the
 neighbourhood. Details and the strength of each check are in `taylor/RESULT.md`.
 
 **Draft computer-assisted argument that 16π is enough (`certify/`), not a proven result**
-The paper draft is in `paper/` (LaTeX and PDF). It gives one formula for the whole eversion and argues that the energy never exceeds 16π along it.
-`certify/one-formula/` checks with guaranteed error bounds that the surface never creases and that the energy falls all the way from the halfway shape to the round sphere;
-negative time is the mirrored half. `certify/one-formula-arb/` checks the same two facts again with the Arb library (`certify/one-formula-arb/README.md`); it has the same AI author. That program does not take the value 16π as given: it uses only the mirror symmetry and finds 16π itself, within 0.00001π. `certify/exact/lean-full/` is a separate check inside Lean (`certify/exact/lean-full/TRUST.md` lists on one page what it proves, assumes and trusts).
-**No mathematician has reviewed it**, and the exact hypotheses of the cited theorems still need a person's check. The draft no longer uses Kuwert and Schätzle.
-The other folders in `certify/` hold checks of earlier versions of the route. An AI literature search found no earlier proof or disproof, which does not show that none exists.
-`sphere-live/` is a page that replays the runs.
+The paper draft is in `paper/`, a two-page version in `paper/short/`. It argues that a sphere eversion never needs more than 16π, along one short
+formula with small numbers (`simple-path/`). The bounds on that path are computed and checked inside Lean by its kernel alone
+(`certify/exact/lean-kernel/`, about 23 minutes, three standard axioms, no `sorry`); nanoda, a second checker, accepts the same proof.
+Standard calculus, the energy of the halfway surface and the published theorems are written-out hypotheses. A previous, longer formula was checked
+in the same way and by two programs outside Lean. **No mathematician has reviewed it.** An AI literature search found no earlier proof or disproof,
+which does not show that none exists. `sphere-live/` is a page that replays the runs of earlier versions.
 
 **Assumed**
 Nowik's rule, the 4π-per-sheet bound, the other theorems above, and that real surfaces and motions match the algebraic model.

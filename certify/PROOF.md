@@ -7,7 +7,10 @@ a third program (interval/) redid the whole path with every operation rounded ou
 that program and found nothing fatal. Citations were compared with the sources in THEOREMS.md and CONNECTOR-CHECKS.md.
 W(f) = ∫ H² dA with H = (k1+k2)/2, so a round sphere has W = 4π. Surfaces are smooth immersed spheres in space.
 
-## Read this first: the current version is one formula (29 Dec 2026, evening)
+## NEWEST VERSION, 31 December 2026: a much simpler path
+F_s = Psi + s U1 + s^2 U2 + s^3 U3 for all real s, with eight small numbers and height 3/16 in Psi. See ../paper/ and exact/lean-kernel/ (Lean, kernel only). Steps about the halfway surface, the mirror and the lower bound are as before. This path stays below 16pi for s > 0 but is not falling at every moment: near s = 1/2 the energy dips and rises by about 0.03pi. What follows describes the previous, longer formula, which reaches the same claim.
+
+## Read this next: the current version is one formula (29 Dec 2026, evening)
 F_s = (1-s^2) P_{3s/2} + 6 s^5 (Y,X,-Z), -1 <= s <= 1, with P_u = Psi + u C1 + u^2 C2 + u^3 C3. F_0 = Psi (16pi), F_1 = 6(Y,X,-Z) (a round sphere, 4pi), F_{-1} = -F_1,
 and F_{-s}(i/conj z) = R F_s(z), so negative s is the mirrored half. Hence W is even in s and level at s = 0. Checked with guaranteed bounds: every F_s is an immersion and W falls strictly on (0,1),
 by one-formula/ (Rust and exact fractions). Separately, exact/lean-full/ (inside Lean, theorem `flip_path`) checks the immersions, that W falls for 0 < s <= .98, and that W <= 7.71pi from there to s = 1. With W(Psi) = 16pi this gives the claim; steps 3 to 7 below, the flow, the last stretch

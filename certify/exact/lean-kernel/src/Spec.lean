@@ -1,5 +1,5 @@
 /- What is claimed, in ordinary notation over an arbitrary ordered field α (the reals are an instance).
-   Nothing in this file mentions the checker. The coefficient table is the exact one that defines the family. -/
+   Nothing in this file mentions the checker. -/
 open Lean Lean.Grind Std
 set_option linter.unusedSectionVars false
 namespace Spec
@@ -31,7 +31,7 @@ def reConj (a b : Co α) : α := a.re * b.re + a.im * b.im
 end Co
 open Co
 
-/-! ## The surfaces P_s = Psi + s C1(p) + s² C2(p) + s³ C3(p)
+/-! ## The surfaces
 A point of the sphere is z = a/b (z = ∞ is b = 0). With b = 1 the formulas are the usual ones in z; for general b they are
 the same formulas with numerators and denominators multiplied by |b|⁸ (Psi) and |b|² (p). r3 stands for the square root of 3. -/
 /-- D = z⁴ + 2√3 z² - 1 -/
@@ -43,81 +43,45 @@ def N (a b : Co α) : Fin 3 → Co α
   | 0 => i * (a*a*a*b - a*b*b*b)
   | 1 => a*a*a*b + a*b*b*b
   | 2 => i * real (1/2) * (a*a*a*a + b*b*b*b)
-/-- A = Re(N conj D) + (1/2)|D|² e₃ -/
+/-- A = Re(N conj D) + h|D|² e₃ with h = 3/16 -/
 def A (r3 : α) (a b : Co α) : Vec α
   | 0 => reConj (N a b 0) (D r3 a b)
   | 1 => reConj (N a b 1) (D r3 a b)
-  | 2 => reConj (N a b 2) (D r3 a b) + 1/2 * reConj (D r3 a b) (D r3 a b)
-/-- C = (1/2)|N|² - (1/8) Re(D* conj D) + Re(N₃ conj D) + (1/4)|D|² -/
+  | 2 => reConj (N a b 2) (D r3 a b) + 3/16 * reConj (D r3 a b) (D r3 a b)
+/-- C = (1/2)|N|² - (1/8) Re(D* conj D) + 2h Re(N₃ conj D) + h²|D|² -/
 def C (r3 : α) (a b : Co α) : α :=
   1/2 * (reConj (N a b 0) (N a b 0) + reConj (N a b 1) (N a b 1) + reConj (N a b 2) (N a b 2))
-  - 1/8 * reConj (Dst r3 a b) (D r3 a b) + reConj (N a b 2) (D r3 a b) + 1/4 * reConj (D r3 a b) (D r3 a b)
+  - 1/8 * reConj (Dst r3 a b) (D r3 a b) + 3/8 * reConj (N a b 2) (D r3 a b) + 9/256 * reConj (D r3 a b) (D r3 a b)
+/-- the halfway surface -/
 def Psi (r3 : α) (a b : Co α) (j : Fin 3) : α := A r3 a b j / C r3 a b
 /-- p = (2x, 2y, 1 - |z|²)/(1 + |z|²) -/
 def sph (a b : Co α) : Vec α
   | 0 => 2 * reConj a b / (reConj a a + reConj b b)
   | 1 => 2 * (a.im * b.re - a.re * b.im) / (reConj a a + reConj b b)
   | 2 => (reConj b b - reConj a a) / (reConj a a + reConj b b)
-/-- (k,i,j,l,c0,c1,c2) means that (c0,c1,c2)/65536 · X^i Y^j Z^l is a term of C_k -/
-def coeffs : List (Nat × Nat × Nat × Nat × Int × Int × Int) := [
-  (1, 0, 1, 0, 326986, -165492, 0),
-  (1, 0, 2, 0, 0, 0, -102621),
-  (1, 0, 3, 0, -179674, 21280, 0),
-  (1, 1, 0, 0, 165492, 326986, 0),
-  (1, 1, 1, 0, 0, 0, -196302),
-  (1, 1, 2, 0, -289105, -258214, 0),
-  (1, 2, 0, 0, 0, 0, 102621),
-  (1, 2, 1, 0, -258214, 289105, 0),
-  (1, 3, 0, 0, -21280, -179674, 0),
-  (1, 0, 0, 1, 0, 0, -163951),
-  (1, 0, 1, 1, -87566, 26055, 0),
-  (1, 0, 2, 1, 0, 0, 356746),
-  (1, 1, 0, 1, 26055, 87566, 0),
-  (1, 2, 0, 1, 0, 0, 356746),
-  (2, 0, 0, 0, 0, 0, 627305),
-  (2, 0, 1, 0, 215210, 26714, 0),
-  (2, 0, 2, 0, 0, 0, -1018306),
-  (2, 0, 3, 0, 1212, -24461, 0),
-  (2, 1, 0, 0, 26714, -215210, 0),
-  (2, 1, 2, 0, -475, 380205, 0),
-  (2, 2, 0, 0, 0, 0, -1018306),
-  (2, 2, 1, 0, -380205, -475, 0),
-  (2, 3, 0, 0, -24461, -1212, 0),
-  (2, 0, 1, 1, -1024947, -208950, 0),
-  (2, 0, 2, 1, 0, 0, 116527),
-  (2, 1, 0, 1, 208950, -1024947, 0),
-  (2, 1, 1, 1, 0, 0, -155853),
-  (2, 2, 0, 1, 0, 0, -116527),
-  (3, 0, 1, 0, 760802, -80765, 0),
-  (3, 0, 2, 0, 0, 0, 18897),
-  (3, 0, 3, 0, -327017, -132043, 0),
-  (3, 1, 0, 0, 80765, 760802, 0),
-  (3, 1, 1, 0, 0, 0, -189736),
-  (3, 1, 2, 0, 353266, -203451, 0),
-  (3, 2, 0, 0, 0, 0, -18897),
-  (3, 2, 1, 0, -203451, -353266, 0),
-  (3, 3, 0, 0, 132043, -327017, 0),
-  (3, 0, 0, 1, 0, 0, -374506),
-  (3, 0, 1, 1, 180925, -41700, 0),
-  (3, 0, 2, 1, 0, 0, 127496),
-  (3, 1, 0, 1, -41700, -180925, 0),
-  (3, 2, 0, 1, 0, 0, 127496)]
-def sel (c : Int × Int × Int) : Fin 3 → Int
-  | 0 => c.1
-  | 1 => c.2.1
-  | 2 => c.2.2
-/-- component c of C_k at the point p -/
-def corr (k : Nat) (p : Vec α) (c : Fin 3) : α :=
-  coeffs.foldr (fun t sum => if t.1 = k then
-    ((sel t.2.2.2.2 c : Int) : α) / 65536 * (p 0 ^ t.2.1 * p 1 ^ t.2.2.1 * p 2 ^ t.2.2.2.1) + sum else sum) 0
-/-- the point of the surface P_s belonging to z = a/b -/
-def P (r3 : α) (a b : Co α) (s : α) (c : Fin 3) : α :=
-  Psi r3 a b c + s * corr 1 (sph a b) c + s^2 * corr 2 (sph a b) c + s^3 * corr 3 (sph a b) c
-
+/-- first order in time: with w = X + iY and ζ = Z this is ( (7 - 5|w|²) conj w + w³/4 , 4ζ - Im(w²)/2 ) -/
+def U1 (p : Vec α) : Vec α
+  | 0 => (7 - 5 * (p 0 ^ 2 + p 1 ^ 2)) * p 0 + (p 0 ^ 3 - 3 * p 0 * p 1 ^ 2) / 4
+  | 1 => -(7 - 5 * (p 0 ^ 2 + p 1 ^ 2)) * p 1 + (3 * p 0 ^ 2 * p 1 - p 1 ^ 3) / 4
+  | 2 => 4 * p 2 - p 0 * p 1
+/-- second order: ( -3i conj w ζ , -5|w|² ) -/
+def U2 (p : Vec α) : Vec α
+  | 0 => -3 * p 1 * p 2
+  | 1 => -3 * p 0 * p 2
+  | 2 => -5 * (p 0 ^ 2 + p 1 ^ 2)
+/-- third order: the round sphere ( i conj w , -ζ ) -/
+def U3 (p : Vec α) : Vec α
+  | 0 => p 1
+  | 1 => p 0
+  | 2 => -p 2
+/-- THE WHOLE PATH. Up to the size factor u³ this is Psi + t U1 + t² U2 + t³ U3 at the time t = v/u, at the point z = a/b of the sphere.
+    t = 0 is the halfway surface; t = ±∞ (u = 0) is the round sphere U3. -/
+def Path (r3 : α) (u v : α) (a b : Co α) : Vec α := fun c =>
+  u^3 * Psi r3 a b c + u^2 * v * U1 (sph a b) c + u * v^2 * U2 (sph a b) c + v^3 * U3 (sph a b) c
 /-! ## Four parameter rectangles
  0: z = x+iy;  1: 1/z = x+iy;  on [0,1/2]×[-1/2,1/2]
  2: z = q/(1-iy); 3: z = iq/(1-iy);  q = 2x + (1-x)(1+y²)/2, on [0,1]×[-1,1]
- Together they contain exactly one point of each pair {z,-z}, except on edges (`chart_cover`, `chart_unique` in Cover.lean). -/
+ Together they contain exactly one point of each pair {z,-z}, except on edges (`chart_cover`, `chart_unique` in Geometry.lean). -/
 def za (k : Fin 4) (x y : α) : Co α :=
   match k with
   | 0 => ⟨x, y⟩ | 1 => ⟨1, 0⟩
@@ -130,27 +94,9 @@ def cx (k : Fin 4) : α := match k with | 0 => 1/4 | 1 => 1/4 | 2 => 1/2 | 3 => 
 def hx (k : Fin 4) : α := match k with | 0 => 1/4 | 1 => 1/4 | 2 => 1/2 | 3 => 1/2
 def hy (k : Fin 4) : α := match k with | 0 => 1/2 | 1 => 1/2 | 2 => 1 | 3 => 1
 def InRect (k : Fin 4) (x y : α) : Prop := cx k - hx k ≤ x ∧ x ≤ cx k + hx k ∧ -hy k ≤ y ∧ y ≤ hy k
-/-- the surface in rectangle k -/
-def S (r3 : α) (k : Fin 4) (s x y : α) (c : Fin 3) : α := P r3 (za k x y) (zb k x y) s c
-
-/-! ## The straight line from P_1 to a round sphere -/
-/-- Q(p) = (44950/65536) (8X + 15Y, 15X - 8Y, -17Z): 44950·17/65536 times a rotation (a half turn), since 8² + 15² = 17² -/
-def Q (p : Vec α) : Vec α
-  | 0 => 44950 / 65536 * (8 * p 0 + 15 * p 1)
-  | 1 => 44950 / 65536 * (15 * p 0 - 8 * p 1)
-  | 2 => 44950 / 65536 * (-17 * p 2)
-/-- (1 - t) P_1 + t Q, 0 ≤ t ≤ 1, in rectangle k -/
-def L (r3 : α) (k : Fin 4) (t x y : α) (c : Fin 3) : α :=
-  (1 - t) * S r3 k 1 x y c + t * Q (sph (za k x y) (zb k x y)) c
-
-/-! ## One formula for the whole path -/
-/-- F_s = (1 - s²) P_(3s/2) + 6 s⁵ (Y, X, -Z), -1 ≤ s ≤ 1, at the point z = a/b -/
-def Flip (r3 : α) (a b : Co α) (s : α) : Vec α
-  | 0 => (1 - s^2) * P r3 a b (3/2 * s) 0 + 6 * s^5 * sph a b 1
-  | 1 => (1 - s^2) * P r3 a b (3/2 * s) 1 + 6 * s^5 * sph a b 0
-  | 2 => (1 - s^2) * P r3 a b (3/2 * s) 2 - 6 * s^5 * sph a b 2
-/-- the same in rectangle k -/
-def O (r3 : α) (k : Fin 4) (s x y : α) (c : Fin 3) : α := Flip r3 (za k x y) (zb k x y) s c
+/-- the two pieces of the second half of the path in rectangle k: j = 0: (u,v) = (1,s), and j = 1: (u,v) = (s,1), both for 0 ≤ s ≤ 1 -/
+def O (r3 : α) (j : Nat) (k : Fin 4) (s x y : α) : Vec α :=
+  if j = 1 then Path r3 s 1 (za k x y) (zb k x y) else Path r3 1 s (za k x y) (zb k x y)
 
 /-! ## Derivatives and integrals, by their properties -/
 /-- f has derivative f' at x: |f(x+t) - f(x) - t f'| ≤ ε|t| for |t| < δ -/
@@ -190,8 +136,6 @@ structure PartialsOf (r3 : α) (F : Fin 4 → α → α → α → Vec α) where
   hxx : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => x k s t v c) (xx k s u v c) u
   hxy : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => x k s u t c) (xy k s u v c) v
   hyy : ∀ k s u v c, InRect k u v → C r3 (za k u v) (zb k u v) ≠ 0 → HasD (fun t => y k s u t c) (yy k s u v c) v
-/-- the family P_s -/
-abbrev Partials (r3 : α) := PartialsOf r3 (S r3)
 section
 variable {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (k : Fin 4) (s x y : α)
 def normal : Vec α := cross (d.x k s x y) (d.y k s x y)
@@ -210,20 +154,19 @@ end
 def Immersed {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (s : α) : Prop :=
   ∀ k x y, InRect k x y → C r3 (za k x y) (zb k x y) ≠ 0 ∧ 0 < g d k s x y
 
-/-- The analysis taken from paper, for the family of immersions: the energy W, its first and second derivatives W1, W2 in s
-    are the integrals of h and of its s-derivatives h1, h2 (continuity, differentiation under the integral sign), and
-    W1(0) = 0 (for P_s because Psi is a critical point; for F_s because W(-s) = W(s), see `flip_mirror`; not used for the line L). At s = 0 and s = 1 the derivatives are two-sided: the surfaces are defined for all s and stay
-    immersed for s slightly outside [0,1]. -/
+/-- W is the energy: the integral of the density h = H² dA -/
+structure Energy {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (rt : α → α) (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W : α → α) : Prop where
+  k0 : ∀ k s, 0 ≤ s → s ≤ 1 → K (pull k fun x y => h d k s x y rt)
+  W_eq : ∀ s, 0 ≤ s → s ≤ 1 → W s = total J fun k x y => h d k s x y rt
+/-- The calculus taken from paper, for a family of immersions: the energy W has a first and a second derivative W1, W2 in s, W2 is the integral of the
+    second s-derivative h2 of h (continuity, differentiation under the integral sign), and W1(0) = 0 (because the energy at -s is the energy at s,
+    see `path_mirror`). At s = 0 and s = 1 the derivatives are two-sided: the surfaces are defined for all s and stay immersed for s slightly outside [0,1]. -/
 structure Analysis {r3 : α} {F : Fin 4 → α → α → α → Vec α} (d : PartialsOf r3 F) (rt : α → α) (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W W1 W2 : α → α) where
   h1 : Fin 4 → α → α → α → α
   h2 : Fin 4 → α → α → α → α
   d1 : ∀ k s x y, 0 ≤ s → s ≤ 1 → InRect k x y → HasD (fun t => h d k t x y rt) (h1 k s x y) s
   d2 : ∀ k s x y, 0 ≤ s → s ≤ 1 → InRect k x y → HasD (fun t => h1 k t x y) (h2 k s x y) s
-  k0 : ∀ k s, 0 ≤ s → s ≤ 1 → K (pull k fun x y => h d k s x y rt)
-  k1 : ∀ k s, 0 ≤ s → s ≤ 1 → K (pull k (h1 k s))
   k2 : ∀ k s, 0 ≤ s → s ≤ 1 → K (pull k (h2 k s))
-  W_eq : ∀ s, 0 ≤ s → s ≤ 1 → W s = total J fun k x y => h d k s x y rt
-  W1_eq : ∀ s, 0 ≤ s → s ≤ 1 → W1 s = total J fun k => h1 k s
   W2_eq : ∀ s, 0 ≤ s → s ≤ 1 → W2 s = total J fun k => h2 k s
   dW : ∀ s, 0 ≤ s → s ≤ 1 → HasD W (W1 s) s
   dW1 : ∀ s, 0 ≤ s → s ≤ 1 → HasD W1 (W2 s) s

@@ -1,11 +1,18 @@
 #!/bin/bash
-# Checks one stretch of the flip with Lean's kernel only. Needs Lean 4.37.1 and about 2.5 GB of memory per job. JOBS=2 runs two at a time.
+# Checks the whole flip with Lean's kernel only. Needs Lean 4.37.1 and 2.5 GB of memory for each of 4 jobs.
+# JOBS=1 runs one job at a time. SECOND=1 also gives the finished proof to nanoda, a separate checker that comes with Lean.
 set -e
 cd "$(dirname "$0")/src"; export LEAN_PATH=$PWD
-if grep -nwE "sorry|native_decide|axiom|unsafe|implemented_by|extern|skipKernelTC" *.lean; then echo "FORBIDDEN WORD"; exit 1; fi
-for f in Basic0 Base Pk Mdl Nrm Ops Fst Gen Tail Rel GR GL Spec HD SJ SK SV SP OP1 OP2a OP2 OP3 TL1 TL2 TL3 TL4 TL5 TL6 TL7 Tree; do lean -o $f.olean $f.lean; done
-seq 0 27 | xargs -P${JOBS:-4} -I{} sh -c 'lean -j1 -o S22_{}.olean S22_{}.lean || exit 255'
-lean -o S22.olean S22.lean
-lean -o S22_final.olean S22_final.lean
-if [ -z "$NOREPLAY" ]; then seq 0 27 | xargs -P${JOBS:-4} -I{} sh -c 'leanchecker S22_{} || exit 255'; for f in Basic0 Base Pk Mdl Nrm Ops Fst Gen Tail Rel GR GL Spec HD SJ SK SV SP OP1 OP2a OP2 OP3 TL1 TL2 TL3 TL4 TL5 TL6 TL7 Tree S22 S22_final; do leanchecker $f; done; fi
+if grep -nwE "sorry|sorryAx|admit|native_decide|axiom|extern|skipKernelTC|csimp|ofReduceBool|reduceBool" *.lean; then echo "FORBIDDEN WORD"; exit 1; fi
+# Fill and Join may contain ordinary code: they only propose claims
+if grep -nwE "unsafe|implemented_by|opaque|run_cmd|elab|initialize" $(ls *.lean | grep -v "Fill\|Join"); then echo "FORBIDDEN WORD"; exit 1; fi
+for f in Program Data Fill Spec Numbers Model Calculus Patch Path Join; do lean -o $f.olean $f.lean; done
+printf '%s\n' Part1 Part2 Part3 Part4 | xargs -P${JOBS:-4} -I{} sh -c 'lean -j1 -o {}.olean {}.lean || exit 255'
+lean -o Result.olean Result.lean
+lean -o Geometry.olean Geometry.lean
+if [ -n "$SECOND" ]; then
+  leanexport Result Geometry -- path_energy price_is_16pi path_ends path_mirror path_half path_depends_on_z integrand_is_H2dA Geo.chart_cover Geo.chart_unique > all.ndjson
+  echo '{"export_file_path":"all.ndjson","use_stdin":false,"permitted_axioms":["propext","Classical.choice","Quot.sound"],"unpermitted_axiom_hard_error":true,"nat_extension":true,"string_extension":true,"num_threads":'${JOBS:-4}',"stack_size_bytes":2147483648}' > nanoda.json
+  nanoda_bin nanoda.json && echo "SECOND CHECKER: ACCEPTED"
+fi
 echo "ALL CHECKED"

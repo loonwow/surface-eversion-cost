@@ -2,6 +2,9 @@
 
 29 December 2026, by Claude (AI). Citation check only; it does not check the computation. Not reviewed by a mathematician.
 
+## UPDATE, 31 December 2026: a simpler path, the same theorems
+The new path (../paper/, Section 4) needs no further theorem. Section numbers of the lower bound changed: it is now Section 5.
+
 ## UPDATE, evening of 29 December 2026: the one-formula version needs fewer theorems
 The current argument (one-formula/, ../paper/) no longer uses rows on Kuwert-Schaetzle, Smale's Diff(S^2), Mather, Osserman or Jorge-Meeks. It rests on Li-Yau, on the theorem of Max and Banchoff as Hughes and Nowik state it (paper, Theorem 6.1),
 on Sard's theorem and on Gauss-Bonnet; Bryant is used for the halfway surface. Li-Yau, Hughes and Bryant were read in the original. Smale's paper was read only through an automated reader.

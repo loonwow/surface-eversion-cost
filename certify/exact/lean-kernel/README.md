@@ -1,22 +1,34 @@
-# One stretch of the flip, checked by Lean's kernel alone
+# The flip that stays at or below 16 pi, checked by Lean's kernel alone
 
-A trial, not a replacement for the full check in `../lean-full/`. That check covers all 41 stretches of 0 <= s <= 1 but runs its arithmetic
-as compiled code (`native_decide`, one extra axiom). Here one of the 41 stretches is checked without compiled code.
-
-**What is proved** (`src/S22_final.lean`, theorem `stretch22`): for every s with |s - 581959/2^20| <= 22719/2^20 (0.5333 to 0.5767) the surface F_s is an
-immersion, and the integral of the s-derivative of the energy density is negative. The surface, the energy density, the derivatives and the integral are those of `src/Spec.lean`,
-the same file as in `../lean-full/`.
+The path is Psi + s U1 + s^2 U2 + s^3 U3. `src/Spec.lean` defines it, together with immersion and the energy. No compiled code is trusted.
 Axioms used: propext, Classical.choice, Quot.sound (Lean's three standard ones).
 
-**What it assumes** (hypotheses in the theorem): a square root of 3, a function t^(-5/2), and an integral with the usual properties exist.
-That W'(s) equals the integral in the theorem is not part of the statement; in `../lean-full/` it is a hypothesis taken from the paper.
+**What is proved** (`src/Result.lean`)
+- `path_energy`: all surfaces of the second half are immersions, and their energy is below that of the halfway surface or at most 15.999 pi. The half is cut in two: (1, s) and (s, 1) for 0 <= s <= 1, where (u, v) stands for the time v/u.
+- `path_ends`, `path_mirror`: the halfway surface, the round ends, and the quarter turn that gives the first half from the second.
+- `price_is_16pi`: the whole claim as one theorem: the path is an eversion, it costs at most 16 pi, 16 pi only at the halfway surface, where four sheets meet, and no eversion has a lower peak.
 
-**How it works.** A polynomial with many coefficients is packed into one large whole number, 128 bits for each coefficient. One multiplication of large whole numbers
-then multiplies two polynomials. Lean's kernel hands such multiplications to the GMP library, so GMP is trusted, as it is for the kernel in general.
-The guesses (the inverse, the root, the subdivision into 1009 patches) are not trusted; each is checked.
+**What it assumes:** the hypotheses written in the theorems. `TRUST.md` lists them, and what is done outside Lean.
 
-**Measured:** about 0.5 s for a patch, 9 minutes of processor time for the stretch, 2.3 GB of memory for each of the 28 files.
+**How it works.** The time is cut into 28 stretches. On two of them, next to the halfway surface, the second derivative of the energy is shown to be negative; on the others the energy itself is bounded.
+For each stretch the surface is cut into patches, and on each patch every quantity is a polynomial plus a proved bound for the error.
+- *Large numbers.* All coefficients of a polynomial are packed into one large whole number, 128 bits for each. One multiplication of whole numbers then multiplies two
+  polynomials (Kronecker substitution, a standard method). Lean's kernel hands such multiplications to the GMP library, so GMP is trusted, as it is for the kernel in general.
+- *One rule for all stretches.* The stretches use 24,116 patches in all, but only 7,208 different ones. The theorem `runU_ok` in `src/Path.lean` lets the kernel work out the shape of a patch once
+  and use it for every stretch that needs it.
 
-**Not done:** the other 40 stretches. 35 of them have the same form as this one. Three (near s = 0) need the second derivative and two (near s = 1) the energy itself.
+| File | Content | Has to be read? |
+|---|---|---|
+| Spec | what is claimed | yes |
+| Result | the final theorems | yes, the statements |
+| Geometry | the integrand is H^2 dA, and the four rectangles are half of the sphere | the statements at the `#print axioms` lines |
+| Program | the calculation, as definitions | no |
+| Data | the stretches, and how the surface is cut up for each (one letter for each cut or patch, 20 kB). These are all the data | no |
+| Fill, Join, Part1 to Part4 | write down the claims for the groups of patches and add them up. Not trusted: the kernel checks every claim | no |
+| Numbers, Model, Calculus, Patch, Path | the proof that the answers of the program enclose the exact integrals, and that the stretches cover the path | no |
 
-Run `./check.sh`. Written and checked by AI; no mathematician has reviewed it.
+**Checked besides:** nanoda accepted the finished proof with the same three axioms (31 December 2026, 17 minutes on four cores). Asking for slightly more than was proved (a limit of 15.998 pi, or either range one step of 2^-20 longer) is rejected, and so are the files with one sign changed in the table of coefficients.
+
+**Measured:** about 1.2 hours of processor time, 23 minutes on four cores, 2.3 GB of memory for each of four jobs.
+
+Run `./check.sh`. `SECOND=1 ./check.sh` also gives the finished proof to nanoda, a checker written separately from Lean's kernel. Written and checked by AI; no mathematician has reviewed it.

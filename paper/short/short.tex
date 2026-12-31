@@ -1,0 +1,62 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=.9in,top=.65in,bottom=.6in]{geometry}\usepackage{microtype,amssymb,xcolor,graphicx,pgfplots}\pgfplotsset{compat=1.17}
+\usepackage[colorlinks,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\newcommand{\W}{\mathcal W}\newcommand{\R}{\mathbb R}\newcommand{\Sp}{\mathbb S^2}\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}
+\newcommand{\step}[1]{\medskip\noindent\textbf{#1}\ }
+\title{Turning a sphere inside out at $16\pi$: the argument on two pages}\author{[Author line to be decided]}
+\date{31 December 2026. \textbf{Unreviewed draft.}}\emergencystretch=3em
+\begin{document}\maketitle\thispagestyle{empty}\pagestyle{empty}
+\noindent The bending energy of a surface is $\W=\int H^2\,dA$, with $H$ the average of the two principal curvatures. A round sphere of any size has $\W=4\pi$. An \emph{eversion} turns the sphere inside out through smooth surfaces that may pass through themselves but never crease.
+
+\medskip\noindent\textbf{Claim (computer-assisted, unreviewed).}\\
+\hspace*{1.5em}\textbf{(A)} \emph{Every eversion reaches energy at least $16\pi$ at some moment.}\\
+\hspace*{1.5em}\textbf{(B)} \emph{The eversion \eqref{F} below never goes above $16\pi$.}\\
+\emph{Together: the least possible peak is exactly $16\pi$, as Kusner conjectured.}
+
+\medskip\noindent\textbf{Proof of the claim (computer-assisted, unreviewed).} Step 1 proves (A). Steps 2 to 5 prove (B). Each step first states a fact in bold. The reason for it follows after the word \emph{Proof}.
+
+\step{Step 1. No eversion stays below $16\pi$.} \emph{Proof, from published theorems.} Suppose one did. Move it slightly so that its sheets cross cleanly; it still stays below $16\pi$. At some moment four sheets then meet at one point (Max and Banchoff \cite{MB}; later proofs by Hughes \cite{H} and Nowik \cite{N}). But a surface with four sheets through one point has energy at least $4\cdot4\pi=16\pi$ (Li and Yau \cite{LY}). Contradiction.
+
+\step{Step 2. The halfway surface $\Psi$ has energy exactly $16\pi$.} This is Kusner's surface \cite{K}, one of the family found by Bryant \cite{B}. Let $z$ be the stereographic coordinate on the sphere,
+\[ D=z^4+2\sqrt3\,z^2-1,\quad N=\big(i(z^3-z),\;z^3+z,\;\tfrac i2(z^4+1)\big),\quad X=\re\frac ND+(0,0,\tfrac3{16}),\quad \Psi=\frac X{|X|^2}. \]
+\emph{Proof.} $X$ is a minimal surface that goes off to infinity in four flat ends, one at each zero of $D$. The inversion $\Psi$ closes it up and brings the four ends to one point. The normal of $X$ covers the unit sphere three times, because it is the degree-$3$ map $z(z^2-\sqrt3)/(\sqrt3z^2+1)$. So $\int(-K)\,dA=3\cdot4\pi=12\pi$ for $X$. Inversion preserves $(H^2-K)\,dA$ \cite{W}, and $H=0$ on $X$. With Gauss--Bonnet, $\W(\Psi)=12\pi+4\pi=16\pi$.
+
+\step{Step 3. One short formula turns the sphere inside out, passing through $\Psi$ at $s=0$.} Write a point of the sphere as $(w,\zeta)$ with $w=x+iy$, and a point of space the same way, as (complex number, height). For every real number $s$ let
+\begin{equation}\label{F} \boxed{\;F_s=\Psi+s\,U_1+s^2\,U_2+s^3\,U_3\;} \end{equation}
+\[ U_1=\big((7-5|w|^2)\,\bar w+\tfrac14w^3,\;\;4\zeta-\tfrac12\im w^2\big),\qquad U_2=\big(-3i\,\bar w\zeta,\;-5|w|^2\big),\qquad U_3=\big(i\bar w,\;-\zeta\big). \]
+\emph{Proof.} At $s=0$ this is $\Psi$. For large $|s|$ the last term wins. Divided by $1+|s|^3$, which changes only the size and not the energy, $F_s$ tends to $\pm(i\bar w,-\zeta)$ as $s\to\pm\infty$: a round sphere, and the same sphere with every point sent to the opposite place. So the path turns the sphere inside out. The numbers $\tfrac3{16},7,5,\tfrac14,4,\tfrac12,3,5$ were found by a numerical search and then rounded. They have no deeper meaning, and nearby ones work too.
+
+\step{Step 4. The energy at time $-s$ equals the energy at time $s$, so half the flip is enough.} \emph{Proof.} Let $\sigma(z)=i/\bar z$ and let $R$ be the quarter turn of space about the vertical axis. Then $F_{-s}\circ\sigma=R\circ F_s$, which one checks term by term. So $F_{-s}$ is $F_s$ turned by $90^\circ$, and $\W(F_{-s})=\W(F_s)$. In particular the slope of the energy at $s=0$ is $0$.
+
+\step{Step 5. After the halfway moment the energy stays below $16\pi$.} This is the one step that needs a computer. In full:
+\begin{center}\fbox{\parbox{.9\textwidth}{\centering\smallskip\emph{For $s\ge0$ the surface $F_s$ has no crease, and $\W(F_s)<16\pi$ for $s>0$.}\smallskip}}\end{center}
+\emph{Proof, by computer.} It uses exact whole-number arithmetic, cuts the sphere into patches and cuts the time into $28$ short stretches. For $s\ge1$ the time is counted by $1/s$, so that it also ends. On each patch and stretch it proves a limit that holds at every point and every moment in them, not only at sample points, and adds the limits up. The sums give
+\begin{center}\begin{tabular}{ll}
+$0\le s\le0.1201$&$\W''<0$. With $\W'(0)=0$ the energy falls from $16\pi$.\\
+$0.1183\le s$&$\W\le15.999\pi$, also in the limit $s\to\infty$.
+\end{tabular}\end{center}
+
+\begin{center}\includegraphics[width=.72\textwidth]{flip.png}\\[-2pt]
+{\footnotesize\begin{tabular*}{.72\textwidth}{@{\extracolsep{\fill}}ccccccc}$s=-\infty$&$-2$&$-\tfrac23$&$0$&$\tfrac23$&$2$&$\infty$\end{tabular*}}\\
+\begin{tikzpicture}\begin{axis}[width=.9\textwidth,height=3.3cm,xmin=-1,xmax=1,ymin=3,ymax=17.5,xlabel={time $s$ (drawn at $s/(1+|s|)$)},xtick={-1,-.6667,-.5,-.3333,0,.3333,.5,.6667,1},xticklabels={$-\infty$,$-2$,$-1$,$-\frac12$,$0$,$\frac12$,$1$,$2$,$\infty$},ytick={4,8,12,16},yticklabel={$\pgfmathprintnumber{\tick}\pi$},ylabel={energy}]
+\addplot[thick,blue!70!black] table{flip.dat};\addplot[dashed,black!70,domain=-1:1]{16};\end{axis}\end{tikzpicture}\\
+{\footnotesize The surfaces (whole, and cut open) and their energy. The curve is ordinary numerics; the limits in step 5 are what is guaranteed. The curve has one small dip and rise near $s=\pm\frac12$, from $15.357\pi$ to $15.383\pi$.}\end{center}
+
+\step{Conclusion.} Step 1 is (A). By Step 3 the path \eqref{F} is an eversion once Step 5 shows that it never creases. By Steps 2, 4 and 5 its energy is at most $16\pi$, and equal to it only at $s=0$. That is (B).\hfill$\square$
+
+\step{What stands behind each step.} Step 1 quotes published theorems; the small move is proved in the long version. Step 2 is a hand calculation with known methods. The algebra in 3 and 4 is short, and the proof assistant Lean \cite{L} has checked it too. Lean's core has checked the whole of step 5 on half of the sphere, and so has nanoda, a second checker. They take standard calculus facts, such as the rules for integrals, as written-out assumptions. The passage from half the sphere to all of it is by hand, in the long version. The same claim was reached before along a longer path, which was checked in the same way and by two programs outside Lean. All programs were written by the same AI system, so they are not independent in that sense.
+
+\step{What is not new.} The surface, its energy, the lower bound and the route are known; Sullivan \cite{S} and co-workers computed such a flip numerically. What this argument would add, if it holds, is step 5: guaranteed limits in place of numerical samples. The argument and the programs were produced by an AI system. No mathematician has reviewed them. Only the sources used directly here are listed below. The long version gives the full list and says which of them were read; the paper of Max and Banchoff was not, and is cited as reported by Hughes.
+
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}
+\bibitem{B} R. L. Bryant, \emph{A duality theorem for Willmore surfaces}, J. Differential Geom. 20 (1984), 23--53.
+\bibitem{H} J. F. Hughes, \emph{Another proof that every eversion of the sphere has a quadruple point}, Amer. J. Math. 107 (1985), 501--505.
+\bibitem{K} R. Kusner, \emph{Comparison surfaces for the Willmore problem}, Pacific J. Math. 138 (1989), 317--345.
+\bibitem{LY} P. Li, S.-T. Yau, \emph{A new conformal invariant and its applications to the Willmore conjecture and the first eigenvalue of compact surfaces}, Invent. Math. 69 (1982), 269--291.
+\bibitem{MB} N. Max, T. Banchoff, \emph{Every sphere eversion has a quadruple point}, in: Contributions to Analysis and Geometry, Johns Hopkins Univ. Press, 1981, 191--209.
+\bibitem{L} L. de Moura, S. Ullrich, \emph{The Lean 4 theorem prover and programming language}, CADE 28, Springer, 2021, 625--635.
+\bibitem{N} T. Nowik, \emph{Quadruple points of regular homotopies of surfaces in 3-manifolds}, arXiv:math/9808046.
+\bibitem{S} J. M. Sullivan, \emph{``The Optiverse'' and other sphere eversions}, Bridges 1999, 265--274; arXiv:math/9905020.
+\bibitem{W} J. H. White, \emph{A global invariant of conformal mappings in space}, Proc. Amer. Math. Soc. 38 (1973), 162--164.
+\end{thebibliography}
+\end{document}

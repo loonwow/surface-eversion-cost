@@ -12,3 +12,4 @@ Proof: METHOD.md. Output: `out/main.txt` (one line per disc), `out/result.txt`. 
 - The tests of the final numbers use ordinary floating-point numerics as reference.
 - Exactness rests on compiler and CPU; the result was not repeated on other hardware or with another compiler.
 - Later: lean-full/ holds a separate check of the same claims, written, proved sound and run inside Lean (see its README). It does not verify this Rust program.
+- Newest: lean-kernel/ checks the simple path of ../../paper/ with Lean's kernel only. lean-kernel-long-path/ does the same for the previous, longer formula. lean-kernel-trial/ was a first trial on one stretch.
