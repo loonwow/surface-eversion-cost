@@ -100,7 +100,7 @@ If every step held up, the route would show that $16\pi$ is enough. \textbf{We a
 \section{How far we trust it}
 What speaks for it:
 \begin{itemize}
-\item Lean \cite{Lean} accepts a proof of the whole computation, apart from rules for integrals and facts about the energy that are listed as assumptions (Section \ref{lean}). Its core does all the arithmetic. A second checker, nanoda, accepts it too.
+\item Lean \cite{Lean} accepts a proof of the whole computation, apart from facts about the energy that are listed as assumptions (Section \ref{lean}). Its core does all the arithmetic. A second checker, nanoda, accepts it too.
 \item Two programs with ordinary numerics give the same energies.
 \item The previous version of the path, a longer formula, was checked in the same way, and by two more programs with other methods. So the claim was reached along two different paths.
 \item AI helpers asked to find faults in the earlier versions found several, which were fixed, and none that sinks the argument.
@@ -109,7 +109,7 @@ What speaks for caution:
 \begin{itemize}
 \item \textbf{No mathematician has looked at it.} One AI system wrote the argument, the programs and the checks, so they may share a blind spot.
 \item A conjecture that has been open since 1984 is a strong reason to suspect a mistake we have not found.
-\item Lean takes rules for integrals and basic facts about the energy as given, among them one textbook fact about integrals over the plane. It did not check the published theorems or the lower bound.
+\item Lean takes basic facts about the energy as given. It did not check the published theorems or the lower bound.
 \item What was read, how, and what was not is listed below.
 \item Our search for earlier work was limited, so someone may have done this already.
 \end{itemize}

@@ -25,8 +25,8 @@ U₃ is a round sphere and wins for large s. For s going to minus infinity the s
 ## What rests on what
 | Step | Rests on |
 |---|---|
-| The halfway shape costs 16π | Short argument, Part 2 Lemma 3.3. Lean has checked its algebra and derivatives; the last integral (a flux through a large circle) is a textbook fact taken as given |
-| For s > 0 the surface never creases and costs less than 16π | **A computation whose every step was accepted by the core of the proof assistant Lean**, with rules for integrals as stated assumptions |
+| The halfway shape costs 16π | Short argument, Part 2 Lemma 3.3. Lean has checked it, except that the plane (the sphere without one point) carries the whole energy |
+| For s > 0 the surface never creases and costs less than 16π | **A computation whose every step was accepted by the core of the proof assistant Lean**, with what the energy is as a stated assumption |
 | Negative s is the mirrored half, and the whole is a real inside-out turn | Short algebra, Part 2 Lemma 4.1; also in Lean |
 | No route can do better than 16π | Published theorems (Max and Banchoff; Hughes; Nowik; Li and Yau) plus a short argument by hand that any route could be nudged until those theorems apply. The theorem on four sheets itself uses a known example of a flip; the computed route could take its place |
 
@@ -55,13 +55,13 @@ Each line shows s and then W divided by π. It should be 16 at s = 0, the same a
 Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 24 minutes on four cores, about 9 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean.
 
 - **You only need to read** `Spec.lean` (what the surface, a crease and the energy density are) and the statement of the one final theorem in `Result.lean`. Both are in Part 4.
-- **It takes some things as given,** as visible assumptions: rules for integrals, what the energy is, and the published theorems. `TRUST.md` in Part 4 lists all of them.
+- **It takes some things as given,** as visible assumptions: what the energy is, and the published theorems. `TRUST.md` in Part 4 lists all of them.
 
 A Lean user could help most by checking that `Spec.lean` really describes this surface and this energy.
 
 ## Where a mistake is most likely to hide
 1. Between `Spec.lean` and the real surface: does the file say what the draft says?
-2. Part 2, Lemma 4.3 and the assumption `energy` in `Result.lean`: may the energy be differentiated twice under the integral, and does the check on four pieces really cover the sphere?
+2. Part 2, Lemma 4.3 and the assumption `energy` in `Result.lean`: is the energy of the surface really the integral over the four pieces, as the assumption says?
 3. Part 2, lower bound (section 5): is the theorem on four sheets quoted with its real conditions, and can every route really be nudged to meet them (Lemmas 5.3 and 5.4)?
 4. Part 2, Lemma 4.1: does changing the sign of s really give a true inside-out turn and not a loop back to the start?
 5. Whether the claim is already in print somewhere. An AI search found nothing, which is weak evidence.

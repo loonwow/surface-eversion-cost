@@ -29,6 +29,7 @@ theorem Bd.pow1 {u : α} (h : Bd u 1) (n : Nat) : Bd (u ^ n) 1 := by
   | zero => grind [Bd]
   | succ n ih => have := ih.mul h; grind
 theorem inv_pos {a : α} (h : 0 < a) : 0 < a⁻¹ := Field.IsOrdered.inv_pos_iff.2 h
+theorem inv1 {a : α} (h : 0 < a) : a * a⁻¹ = 1 := Field.mul_inv_cancel (by grind)
 theorem two_pos : (0 : α) < 2 := by grind
 theorem lle {a b : α} (h : a < b) : a ≤ b := by grind
 /-- 2^(-s), s any integer -/
@@ -71,24 +72,19 @@ theorem g_pos {g p d : α} (h : Bd (1 - g * (p * p)) d) (hd : d < 1) : 0 < g ∧
 /-- y = (1-t)^(-5/2) (characterised by y>0, y²(1-t)^5 = 1) lies in [1-k,1+k], k = c³-1, c ≥ 1/(1-d). -/
 theorem rel_bound {t d y c : α} (ht : Bd t d) (hd : d < 1) (hc : 1 ≤ c * (1 - d))
     (hy : 0 < y) (hy2 : y * y * (1 - t) ^ 5 = 1) : Bd (y - 1) (c * c * c - 1) := by
-  have hd0 := ht.nonneg; have yy := sqs y
-  obtain ⟨t1, t2⟩ := ht
+  have hd0 := ht.nonneg; have yy := sqs y; obtain ⟨t1, t2⟩ := ht
   have hc1 : 1 + d ≤ c := le_of_mul_le (c := 1 - d) (by have := sqs d; grind) (by grind)
-  constructor
-  · -- lower: 1 ≤ y (1+d)³ and (2 - z) z ≤ 1 for z = (1+d)³ ≤ c³
-    have q := OrderedRing.mul_le_mul_of_nonneg_left (pow_le (a := 1 - t) (b := 1 + d) (by grind) (by grind) 5).1 yy
-    have z5 := mul_nn (mul_nn yy (pow_ps (a := 1 + d) (by grind) 5 |> lle)) hd0
-    have z0 := pow_ps (a := 1 + d) (by grind) 3
-    have hz : 1 ≤ y * (1 + d) ^ 3 := sq_le (by grind) (mul_nn (lle hy) (lle z0))
-    have := (pow_le (a := 1 + d) (by grind) hc1 3).1
-    have := le_of_mul_le (a := 2 - (1 + d) ^ 3) (b := y) (by have := sqs ((1 + d) ^ 3 - 1); grind) z0
-    grind
-  · -- upper: 1 ≤ c (1-t), so y² ≤ y² (c (1-t))⁵ c = c⁶
-    have h1 := OrderedRing.mul_le_mul_of_nonneg_left (show 1 - d ≤ 1 - t by grind) (show 0 ≤ c by grind)
-    have h5 := (pow_le (a := 1) (b := c * (1 - t)) (by grind) (by grind) 5).1
-    have h6 := OrderedRing.mul_le_mul_of_nonneg_left (mle h5 (show 1 ≤ c by grind) (by grind) (by grind)) yy
-    have := sq_le (a := y) (b := c * c * c) (by grind) (mul_nn (mul_nn (by grind) (by grind)) (by grind))
-    grind
+  have c3 := mul_nn (mul_nn (show 0 ≤ c by grind) (show 0 ≤ c by grind)) (show 0 ≤ c by grind)
+  -- 1 - t ≤ c and 1 ≤ c (1-t), so 1 ≤ y² c⁶ and y² ≤ c⁶
+  have p := pow_le (a := 1 - t) (b := c) (by grind) (by grind) 5
+  have a := OrderedRing.mul_le_mul_of_nonneg_left (mle p.1 (show 1 ≤ c by grind) p.2 (by grind)) yy
+  have := OrderedRing.mul_le_mul_of_nonneg_left (show 1 - d ≤ 1 - t by grind) (show 0 ≤ c by grind)
+  have q := pow_le (a := 1) (b := c * (1 - t)) (by grind) (by grind) 5
+  have b := OrderedRing.mul_le_mul_of_nonneg_left (mle q.1 (show 1 ≤ c by grind) q.2 (by grind)) yy
+  have a := sq_le (a := 1) (b := y * (c * c * c)) (by grind) (mul_nn (lle hy) c3)
+  have b := sq_le (a := y) (b := c * c * c) (by grind) c3
+  have : 2 - c * c * c ≤ y := le_of_mul_le (c := c * c * c) (by have := sqs (c * c * c - 1); grind) (by grind)
+  constructor <;> grind
 /-- floor division in α -/
 theorem fdiv (c : Int) {m : Int} (hm : 0 < m) :
     ((c / m : Int) : α) * m ≤ c ∧ (c : α) ≤ ((c / m : Int) : α) * m + m := by
@@ -101,16 +97,16 @@ theorem recip {m : Int} (hm : 0 < m) : 1 ≤ P 40 * ((2 ^ 80 / m + 1 : Int) : α
   have h1 := OrderedRing.mul_le_mul_of_nonneg_left (fdiv (α := α) (2 ^ 80) hm).2 (sqs (P 40))
   have h2 := p40 (α := α)
   grind
+/-- a positive factor in a bound can be cancelled -/
+theorem Bd.div {x y b c : α} (h : Bd x y) (hx : x = c * b) {e : α} (hy : y ≤ c * e) (hc : 0 < c) : Bd b e :=
+  ⟨le_of_mul_le (c := c) (by grind [Bd]) hc, le_of_mul_le (c := c) (by grind [Bd]) hc⟩
 /-- METHOD A6 with the scale Q cleared: if |1 - f q| ≤ D/Q < 1 and |q| ≤ a/Q, then |1/f - q| ≤ E/Q for every E ≥ a D/(Q - D) -/
 theorem inverse_bound {f q Q D a E : α} (h : Bd (Q * (1 - f * q)) D) (hd : D < Q) (hq : Bd (Q * q) a) (hE : a * D ≤ E * (Q - D)) :
     f ≠ 0 ∧ Bd (Q * (f⁻¹ - q)) E := by
   have hf : f ≠ 0 := by intro h0; subst h0; grind [Bd]
-  have b := hq.mul h
-  rw [show Q * q * (Q * (1 - f * q)) = Q * (f⁻¹ - q) * (Q * (f * q)) by grind] at b
-  have hy : 0 < Q * (f * q) := by grind [Bd]
   have h0 : 0 ≤ E := le_of_mul_le (c := Q - D) (by have := mul_nn hq.nonneg h.nonneg; grind) (by grind)
   have := OrderedRing.mul_le_mul_of_nonneg_left (show Q - D ≤ Q * (f * q) by grind [Bd]) h0
-  exact ⟨hf, le_of_mul_le (by grind [Bd]) hy, le_of_mul_le (by grind [Bd]) hy⟩
+  exact ⟨hf, (hq.mul h).div (c := Q * (f * q)) (by grind) (by grind) (by grind [Bd])⟩
 def nc (n : Nat) : α := ((n : Int) : α)
 theorem nc_add (a b : Nat) : (nc (a + b) : α) = nc a + nc b := by unfold nc; rw [Int.natCast_add, Ring.intCast_add]
 theorem nc_mul (a b : Nat) : (nc (a * b) : α) = nc a * nc b := by unfold nc; rw [Int.natCast_mul, Ring.intCast_mul]
@@ -198,17 +194,12 @@ end
 def zs (n : Nat) : List Int := List.replicate n 0
 theorem zs_all (n : Nat) : ∀ x ∈ zs n, x = 0 := fun x h => (List.mem_replicate.mp h).2
 theorem pk_z {z : List Int} (h : ∀ x ∈ z, x = 0) (l) : pk (l ++ z) = pk l := by
-  induction l with
-  | nil => induction z <;> simp_all [pk]
-  | cons => grind [pk]
+  induction l <;> first | grind [pk] | (induction z <;> simp_all [pk])
 theorem ab_z {z : List Int} (h : ∀ x ∈ z, x = 0) (l) : abL (l ++ z) = abL l := by
-  induction l with
-  | nil => induction z <;> simp_all [abL]
-  | cons => grind [abL]
+  induction l <;> first | grind [abL] | (induction z <;> simp_all [abL])
 theorem ev_z (w : Nat → α) {z : List Int} (h : ∀ x ∈ z, x = 0) (n l) : evl w n (l ++ z) = evl w n l := by
-  induction l generalizing n with
-  | nil => induction z generalizing n <;> simp_all [evl, Ring.intCast_zero, Semiring.zero_mul, AddCommMonoid.add_zero]
-  | cons => grind [evl]
+  induction l generalizing n <;> first
+    | grind [evl] | (induction z generalizing n <;> simp_all [evl, Ring.intCast_zero, Semiring.zero_mul, AddCommMonoid.add_zero])
 /-- small coefficients are determined by the packed number -/
 theorem pk_inj : ∀ {a b : List Int}, a.length = b.length → abL a ≤ ℍ → abL b ≤ ℍ → pk a = pk b → a = b
   | [], [], _, _, _, _ => rfl
@@ -297,10 +288,8 @@ theorem nw_ev (w : Nat → α) (hw : ∀ i, Bd (w i) 1) (kp : Nat → Bool) (n t
       exact (cast_abs _).mono (cast_le (by unfold nw; split <;> omega))
     have := (B.mul (hw n)).add (ih (n + 1))
     simp only [ixl, List.map, evl, sN, nc_add]; grind
-theorem unscale {y : α} {n k : Nat} (h : Bd (nc (2 ^ 40) * y) (nc n)) (hk : n ≤ 2 ^ 40 * k) : Bd y (nc k) := by
-  have q : (0:α) < nc (2 ^ 40) := by rw [nc_pow]; exact pow_ps two_pos 40
-  have := nc_le (α := α) hk; rw [nc_mul] at this
-  exact ⟨le_of_mul_le (by grind [Bd]) q, le_of_mul_le (by grind [Bd]) q⟩
+theorem unscale {y : α} {n k : Nat} (h : Bd (nc (2 ^ 40) * y) (nc n)) (hk : n ≤ 2 ^ 40 * k) : Bd y (nc k) :=
+  h.div rfl (nc_mul (α := α) _ _ ▸ nc_le hk) (by rw [nc_pow]; exact pow_ps two_pos 40)
 /-! ## bits -/
 theorem land_hi (d k t : Nat) : d &&& 2 ^ k * t = 2 ^ k * (d / 2 ^ k &&& t) := by
   have := land_split (y := d / 2 ^ k) (t := t) (Nat.mod_lt d (Nat.two_pow_pos k)) (Nat.two_pow_pos k)
@@ -390,10 +379,14 @@ end
 /-- 2^40 -/
 def QQ : α := nc (2 ^ 40)
 theorem QQ_pos : (0:α) < QQ := by unfold QQ; rw [nc_pow]; exact pow_ps two_pos 40
+theorem PQ {j : Int} {k : Nat} (h : j + k = 40) : (P j : α) * QQ = 2 ^ k := by
+  unfold QQ; rw [nc_pow, ← P_neg_nat, ← P_neg_nat, ← P_add]; congr 1; omega
 /-- monomial values that multiply correctly on kept slots -/
 structure Wt (kp : Nat → Bool) (w : Nat → α) : Prop where
   b : ∀ i, Bd (w i) 1
   m : ∀ i j, kp i = true → kp j = true → w (i + j) = w i * w j
+  k0 : kp 0 = true
+  w0 : w 0 = 1
 /-- the coefficient list of the model t is a -/
 structure Rp (kp : Nat → Bool) (h : Nat) (t : F) (a : List Int) : Prop where
   l : a.length ≤ h
@@ -433,16 +426,15 @@ theorem Enc.sub {a b : F} {x y : α} (H : Enc kp h w a x) (K : Enc kp h w b y) :
   have := H.add K.neg
   rwa [show x + -y = x - y by grind, show a.add b.neg = a.sub b from rfl] at this
 /-- a constant -/
-theorem cst_one (k0 : kp 0 = true) (h0 : 0 < h) (w0 : w 0 = 1) {n j : Int} : Enc kp h w (F.cst n j) ((n : α) * P j) := by
+theorem cst_one {l : Lv} (ok : LvOK l kp h) (hw : Wt kp w) (n j : Int) : Enc kp h w (F.cst n j) ((n : α) * P j) := by
+  have k0 := hw.k0; have w0 := hw.w0
   unfold F.cst
   cases hc : (decide (0 ≤ j) && decide (j ≤ 40)) with
   | false => exact bad_enc _
   | true =>
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
-    refine fun _ => ⟨[n * 2 ^ (40 - j).toNat], ⟨h0, ⟨by grind, trivial⟩, Int.add_zero _, by simp [abL, Int.natAbs_mul, Int.natAbs_pow]⟩, ?_⟩
-    have e : (P j : α) * QQ = 2 ^ (40 - j).toNat := by
-      unfold QQ; rw [nc_pow, ← P_neg_nat, ← P_neg_nat, ← P_add]; congr 1; omega
-    simp only [evl, cond_true, nc_zero]; rw [w0, Ring.intCast_mul, cast_two_pow, ← e]; grind [Bd]
+    refine fun _ => ⟨[n * 2 ^ (40 - j).toNat], ⟨ok.o4 0 k0, ⟨by grind, trivial⟩, Int.add_zero _, by simp [abL, Int.natAbs_mul, Int.natAbs_pow]⟩, ?_⟩
+    simp only [evl, cond_true, nc_zero]; rw [w0, Ring.intCast_mul, cast_two_pow, ← PQ (j := j) (by omega)]; grind [Bd]
 /-- the list 0, ..., 0, y with n zeros -/
 theorem zs_app (w : Nat → α) (kp : Nat → Bool) (y : Int) (n k : Nat) : pk (zs n ++ [y]) = y * 2 ^ (128 * n) ∧ abL (zs n ++ [y]) = y.natAbs ∧
     evl w k (zs n ++ [y]) = y * w (k + n) ∧ (kp (k + n) = true → Sp kp k (zs n ++ [y])) := by
@@ -497,10 +489,9 @@ theorem sop_sound {l : Lv} (ok : LvOK l kp h) (hw : Wt kp w) {ps : List (F × F)
     rw [← List.take_append_drop h a] at a3 a4 B
     rw [pk_z dz] at a3; rw [ab_z dz] at a4; rw [ev_z w dz] at B
     exact fun _ => ⟨a.take h, ⟨by rw [List.length_take]; omega, sp_take h 0 a a2, a3, a4⟩, B⟩
-macro "is_sop" : tactic => `(tactic| (simp only [sop, sc_, sm_, se_, Int.add_zero, Nat.add_zero]; rfl))
-/-- the same for a program `t` that is `sop` written out -/
-theorem so {l : Lv} (ok : LvOK l kp h) (hw : Wt kp w) {ps : List (F × F)} {z z' : α} {t : F} (H : PR kp h w ps z) (e : z = z' := by grind)
-    (ht : t = sop l ps := by is_sop) : Enc kp h w t z' := ht ▸ e ▸ sop_sound ok hw H
+/-- the same with the sum of products written in another way -/
+theorem so {l : Lv} (ok : LvOK l kp h) (hw : Wt kp w) {ps : List (F × F)} {z z' : α} (H : PR kp h w ps z) (e : z = z' := by grind) : Enc kp h w (sop l ps) z' :=
+  e ▸ sop_sound ok hw H
 end
 /-! ## the two kinds of models -/
 def mo (u v σ : α) (i : Nat) : α := u ^ (i % 13) * v ^ (i / 13 % 13) * σ ^ (i / 169)
@@ -513,9 +504,9 @@ theorem mo_mul (u v σ : α) {i j : Nat} (h1 : i % 13 + i / 13 % 13 ≤ 6) (h2 :
   grind
 theorem mo_0 (u v σ : α) : mo u v σ 0 = 1 := by simp only [mo]; grind
 theorem wt2 {u v : α} (hu : Bd u 1) (hv : Bd v 1) : Wt kp2 (mo u v 0) :=
-  ⟨mo_bd hu hv (Bd.zero.mono OrderedRing.zero_le_one), fun i j h1 h2 => mo_mul u v 0 (by grind [kp2]) (by grind [kp2])⟩
+  ⟨mo_bd hu hv (Bd.zero.mono OrderedRing.zero_le_one), fun i j h1 h2 => mo_mul u v 0 (by grind [kp2]) (by grind [kp2]), by decide, mo_0 ..⟩
 theorem wt3 {u v σ : α} (hu : Bd u 1) (hv : Bd v 1) (hs : Bd σ 1) : Wt kp3 (mo u v σ) :=
-  ⟨mo_bd hu hv hs, fun i j h1 h2 => mo_mul u v σ (by grind [kp3]) (by grind [kp3])⟩
+  ⟨mo_bd hu hv hs, fun i j h1 h2 => mo_mul u v σ (by grind [kp3]) (by grind [kp3]), by decide, mo_0 ..⟩
 /-- enclosures by functions of (u,v), and of (u,v,σ) -/
 def En (u v : α) (t : F) (x : α) : Prop := Enc kp2 79 (mo u v 0) t x
 def E3 (u v σ : α) (t : F) (x : α) : Prop := Enc kp3 755 (mo u v σ) t x
@@ -527,10 +518,7 @@ theorem ev_2 (u v σ : α) (n a) (h : Sp kp2 n a) : evl (mo u v σ) n a = evl (m
     cases hk : kp2 n with
     | false => rw [h.1 hk, Ring.intCast_zero]; grind
     | true => rw [mo, mo, show n / 169 = 0 by grind [kp2], Semiring.pow_zero, Semiring.pow_zero]
-theorem sp_23 (n a) (h : Sp kp2 n a) : Sp kp3 n a := by
-  induction a generalizing n with
-  | nil => trivial
-  | cons x a ih => exact ⟨fun q => h.1 (by grind [kp2, kp3]), ih _ h.2⟩
+theorem sp_23 (n a) (h : Sp kp2 n a) : Sp kp3 n a := by induction a generalizing n <;> grind [Sp, kp2, kp3]
 theorem En.to3 {u v : α} {t : F} {x : α} (H : En u v t x) (σ : α) : E3 u v σ t x := fun q => by
   obtain ⟨a, r, b⟩ := H q
   exact ⟨a, ⟨Nat.le_trans r.l (by decide), sp_23 0 a r.s, r.c, r.m⟩, by rwa [ev_2 u v σ 0 a r.s]⟩

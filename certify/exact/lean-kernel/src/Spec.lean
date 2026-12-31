@@ -99,24 +99,22 @@ def O (r3 : α) (j : Nat) (k : Fin 4) (s x y : α) : Vec α :=
 def HasD (f : α → α) (f' x : α) : Prop :=
   ∀ ε, 0 < ε → ∃ δ, 0 < δ ∧ ∀ t r, -δ < t → t < δ → -r ≤ t → t ≤ r → 
     -(ε * r) ≤ f (x + t) - f x - t * f' ∧ f (x + t) - f x - t * f' ≤ ε * r
-/-- ∫ u^n over [-1,1] -/
-def mom (n : Nat) : α := (if n % 2 = 0 then 2 else 0) / ((n + 1 : Nat) : α)
-/-- J is an integral over [-1,1]² on a class K of functions: linear, monotone, right on monomials, and additive under
-    halving the square in either direction. (Riemann integral, K = functions continuous on the closed square [-1,1]².) -/
-structure IsInt (K : (α → α → α) → Prop) (J : (α → α → α) → α) : Prop where
-  add : ∀ f g, K f → K g → K (fun u v => f u v + g u v) ∧ J (fun u v => f u v + g u v) = J f + J g
-  smul : ∀ c f, K f → K (fun u v => c * f u v) ∧ J (fun u v => c * f u v) = c * J f
-  mono : ∀ f g, K f → K g → (∀ u v, -1 ≤ u → u ≤ 1 → -1 ≤ v → v ≤ 1 → f u v ≤ g u v) → J f ≤ J g
-  mon : ∀ i j, K (fun u v => u ^ i * v ^ j) ∧ J (fun u v => u ^ i * v ^ j) = mom i * mom j
-  halfu : ∀ f, K f → K (fun u v => f ((u - 1) / 2) v) ∧ K (fun u v => f ((u + 1) / 2) v) ∧
-    J f = (J (fun u v => f ((u - 1) / 2) v) + J (fun u v => f ((u + 1) / 2) v)) / 2
-  halfv : ∀ f, K f → K (fun u v => f u ((v - 1) / 2)) ∧ K (fun u v => f u ((v + 1) / 2)) ∧
-    J f = (J (fun u v => f u ((v - 1) / 2)) + J (fun u v => f u ((v + 1) / 2))) / 2
+/-- the integral of f from a to b: F(b) - F(a) for a function F whose derivative on [a,b] is f. (0 if there is no such F; `prim` in Integral.lean proves that
+    there is one whenever |f(y) - f(x)| ≤ L|y - x|, which is so for all functions integrated here.) -/
+noncomputable def integral (a b : α) (f : α → α) : α :=
+  open Classical in if h : ∃ F : α → α, ∀ x, a ≤ x → x ≤ b → HasD F (f x) x then h.choose b - h.choose a else 0
+/-- the integral over the square [-1,1]² -/
+noncomputable def integral2 (f : α → α → α) : α := integral (-1) 1 fun u => integral (-1) 1 (f u)
+/-- π = 4 arctan 1 -/
+noncomputable def pi : α := integral (-1) 1 fun x => 2 / (1 + x ^ 2)
+/-- I is the integral of f over the whole plane: the limit of the integrals over the squares [-R,R]² -/
+def PlaneInt (f : α → α → α) (I : α) : Prop :=
+  ∀ ε, 0 < ε → ∃ R0, ∀ R, R0 ≤ R → I - ε ≤ integral (-R) R (fun x => integral (-R) R (f x)) ∧ integral (-R) R (fun x => integral (-R) R (f x)) ≤ I + ε
 /-- f on rectangle k, pulled back to [-1,1]² -/
 def pull (k : Fin 4) (f : α → α → α) : α → α → α := fun u v => f (cx k + hx k * u) (hy k * v)
 /-- 2 · Σ over the four rectangles of ∫ f_k dx dy  (2 because of the symmetry z → -z) -/
-def total (J : (α → α → α) → α) (f : Fin 4 → α → α → α) : α :=
-  2 * (hx 0 * hy 0 * J (pull 0 (f 0)) + hx 1 * hy 1 * J (pull 1 (f 1)) + hx 2 * hy 2 * J (pull 2 (f 2)) + hx 3 * hy 3 * J (pull 3 (f 3)))
+noncomputable def total (f : Fin 4 → α → α → α) : α :=
+  2 * (hx 0 * hy 0 * integral2 (pull 0 (f 0)) + hx 1 * hy 1 * integral2 (pull 1 (f 1)) + hx 2 * hy 2 * integral2 (pull 2 (f 2)) + hx 3 * hy 3 * integral2 (pull 3 (f 3)))
 /-! ## Geometry of the surfaces -/
 /-- the first and second partial derivatives of a surface P given over the plane, at the points of `dom`; elsewhere x, y, xx, xy, yy are not constrained -/
 structure Partials (P : α → α → Vec α) (dom : α → α → Prop) where
@@ -147,16 +145,6 @@ end
 abbrev PathPartials (r3 : α) (j : Nat) := (k : Fin 4) → (s : α) → Partials (O r3 j k s) fun x y => C r3 (za k x y) (zb k x y) ≠ 0
 /-- the surface at s is an immersion (and Psi has a nonzero denominator) on all four rectangles -/
 def Immersed {r3 : α} {j : Nat} (d : PathPartials r3 j) (s : α) : Prop := ∀ k x y, InRect k x y → C r3 (za k x y) (zb k x y) ≠ 0 ∧ 0 < g (d k s) x y
-/-- W is the energy: the integral of the density h = H² dA -/
-structure Energy {r3 : α} {j : Nat} (d : PathPartials r3 j) (rt : α → α) (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W : α → α) : Prop where
-  k0 : ∀ k s, 0 ≤ s → s ≤ 1 → K (pull k fun x y => h (d k s) x y rt)
-  W_eq : ∀ s, 0 ≤ s → s ≤ 1 → W s = total J fun k x y => h (d k s) x y rt
-/-- Differentiation under the integral sign, twice: if f1 and f2 are the first and second derivatives in s of the density f, then the integral W of f
-    has a first derivative W1 and a second derivative W2, and W2 is the integral of f2. (True for the densities here,
-    which are smooth up to and slightly beyond the edges; nothing is said outside the rectangles. The derivatives at s = 0 and s = 1 are two-sided.) -/
-def UnderIntegral (J : (α → α → α) → α) (K : (α → α → α) → Prop) (W : α → α) (f : Fin 4 → α → α → α → α) : Prop :=
-  ∀ f1 f2 : Fin 4 → α → α → α → α, (∀ k s x y, 0 ≤ s → s ≤ 1 → InRect k x y → HasD (fun t => f k t x y) (f1 k s x y) s ∧ HasD (fun t => f1 k t x y) (f2 k s x y) s) →
-    ∃ W1 W2 : α → α, ∀ s, 0 ≤ s → s ≤ 1 → HasD W (W1 s) s ∧ HasD W1 (W2 s) s ∧ (∀ k, K (pull k (f2 k s))) ∧ W2 s = total J fun k => f2 k s
 /-! ## The real numbers -/
 /-- Every nonempty set with an upper bound has a least one. The ordered field with this property is ℝ. -/
 def Complete (α : Type w) [LE α] : Prop :=

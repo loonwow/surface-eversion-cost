@@ -40,7 +40,7 @@ GitHub runs `certify/exact/lean-kernel/check.sh` on its own machine whenever tho
 `src/Result.lean` (no `sorry`, no compiled code, only Lean's three standard axioms). The final theorem is `price_is_16pi`.
 
 **It does not show** that those theorems say what is meant, or that their hypotheses hold. They are taken as given: the completeness of the real numbers,
-rules for integrals and what the energy of a surface is, one textbook integral over the plane, the four-sheet theorem (Max and Banchoff, Hughes, Nowik)
+what the energy of a surface is (and that the flip is a regular homotopy, unchanged in energy by turning or relabelling), the four-sheet theorem (Max and Banchoff, Hughes, Nowik)
 and the Li-Yau bound. The full list is in
 `certify/exact/lean-kernel/TRUST.md`. No mathematician has reviewed any of it.
 
@@ -66,8 +66,8 @@ neighbourhood. Details and the strength of each check are in `taylor/RESULT.md`.
 **Draft computer-assisted argument that 16π is enough (`certify/`), not a proven result**
 The paper draft is in `paper/`, a two-page version in `paper/short/`. It argues that a sphere eversion never needs more than 16π, along one short
 formula with small numbers (`simple-path/`). The bounds on that path are computed and checked inside Lean by its kernel alone
-(`certify/exact/lean-kernel/`, about 24 minutes, three standard axioms, no `sorry`); nanoda, a second checker, accepts the same proof.
-Standard calculus, one textbook integral and the published theorems are written-out hypotheses. A previous, longer formula was checked
+(`certify/exact/lean-kernel/`, about 23 minutes, three standard axioms, no `sorry`); nanoda, a second checker, accepts the same proof.
+What the energy of a surface is and the published theorems are written-out hypotheses; the calculus it uses is proved in Lean. A previous, longer formula was checked
 in the same way and by two programs outside Lean. **No mathematician has reviewed it.** An AI literature search found no earlier proof or disproof,
 which does not show that none exists. `sphere-live/` is a page that replays the runs of earlier versions.
 

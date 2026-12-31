@@ -1,6 +1,5 @@
 /- The halfway surface costs 16π. Over the z-plane, z = x + iy, it is Ψ = A/C with polynomials A, C. Lean checks: C > 0, Ψ is an immersion,
-   H² dA = Δ log C dx dy, and C is a polynomial with top part (3/16)² |z|⁸. The rest is the divergence theorem, the hypothesis `flux` below:
-   the integral of Δ log C over the plane is 2π · 8 = 16π. -/
+   and H² dA = Δ log C dx dy. Flux.lean integrates Δ log C over the plane. -/
 import Geometry
 open Lean Lean.Grind Std Spec
 open Cert hiding dot
@@ -31,6 +30,7 @@ def V (r x y : α) : Vec α
 def B (r x y : α) : α := 3/16 * V r x y 2 + 2*r*x*y*(1 + x^2 + y^2)
 /-- writes everything out as polynomials in r, x, y -/
 macro "un" : tactic => `(tactic| (simp only [An, Cn, pc, nd, ch, bx, by', Q, QL, Qy, Qx, D0, D1, S, V, B, p, q, dot]; jets; grind (ringSteps := 10000000)))
+/-- a sum of two squares is 0 only for a = b = 0 -/
 theorem sq2 {a b : α} (k : a*a + b*b ≤ 0) : a = 0 ∧ b = 0 := by
   have := sqs a; have := sqs b; have : a*a = 0 := by grind
   have : b*b = 0 := by grind
@@ -46,6 +46,7 @@ theorem gram {u v W : Vec α} {l : α} (l0 : l ≠ 0) (h1 : dot u u = l) (h2 : d
   generalize dot W (cross u v) = p at *; generalize dot w (cross u v) = q at *; generalize dot W w = m at *; generalize dot W W = n at *
   have : l ^ 2 * (n * q ^ 2 - l ^ 2 * m ^ 2) = 0 := by grind
   grind
+/-! rules of the inner product -/
 theorem dc (u v : Vec α) : dot u v = dot v u := by simp only [Spec.dot]; grind
 theorem da (u v w : Vec α) : dot (fun k => u k + v k) w = dot u w + dot v w := by simp only [Spec.dot]; grind
 theorem ds (u v w : Vec α) : dot (fun k => u k - v k) w = dot u w - dot v w := by simp only [Spec.dot]; grind
@@ -53,10 +54,12 @@ theorem dm (u w : Vec α) (s : α) : dot (fun k => u k * s) w = dot u w * s := b
 theorem da' (u v w : Vec α) : dot w (fun k => u k + v k) = dot w u + dot w v := by simp only [Spec.dot]; grind
 theorem ds' (u v w : Vec α) : dot w (fun k => u k - v k) = dot w u - dot w v := by simp only [Spec.dot]; grind
 theorem dm' (u w : Vec α) (s : α) : dot w (fun k => u k * s) = dot w u * s := by simp only [Spec.dot]; grind
+/-- the inner product of two derivatives of A/C -/
 theorem quad {C i Q Cx Cy Qx Qy K : α} {A Ax Ay : Vec α} (hi : C * i = 1) (j0 : dot A A = Q * C) (j3 : 2 * dot Ax Ay = Cx * Qy + Cy * Qx + 2 * K)
     (j5 : 2 * dot A Ax = Qx * C + Q * Cx) (j6 : 2 * dot A Ay = Qy * C + Q * Cy) :
     dot (fun k => (Ax k - A k * i * Cx) * i) (fun k => (Ay k - A k * i * Cy) * i) = K * i^2 := by
   simp only [ds, ds', dm, dm', dc Ax A]; grind
+/-- the normal is orthogonal to a derivative of A/C -/
 theorem perp {C i Q B Cx Qx : α} {A Ax V : Vec α} (hi : C * i = 1) (j0 : dot A A = Q * C) (j5 : 2 * dot A Ax = Qx * C + Q * Cx) (i2 : dot V A = Q * B)
     (i3 : dot V Ax = B * Qx) : dot (fun k => V k - A k * (2 * B * i)) (fun k => (Ax k - A k * i * Cx) * i) = 0 := by
   simp only [ds, ds', dm, dm']; grind
@@ -93,6 +96,7 @@ theorem cost {C i L S B l t a b m X Y : α} (hi : C * i = 1) (hS : 0 < S) (hl : 
   rw [j, Field.div_eq_mul_inv _ (C ^ 2), ii]
   generalize (l * b - 2 * 0 * m + l * a) ^ 2 * t / 4 = z at *; clear N R hl j
   have := Field.of_mul_eq_zero (show S * (S * (z - 4 * B ^ 2 * i ^ 2)) = 0 by grind); have := @Field.of_mul_eq_zero _ _ S; grind
+/-- C of Spec.lean -/
 theorem C_eq (r x y : α) : C r ⟨x, y⟩ ⟨1, 0⟩ = (Cn r x y).v := (nd_den r 0 x y).symm
 section
 variable (r x y : α) (h : r^2 = 3)
@@ -113,6 +117,7 @@ theorem j6 : 2 * dot (fun c => (An r x y c).v) (fun c => (An r x y c).y) = Qy r 
 theorem j7 : 2 * dot (fun c => (An r x y c).v) (fun c => (An r x y c).xx + (An r x y c).yy) =
     QL r x y * (Cn r x y).v + Q r x y * ((Cn r x y).xx + (Cn r x y).yy) - 4 * S r x y ^ 2 := by un
 end
+/-- S is positive -/
 theorem Spos (r x y : α) (h : r^2 = 3) : 0 < S r x y := by
   have := sqs (p r x y).re; have := sqs (p r x y).im; have := sqs (q r x y).re; have := sqs (q r x y).im
   by_cases c : 0 < S r x y
@@ -121,42 +126,22 @@ theorem Spos (r x y : α) (h : r^2 = 3) : 0 < S r x y := by
   obtain ⟨p1, p2⟩ := sq2 (a := (p r x y).re) (b := (p r x y).im) (by grind)
   obtain ⟨q1, q2⟩ := sq2 (a := (q r x y).re) (b := (q r x y).im) (by grind)
   simp only [p, q] at p1 p2 q1 q2; grind
-theorem Cpos (r x y : α) (h : r^2 = 3) : 0 < (Cn r x y).v := by
-  by_cases c : 0 < (Cn r x y).v
+/-- |E| ≤ s, from the squares -/
+theorem sq_le {E s : α} (s0 : 0 ≤ s) (h : E ^ 2 ≤ s ^ 2) : 0 ≤ s + E := by
+  by_cases c : 0 ≤ s + E
   · exact c
-  exfalso
-  have q0 : 0 ≤ Q r x y := by have := sqs (D0 r x y).re; have := sqs (D0 r x y).im; unfold Q; grind
-  -- C ≤ 0 makes A = 0, hence (|z|⁶ - |z|²) |D|² = 0
-  have j := j0 r x y h; have := mul_nn q0 (show 0 ≤ -(Cn r x y).v by grind)
-  have := sqs (An r x y 0).v; have := sqs (An r x y 1).v; have := sqs (An r x y 2).v; simp only [Spec.dot] at j
-  have a0 : (An r x y 0).v = 0 := (sq2 (b := 0) (by grind)).1
-  have a1 : (An r x y 1).v = 0 := (sq2 (b := 0) (by grind)).1
-  have m : ((x^2+y^2)^3 - (x^2+y^2)) * Q r x y = 0 := by revert a0 a1; un
-  have e : ∃ u v, (Cn r x y).v = u*u + v*v - ((x^2+y^2)^4 - 4*(x^2+y^2)^3 - 6*(x^2+y^2)^2 - 4*(x^2+y^2) + 1)/4 :=
-    ⟨3/16*(D0 r x y).re - 2*(x^2-y^2)*x*y, 3/16*(D0 r x y).im + ((x^2-y^2)^2-(2*x*y)^2+1)/2, by un⟩
-  obtain ⟨u, v, e⟩ := e
-  have hu := sqs u; have hv := sqs v; have hx := sqs x; have hy := sqs y
-  rcases Field.of_mul_eq_zero m with m | m
-  · clear a0 a1 j
-    by_cases z : x^2+y^2 = 0
-    · obtain ⟨rfl, rfl⟩ := sq2 (show x*x+y*y ≤ 0 by clear e m; grind)
-      clear e m z; revert c; un
-    · have : x^2+y^2 = 1 := by
-        clear e
-        have : 0 ≤ x^2+y^2 := by grind
-        generalize x^2+y^2 = s at *; have : s*((s - 1)*(s+1)) = 0 := by grind
-        have := (Field.of_mul_eq_zero this).resolve_left z; have := Field.of_mul_eq_zero this; grind
-      rw [this] at e; grind
-  · clear a0 a1 j e
-    obtain ⟨d1, d2⟩ := sq2 (a := (D0 r x y).re) (b := (D0 r x y).im) (by unfold Q at m; grind)
-    have e : (Cn r x y).v = ((x^2+y^2)^2 - 1)^2/4 + (x^2+y^2)*((x^2+y^2) - 1)^2 + (x^2+y^2)^2 := by revert d1 d2; un
-    have s0 : 0 ≤ x^2+y^2 := by grind
-    rw [e] at c; clear hx hy hu hv m d1 d2 e q0
-    generalize x^2+y^2 = s at *
-    have := sqs (s^2-1); have := mul_nn s0 (sqs (s-1)); have := sqs s
-    have : s^2 = 0 := by grind
-    obtain rfl : s = 0 := by grind
-    grind
+  · have := OrderedRing.mul_pos (show 0 < -(s + E) by grind) (show 0 < s - E by grind); grind
+/-- C is positive -/
+theorem Cpos (r x y : α) (h : r^2 = 3) : 0 < (Cn r x y).v := by
+  -- with z² = a + ib and s = |z|²
+  obtain ⟨a, b, s, e1, s0, e⟩ : ∃ a b s, a^2 + b^2 = s^2 ∧ 0 ≤ s ∧
+      (Cn r x y).v = 9/256 * (1 + s^4) + s * (1 + s^2) + (s^2 - 1) * (r * (9/64*a - 3/8*b)) + 301/128*a^2 + 3/4*a*b + 191/128*b^2 :=
+    ⟨x^2-y^2, 2*x*y, x^2+y^2, by grind, by have := sqs x; have := sqs y; grind, by un⟩
+  have ha := sqs (a + b); have ha' := sqs a; have hb' := sqs b; have hs := sqs (s * s); have o := OrderedRing.zero_lt_one (R := α)
+  have k : (r * (9/64*a - 3/8*b))^2 ≤ s^2 := by rw [show (r * (9/64*a - 3/8*b))^2 = 3 * (9/64*a - 3/8*b)^2 by grind]; grind
+  rw [e]; clear e h
+  generalize r * (9/64*a - 3/8*b) = E at *
+  have := mul_nn (sqs s) (sq_le s0 k); have := sq_le (E := -E) s0 (by grind); grind
 /-- The halfway surface over the z-plane is an immersion, and H² dA = Δ log C dx dy, where Δ log C = (C ΔC - |∇C|²)/C². -/
 theorem density (r x y : α) (h : r ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1) :
     0 < g (parts r 0 0 0) x y ∧ Spec.h (parts r 0 0 0) x y rt =
@@ -186,43 +171,4 @@ theorem density (r x y : α) (h : r ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < 
   rw [show l * l - 0 ^ 2 = l ^ 2 by grind]
   refine ⟨by have := OrderedRing.mul_pos l0 l0; grind, ?_⟩
   exact cost hi s hl N R j
-/-- a real function with its first and second partial derivatives -/
-structure J2 (f fx fy fxx fyy : α → α → α) : Prop where
-  x : ∀ x y, HasD (fun t => f t y) (fx x y) x
-  y : ∀ x y, HasD (fun t => f x t) (fy x y) y
-  xx : ∀ x y, HasD (fun t => fx t y) (fxx x y) x
-  yy : ∀ x y, HasD (fun t => fy x t) (fyy x y) y
-/-- polynomials in x, y of degree less than n -/
-inductive Low (n : Nat) : (α → α → α) → Prop
-  | zero : Low n fun _ _ => 0
-  | term (c : α) (i j : Nat) (g : α → α → α) : i + j < n → Low n g → Low n fun x y => g x y + c * x ^ i * y ^ j
-/-- Textbook fact about the integral `Pl` over the whole plane: if f > 0 is a polynomial whose part of highest degree is k (x² + y²)^m, k > 0, then the
-    integral of Δ log f = (f Δf - |∇f|²)/f² is 4πm. (By the divergence theorem the integral over a disc of radius R is the flux of ∇ log f through
-    its edge, about 2πR · 2m/R.) -/
-def LogFlux (Pl : (α → α → α) → α) (pi : α) : Prop :=
-  ∀ (m : Nat) (k : α) (f fx fy fxx fyy : α → α → α), 0 < k → Low (2 * m) (fun x y => f x y - k * (x ^ 2 + y ^ 2) ^ m) →
-    (∀ x y, 0 < f x y) → J2 f fx fy fxx fyy →
-    Pl (fun x y => (f x y * (fxx x y + fyy x y) - fx x y ^ 2 - fy x y ^ 2) / f x y ^ 2) = 4 * pi * (m : α)
-theorem Low.list {n : Nat} : (l : List (α × Nat × Nat)) → l.all (fun t => t.2.1 + t.2.2 < n) → {f : α → α → α} →
-    (∀ x y, f x y = l.foldr (fun t s => s + t.1 * x ^ t.2.1 * y ^ t.2.2) 0) → Low n f
-  | [], _, _, e => (funext fun x => funext (e x)) ▸ .zero
-  | t :: l, h, _, e => by
-    simp only [List.all_cons, Bool.and_eq_true, decide_eq_true_eq] at h; exact (funext fun x => funext (e x)) ▸ .term _ _ _ _ h.1 (Low.list l h.2 fun _ _ => rfl)
-/-- C is a polynomial of degree 8 with top part (3/16)² |z|⁸ -/
-theorem C_top (r : α) (h : r ^ 2 = 3) : Low (2 * 4) (fun x y => (Cn r x y).v - (3/16) ^ 2 * (x ^ 2 + y ^ 2) ^ 4) := by
-  refine Low.list [(1+9/64*r, 6, 0), (-3/4*r, 5, 1), (3+9/64*r, 4, 2), (-3/2*r, 3, 3), (3-9/64*r, 2, 4), (-3/4*r, 1, 5), (1-9/64*r, 0, 6), (301/128, 4, 0), (3/2, 3, 1),
-    (81/64, 2, 2), (-3/2, 1, 3), (301/128, 0, 4), (1-9/64*r, 2, 0), (3/4*r, 1, 1), (1+9/64*r, 0, 2), (9/256, 0, 0)] rfl ?_
-  intro x y; simp only [List.foldr]; un
-/-- The halfway surface costs 16π. E is the energy; `plane`: rectangle 0 with all (x, y) allowed is the z-plane, the sphere without the point z = ∞.
-    If the halfway surface is an immersion there, its energy is the integral of H² dA over that plane. -/
-theorem halfway_16pi (r3 pi : α) (hr3 : r3 ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
-    (Pl : (α → α → α) → α) (flux : LogFlux Pl pi) (W : α)
-    (plane : (∀ x y, C r3 ⟨x, y⟩ ⟨1, 0⟩ ≠ 0 ∧ 0 < g (Cert.parts r3 0 0 0) x y) → W = Pl fun x y => Spec.h (Cert.parts r3 0 0 0) x y rt) : W = 16 * pi := by
-  have D := fun x y => density r3 x y hr3 rt hrt
-  have c := fun x y => Cpos r3 x y hr3
-  have j := fun x y => (chD 0 x y).elim fun a b => (psiD r3 (ab := ch 0) a b).2
-  have := flux 4 ((3/16) ^ 2) _ _ _ _ _ (by have := OrderedRing.zero_lt_one (R := α); grind) (C_top r3 hr3) c
-    ⟨fun x y => (j x y).dx, fun x y => (j x y).dy, fun x y => (j x y).dxx, fun x y => (j x y).dyy⟩
-  rw [plane fun x y => ⟨by rw [C_eq]; have := c x y; grind, (D x y).1⟩]; simp only [D]
-  exact this.trans (by grind)
 end Half

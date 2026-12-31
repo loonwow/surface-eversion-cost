@@ -5,86 +5,66 @@ universe w
 namespace Cert
 attribute [local instance] Semiring.natCast Ring.intCast
 variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
-theorem root (H : Complete α) {x : α} (hx : 0 < x) : ∃ y, 0 < y ∧ y ^ 2 = x := by
+/-- what gives 1 with a is the inverse of a -/
+theorem inv_eq {a b : α} (h : a * b = 1) : a⁻¹ = b := by
+  have := Field.mul_inv_cancel (show a ≠ 0 by intro e; rw [e] at h; grind); grind
+/-- some d > 0 has K d ≤ e -/
+theorem small {K e : α} (k0 : 0 ≤ K) (e0 : 0 < e) : ∃ d, 0 < d ∧ K * d ≤ e := by
   have o := OrderedRing.zero_lt_one (R := α)
-  have mp : ∀ {a b : α}, 0 < a → 0 < b → 0 < a * b := OrderedRing.mul_pos
-  have big : ∀ y : α, 0 ≤ y → y ^ 2 ≤ x → y ≤ x + 1 := fun y h k => by
-    by_cases c : y ≤ x + 1
-    · exact c
-    · have := mp (show 0 < y - (x + 1) by grind) (show 0 < y + (x + 1) by grind); have := sqs x; grind
-  obtain ⟨m, U, L⟩ := H (fun y => 0 ≤ y ∧ y ^ 2 ≤ x) ⟨0, by grind, by grind⟩ ⟨x + 1, fun y h => big y h.1 h.2⟩
-  have m0 : 0 ≤ m := U 0 ⟨by grind, by grind⟩
-  have q : 0 < 2 * m + 2 := by grind
-  have e : (2 * m + 2) * (2 * m + 2)⁻¹ = 1 := Field.mul_inv_cancel (by grind)
-  have i := inv_pos q
-  generalize (2 * m + 2)⁻¹ = I at e i
-  -- not smaller: a small step up stays in the set
-  have a1 : ¬ m ^ 2 < x := fun h => by
-    obtain ⟨d, d0, d1, d2⟩ := min2 (mp (show 0 < x - m ^ 2 by grind) i) o
-    have b1 := OrderedRing.mul_le_mul_of_nonneg_left d1 (lle q)
-    have b2 := OrderedRing.mul_le_mul_of_nonneg_left d2 (lle d0)
-    have b3 : (2 * m + 2) * ((x - m ^ 2) * I) = x - m ^ 2 := by clear b1 b2; grind
-    rw [b3] at b1; clear b3 e
-    have := U (m + d) ⟨by grind, by grind⟩; grind
-  -- not larger: a small step down is still an upper bound
-  have a2 : ¬ x < m ^ 2 := fun h => by
-    have d0 := mp (show 0 < m ^ 2 - x by grind) i
-    have dq : (2 * m + 2) * ((m ^ 2 - x) * I) = m ^ 2 - x := by grind
-    generalize (m ^ 2 - x) * I = d at *
-    have := L (m - d) fun y h => by
-      by_cases c : y ≤ m - d
-      · exact c
-      · by_cases k : 0 ≤ m - d
-        · have := mp (show 0 < y - (m - d) by grind) (show 0 < y + (m - d) by grind); have := sqs d; grind
-        · have := mp (show 0 < d - m by grind) d0; have := mul_nn m0 (lle d0); have := sqs m; grind
+  have i := inv1 (show 0 < K + 1 by grind); have j := OrderedRing.mul_pos e0 (inv_pos (show 0 < K + 1 by grind))
+  exact ⟨_, j, by have : (K + 1) * (e * (K + 1)⁻¹) = e := (by grind); grind⟩
+/-- What holds for all short intervals around each point of [a,b], and for [x,z] if it holds for [x,y] and [y,z], holds for [a,b]. -/
+theorem cousin (H : Complete α) {R : α → α → Prop} {a b : α} (ab : a ≤ b) (T : ∀ x y z, a ≤ x → x ≤ y → y ≤ z → z ≤ b → R x y → R y z → R x z)
+    (loc : ∀ x, a ≤ x → x ≤ b → ∃ d, 0 < d ∧ ∀ p q, a ≤ p → p ≤ x → x ≤ q → q ≤ b → x - d < p → q < x + d → R p q) : R a b := by
+  obtain ⟨d0, h0, D0⟩ := loc a (by grind) ab
+  have ha := D0 a a (by grind) (by grind) (by grind) ab (by grind) (by grind)
+  obtain ⟨c, U, L⟩ := H (fun x => a ≤ x ∧ x ≤ b ∧ R a x) ⟨a, by grind, ab, ha⟩ ⟨b, fun x h => h.2.1⟩
+  have c0 := U a ⟨by grind, ab, ha⟩; have c1 := L b fun x h => h.2.1
+  obtain ⟨d, d0, D⟩ := loc c c0 c1
+  obtain ⟨p, ⟨p0, p1, hp⟩, pc⟩ : ∃ p, (a ≤ p ∧ p ≤ b ∧ R a p) ∧ c - d < p := Classical.byContradiction fun n => by
+    have := L (c - d) fun x h => Classical.byContradiction fun k => n ⟨x, h, by grind⟩
     grind
-  have k : m ^ 2 = x := by grind
-  exact ⟨m, by grind, k⟩
+  have up : ∀ q, c ≤ q → q ≤ b → q < c + d → R a q := fun q h k l =>
+    T a p q (by grind) p0 (by grind [U p ⟨p0, p1, hp⟩]) k hp (D p q p0 (U p ⟨p0, p1, hp⟩) h k pc l)
+  by_cases e : b < c + d
+  · exact up b c1 (by grind) e
+  · have := U (c + d / 2) ⟨by grind, by grind, up _ (by grind) (by grind) (by grind)⟩; grind
+/-- positive numbers have a positive square root: else y² < x would not change along [0, x+1] -/
+theorem root (H : Complete α) {x : α} (hx : 0 < x) : ∃ y, 0 < y ∧ y ^ 2 = x := Classical.byContradiction fun n => by
+  have o := OrderedRing.zero_lt_one (R := α)
+  have := cousin H (R := fun p q => p * p < x → q * q < x) (show 0 ≤ x + 1 by grind) (fun _ _ _ _ _ _ _ h k l => k (h l)) fun y y0 _ => by
+    have e : y * y ≠ x := fun e => n ⟨y, by grind, by grind⟩
+    -- y² - x and (y+t)² - x have the same sign for small t
+    obtain ⟨d, d0, h⟩ : Nr fun t => 0 < (y * y - x) * ((y + t) * (y + t) - x) :=
+      ((((HasD.id y).mul (.id y)).sub (.cst x y)).smul (y * y - x)).cont.near (by have := sqs (y * y - x); have : (y * y - x) ^ 2 ≠ 0 := (by grind); grind)
+    have h : ∀ p, y - d < p → p < y + d → (p * p < x ↔ y * y < x) := fun p a b => by
+      have := h (p - y) (by grind) (by grind); dsimp only at this; rw [show y + (p - y) = p by grind] at this
+      constructor <;> intro k <;> refine Classical.byContradiction fun l => ?_
+      · have := mul_nn (show 0 ≤ y * y - x by grind) (show 0 ≤ x - p * p by grind); grind
+      · have := mul_nn (show 0 ≤ x - y * y by grind) (show 0 ≤ p * p - x by grind); grind
+    exact ⟨d, d0, fun p q _ _ _ _ a b l => (h q (by grind) b).2 ((h p a (by grind)).1 l)⟩
+  have := sqs x; grind
+/-- `sqrt` is the positive square root -/
 theorem sqrt_ok (H : Complete α) {x : α} (hx : 0 < x) : 0 < sqrt x ∧ sqrt x ^ 2 = x := by
   have h := root H hx; unfold sqrt; rw [dite_eq_left h]; exact h.choose_spec
+/-- `pow52` is t^(-5/2) -/
 theorem pow52_ok (H : Complete α) (t : α) (ht : 0 < t) : 0 < pow52 t ∧ pow52 t ^ 2 * t ^ 5 = 1 := by
-  have t2 := OrderedRing.mul_pos ht ht
-  obtain ⟨a, b⟩ := sqrt_ok H (show 0 < t ^ 5 by have := OrderedRing.mul_pos (OrderedRing.mul_pos t2 t2) ht; grind)
-  have i : sqrt (t ^ 5) * (sqrt (t ^ 5))⁻¹ = 1 := Field.mul_inv_cancel (by grind)
+  obtain ⟨a, b⟩ := sqrt_ok H (pow_ps ht 5)
+  have i := inv1 a
   refine ⟨inv_pos a, ?_⟩
   unfold pow52; generalize (sqrt (t ^ 5))⁻¹ = I at *; rw [← b]; grind
 /-- a function whose derivative is at most 0 on [a,b] does not rise -/
-theorem not_up (H : Complete α) {f f' : α → α} {a b : α} (ab : a ≤ b) (D : ∀ s, a ≤ s → s ≤ b → HasD f (f' s) s ∧ f' s ≤ 0) : f b ≤ f a := by
-  have weak : ∀ ε, 0 < ε → f b ≤ f a + ε * (b - a) := fun ε he => by
-    obtain ⟨m, U, L⟩ := H (fun x => a ≤ x ∧ x ≤ b ∧ f x ≤ f a + ε * (x - a)) ⟨a, by grind, ab, by grind⟩ ⟨b, fun x h => h.2.1⟩
-    have m0 := U a ⟨by grind, ab, by grind⟩
-    have m1 := L b fun x h => h.2.1
-    obtain ⟨h, n⟩ := D m m0 m1
+theorem not_up (H : Complete α) {f f' : α → α} {a b : α} (ab : a ≤ b) (D : ∀ s, a ≤ s → s ≤ b → HasD f (f' s) s ∧ f' s ≤ 0) : f b ≤ f a :=
+  Classical.byContradiction fun n => by
+  obtain ⟨ε, he, e⟩ := small (show 0 ≤ b - a by grind) (show 0 < (f b - f a) / 2 by grind)
+  have := cousin H (R := fun x y => f y ≤ f x + ε * (y - x)) ab (fun _ _ _ _ _ _ _ _ _ => by grind) fun x h k => by
+    obtain ⟨h, m⟩ := D x h k
     obtain ⟨δ, d0, F⟩ := h ε he
-    -- near m the function is below the line of slope ε through each earlier point
-    have F' : ∀ t, 0 ≤ t → t < δ → f (m + t) ≤ f m + ε * t ∧ f m ≤ f (m - t) + ε * t := fun t t0 t1 => by
-      have a1 := F t t (by grind) t1 (by grind) (by grind); have a2 := F (-t) t (by grind) (by grind) (by grind) (by grind)
-      have := mul_nn t0 (show 0 ≤ -f' m by grind)
-      rw [show m + -t = m - t by grind] at a2; constructor <;> grind
-    have fm : f m ≤ f a + ε * (m - a) := by
-      by_cases c : f m ≤ f a + ε * (m - a)
-      · exact c
-      · have := L (m - δ) fun x h => by
-          by_cases k : x ≤ m - δ
-          · exact k
-          · have := U x h; have := (F' (m - x) (by grind) (by grind)).2
-            rw [show m - (m - x) = x by grind] at this; have := h.2.2; grind
-        grind
-    by_cases c : m = b
-    · exact c ▸ fm
-    · obtain ⟨t, t0, t1, t2⟩ := min2 (half_pos' d0) (show 0 < b - m by grind)
-      have := (F' t (lle t0) (by grind)).1
-      have := U (m + t) ⟨by grind, by grind, by grind⟩; grind
-  by_cases c : f b ≤ f a
-  · exact c
-  · have w := weak ((f b - f a) / 2 * (b - a + 1)⁻¹) (OrderedRing.mul_pos (by grind) (inv_pos (by have := OrderedRing.zero_lt_one (R := α); grind)))
-    have i := inv_pos (show 0 < b - a + 1 by have := OrderedRing.zero_lt_one (R := α); grind)
-    have e : (b - a + 1) * (b - a + 1)⁻¹ = 1 := Field.mul_inv_cancel (by have := OrderedRing.zero_lt_one (R := α); grind)
-    generalize (b - a + 1)⁻¹ = I at *
-    generalize f b = B at *; generalize f a = A at *; clear weak D
-    have j := OrderedRing.mul_pos (show 0 < B - A by grind) i
-    have : (B - A) / 2 * I * (b - a) = (B - A) / 2 - (B - A) * I / 2 := by clear w j; grind
-    rw [this] at w; clear this e; grind
+    refine ⟨δ, d0, fun p q _ p1 q1 _ p2 q2 => ?_⟩
+    have a1 := F (q - x) (q - x) (by grind) (by grind) (by grind) (by grind); have a2 := F (p - x) (x - p) (by grind) (by grind) (by grind) (by grind)
+    have := mul_nn (show 0 ≤ q - p by grind) (show 0 ≤ -f' x by grind)
+    rw [show x + (q - x) = q by grind] at a1; rw [show x + (p - x) = p by grind] at a2; grind
+  grind
 /-- and it falls if the derivative at b is negative -/
 theorem falls (H : Complete α) {f f' : α → α} {a b : α} (ab : a < b) (D : ∀ s, a ≤ s → s ≤ b → HasD f (f' s) s ∧ f' s ≤ 0) (n : f' b < 0) : f b < f a := by
   obtain ⟨δ, d0, F⟩ := (D b (lle ab) (by grind)).1 (-f' b / 2) (by grind)

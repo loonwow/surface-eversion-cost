@@ -1,6 +1,7 @@
 /- The derivatives of the exact formulas in Spec.lean. -/
 import Spec
 import Model
+import Lean.Elab.Tactic.Basic
 open Lean Lean.Grind Std Spec
 namespace Cert
 universe w
@@ -42,20 +43,15 @@ theorem Lim.near {E : α → α} {a b : α} (h : Lim E a) (hb : b < a) : Nr fun 
   (h _ (half_pos' (show 0 < a - b by grind))).imp fun t ⟨_, _⟩ => by grind
 theorem inv_le {a b : α} (ha : 0 < a) (h : a ≤ b) : Bd b⁻¹ a⁻¹ := by
   have hb : 0 < b := by grind
-  have i1 : a * a⁻¹ = 1 := Field.mul_inv_cancel (by grind)
-  have i2 : b * b⁻¹ = 1 := Field.mul_inv_cancel (by grind)
-  have p := inv_pos hb; have q := inv_pos ha
-  refine ⟨by grind, ?_⟩
-  have := OrderedRing.mul_le_mul_of_nonneg_right h (mul_nn (lle p) (lle q)); grind
+  have := inv1 ha; have := inv1 hb; have p := inv_pos hb; have q := inv_pos ha
+  have := OrderedRing.mul_le_mul_of_nonneg_right h (mul_nn (lle p) (lle q)); constructor <;> grind
 theorem Lim.inv {E : α → α} {a : α} (h : Lim E a) (ha : 0 < a) : Lim (fun t => (E t)⁻¹) a⁻¹ := fun ε he => by
-  have a2 := half_pos' ha; have ia := inv_pos ha; have ib := inv_pos a2
-  have i1 : a * a⁻¹ = 1 := Field.mul_inv_cancel (by grind)
-  have i2 : a / 2 * (a / 2)⁻¹ = 1 := Field.mul_inv_cancel (by grind)
+  have a2 := half_pos' ha; have ia := inv_pos ha; have i1 := inv1 ha; have i2 := inv1 a2
   refine (h.near (show a / 2 < a by grind)).and (h (ε * (a * (a / 2))) (OrderedRing.mul_pos he (OrderedRing.mul_pos ha a2))) fun t x y => ?_
-  have i3 : E t * (E t)⁻¹ = 1 := Field.mul_inv_cancel (by grind)
-  rw [show (E t)⁻¹ - a⁻¹ = -((E t - a) * (E t)⁻¹ * a⁻¹) by clear x ia ib i2 h; generalize (E t)⁻¹ = I at *; generalize a⁻¹ = J at *; grind]
-  exact ((y.mul (inv_le a2 (lle x))).mul (Bd.self (lle ia))).neg.mono (by
-    rw [show ε * (a * (a / 2)) * (a / 2)⁻¹ * a⁻¹ = ε * (a / 2 * (a / 2)⁻¹) * (a * a⁻¹) by grind, i1, i2]; grind)
+  have K := ((y.mul (inv_le a2 (lle x))).mul (Bd.self (lle ia))).neg
+  have i3 := inv1 (show 0 < E t by grind); clear x y h ia
+  generalize (E t)⁻¹ = I at *; generalize a⁻¹ = J at *; generalize (a / 2)⁻¹ = H at *
+  exact cast (by congr 1 <;> grind) K
 open Classical in
 /-- the derivative as a limit of difference quotients φ -/
 theorem HasD_iff {f : α → α} {a x : α} : HasD f a x ↔ ∃ φ, Nr (fun t => f (x + t) - f x = t * φ t) ∧ Lim φ a := by
@@ -73,14 +69,9 @@ theorem HasD_iff {f : α → α} {a x : α} : HasD f a x ↔ ∃ φ, Nr (fun t =
       · rw [if_pos c]; constructor <;> grind
       · obtain ⟨r, hr, e⟩ := abs_ex t
         have K : Bd (f (x + t) - f x - t * a) (ε * r) := H t r h1 h2 hr.1 hr.2
-        have k := i t c; have r0 := hr.nonneg; have l := i r (by grind)
-        have : Bd t⁻¹ r⁻¹ := by
-          have := inv_pos (show 0 < r by grind)
-          rcases e with rfl | rfl
-          · constructor <;> grind
-          · rw [show t⁻¹ = -(-t)⁻¹ by grind]; constructor <;> grind
-        rw [if_neg c, show (f (x + t) - f x) * t⁻¹ - a = (f (x + t) - f x - t * a) * t⁻¹ by grind]
-        exact (K.mul this).mono (by grind)
+        have r0 := hr.nonneg; have k := i t c; have l := i r (by grind)
+        have K := K.mul (Bd.self (lle (inv_pos (show 0 < r by grind))))
+        rw [if_neg c]; generalize f (x + t) - f x = F at *; rcases e with rfl | rfl <;> grind [Bd]
   · intro ⟨φ, e, l⟩ ε he
     obtain ⟨δ, d0, H⟩ := e.and (l ε he) fun t => And.intro
     refine ⟨δ, d0, fun t r t1 t2 c d => ?_⟩
@@ -128,10 +119,8 @@ theorem _root_.Spec.HasD.rt {g : α → α} {rt : α → α} (hrt : ∀ t, 0 < t
   have near : Nr fun t => 0 < rt (g (x + t)) ∧ (rt (g (x + t)) - rt (g x)) * (rt (g (x + t)) + rt (g x)) = t * φ t :=
     e.and (h.cont.near hg) fun t e k => by obtain ⟨y1, s1⟩ := sq _ k; rw [s0, s1] at e; exact ⟨y1, by grind⟩
   have c : Lim (fun t => rt (g (x + t))) (rt (g x)) := fun ε he => near.and (Lim.id.mul l _ (OrderedRing.mul_pos he y0)) fun t ⟨y1, e⟩ k => by
-    have K := k.mul (inv_le y0 (show rt (g x) ≤ rt (g (x + t)) + rt (g x) by grind))
-    have i := Field.mul_inv_cancel (show rt (g x) ≠ 0 by grind); have j := Field.mul_inv_cancel (show rt (g (x + t)) + rt (g x) ≠ 0 by grind)
-    simp only [← e] at K; clear s0 q0 near k y1 e
-    generalize (rt (g (x + t)) + rt (g x))⁻¹ = J at *; generalize (rt (g x))⁻¹ = I at *; exact cast (by congr 1 <;> grind) K
+    have := mul_nn (lle he) (lle y1); have p : 0 < rt (g (x + t)) + rt (g x) := by grind
+    simp only [← e] at k; exact ⟨le_of_mul_le (by grind [Bd]) p, le_of_mul_le (by grind [Bd]) p⟩
   refine (HasD_iff.mpr ⟨_, near.imp fun t ⟨y1, e⟩ => ?_, l.mul ((c.add (.cst (rt (g x)))).inv (by grind))⟩).congr (fun _ => rfl) ?_
   · have := Field.mul_inv_cancel (show rt (g (x + t)) + rt (g x) ≠ 0 by grind)
     generalize (rt (g (x + t)) + rt (g x))⁻¹ = J at *; clear s0 q0 near c; grind
@@ -306,38 +295,33 @@ theorem sph_den (k : Fin 4) (x y : α) : (me k.val x y).2.v ≠ 0 := by
   rw [show (me k.val x y).2.v = Co.reConj (za k x y) (za k x y) + Co.reConj (zb k x y) (zb k x y) by rw [← (ch_v k x y).1, ← (ch_v k x y).2]; rfl]
   match k with | 0 | 1 | 2 | 3 => simp only [Co.reConj, za, zb]; grind
 /-! ## corrections -/
-def linJ0 : List Int → List (J α) → J α
-  | c :: cs, m :: ms => if c = 0 then linJ0 cs ms else m.sc c 0 + linJ0 cs ms
-  | _, _ => J.cst zr
-def linJ (cs : List Int) (ms : List (J α)) : J α := (linJ0 cs ms).sc 1 2
-theorem linJ0_d5 : ∀ (cs : List Int) (ms : List (J α)), (linJ0 cs ms).d5 =
-    ⟨lin0 D5.x cs (ms.map J.d5), lin0 D5.y cs (ms.map J.d5), lin0 D5.xx cs (ms.map J.d5), lin0 D5.xy cs (ms.map J.d5), lin0 D5.yy cs (ms.map J.d5)⟩
-  | [], _ | _ :: _, [] => rfl
-  | c :: cs, m :: ms => by
-    have ih := linJ0_d5 cs ms
-    simp only [linJ0, lin0, List.map_cons]
-    by_cases c0 : c = 0
-    · simp only [c0, decide_true, cond_true, if_true]; exact ih
-    · simp only [c0, decide_false, cond_false, if_false]; simp only [J.d5, D5.mk.injEq] at ih ⊢; simp only [← ih]; exact ⟨rfl, rfl, rfl, rfl, rfl⟩
-theorem linJ_d5 (cs : List Int) (ms : List (J α)) : linD cs (ms.map J.d5) = (linJ cs ms).d5 := by
-  have h := linJ0_d5 cs ms
-  simp only [J.d5, D5.mk.injEq] at h; simp only [linD, lin, ← h]; rfl
-theorem linJ_D (cs : List Int) {ms : α → α → List (J α)} {x y : α} (h : LD x y ms) : JD (fun x y => linJ cs (ms x y)) x y := by
-  refine JD.sc ?_ 1 2
+/-- the combination of jets, from the entries that the program computes -/
+def linJ (cs : List Int) (ms : List (J α)) : J α :=
+  let d := linD cs (ms.map J.d5); ⟨lin D5.x cs (ms.map fun m => ⟨m.v, zr, zr, zr, zr⟩), d.x, d.y, d.xx, d.xy, d.yy⟩
+/-- the derivative of a combination along a line (γ, δ) is the combination of the derivatives -/
+theorem lin_D {ms : α → α → List (J α)} {x y : α} (h : LD x y ms) (f g : D5 α → α) (p q : J α → D5 α) (γ δ : α → α) (s : α)
+    (H : ∀ j, JD j x y → HasD (fun t => f (p (j (γ t) (δ t)))) (g (q (j x y))) s) (cs : List Int) :
+    HasD (fun t => lin f cs ((ms (γ t) (δ t)).map p)) (lin g cs ((ms x y).map q)) s := by
+  refine mulr _ (mulr _ ?_)
   induction h generalizing cs with
-  | nil => cases cs <;> exact JD.cst _
+  | nil => cases cs <;> exact HDz _ _
   | cons h _ ih =>
     cases cs with
-    | nil => exact JD.cst _
-    | cons c cs => dsimp only [linJ0]; split
-                   · exact ih _
-                   · exact (h.sc c 0).add (ih _)
+    | nil => exact HDz _ _
+    | cons c cs =>
+      simp only [lin0, List.map_cons]; cases decide (c = 0)
+      · exact (mulr _ (mulr _ (H _ h))).add (ih cs)
+      · exact ih cs
+theorem linJ_D (cs : List Int) {ms : α → α → List (J α)} {x y : α} (h : LD x y ms) : JD (fun x y => linJ cs (ms x y)) x y :=
+  ⟨lin_D h _ _ _ _ (fun t => t) (fun _ => y) x (fun _ d => d.dx) cs, lin_D h _ _ _ _ (fun _ => x) (fun t => t) y (fun _ d => d.dy) cs,
+    lin_D h _ _ _ _ (fun t => t) (fun _ => y) x (fun _ d => d.dxx) cs, lin_D h _ _ _ _ (fun _ => x) (fun t => t) y (fun _ d => d.dxy) cs,
+    lin_D h _ _ _ _ (fun _ => x) (fun t => t) y (fun _ d => d.dyy) cs⟩
 theorem corr_v (X Y Z : J α) (p : Vec α) (h0 : X.v = p 0) (h1 : Y.v = p 1) (h2 : Z.v = p 2) (c : Fin 3) : (linJ (corrM.getD c.val []) (monos X Y Z)).v = U1 p c ∧
     (linJ (corrM.getD (c.val + 3) []) (monos X Y Z)).v = U2 p c ∧ (linJ (corrM.getD (c.val + 6) []) (monos X Y Z)).v = U3 p c := by
   match c with
   | 0 | 1 | 2 =>
     simp only [corrM, U1, U2, U3, List.getD_cons_zero, List.getD_cons_succ, Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two, Nat.reduceAdd,
-      monos, linJ, linJ0, reduceIte, Int.reduceEq, Int.reduceNeg, ← h0, ← h1, ← h2]
+      monos, linJ, lin, lin0, List.map, cond, decide, Int.reduceEq, Int.reduceNeg, ← h0, ← h1, ← h2]
     jets; simp only [Ring.intCast_neg, Ring.intCast_ofNat]; refine ⟨?_, ?_, ?_⟩ <;> grind
 def totJ (p q : α) (a b c d : J α) : J α :=
   ⟨cub3 p q a.v b.v c.v d.v, cub3 p q a.x b.x c.x d.x, cub3 p q a.y b.y c.y d.y,
@@ -372,7 +356,7 @@ theorem OJ_v (r : α) (j : Nat) (k : Fin 4) (s : α) (c : Fin 3) (x y : α) : (O
 theorem OJ_cub (r : α) (j k : Nat) (s : α) (c : Fin 3) (x y : α) : (OJ r j k s c x y).d5 =
     ⟨dvecO D5.x (cubO r j k x y) s c, dvecO D5.y (cubO r j k x y) s c,
      dvecO D5.xx (cubO r j k x y) s c, dvecO D5.xy (cubO r j k x y) s c, dvecO D5.yy (cubO r j k x y) s c⟩ := by
-  unfold cubO ocubs; simp only [linJ_d5]
+  unfold cubO ocubs
   by_cases h : j = 1
   · subst h
     match c with
@@ -395,64 +379,54 @@ theorem dvec_eqO (r : α) (j : Nat) (k : Fin 4) (s x y : α) :
     show (parts r j k s).xy x y = _ from e D5.xy, show (parts r j k s).yy x y = _ from e D5.yy]
   exact ⟨rfl, rfl⟩
 /-! ## one cell -/
-section
-variable {u v : α} (hu : Bd u 1) (hv : Bd v 1)
-attribute [local irreducible] F.add F.sub F.mul F.neg F.sc F.cst En F.affu F.affv inverse
-structure TR (u v : α) (a : T3 F) (b : T3 α) : Prop where
-  h1 : LL (DR u v) a.1 b.1
-  h2 : LL (DR u v) a.2.1 b.2.1
-  h3 : LL (DR u v) a.2.2 b.2.2
-include hu hv
-theorem ocubsR {p q : J F × J F × J F} {p' q' : J α × J α × J α} (h : R3 u v p p') (k : R3 u v q q') : TR u v (ocubs p q) (ocubs p' q') := by
-  have m := mapD5 hu hv (monosR hu hv k.h1 k.h2 k.h3)
-  have L := fun i => linDR hu hv (corrM.getD i []) m
-  exact ⟨.cons h.h1.d5 (.cons (L 0) (.cons (L 3) (.cons (L 6) .nil))), .cons h.h2.d5 (.cons (L 1) (.cons (L 4) (.cons (L 7) .nil))),
-    .cons h.h3.d5 (.cons (L 2) (.cons (L 5) (.cons (L 8) .nil)))⟩
-omit hu hv in
-theorem LL.app {A B : Type _} {R : A → B → Prop} {a : List A} {b : List B} {c : List A} {d : List B} (h : LL R a b) (k : LL R c d) : LL R (a ++ c) (b ++ d) := by
-  induction h with
-  | nil => exact k
-  | cons x _ ih => exact .cons x ih
-omit hu hv in
-theorem LL.rev {A B : Type _} {R : A → B → Prop} {a : List A} {b : List B} (h : LL R a b) : LL R a.reverse b.reverse := by
-  induction h with
-  | nil => exact .nil
-  | cons x _ ih => rw [List.reverse_cons, List.reverse_cons]; exact ih.app (.cons x .nil)
-omit hu hv in
-theorem TR.turn {a : T3 F} {b : T3 α} (h : TR u v a b) (j : Nat) : TR u v (turnT j a) (turnT j b) := by
-  unfold turnT; cases Nat.beq j 1 with
-  | false => exact h
-  | true => exact ⟨h.h1.rev, h.h2.rev, h.h3.rev⟩
-end
-/-! ## one cell -/
+/-- the point (x, y) of chart k, in homogeneous coordinates -/
+def chI {A} [Ar A] (k : Nat) (x y : A) : C2 A × C2 A := chart k ⟨x, Ar.cst 1 0, zr, zr, zr, zr⟩ ⟨y, zr, Ar.cst 1 0, zr, zr, zr⟩
+/-- the coefficients of the coordinate functions there; i and i' stand for the reciprocals of the two denominators -/
+def cubI {A} [Ar A] (r : A) (j k : Nat) (x y i i' : A) : T3 A :=
+  let q := fun (n : (J A × J A × J A) × J A) i => (n.1.1.div n.2 i, n.1.2.1.div n.2 i, n.1.2.2.div n.2 i)
+  turnT j (ocubs (q (psiND r (chI k x y)) i) (q (sphND (chI k x y)) i'))
+/-- the kernel checks that both sides compute to the same term -/
+elab "krfl" : tactic => do
+  let g ← Elab.Tactic.getMainGoal
+  let some (_, a, _) := (← Meta.whnfR (← g.getType)).eq? | throwError "not an equation"
+  g.assign (← Meta.mkEqRefl a)
+/-- f on all entries -/
+def D5.map {A B} (f : A → B) (a : D5 A) : D5 B := ⟨f a.x, f a.y, f a.xx, f a.xy, f a.yy⟩
+def T3.map {A B} (f : A → B) (q : T3 A) : T3 B := (q.1.map (D5.map f), q.2.1.map (D5.map f), q.2.2.map (D5.map f))
+/-- every coordinate polynomial has the four coefficients of 1, s, s², s³ -/
+def Four {A} (l : List (D5 A)) : Prop := ∃ a b c d, l = [a, b, c, d]
+def Four3 {A} (q : T3 A) : Prop := Four q.1 ∧ Four q.2.1 ∧ Four q.2.2
+/-- the shapes of the path have them -/
+theorem cubI_four {A} [Ar A] (r : A) (j k : Nat) (x y i i' : A) : Four3 (cubI r j k x y i i') := by
+  unfold cubI turnT; cases Nat.beq j 1 <;> exact ⟨⟨_, _, _, _, rfl⟩, ⟨_, _, _, _, rfl⟩, ⟨_, _, _, _, rfl⟩⟩
+/-- For pairs (model, value) r, x, y and i, i' the denominators and the shape are such pairs: their parts are the formulas for the parts. -/
+theorem shapeR {l : Lv} {kp : Nat → Bool} {h : Nat} {w : Nat → α} (ok : LvOK l kp h) (hw : Wt kp w) (I : Ar F) (e : I = arS l) (r x y : Md kp h w) (k : Fin 4) :
+    ∃ D D' : Md kp h w, D.1 = ((psiND r.1.1 (chI k.val x.1.1 y.1.1)).2.v, (nd r.1.2 k.val x.1.2 y.1.2).2.v) ∧
+      D'.1 = ((sphND (chI k.val x.1.1 y.1.1)).2.v, (me k.val x.1.2 y.1.2).2.v) ∧ ∀ (j : Nat) (i i' : Md kp h w), ∃ q : T3 (Md kp h w), Four3 q ∧
+        q.map (·.1.1) = cubI r.1.1 j k.val x.1.1 y.1.1 i.1.1 i'.1.1 ∧ q.map (·.1.2) = cubI r.1.2 j k.val x.1.2 y.1.2 i.1.2 i'.1.2 := by
+  letI := arM ok hw I e
+  refine ⟨(psiND r (chI k.val x y)).2.v, (sphND (chI k.val x y)).2.v, ?_, ?_, fun j i i' => ⟨cubI r j k.val x y i i', cubI_four .., ?_, ?_⟩⟩
+  · match k with | 0 | 1 | 2 | 3 => krfl
+  · match k with | 0 | 1 | 2 | 3 => krfl
+  all_goals unfold cubI turnT; match k with | 0 | 1 | 2 | 3 => cases Nat.beq j 1 <;> krfl
+/-- what the program computes when both inverses exist -/
 theorem cubF_ok {n m : (J F × J F × J F) × J F} {q : T3 F} (h : cubF n m = some q) : ∃ i k, inverse n.2.v = some i ∧ inverse m.2.v = some k ∧
     q = ocubs (n.1.1.div n.2 i, n.1.2.1.div n.2 i, n.1.2.2.div n.2 i) (m.1.1.div m.2 k, m.1.2.1.div m.2 k, m.1.2.2.div m.2 k) := by
   unfold cubF at h
   split at h
   · cases h
   split at h <;> cases h; exact ⟨_, _, ‹_›, ‹_›, rfl⟩
-theorem cubG_eq (ab : C2 F × C2 F) : cubG ab = cubF (psiND r3F ab) (sphND ab) := rfl
-section
-attribute [local irreducible] F.add F.sub F.mul F.neg F.sc F.cst En F.affu F.affv inverse q1 q2 q3 q4 q6
-theorem cellCubO_sound {u v r : α} (hu : Bd u 1) (hv : Bd v 1) (hr : 0 ≤ r) (hr2 : r ^ 2 = 3) {c : Cell} {q : T3 F}
-    (h : cellCubO c = some q) : (nd r c.ch (cX c u) (cY c v)).2.v ≠ 0 ∧ TR u v q (cubO r 0 c.ch (cX c u) (cY c v)) := by
-  have c1 : En u v (Ar.cst 1 0 : F) (@Ar.cst α arA 1 0) := Ecst 1 0
-  have z1 : En u v (zr : F) (@zr α arA) := Ezr
-  have X : JR u v ⟨F.affu c.x c.kx, Ar.cst 1 0, zr, zr, zr, zr⟩ (bx (cX c u)) := ⟨affu_sound hu c.x c.kx, c1, z1, z1, z1, z1⟩
-  have Y : JR u v ⟨F.affv c.y c.ky, zr, Ar.cst 1 0, zr, zr, zr⟩ (by' (cY c v)) := ⟨affv_sound hv c.y c.ky, z1, c1, z1, z1, z1⟩
-  obtain ⟨a1, a2⟩ := chartR hu hv c.ch X Y
-  change CR u v (cellAB c).1 (ch c.ch (cX c u) (cY c v)).1 at a1
-  change CR u v (cellAB c).2 (ch c.ch (cX c u) (cY c v)).2 at a2
-  unfold cellCubO at h; rw [cubG_eq] at h
-  generalize cellAB c = AB at *
-  obtain ⟨p1, p2⟩ := psiR hu hv (r3_sound hr hr2) a1 a2
-  obtain ⟨s1, s2⟩ := sphR hu hv a1 a2
-  obtain ⟨i, k, hi, hk, e⟩ := cubF_ok h
-  have i1 := inverse_sound hu hv p2.e hi
-  have k1 := inverse_sound hu hv s2.e hk
-  rw [e]
-  refine ⟨i1.1, ?_⟩
-  exact ocubsR hu hv ⟨p1.h1.div hu hv p2 i1.2, p1.h2.div hu hv p2 i1.2, p1.h3.div hu hv p2 i1.2⟩
-    ⟨s1.h1.div hu hv s2 k1.2, s1.h2.div hu hv s2 k1.2, s1.h3.div hu hv s2 k1.2⟩
-end
+/-- at every point of a cell C is not 0, and the shape computed by the program encloses the exact one, on both pieces j of the path -/
+theorem cellCubO_sound {u v r : α} (hu : Bd u 1) (hv : Bd v 1) (hr : 0 ≤ r ∧ r ^ 2 = 3) {c : Cell} {q : T3 F} (h : cellCubO c = some q)
+    {k : Fin 4} (hk : c.ch = k.val) (σ : α) (j : Nat) : C r (za k (cX c u) (cY c v)) (zb k (cX c u) (cY c v)) ≠ 0 ∧
+      ∃ Q : T3 (Md kp3 755 (mo u v σ)), Four3 Q ∧ Q.map (·.1.1) = turnT j q ∧ Q.map (·.1.2) = cubO r j k.val (cX c u) (cY c v) := by
+  obtain ⟨⟨_, d⟩, ⟨_, d'⟩, rfl, rfl, S⟩ := shapeR ok2 (wt2 hu hv) instArF arF_eq.1 ⟨(r3F, r), r3_sound hr.1 hr.2⟩
+    ⟨(F.affu c.x c.kx, cX c u), affu_sound hu c.x c.kx⟩ ⟨(F.affv c.y c.ky, cY c v), affv_sound hv c.y c.ky⟩ k
+  change cubF (psiND r3F (chI c.ch (F.affu c.x c.kx) (F.affv c.y c.ky))) (sphND (chI c.ch (F.affu c.x c.kx) (F.affv c.y c.ky))) = some q at h
+  rw [hk] at h; obtain ⟨i, i', hi, hi', rfl⟩ := cubF_ok h
+  obtain ⟨a, b⟩ := inverse_sound hu hv d hi
+  obtain ⟨q, ⟨⟨_, _, _, _, e1⟩, ⟨_, _, _, _, e2⟩, ⟨_, _, _, _, e3⟩⟩, g1, g2⟩ := S j ⟨(i, _), b⟩ ⟨(i', _), (inverse_sound hu hv d' hi').2⟩
+  refine ⟨nd_den r k .. ▸ a, q.map fun p => ⟨p.1, En.to3 p.2 σ⟩, ?_⟩
+  obtain ⟨_, _, _⟩ := q; subst e1 e2 e3
+  exact ⟨⟨⟨_, _, _, _, rfl⟩, ⟨_, _, _, _, rfl⟩, ⟨_, _, _, _, rfl⟩⟩, g1, g2⟩
 end Cert
