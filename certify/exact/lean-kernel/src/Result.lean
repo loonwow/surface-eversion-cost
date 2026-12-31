@@ -2,6 +2,8 @@
 import Join
 import Faces
 import Smooth
+import LiYau
+import Real
 import Part1
 import Part2
 import Part3
@@ -34,12 +36,6 @@ theorem corner_0 : corner (0 : α) = (1, 0) := by
   have := OrderedRing.zero_lt_one (R := α); unfold corner; grind
 theorem corner_1 : corner (1 : α) = (0, 1) := by
   have := OrderedRing.zero_lt_one (R := α); unfold corner; grind
-/-- a/b and c/d are different points of the sphere (this also excludes the meaningless pair a = b = 0) -/
-def Differ (z w : Co α × Co α) : Prop := z.1 * w.2 ≠ w.1 * z.2
-/-- four different points of the sphere are sent to the same point of space -/
-def FourSheets (f : Surf α) : Prop :=
-  ∃ z1 z2 z3 z4 : Co α × Co α, Differ z1 z2 ∧ Differ z1 z3 ∧ Differ z1 z4 ∧ Differ z2 z3 ∧ Differ z2 z4 ∧ Differ z3 z4 ∧
-    f z1.1 z1.2 = f z2.1 z2.2 ∧ f z1.1 z1.2 = f z3.1 z3.2 ∧ f z1.1 z1.2 = f z4.1 z4.2
 /-- the linear map with columns e0, e1, e2 -/
 def lin (e0 e1 e2 : Vec α) (p : Vec α) : Vec α := fun c => p 0 * e0 c + p 1 * e1 c + p 2 * e2 c
 /-- at time 1 the path is a round sphere (the standard one, enlarged by r and rotated or reflected), at time -1 the same with every point at the opposite place -/
@@ -87,17 +83,9 @@ theorem corner_near (s0 : α) : (Cert.Near s0 fun p : Cert.X3 α => (corner p.1)
   constructor <;> refine ⟨1, 4 + 2 * K, o, by grind, fun p q r t => ?_⟩
   · exact ⟨(B _ t.p1).1, (B _ t.q1).1, (L _ _ _ t.d1).1.mono (by have := t.d1.nonneg; have := Cert.mul_nn k0 this; grind)⟩
   · exact ⟨(B _ t.p1).2, (B _ t.q1).2, (L _ _ _ t.d1).2.mono (by have := t.d1.nonneg; have := Cert.mul_nn k0 this; grind)⟩
-/-- THE CLAIM. α is the field of real numbers: `H` says that bounded sets have least upper bounds. `energy` is the integral of H² dA over the sphere,
-    and `Regular p` says that p is a regular homotopy (a C¹-continuous path of smooth immersions of the sphere); all definitions are in Spec.lean.
-    Two theorems are assumed: `hughes` (every eversion has four sheets meeting at some time; paper, Section 5) and `liYau` (that costs 16π; Li and Yau 1982).
-    Conclusions: the flip is an eversion; it costs at most 16π, and 16π only at s = 0, where four sheets meet; no eversion has a lower peak. -/
-theorem price_is_16pi (H : Complete α) (r3 : α) (hr3 : r3 = sqrt 3)
-    (hughes : ∀ p : α → Surf α, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
-    (liYau : ∀ (p : α → Surf α) s, Regular p → -1 ≤ s → s ≤ 1 → FourSheets (p s) → 16 * pi ≤ energy (p s)) :
-    (Regular (flipAt r3) ∧ OppositeEnds (flipAt r3)) ∧
-    (∀ s, -1 ≤ s → s ≤ 1 → energy (flipAt r3 s) ≤ 16 * pi ∧ (energy (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧
-    FourSheets (flipAt r3 0) ∧
-    (∀ p : α → Surf α, Regular p → OppositeEnds p → ∀ b, (∀ s, -1 ≤ s → s ≤ 1 → energy (p s) ≤ b) → 16 * pi ≤ b) := by
+/-- the flip over any ordered field with least upper bounds, r = √3 -/
+theorem flip_over (H : Complete α) {r3 : α} (hr3 : r3 = sqrt 3) : Regular (flipAt r3) ∧ OppositeEnds (flipAt r3) ∧
+    (∀ s, -1 ≤ s → s ≤ 1 → energy (flipAt r3 s) ≤ 16 * pi ∧ (energy (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧ FourSheets (flipAt r3 0) := by
   have o := OrderedRing.zero_lt_one (R := α)
   obtain ⟨r0, r1⟩ : 0 < r3 ∧ r3 ^ 2 = 3 := hr3 ▸ Cert.sqrt_ok H (by grind)
   have r2 : 0 < 2 - r3 := Classical.byContradiction fun c => by
@@ -129,8 +117,18 @@ theorem price_is_16pi (H : Complete α) (r3 : α) (hr3 : r3 = sqrt 3)
     · have := key s c b; exact ⟨this.1.1, this.2.2⟩
     · obtain ⟨⟨_, i⟩, e, k1, k2⟩ := key (-s) (by grind) (by grind)
       rw [show - -s = s by grind] at i e; rw [e]; exact ⟨i, k1, k2.trans ⟨by grind, by grind⟩⟩
-  refine ⟨⟨Smooth.regular H r1 (fun s => (corner_near s).1) (fun s => (corner_near s).2) fun s a b => (all s a b).1, flip_opposite_ends r3⟩, fun s a b => (all s a b).2,
-    flip_four_sheets r3 (sqrt (2 - r3)) (sqrt (2 + r3)) r1 (Cert.sqrt_ok H r2).2 (Cert.sqrt_ok H (by grind)).2, fun p rp ep b hb => ?_⟩
+  exact ⟨Smooth.regular H r1 (fun s => (corner_near s).1) (fun s => (corner_near s).2) fun s a b => (all s a b).1, flip_opposite_ends r3, fun s a b => (all s a b).2,
+    flip_four_sheets r3 (sqrt (2 - r3)) (sqrt (2 + r3)) r1 (Cert.sqrt_ok H r2).2 (Cert.sqrt_ok H (by grind)).2⟩
+/-- CLAIM 1, without any assumption. `Real` is the field of real numbers (Real.lean), `energy` the integral of H² dA over the sphere, and `Regular p` says that p is
+    a regular homotopy (a C¹-continuous path of smooth immersions of the sphere); all definitions are in Spec.lean and above.
+    The flip is an eversion; it costs at most 16π, and 16π only at s = 0, where four sheets meet. -/
+theorem flip_costs_16pi : let F : Real → Surf Real := flipAt (sqrt 3)
+    Regular F ∧ OppositeEnds F ∧ (∀ s, -1 ≤ s → s ≤ 1 → energy (F s) ≤ 16 * pi ∧ (energy (F s) = 16 * pi ↔ s = 0)) ∧ FourSheets (F 0) := flip_over Real.complete rfl
+/-- CLAIM 2. One published theorem is assumed, `hughes`: every eversion has four sheets meeting at some time (paper, Section 5). Then no eversion has a lower peak.
+    That four sheets through a point cost 16π (Li and Yau 1982) is proved, in LiYau.lean. -/
+theorem price_is_16pi (hughes : ∀ p : Real → Surf Real, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
+    (p : Real → Surf Real) (rp : Regular p) (ep : OppositeEnds p) : ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ 16 * pi ≤ energy (p s) := by
   obtain ⟨s, a, c, q⟩ := hughes p rp ep
-  exact Std.le_trans (liYau p s rp a c q) (hb s a c)
+  exact ⟨s, a, c, Plane.four_sheets Real.complete p s rp a c q⟩
+#print axioms flip_costs_16pi
 #print axioms price_is_16pi

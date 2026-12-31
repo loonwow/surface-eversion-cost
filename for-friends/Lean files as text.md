@@ -3,7 +3,7 @@
 31 December 2026. For chats that cannot open `Lean check.zip`. AI-made, not reviewed by any mathematician.
 These are the files that say what is claimed and that connect it with the geometry, copied unchanged. The zip holds the rest: the program inside Lean and the proof that its answers are right.
 
-**What to check:** does `Spec.lean` describe the surface and the energy of the draft? Does the final theorem in `Result.lean` say what the draft says it says, with every assumption visible as a hypothesis?
+**What to check:** does `Spec.lean` describe the surface and the energy of the draft? Do the two final theorems in `Result.lean` say what the draft says they say, with every assumption visible as a hypothesis?
 
 # FILE TRUST.md
 
@@ -23,25 +23,20 @@ These are the files that say what is claimed and that connect it with the geomet
 | Rules for integrals, π ≥ 3.14159265 | yes (`Integral.lean`, `Bounds.lean`, `Pi.lean`). The integral of f from a to b is defined as F(b) - F(a) with F' = f, over the square as an integral of integrals | - |
 | The halfway surface costs 16π, and four sheets meet there | yes (`Half.half16`, `Energy.energy_half`, `flip_four_sheets`) | - |
 | Every eversion has a moment with four sheets through a point | no | Max and Banchoff, Hughes, Nowik, and a limit argument (`hughes`) |
-| That costs 16π | no | Li and Yau 1982 (`liYau`) |
+| That costs 16π | yes, for smooth spheres and any number of sheets (`Plane.li_yau`; Li and Yau 1982, by L. Simon's identity) | - |
+| The numbers are the real numbers | yes: constructed from Cauchy sequences of fractions, with least upper bounds (`Real.lean`) | - |
 
 **Axioms.** `propext`, `Classical.choice`, `Quot.sound`, Lean's three standard ones. `check.sh` prints them. No `sorry`, no compiled code.
-**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (23 minutes on four cores).
+**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (18 minutes on four cores).
 
-## The hypotheses of `price_is_16pi` (`Result.lean`)
-| Name | Content | Where it is justified |
-|---|---|---|
-| `H : Complete` | nonempty sets with an upper bound have a least one | this is what makes the ordered field the real numbers |
-| `hughes` | every regular homotopy from a round sphere (of any size, turned or mirrored) to the same with every point at the opposite place has four sheets through a point at some time | paper, Section 5: Lemma 5.5, from the published theorem 5.1 |
-| `liYau` | a surface of a regular homotopy with four sheets through a point costs at least 16π | Li and Yau 1982, Theorem 6 |
-
-`r3 = sqrt 3` only gives √3 a name. The two theorems are used only for the last conclusion, that no eversion has a lower peak.
+## What is assumed
+- `flip_costs_16pi` (this flip never costs more than 16π): nothing.
+- `price_is_16pi` (no flip does better): `hughes`, every regular homotopy from a round sphere (of any size, turned or mirrored) to the same with every point at the opposite place has four sheets through a point at some time. Paper, Section 5: Lemma 5.5, from the published theorem 5.1.
 
 ## What a reader has to judge
-Whether the definitions in `Spec.lean` (155 lines) and before the theorem in `Result.lean` say what they should. Two facts behind them are not written out in Lean:
+Whether the definitions in `Spec.lean` (161 lines) and before the theorems in `Result.lean` say what they should. Two facts behind them are not written out in Lean:
 - *The faces are local coordinates.* Each is a smooth map of the plane to the sphere, and near its closed square it is invertible (faces 2 to 5: ∂q/∂u = (3 - v²)/4 > 0 and q > 0). So smooth on the faces means smooth on the sphere, and `Regular` is the usual notion: C^∞ immersions, continuous in the C¹ topology.
 - *The integral is the usual one.* `integral` is 0 for a function without an antiderivative. For a smooth immersion H² dA is continuous, so that case does not occur.
-
 - *Which eversions.* Those from a round sphere to the same sphere with every point at the opposite place, by C^∞ surfaces. Other parametrisations of the end sphere, and rougher surfaces, are not covered.
 
 `Calculus.lean` defines a small tactic, `krfl`: it proposes that two sides compute to the same thing, and the kernel decides. It adds nothing to trust.
@@ -204,6 +199,12 @@ structure Regular (p : α → Surf α) : Prop where
   smooth : ∀ s i c, -1 ≤ s → s ≤ 1 → Smooth fun u v => p s (face i u v).1 (face i u v).2 c
   immersed : ∀ s, -1 ≤ s → s ≤ 1 → Immersed (p s)
   cont : ∀ i c, Cont (fun s u v => p s (face i u v).1 (face i u v).2 c) ∧ Cont (fun s u v => (on (p s) i u v).x c) ∧ Cont fun s u v => (on (p s) i u v).y c
+/-- a/b and c/d are different points of the sphere (this also excludes the meaningless pair a = b = 0) -/
+def Differ (z w : Co α × Co α) : Prop := z.1 * w.2 ≠ w.1 * z.2
+/-- four different points of the sphere are sent to the same point of space -/
+def FourSheets (f : Surf α) : Prop :=
+  ∃ z1 z2 z3 z4 : Co α × Co α, Differ z1 z2 ∧ Differ z1 z3 ∧ Differ z1 z4 ∧ Differ z2 z3 ∧ Differ z2 z4 ∧ Differ z3 z4 ∧
+    f z1.1 z1.2 = f z2.1 z2.2 ∧ f z1.1 z1.2 = f z3.1 z3.2 ∧ f z1.1 z1.2 = f z4.1 z4.2
 end Spec
 ~~~~
 
@@ -214,6 +215,8 @@ end Spec
 import Join
 import Faces
 import Smooth
+import LiYau
+import Real
 import Part1
 import Part2
 import Part3
@@ -246,12 +249,6 @@ theorem corner_0 : corner (0 : α) = (1, 0) := by
   have := OrderedRing.zero_lt_one (R := α); unfold corner; grind
 theorem corner_1 : corner (1 : α) = (0, 1) := by
   have := OrderedRing.zero_lt_one (R := α); unfold corner; grind
-/-- a/b and c/d are different points of the sphere (this also excludes the meaningless pair a = b = 0) -/
-def Differ (z w : Co α × Co α) : Prop := z.1 * w.2 ≠ w.1 * z.2
-/-- four different points of the sphere are sent to the same point of space -/
-def FourSheets (f : Surf α) : Prop :=
-  ∃ z1 z2 z3 z4 : Co α × Co α, Differ z1 z2 ∧ Differ z1 z3 ∧ Differ z1 z4 ∧ Differ z2 z3 ∧ Differ z2 z4 ∧ Differ z3 z4 ∧
-    f z1.1 z1.2 = f z2.1 z2.2 ∧ f z1.1 z1.2 = f z3.1 z3.2 ∧ f z1.1 z1.2 = f z4.1 z4.2
 /-- the linear map with columns e0, e1, e2 -/
 def lin (e0 e1 e2 : Vec α) (p : Vec α) : Vec α := fun c => p 0 * e0 c + p 1 * e1 c + p 2 * e2 c
 /-- at time 1 the path is a round sphere (the standard one, enlarged by r and rotated or reflected), at time -1 the same with every point at the opposite place -/
@@ -299,17 +296,9 @@ theorem corner_near (s0 : α) : (Cert.Near s0 fun p : Cert.X3 α => (corner p.1)
   constructor <;> refine ⟨1, 4 + 2 * K, o, by grind, fun p q r t => ?_⟩
   · exact ⟨(B _ t.p1).1, (B _ t.q1).1, (L _ _ _ t.d1).1.mono (by have := t.d1.nonneg; have := Cert.mul_nn k0 this; grind)⟩
   · exact ⟨(B _ t.p1).2, (B _ t.q1).2, (L _ _ _ t.d1).2.mono (by have := t.d1.nonneg; have := Cert.mul_nn k0 this; grind)⟩
-/-- THE CLAIM. α is the field of real numbers: `H` says that bounded sets have least upper bounds. `energy` is the integral of H² dA over the sphere,
-    and `Regular p` says that p is a regular homotopy (a C¹-continuous path of smooth immersions of the sphere); all definitions are in Spec.lean.
-    Two theorems are assumed: `hughes` (every eversion has four sheets meeting at some time; paper, Section 5) and `liYau` (that costs 16π; Li and Yau 1982).
-    Conclusions: the flip is an eversion; it costs at most 16π, and 16π only at s = 0, where four sheets meet; no eversion has a lower peak. -/
-theorem price_is_16pi (H : Complete α) (r3 : α) (hr3 : r3 = sqrt 3)
-    (hughes : ∀ p : α → Surf α, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
-    (liYau : ∀ (p : α → Surf α) s, Regular p → -1 ≤ s → s ≤ 1 → FourSheets (p s) → 16 * pi ≤ energy (p s)) :
-    (Regular (flipAt r3) ∧ OppositeEnds (flipAt r3)) ∧
-    (∀ s, -1 ≤ s → s ≤ 1 → energy (flipAt r3 s) ≤ 16 * pi ∧ (energy (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧
-    FourSheets (flipAt r3 0) ∧
-    (∀ p : α → Surf α, Regular p → OppositeEnds p → ∀ b, (∀ s, -1 ≤ s → s ≤ 1 → energy (p s) ≤ b) → 16 * pi ≤ b) := by
+/-- the flip over any ordered field with least upper bounds, r = √3 -/
+theorem flip_over (H : Complete α) {r3 : α} (hr3 : r3 = sqrt 3) : Regular (flipAt r3) ∧ OppositeEnds (flipAt r3) ∧
+    (∀ s, -1 ≤ s → s ≤ 1 → energy (flipAt r3 s) ≤ 16 * pi ∧ (energy (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧ FourSheets (flipAt r3 0) := by
   have o := OrderedRing.zero_lt_one (R := α)
   obtain ⟨r0, r1⟩ : 0 < r3 ∧ r3 ^ 2 = 3 := hr3 ▸ Cert.sqrt_ok H (by grind)
   have r2 : 0 < 2 - r3 := Classical.byContradiction fun c => by
@@ -341,11 +330,145 @@ theorem price_is_16pi (H : Complete α) (r3 : α) (hr3 : r3 = sqrt 3)
     · have := key s c b; exact ⟨this.1.1, this.2.2⟩
     · obtain ⟨⟨_, i⟩, e, k1, k2⟩ := key (-s) (by grind) (by grind)
       rw [show - -s = s by grind] at i e; rw [e]; exact ⟨i, k1, k2.trans ⟨by grind, by grind⟩⟩
-  refine ⟨⟨Smooth.regular H r1 (fun s => (corner_near s).1) (fun s => (corner_near s).2) fun s a b => (all s a b).1, flip_opposite_ends r3⟩, fun s a b => (all s a b).2,
-    flip_four_sheets r3 (sqrt (2 - r3)) (sqrt (2 + r3)) r1 (Cert.sqrt_ok H r2).2 (Cert.sqrt_ok H (by grind)).2, fun p rp ep b hb => ?_⟩
+  exact ⟨Smooth.regular H r1 (fun s => (corner_near s).1) (fun s => (corner_near s).2) fun s a b => (all s a b).1, flip_opposite_ends r3, fun s a b => (all s a b).2,
+    flip_four_sheets r3 (sqrt (2 - r3)) (sqrt (2 + r3)) r1 (Cert.sqrt_ok H r2).2 (Cert.sqrt_ok H (by grind)).2⟩
+/-- CLAIM 1, without any assumption. `Real` is the field of real numbers (Real.lean), `energy` the integral of H² dA over the sphere, and `Regular p` says that p is
+    a regular homotopy (a C¹-continuous path of smooth immersions of the sphere); all definitions are in Spec.lean and above.
+    The flip is an eversion; it costs at most 16π, and 16π only at s = 0, where four sheets meet. -/
+theorem flip_costs_16pi : let F : Real → Surf Real := flipAt (sqrt 3)
+    Regular F ∧ OppositeEnds F ∧ (∀ s, -1 ≤ s → s ≤ 1 → energy (F s) ≤ 16 * pi ∧ (energy (F s) = 16 * pi ↔ s = 0)) ∧ FourSheets (F 0) := flip_over Real.complete rfl
+/-- CLAIM 2. One published theorem is assumed, `hughes`: every eversion has four sheets meeting at some time (paper, Section 5). Then no eversion has a lower peak.
+    That four sheets through a point cost 16π (Li and Yau 1982) is proved, in LiYau.lean. -/
+theorem price_is_16pi (hughes : ∀ p : Real → Surf Real, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
+    (p : Real → Surf Real) (rp : Regular p) (ep : OppositeEnds p) : ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ 16 * pi ≤ energy (p s) := by
   obtain ⟨s, a, c, q⟩ := hughes p rp ep
-  exact Std.le_trans (liYau p s rp a c q) (hb s a c)
+  exact ⟨s, a, c, Plane.four_sheets Real.complete p s rp a c q⟩
+#print axioms flip_costs_16pi
 #print axioms price_is_16pi
+~~~~
+
+# FILE LiYau.lean
+
+~~~~text
+/- Li and Yau 1982: a surface that passes n times through one point costs at least 4πn. -/
+import Turn
+import Local
+open Lean Lean.Grind Std Spec Energy
+open Cert hiding dot
+universe w
+namespace Plane
+attribute [local instance] Semiring.natCast Ring.intCast
+variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
+/-- a/b is a point of the sphere: a and b are not both 0 -/
+def IsPoint (z : Co α × Co α) : Prop := (z.1.re ≠ 0 ∨ z.1.im ≠ 0) ∨ z.2.re ≠ 0 ∨ z.2.im ≠ 0
+/-- a list of numbers is bounded -/
+theorem list_bdd (l : List (α × α)) : ∃ r, 1 ≤ r ∧ ∀ p ∈ l, Bd p.1 r ∧ Bd p.2 r := by
+  induction l with
+  | nil => exact ⟨1, Std.le_refl _, by simp⟩
+  | cons p l ih =>
+    obtain ⟨r, r1, h⟩ := ih; obtain ⟨a, ha, _⟩ := abs_ex p.1; obtain ⟨b, hb, _⟩ := abs_ex p.2; have := ha.nonneg; have := hb.nonneg
+    refine ⟨r + a + b, by grind, fun q hq => ?_⟩
+    rcases List.mem_cons.1 hq with rfl | hq
+    · exact ⟨ha.mono (by grind), hb.mono (by grind)⟩
+    · exact ⟨(h q hq).1.mono (by grind), (h q hq).2.mono (by grind)⟩
+/-- the points of a list with the same image c, in the coordinate z, and at most one more, ∞, in the coordinate 1/z -/
+theorem collect {f : Surf α} (hf : OnSphere f) {c : Vec α} (L : List (Co α × Co α)) (d : L.Pairwise fun z w => z.1 * w.2 ≠ w.1 * z.2) (h : ∀ z ∈ L, IsPoint z ∧
+    f z.1 z.2 = c) :
+    ∃ l0 l1 : List (α × α), l0.Nodup ∧ l1.Nodup ∧ l0.length + l1.length = L.length ∧ (∀ p ∈ l0, ch0 f p.1 p.2 = c ∧ ∃ z ∈ L, z.1 = ⟨p.1, p.2⟩ * z.2) ∧
+      ∀ p ∈ l1, p = (0, 0) ∧ ch1 f p.1 p.2 = c ∧ ∃ z ∈ L, z.2 = ⟨0, 0⟩ := by
+  have o : (1 : α) ≠ 0 := by have := OrderedRing.zero_lt_one (R := α); grind
+  induction L with
+  | nil => exact ⟨[], [], by simp⟩
+  | cons z L ih =>
+    obtain ⟨d0, d⟩ := List.pairwise_cons.1 d; obtain ⟨hz, hc⟩ := h z List.mem_cons_self
+    obtain ⟨l0, l1, n0, n1, e, h0, h1⟩ := ih d fun w hw => h w (List.mem_cons_of_mem _ hw)
+    have m0 : ∀ p ∈ l0, ch0 f p.1 p.2 = c ∧ ∃ w ∈ z :: L, w.1 = ⟨p.1, p.2⟩ * w.2 := fun p hp => by
+      obtain ⟨a, w, hw, b⟩ := h0 p hp; exact ⟨a, w, List.mem_cons_of_mem _ hw, b⟩
+    have m1 : ∀ p ∈ l1, p = (0, 0) ∧ ch1 f p.1 p.2 = c ∧ ∃ w ∈ z :: L, w.2 = ⟨0, 0⟩ := fun p hp => by
+      obtain ⟨a, b, w, hw, k⟩ := h1 p hp; exact ⟨a, b, w, List.mem_cons_of_mem _ hw, k⟩
+    by_cases b : z.2.re ≠ 0 ∨ z.2.im ≠ 0
+    · obtain ⟨⟨x, y⟩, hw⟩ := Geo.div_ex z.1 z.2 b
+      replace hw : z.1 = ⟨x, y⟩ * z.2 := hw
+      refine ⟨(x, y) :: l0, l1, List.nodup_cons.2 ⟨fun k => ?_, n0⟩, n1, by simp only [List.length_cons]; omega, fun p hp => ?_, m1⟩
+      · obtain ⟨_, w, hw', k⟩ := h0 _ k
+        exact d0 w hw' (by rw [hw, k]; apply ce <;> simp only [mre, mim] <;> grind)
+      · rcases List.mem_cons.1 hp with rfl | hp
+        · refine ⟨?_, z, List.mem_cons_self, hw⟩
+          rw [← hc, hw]; exact (hf.point z.2 _ _ b).symm.trans (congr (congrArg f (by apply ce <;> simp only [mre, mim] <;> grind)) (by apply ce <;> simp only [mre,
+              mim] <;> grind))
+        · exact m0 p hp
+    · have b' : z.2 = ⟨0, 0⟩ := ce (by grind) (by grind)
+      have a : z.1.re ≠ 0 ∨ z.1.im ≠ 0 := hz.resolve_right b
+      refine ⟨l0, (0, 0) :: l1, n0, List.nodup_cons.2 ⟨fun k => ?_, n1⟩, by simp only [List.length_cons]; omega, m0, fun p hp => ?_⟩
+      · obtain ⟨_, _, w, hw, k⟩ := h1 _ k
+        exact d0 w hw (by rw [b', k]; apply ce <;> simp only [mre, mim] <;> grind)
+      · rcases List.mem_cons.1 hp with rfl | hp
+        · refine ⟨rfl, ?_, z, List.mem_cons_self, b'⟩
+          rw [← hc, b']; exact (hf.point z.1 _ _ a).symm.trans (congr (congrArg f (by apply ce <;> simp only [mre, mim] <;> grind)) (by apply ce <;> simp only [mre,
+              mim] <;> grind))
+        · exact m1 p hp
+variable (H : Complete α)
+include H
+/-- the square |x|, |y| ≤ r in one of the two coordinates -/
+theorem piece {P : α → α → Vec α} (hP : Sm P) (p : Imm P) {r : α} (r0 : 0 < r) : Local.Piece (fun u v => P (r * u) (r * v)) (fun u v i => r * du P (r * u) (r * v) i)
+    (fun u v i => r * dv P (r * u) (r * v) i) fun u v => r ^ 2 * sqrt (gg (du P (r * u) (r * v)) (dv P (r * u) (r * v))) := by
+  have x := (Smooth.cst H r).mul H (.u H); have y := (Smooth.cst H r).mul H (.v H)
+  have X : ∀ (r x : α), HasD (fun t => r * t) r x := fun r x => ((HasD.id x).smul r).congr (fun _ => rfl) (by grind)
+  refine ⟨fun i => ((hP i).comp H x y).sq H, fun i => ((Smooth.cst H r).mul H ((hP.d.1 i).comp H x y)).sq H, fun i => ((Smooth.cst H r).mul H ((hP.d.2 i).comp H x y)).sq H,
+    ((Smooth.cst H (r ^ 2)).mul H ((area_sm H hP p).comp H x y)).sq H, fun i u v _ _ => ((hP i).chain H (X r u) (.cst (r * v) u)).congr (fun _ =>
+        rfl) (by unfold du; grind),
+    fun i u v _ _ => ((hP i).chain H (.cst (r * u) v) (X r v)).congr (fun _ => rfl) (by unfold dv; grind), fun u v _ _ => ?_⟩
+  obtain ⟨a, b⟩ := sqrt_ok H (p (r * u) (r * v))
+  refine ⟨OrderedRing.mul_pos (pow_ps r0 2) a, ?_⟩
+  have s : ∀ a b : Vec α, dot (fun i => r * a i) (fun i => r * b i) = r ^ 2 * dot a b := fun a b => by simp only [Spec.dot]; grind
+  rw [s, s, s, show ∀ q : α, (r ^ 2 * q) ^ 2 = r ^ 4 * q ^ 2 by intros; grind, b]; unfold gg; grind
+/-- different points with |x|, |y| < r and the same image c, in one of the two coordinates -/
+theorem box_low {P : α → α → Vec α} (hP : Sm P) (p : Imm P) {c : Vec α} {r : α} (r0 : 0 < r) (l : List (α × α)) (nd : l.Nodup)
+    (hl : ∀ q ∈ l, (-r < q.1 ∧ q.1 < r ∧ -r < q.2 ∧ q.2 < r) ∧ P q.1 q.2 = c) {η : α} (hη : 0 < η) :
+    ∃ ε0, 0 < ε0 ∧ ∀ ε, 0 < ε → ε ≤ ε0 → (l.length : α) * pi - η ≤ box (dens P c ε) r := by
+  have i := inv1 r0; have ip := inv_pos r0
+  obtain ⟨ε0, e0, h⟩ := (piece H hP p r0).sheets H (c := c) (l.map fun q => (r⁻¹ * q.1, r⁻¹ * q.2)) (List.pairwise_map.2 (nd.imp fun {a b} n e => n (by
+      have := congrArg Prod.fst e; have := congrArg Prod.snd e; dsimp only at *; exact Prod.ext (by grind) (by grind)))) (fun q hq => by
+      obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hq; obtain ⟨⟨h1, h2, h3, h4⟩, h⟩ := hl a ha
+      have m := fun {x : α} (h : 0 < x) => OrderedRing.mul_pos ip h
+      have := m (show 0 < r - a.1 by grind); have := m (show 0 < r + a.1 by grind); have := m (show 0 < r - a.2 by grind); have := m (show 0 < r + a.2 by grind)
+      refine ⟨by clear m; and_intros <;> dsimp only <;> grind, ?_⟩
+      dsimp only; rw [show r * (r⁻¹ * a.1) = a.1 by grind, show r * (r⁻¹ * a.2) = a.2 by grind]; exact h) hη
+  refine ⟨ε0, e0, fun ε he hl => ?_⟩
+  have := (h ε he hl).2; rw [List.length_map] at this
+  refine Std.le_trans this (Std.le_of_eq (congrArg integral2 (funext fun u => funext fun v => ?_)))
+  unfold Local.conc dens ker; show ε * (Local.dist2 _ c u v + ε)⁻¹ ^ 2 * _ = r ^ 2 * (ε * (Local.dist2 (fun u v => P (r * u) (r * v)) c u v + ε)⁻¹ ^ 2 * _); grind
+/-- LI AND YAU: if a smooth immersed surface sends n different points a/b of the sphere to one point c, then ∫ H² dA ≥ 4πn. -/
+theorem li_yau {f : Surf α} (hf : OnSphere f) (im : Immersed f) (c : Vec α) (L : List (Co α × Co α)) (d : L.Pairwise fun z w => z.1 * w.2 ≠ w.1 * z.2)
+    (h : ∀ z ∈ L, IsPoint z ∧ f z.1 z.2 = c) : 4 * pi * (L.length : α) ≤ energy f := by
+  obtain ⟨l0, l1, n0, n1, e, h0, h1⟩ := collect hf L d h
+  obtain ⟨p0, p1⟩ := ch_imm H hf im; obtain ⟨s0, s1⟩ := hf.ch H
+  have o := OrderedRing.zero_lt_one (R := α)
+  obtain ⟨r, r1, hr⟩ := list_bdd l0
+  have rp : 0 < 1 / (2 * (4 * r)) := by rw [Field.div_eq_mul_inv]; exact OrderedRing.mul_pos o (inv_pos (by grind))
+  refine Classical.byContradiction fun n => ?_
+  have hη : 0 < (4 * pi * (L.length : α) - energy f) / 16 := by grind
+  obtain ⟨a, a0, A⟩ := box_low H s0 p0 (c := c) (show 0 < 1/2 * (4 * r) by grind) l0 n0 (fun q hq => ⟨by have := hr q hq; grind [Bd], (h0 q hq).1⟩) hη
+  obtain ⟨b, b0, B⟩ := box_low H s1 p1 (c := c) rp l1 n1 (fun q hq => ⟨by rw [(h1 q hq).1]; dsimp only; grind, (h1 q hq).2.1⟩) hη
+  obtain ⟨ε, ε0, l, l'⟩ := min2 a0 b0
+  have A := A ε ε0 l; have B := B ε ε0 l'; have S := simon_turn H hf im c ε0 (show 1 ≤ 4 * r by grind)
+  rw [← e, Semiring.natCast_add] at *; grind
+/-- four sheets that meet cost at least 16π -/
+theorem four_sheets (p : α → Surf α) (s : α) (rp : Regular p) (a : -1 ≤ s) (b : s ≤ 1) (h : FourSheets (p s)) : 16 * pi ≤ energy (p s) := by
+  obtain ⟨hf, im⟩ := of_regular rp a b
+  obtain ⟨z1, z2, z3, z4, n12, n13, n14, n23, n24, n34, e2, e3, e4⟩ := h
+  unfold Differ at *
+  -- 0/0 is not different from any point
+  have k : ∀ {z w : Co α × Co α}, z.1 * w.2 ≠ w.1 * z.2 → IsPoint z ∧ IsPoint w := fun {z w} n => by
+    constructor <;> refine Classical.byContradiction fun q => n ?_ <;> unfold IsPoint at q <;> apply ce <;> simp only [mre, mim] <;> grind
+  have := li_yau H hf im (p s z1.1 z1.2) [z1, z2, z3, z4] (by simp [*]) (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false]; rintro z (rfl | rfl | rfl | rfl)
+    · exact ⟨(k n12).1, rfl⟩
+    · exact ⟨(k n12).2, e2.symm⟩
+    · exact ⟨(k n13).2, e3.symm⟩
+    · exact ⟨(k n14).2, e4.symm⟩)
+  rw [show (([z1, z2, z3, z4].length : Nat) : α) = 4 by simp only [List.length]; grind] at this; grind
+end Plane
 ~~~~
 
 # FILE Halfway.lean

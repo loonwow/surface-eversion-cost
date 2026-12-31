@@ -26,6 +26,7 @@ jobs:
           log=$(tr '\n' ' ' < /tmp/check.log)
           found=$(grep -oE "depends on axioms: \[[^]]*\]|does not depend on any axioms" <<<"$log")
           echo "$found"
+          grep -q "'flip_costs_16pi' depends on axioms" /tmp/check.log
           grep -q "'price_is_16pi' depends on axioms" /tmp/check.log
           extra=$(sed -n 's/.*\[\(.*\)\]/\1/p' <<<"$found" | tr ',' '\n' | tr -d ' ' | grep -vxE "propext|Classical.choice|Quot.sound" || true)
           test -z "$extra"

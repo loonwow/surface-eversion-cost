@@ -13,25 +13,20 @@
 | Rules for integrals, π ≥ 3.14159265 | yes (`Integral.lean`, `Bounds.lean`, `Pi.lean`). The integral of f from a to b is defined as F(b) - F(a) with F' = f, over the square as an integral of integrals | - |
 | The halfway surface costs 16π, and four sheets meet there | yes (`Half.half16`, `Energy.energy_half`, `flip_four_sheets`) | - |
 | Every eversion has a moment with four sheets through a point | no | Max and Banchoff, Hughes, Nowik, and a limit argument (`hughes`) |
-| That costs 16π | no | Li and Yau 1982 (`liYau`) |
+| That costs 16π | yes, for smooth spheres and any number of sheets (`Plane.li_yau`; Li and Yau 1982, by L. Simon's identity) | - |
+| The numbers are the real numbers | yes: constructed from Cauchy sequences of fractions, with least upper bounds (`Real.lean`) | - |
 
 **Axioms.** `propext`, `Classical.choice`, `Quot.sound`, Lean's three standard ones. `check.sh` prints them. No `sorry`, no compiled code.
-**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (23 minutes on four cores).
+**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (18 minutes on four cores).
 
-## The hypotheses of `price_is_16pi` (`Result.lean`)
-| Name | Content | Where it is justified |
-|---|---|---|
-| `H : Complete` | nonempty sets with an upper bound have a least one | this is what makes the ordered field the real numbers |
-| `hughes` | every regular homotopy from a round sphere (of any size, turned or mirrored) to the same with every point at the opposite place has four sheets through a point at some time | paper, Section 5: Lemma 5.5, from the published theorem 5.1 |
-| `liYau` | a surface of a regular homotopy with four sheets through a point costs at least 16π | Li and Yau 1982, Theorem 6 |
-
-`r3 = sqrt 3` only gives √3 a name. The two theorems are used only for the last conclusion, that no eversion has a lower peak.
+## What is assumed
+- `flip_costs_16pi` (this flip never costs more than 16π): nothing.
+- `price_is_16pi` (no flip does better): `hughes`, every regular homotopy from a round sphere (of any size, turned or mirrored) to the same with every point at the opposite place has four sheets through a point at some time. Paper, Section 5: Lemma 5.5, from the published theorem 5.1.
 
 ## What a reader has to judge
-Whether the definitions in `Spec.lean` (155 lines) and before the theorem in `Result.lean` say what they should. Two facts behind them are not written out in Lean:
+Whether the definitions in `Spec.lean` (161 lines) and before the theorems in `Result.lean` say what they should. Two facts behind them are not written out in Lean:
 - *The faces are local coordinates.* Each is a smooth map of the plane to the sphere, and near its closed square it is invertible (faces 2 to 5: ∂q/∂u = (3 - v²)/4 > 0 and q > 0). So smooth on the faces means smooth on the sphere, and `Regular` is the usual notion: C^∞ immersions, continuous in the C¹ topology.
 - *The integral is the usual one.* `integral` is 0 for a function without an antiderivative. For a smooth immersion H² dA is continuous, so that case does not occur.
-
 - *Which eversions.* Those from a round sphere to the same sphere with every point at the opposite place, by C^∞ surfaces. Other parametrisations of the end sphere, and rougher surfaces, are not covered.
 
 `Calculus.lean` defines a small tactic, `krfl`: it proposes that two sides compute to the same thing, and the kernel decides. It adds nothing to trust.

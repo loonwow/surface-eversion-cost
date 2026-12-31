@@ -45,7 +45,7 @@ It does not depend on size, and every round sphere has $\W=4\pi$, the smallest v
 \end{itemize}
 
 \section{What we tried}
-We followed the same route as Francis, Sullivan, Kusner and their coauthors. The difference is that we asked the computer for limits on the error, not only for a picture.
+We started from the same halfway shape as Francis, Sullivan, Kusner and their coauthors and used the same quarter turn. There are two differences. Their surfaces follow the energy downhill, ours follow one fixed formula, whose energy has a small dip and rise on the way. And we asked the computer for limits on the error, not only for a picture.
 \begin{enumerate}
 \item Start at Kusner's halfway shape, at exactly $16\pi$. \known{}
 \item Write the whole flip as one short formula. If $\Psi$ is the halfway shape, the shape at time $s$ is $\Psi+s\,U_1+s^2\,U_2+s^3\,U_3$, where $U_1,U_2,U_3$ are short expressions with plain numbers such as $7$, $5$ and $\frac14$ (Section \ref{comp}). The time runs from $-\infty$ to $\infty$, like a clock that slows down near both ends. The last term wins in the end, and it is a round sphere: one way round for $s\to\infty$, inside out for $s\to-\infty$. \ours{}
@@ -109,7 +109,7 @@ What speaks for caution:
 \begin{itemize}
 \item \textbf{No mathematician has looked at it.} One AI system wrote the argument, the programs and the checks, so they may share a blind spot.
 \item A conjecture that has been open since 1984 is a strong reason to suspect a mistake we have not found.
-\item Lean takes the published theorems behind the lower bound as given. And it cannot say whether the definitions are the right ones.
+\item Lean takes one published theorem as given, that every eversion has four sheets through a point at some moment. It is needed only for the lower bound. And it cannot say whether the definitions are the right ones.
 \item What was read, how, and what was not is listed below.
 \item Our search for earlier work was limited, so someone may have done this already.
 \end{itemize}
@@ -134,7 +134,7 @@ We also use Sard's theorem and the divergence theorem. The energy is named after
 This part keeps the technical detail for anyone who wants to check it. It uses the usual shape of definitions and steps because that makes mistakes easier to find, not because the steps are established. Everything marked ``Goal'', ``Step'' or ``Computed step'' is our own working unless a source is named. ``Published result'' means a theorem by the people cited.
 \section{What the working tries to show}
 \begin{claim}\label{main} There is a continuous path $(E_\theta)$, $-\frac\pi2\le\theta\le\frac\pi2$, of smooth immersions $\Sp\to\R^3$ from the antipodal map to the inclusion such that $\W(E_\theta)\le16\pi$, with equality only at $\theta=0$.\end{claim}
-\begin{claim}\label{sharp} Given Goal \ref{main}, the least possible value of $\max_\theta\W(E_\theta)$ over all eversions by paths continuous in the $C^2$ topology is exactly $16\pi$.\end{claim}
+\begin{claim}\label{sharp} Given Goal \ref{main}, the least possible value of $\sup_\theta\W(E_\theta)$ over all eversions is exactly $16\pi$.\end{claim}
 The second goal says nothing about weaker ($W^{2,2}$) paths, nor about Rivi\`ere's number \cite{Riv}, which is defined for paths homotopic to the Froissart--Morin eversion. Whether the present path is in that class was not checked.
 """
 open('notes.tex','w').write(pre+tech+bib+"\\appendix\n"+app)

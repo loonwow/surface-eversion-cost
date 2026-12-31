@@ -20,15 +20,15 @@ The route is one short formula with time s:
 
 > U₁ = ( (7 - 5|w|²) w̄ + w³/4 , 4ζ - Im(w²)/2 ),  U₂ = ( -3i w̄ ζ , -5|w|² ),  U₃ = ( i w̄ , -ζ ).
 
-U₃ is a round sphere and wins for large s. For s going to minus infinity the same sphere appears inside out. Size does not matter for this energy. The same route was already computed numerically by Francis, Sullivan, Kusner and others in the 1990s; what this would add is guaranteed error bounds.
+U₃ is a round sphere and wins for large s. For s going to minus infinity the same sphere appears inside out. Size does not matter for this energy. In the 1990s Francis, Sullivan, Kusner and others computed a flip from the same halfway shape numerically, by letting the energy run downhill. This route is a different one, a fixed formula. Its energy does not fall all the way: ordinary numerics show a small rise from 15.357π to 15.383π near s = 1/2. What this would add is guaranteed error bounds.
 
 ## What rests on what
 | Step | Rests on |
 |---|---|
 | The halfway shape costs 16π | Short argument, Part 2 Lemma 3.3. Lean has checked it |
-| For s > 0 the surface never creases and costs less than 16π | **A computation whose every step was accepted by the core of the proof assistant Lean**, starting from the definition of the energy |
+| For s > 0 the surface never creases and costs less than 16π | **A computation whose every step was accepted by the core of the proof assistant Lean**, starting from the definition of the energy, with nothing assumed |
 | Negative s is the mirrored half, and the whole is a real inside-out turn | Short algebra, Part 2 Lemma 4.1; also in Lean |
-| No route can do better than 16π | Published theorems (Max and Banchoff; Hughes; Nowik; Li and Yau) plus a short argument by hand that any route could be nudged until those theorems apply. The theorem on four sheets itself uses a known example of a flip; the computed route could take its place |
+| No route can do better than 16π | Published theorems (Max and Banchoff; Hughes; Nowik; Li and Yau) plus a short argument by hand that any route could be nudged until those theorems apply. Lean has also checked that four sheets cost 16π (Li and Yau). The theorem that every flip has four sheets meeting is taken as given; it uses a known example of a flip; the computed route could take its place |
 
 An older, longer formula reached the same claim. It was checked by Lean in the same way, and by two programs outside Lean.
 
@@ -52,10 +52,10 @@ python3 path.py -2 -0.5 0 0.5 1 2 10
 Each line shows s and then W divided by π. It should be 16 at s = 0, the same at -0.5 and 0.5, and close to 4 for large s. A stronger version: write your own code from Part 2 alone and compare.
 
 ### C. With Lean (optional): the strongest check of the computed part
-Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 25 minutes on four cores, about 9 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean.
+Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 22 minutes on four cores, about 9 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean.
 
-- **You only need to read** `Spec.lean` (what the surface, a crease, the energy and a regular homotopy are) and the statement of the one final theorem in `Result.lean`. Both are in Part 4.
-- **It takes some things as given,** as visible assumptions: the published theorems on four sheets, and that the numbers are the real numbers. `TRUST.md` in Part 4 lists all of them.
+- **You only need to read** `Spec.lean` (what the surface, a crease, the energy and a regular homotopy are) and the statements of the two final theorems in `Result.lean`. Both are in Part 4.
+- **The first theorem** (this route never costs more than 16π) assumes nothing. **The second** (no route does better) takes one published theorem as given, as a visible assumption: every flip has a moment with four sheets through one point. `TRUST.md` in Part 4 explains this.
 
 A Lean user could help most by checking that `Spec.lean` really describes this surface and this energy.
 
@@ -86,7 +86,7 @@ Pictures and data files named in it are not included; nothing depends on them.
 \emergencystretch=3em\captionsetup[table]{skip=6pt}\begin{document}
 \begin{abstract}
 We give a computer-assisted argument for Kusner's $16\pi$ conjecture: there is a regular homotopy of the round sphere in $\R^3$ to the same sphere with reversed
-orientation along which the Willmore energy $\int H^2\,dA$ never exceeds $16\pi$. The whole eversion is $F_s=\Ps+sU_1+s^2U_2+s^3U_3$, where $\Ps$ is a known halfway surface with energy exactly $16\pi$ and $U_1,U_2,U_3$ are short polynomials with small whole numbers and simple fractions as coefficients. That every surface is smooth, and that the energy is below $16\pi$ for $s\ne0$, is a computation with guaranteed error bounds. Its arithmetic is checked line by line by the kernel of the proof assistant Lean, relative to stated hypotheses. Together with the known lower bound this would make $16\pi$ the exact cost among smooth eversions.
+orientation along which the Willmore energy $\int H^2\,dA$ never exceeds $16\pi$. The whole eversion is $F_s=\Ps+sU_1+s^2U_2+s^3U_3$, where $\Ps$ is a known halfway surface with energy exactly $16\pi$ and $U_1,U_2,U_3$ are short polynomials with small whole numbers and simple fractions as coefficients. That every surface is smooth, and that the energy is below $16\pi$ for $s\ne0$, is a computation with guaranteed error bounds. Its arithmetic is checked line by line by the kernel of the proof assistant Lean, which accepts the whole statement about this path without further hypotheses. Together with the known lower bound this would make $16\pi$ the exact cost among smooth eversions.
 \textbf{Status:} the argument, the programs and the checks were all produced by an AI system. No mathematician has reviewed them, and the result should not be cited as proved.
 \end{abstract}
 \maketitle
@@ -102,7 +102,7 @@ four sheets through one point cost at least $16\pi$ \cite{LY}. Kusner conjecture
 There is a continuous path $(E_\theta)$, $-\frac\pi2\le\theta\le\frac\pi2$, of smooth immersions $\Sp\to\R^3$ from the antipodal map $p\mapsto-p$ to the inclusion $p\mapsto p$ such that $\W(E_\theta)\le16\pi$, with equality only at $\theta=0$.
 \end{claim}
 \begin{claim}[conditional on Claim \ref{main}]\label{sharp}
-The least possible value of $\max_\theta\W(E_\theta)$ over all eversions by paths continuous in the $C^2$ topology is exactly $16\pi$.
+The least possible value of $\sup_\theta\W(E_\theta)$ over all eversions is exactly $16\pi$.
 \end{claim}
 
 \begin{figure}[h]\includegraphics[width=\textwidth]{flip.png}\\[-2pt]
@@ -117,14 +117,14 @@ Halfway surface: smooth, energy $16\pi$&\S\ref{half}&hand; also checked by Lean 
 For $s>0$ the energy is below $16\pi$ and no surface has a crease&Prop.\ \ref{below}&\textbf{computed} with error bounds, checked by Lean's kernel\\
 The second half, and why it is an eversion&Lemma \ref{sym}&hand, exact algebra (the identity also checked by Lean)\\
 Every eversion has four sheets through a point&\S\ref{lower}&quoted: Max and Banchoff, Hughes, Nowik, for eversions with clean crossings; that every eversion is a limit of such ones is by hand\\
-Four sheets cost $16\pi$&Thm.\ \ref{LYf}&quoted: Li and Yau\\\bottomrule\end{tabular}\end{center}
+Four sheets cost $16\pi$&Thm.\ \ref{LYf}&quoted: Li and Yau; for spheres also checked by Lean (\S\ref{lean})\\\bottomrule\end{tabular}\end{center}
 
 \subsection*{What is not new} The halfway surface, its energy, the lower bound, the existence of exactly one downhill direction \cite{HMB,HKMB} and a numerical eversion \cite{Sul} were known. In \cite{MBS} spheres are studied up to energy $12\pi$.
-Sullivan \cite{Sul} describes the same route as ours: push off Kusner's surface downhill, flow to the round sphere, and repeat with a quarter turn. He reports that he and others (see Credits) \emph{computed} this on surfaces made of a few thousand triangles, without error bounds, and notes that ``there's not enough theory'' to know in advance that the surface stays smooth.
+Sullivan \cite{Sul} starts from the same surface and uses the same quarter turn, but another path: push off Kusner's surface downhill, follow gradient descent to the round sphere, and repeat with a quarter turn. Ours is not a descent but one fixed formula, and its energy does not fall all the way (Figure \ref{fig:flip}). He reports that he and others (see Credits) \emph{computed} this on surfaces made of a few thousand triangles, without error bounds, and notes that ``there's not enough theory'' to know in advance that the surface stays smooth.
 What the present argument would add, if it holds, is guaranteed bounds: every surface on an explicit path is smooth and below $16\pi$, all the way to a round sphere. An AI-run literature search found no proof, disproof or rigorous computation for the range up to $16\pi$. That does not show that none exists.
 
 \section{Definitions}
-Immersions are $C^\infty$ unless stated. A \emph{regular homotopy} is a path of immersions continuous in the $C^2$ topology.
+Immersions are $C^\infty$ unless stated. A \emph{regular homotopy} is a path of immersions continuous in the $C^1$ topology.
 \begin{defn} An \emph{eversion} is a regular homotopy from $\iota$ to $\iota\circ a$, or back, where $\iota\colon\Sp\to\R^3$ is the inclusion and $a(p)=-p$ the antipodal map.\end{defn}
 We use $z\in\C\cup\{\infty\}$ for the stereographic coordinate on $\Sp$ and $p=(x,y,\zeta)$ for the point of the sphere itself, with $x+iy=2z/(1+|z|^2)$ and $\zeta=(1-|z|^2)/(1+|z|^2)$.
 
@@ -228,10 +228,16 @@ The \emph{track} of a family $F_t$, $0\le t\le1$, is the map $(x,t)\mapsto(F_t(x
 \begin{fact}[Max--Banchoff; Hughes {\cite[Theorem 1]{Hughes}}; Nowik {\cite[Theorem 2.3]{Nowik}}]\label{MBpub} Let $F$ be an eversion that is smooth in $(x,t)$ and constant near $t=0$ and $t=1$, and whose track has normal crossings. Then some $F_t$ sends four distinct points to one point.\end{fact}
 Hughes states this for every eversion and adds that the number of such moments is odd. His proof counts the quadruple points of tracks with normal crossings, so we quote only that case. Nowik states it for every ``generic'' eversion, without defining the word, and credits Max and Banchoff, whose paper we have not seen. If generic is read to include more conditions, for instance on how double curves touch, one more small change reaches it: Morin calls it well known that generic regular homotopies are open and dense \cite[Appendix]{Apery}.
 
+\emph{Why clean crossings are enough.} Hughes closes the track of an eversion with a cap at each end, which gives an immersion of $\mathbb S^3$ in $\R^4$. He uses that the parity of the number of ``generic'' quadruple points is the same for regularly homotopic immersions and adds up under connected sums, without defining the word. For both facts it is enough that the immersions have normal crossings. Join two such immersions of $\mathbb S^3$ by a regular homotopy that is smooth and constant near its ends. The proof of Lemma \ref{generic} works in the same way one dimension higher, so the homotopy may be chosen such that the condition that four sheets meet is transversal. The tuples $(x_1,\dots,x_4,t)$ of distinct points with one image at time $t$ then form a manifold of dimension $13-12=1$. It is compact, since such points stay apart (proof of Lemma \ref{quadlem}), and exchanging the $x_j$ moves every tuple to another one. After dividing by these exchanges we have a compact $1$-manifold whose ends are the quadruple points of the two immersions, and the number of ends is even. For the connected sum, a thin tube around an arc that avoids the double points adds no quadruple point. The rest of his proof uses Smale's classification and the degree of the normal map and does not look at crossings. This is our own reading; a topologist should confirm it.
+
 \emph{What the theorem rests on.} Both proofs show that the parity of the number is the same for all eversions, and then need one eversion for which it is odd. Hughes takes that of Morin and Petit \cite{MP}, Nowik that of Froissart and Morin; both say it has exactly one quadruple point. Morin and Petit describe such an eversion in $14$ elementary steps, but write that they ``proved nothing'' there and only illustrate an existing proof (p.~49). So the theorem, and with it our lower bound, depends second-hand on that known example. The path of Section \ref{comp} can take its place, see \S\ref{count}.
 \begin{fact}[Li--Yau {\cite[Theorem 6]{LY}}]\label{LYf} If an immersion of a compact surface sends $k$ distinct points to one point, then $\W\ge4\pi k$.\end{fact}
 Checked against the original (p.~286). Their $H$ is the average of the principal curvatures, as here: their (5.3) reads $m^2\int|H|^2=\sum\int(\Delta X_i)^2$ with $m$ the dimension. Bryant quotes the theorem with the same $H$ \cite[(4.5)]{Bryant}.
-\begin{lemma}\label{smooth} Let $F_t$ be a path of immersions between the ends of an eversion, continuous in the $C^1$ topology, and let $\varepsilon>0$. There is a family $G_t$, smooth in $(x,t)$, equal to $F_0$ near $t=0$ and to $F_1$ near $t=1$, with $\|G_t-F_t\|_{C^1}<\varepsilon$ for all $t$. For small $\varepsilon$ it is an eversion.\end{lemma}
+
+\emph{A short proof}, by L. Simon's monotonicity identity \cite{Simon} (known to us through \cite{MRS}); this is the version that Lean has checked for spheres. Let $f$ send the $k$ points to $c$. Put $x=f-c$ and $\rho=1/(|x|^2+\varepsilon)$ with $\varepsilon>0$. Since $\Delta f=2Hn$, the tangential part of $\rho x$ has the divergence $2\varepsilon\rho^2+2\rho^2(x\cdot n)^2+2H\rho\,x\cdot n$. Its integral over the closed surface is $0$, so
+\[ \int H^2\,dA=\int(H+2\rho\,x\cdot n)^2\,dA+\int\frac{4\varepsilon\,dA}{(|x|^2+\varepsilon)^2}. \]
+For $\varepsilon\to0$ each of the $k$ sheets through $c$ adds at least $\int_{\R^2}\frac{4\varepsilon\,dy}{(|y|^2+\varepsilon)^2}=4\pi$ to the limit of the last integral.
+\begin{lemma}\label{smooth} Let $F_t$ be an eversion and let $\varepsilon>0$. There is a family $G_t$, smooth in $(x,t)$, equal to $F_0$ near $t=0$ and to $F_1$ near $t=1$, with $\|G_t-F_t\|_{C^1}<\varepsilon$ for all $t$. For small $\varepsilon$ it is an eversion.\end{lemma}
 \begin{proof} The path is uniformly continuous. So there are times $0=t_0<\dots<t_N=1$ such that $\|F_t-F_{t'}\|_{C^1}<\varepsilon/2$ whenever $t,t'$ lie in $[t_{i-1},t_{i+1}]$. Smooth maps are dense in $C^1$. Choose smooth $g_i$ with $\|g_i-F_{t_i}\|_{C^1}<\varepsilon/2$, and $g_0=F_0$, $g_N=F_1$, which are smooth already. Choose smooth functions $\chi_i\ge0$ on $[0,1]$ with sum $1$, with $\chi_i=0$ outside $(t_{i-1},t_{i+1})$, $\chi_0=1$ near $0$ and $\chi_N=1$ near $1$. Put $G_t=\sum_i\chi_i(t)\,g_i$. Then $G_t-F_t$ is an average of differences $g_i-F_t$ with $|t-t_i|$ so small that each is less than $\varepsilon$.
 The surfaces $F_t$ form a compact family of immersions, and immersions are open in $C^1$. So one $\varepsilon$ serves for all $t$.\end{proof}
 \begin{lemma}\label{generic} Let $G$ be an eversion that is smooth in $(x,t)$ and constant near the ends. Arbitrarily close to it, in $C^1$ and uniformly in $t$, there is one with the same ends, also smooth and constant near the ends, whose track has normal crossings.\end{lemma}
@@ -241,14 +247,14 @@ Let $2\le m\le5$ and let $T_m$ be the manifold of tuples $(x_1,\dots,x_m,t)$ wit
 By Sard's theorem, for almost every $q$ the map $T_m\to(\R^3)^m$ is transversal to $\Delta$. Choose one small $q$ that is good for $m=2,3,4,5$.
 
 For $m=5$ the dimension $11$ is less than the codimension $12$, so five sheets never meet. For $m\le4$ let $x_1,\dots,x_m$ have one image at time $t$, with unit normals $n_j$ and normal speeds $v_j=n_j\cdot\partial_tG^q_t(x_j)$. A linear form on $(\R^3)^m$ that vanishes on $\Delta$ and on the image of the derivative is $(a_1n_1,\dots,a_mn_m)$ with $\sum a_jn_j=0$ and, from the direction of $t$, $\sum a_jv_j=0$. By transversality it is $0$. So the normals $(n_j,-v_j)$ of the sheets of the track are linearly independent.\end{proof}
-\begin{lemma}\label{quadlem} Every eversion, also every path between the same ends that is only continuous in the $C^1$ topology, passes through an immersion that sends four distinct points to one point.\end{lemma}
+\begin{lemma}\label{quadlem} Every eversion passes through an immersion that sends four distinct points to one point.\end{lemma}
 \begin{proof} \emph{Points do not merge.} Let $f$ run through a family of $C^1$ immersions of a compact manifold that is compact in the $C^1$ topology. Then $|df(v)|\ge2m|v|$ for some $m>0$, and the $df$ have a common modulus of continuity. So there is $r>0$ with $|f(x)-f(y)|\ge m\,|x-y|$ whenever $|x-y|\le r$, and the same with $m/2$ for all maps close enough to the family in $C^1$.
 Hence distinct points with a common image under such a map are more than $r$ apart.
 
 \emph{The limit.} By Lemmas \ref{smooth} and \ref{generic} there are eversions $F^n$ as in Theorem \ref{MBpub} with $F^n_t\to F_t$ in $C^1$, uniformly in $t$. Each has a time $t_n$ and four distinct points with one image under $F^n_{t_n}$. These points are more than $r$ apart. So a convergent subsequence gives a time $t$ and four distinct points with one image under $F_t$.\end{proof}
-With Theorem \ref{LYf} every eversion has $\max_t\W(F_t)\ge16\pi$. That is the ``at least'' in Claim \ref{sharp}, and it does not depend on the computation of Section \ref{comp}. Claim \ref{main} gives the ``at most''.
+With Theorem \ref{LYf} every eversion has $\sup_t\W(F_t)\ge16\pi$. That is the ``at least'' in Claim \ref{sharp}, and it does not depend on the computation of Section \ref{comp}. Claim \ref{main} gives the ``at most''.
 
-The Lean files assume Lemma \ref{quadlem} for paths of smooth immersions that are continuous in the $C^1$ topology, with ends $L\iota$ and $L\iota\circ a$ for one linear map $L$ that scales, turns or mirrors; $L^{-1}$ brings these back to the case here.
+The Lean files assume Lemma \ref{quadlem} for the same paths, with ends $L\iota$ and $L\iota\circ a$ for one linear map $L$ that scales, turns or mirrors; $L^{-1}$ brings these back to the case here.
 
 
 \subsection{Our own example for the count}\label{count} This uses the computed bounds of Section \ref{comp}, so we keep the published theorem as the main route.
@@ -261,11 +267,11 @@ The Lean files assume Lemma \ref{quadlem} for paths of smooth immersions that ar
 \[ n_{1,2}=\big(\pm\sqrt{2/3},\,0,\,1/\sqrt3\big),\qquad n_{3,4}=\big(0,\,\pm\sqrt{2/3},\,1/\sqrt3\big), \]
 whose only linear relation is $n_1+n_2-n_3-n_4=0$. The sheets move with the normal speeds $v_j=U_1\cdot n_j$. The first zero lies at $w=\sqrt{2/3}$, $\zeta=1/\sqrt3$, so $v_1=\frac23\big(7-\frac{10}3+\frac16\big)+\frac43=\frac{35}9$. In the same way $v_2=\frac{35}9$ and $v_3=v_4=-\frac{35}9$. As $v_1+v_2-v_3-v_4=\frac{140}9\ne0$, the normals $(n_j,-v_j)$ of the four sheets of the track are linearly independent: two sheets move one way and two the other.
 
-\emph{The small change.} Slow the path to a stop at its ends and apply Lemma \ref{generic}; its proof makes the new track $C^1$-close to the old one. Points with a common image stay a fixed distance apart (first part of the proof of Lemma \ref{quadlem}). So quadruple points of the new track lie near the old one, where four transversal sheets still meet in exactly one point.\end{proof}
+\emph{The small change.} Let $\theta(t)$, $0\le t\le1$, be smooth, constant near the ends, and strictly increasing with $\theta'>0$ in between, from $-\frac\pi2$ to $\frac\pi2$, and let $G_t=E_{\theta(t)}$. This is an eversion as in Lemma \ref{generic}. The quadruple point lies at $0$, so rescaling and turning the surfaces does not change that its crossing is clean. For distinct $x_1,\dots,x_4$ put $Q(x_1,\dots,x_4,t)=(G_t(x_j)-G_t(x_4))_{j\le3}\in\R^9$. Its zeros are the quadruple points with their preimages in some order. So there are $24$ zeros, and clean means that the $9\times9$ matrix $dQ$ is invertible there. By the inverse function theorem there are disjoint small balls around the $24$ zeros such that every map close enough to $Q$ in $C^1$ has exactly one zero in each. Let $r$ be as in the proof of Lemma \ref{quadlem}. The tuples outside these balls whose points are at least $r$ apart form a compact set, so $|Q|$ has a positive minimum there. Take $G^q$ from the proof of Lemma \ref{generic} with $q$ so small that its $Q$ is close enough for the balls and has no zero on that compact set. Points with a common image under $G^q_t$ are more than $r$ apart. So $G^q$ has exactly $24$ zeros, that is, one quadruple point, and its track has normal crossings.\end{proof}
 Hughes's proof needs one eversion whose track has normal crossings and an odd number of quadruple points. This one can replace that of Morin and Petit there, and gives Theorem \ref{MBpub} as stated.
 
 \section{What the proof assistant has checked}\label{lean}
-Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof only if every step follows from its axioms. It does not say whether the statement is the one we want. The kernel is the small part of Lean that accepts or rejects a proof. In \texttt{exact/lean-kernel/} the kernel does all the arithmetic itself, so no compiled program is trusted. One short file, \texttt{Spec.lean}, defines $\Ps$, \eqref{U}, $P(u,v)$, and for any map of the sphere to space what an immersion, the energy and a regular homotopy are. There is one final theorem, \texttt{price\_is\_16pi} in \texttt{Result.lean}: the path is a regular homotopy with round ends, an eversion; its energy is at most $16\pi$, and equal to it only at the halfway surface; there four different points of the sphere go to one point; and no eversion has a lower peak. The path runs along $(0,-1),(1,-1),(1,1),(0,1)$ in the $(u,v)$-plane, which gives the same surfaces as $G_\theta$ up to size. On the way Lean proves:
+Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof only if every step follows from its axioms. It does not say whether the statement is the one we want. The kernel is the small part of Lean that accepts or rejects a proof. In \texttt{exact/lean-kernel/} the kernel does all the arithmetic itself, so no compiled program is trusted. One short file, \texttt{Spec.lean}, defines $\Ps$, \eqref{U}, $P(u,v)$, and for any map of the sphere to space what an immersion, the energy and a regular homotopy are. There are two final theorems in \texttt{Result.lean}. \texttt{flip\_costs\_16pi} has no hypotheses: the path is a regular homotopy with round ends, an eversion; its energy is at most $16\pi$, and equal to it only at the halfway surface; and there four different points of the sphere go to one point. \texttt{price\_is\_16pi} has one hypothesis, see below: every eversion has a moment with energy at least $16\pi$. The path runs along $(0,-1),(1,-1),(1,1),(0,1)$ in the $(u,v)$-plane, which gives the same surfaces as $G_\theta$ up to size. On the way Lean proves:
 \begin{itemize}
 \item the immersion statement on the four pieces \eqref{pieces}, and the three bounds of Proposition \ref{below} (\texttt{chainA}, \texttt{chainB}, \texttt{chainC});
 \item \texttt{path\_ends}, \texttt{path\_mirror}: $P(1,0)=\Ps$, $P(0,\pm1)=\pm U_3$, and the identity in Lemma \ref{sym}, from which it gets $\W'=0$ at $s=0$;
@@ -273,23 +279,20 @@ Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof
 \item \texttt{half16}, \texttt{energy\_half}: $C>0$, $H^2\,dA=\Delta\log C\,dx\,dy$, and $\W(\Ps)=16\pi$. Here the divergence theorem is used on the faces: the integrals over the inner edges cancel, and those over the outer edges leave $\int_{-1}^1\frac{8\,dy}{1+y^2}=4\pi$ for each of the four strips;
 \item that all first and second derivatives used are the derivatives of the surfaces; that the integrand has the two time derivatives that the program bounds; and that the energy may be differentiated twice under the integral wherever the surface has no crease (\texttt{energy\_D});
 \item the rules for integrals: the integral of $f$ from $a$ to $b$ is defined as $F(b)-F(a)$ for a function $F$ with derivative $f$, and Lean proves that such an $F$ exists for the functions used here; also $\pi=\int_{-1}^1\frac{2\,dx}{1+x^2}\ge3.14159265$;
-\item facts about how to read the statement (\texttt{Geometry.lean}): with $k_1,k_2$ the solutions of $\det(\mathrm{II}-k\,\mathrm I)=0$ and $\omega$ the area element, the integrand is $(\frac{k_1+k_2}2)^2\omega$; and the surfaces depend only on the point $z$.
+\item facts about how to read the statement (\texttt{Geometry.lean}): with $k_1,k_2$ the solutions of $\det(\mathrm{II}-k\,\mathrm I)=0$ and $\omega$ the area element, the integrand is $(\frac{k_1+k_2}2)^2\omega$; and the surfaces depend only on the point $z$;
+\item \texttt{li\_yau}: Theorem \ref{LYf} for smooth immersions of the sphere, by the short proof given there. The divergence theorem is proved for the six faces together (\texttt{stokes}): along each edge the fluxes from the two sides cancel;
+\item the real numbers: they are constructed from Cauchy sequences of fractions (\texttt{Real.lean}), and bounded sets are proved to have least upper bounds.
 \end{itemize}
-\emph{Axioms.} Only Lean's three standard axioms are used (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The kernel passes multiplications of large whole numbers to the library GMP, which is therefore trusted. The finished proof was also given to nanoda, a checker written separately from Lean's kernel. It accepted it, with the same three axioms (23 minutes on four cores).
+\emph{Axioms.} Only Lean's three standard axioms are used (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The kernel passes multiplications of large whole numbers to the library GMP, which is therefore trusted. The finished proof was also given to nanoda, a checker written separately from Lean's kernel. It accepted it, with the same three axioms (18 minutes on four cores).
 
-\emph{What the theorem assumes}, written out as hypotheses:
-\begin{itemize}
-\item \emph{the real numbers}, given as an ordered field in which bounded sets have least upper bounds;
-\item \emph{the two published theorems}: every eversion has a moment with four sheets through one point (Lemma \ref{quadlem}, which rests on Theorem \ref{MBpub}), and that costs $16\pi$ (Theorem \ref{LYf}).
-\end{itemize}
-So the lower bound is assumed there, not proved. That the path is a regular homotopy and what its energy is, is proved from the definitions: a regular homotopy is a path of $C^\infty$ immersions that is continuous in the $C^1$ topology, where smoothness and continuity are asked on the six faces.
+\emph{What is assumed.} \texttt{flip\_costs\_16pi} assumes nothing beyond the axioms. \texttt{price\_is\_16pi} has one written-out hypothesis: every eversion has a moment with four sheets through one point (Lemma \ref{quadlem}, which rests on Theorem \ref{MBpub}). So this part of the lower bound is assumed there, not proved. That the path is a regular homotopy and what its energy is, is proved from the definitions: a regular homotopy is a path of $C^\infty$ immersions that is continuous in the $C^1$ topology, where smoothness and continuity are asked on the six faces.
 
 \emph{What a reader has to judge.} Whether these definitions say what they should. Two facts behind them are not written out in Lean: the maps of the faces are local coordinates of the sphere near the closed squares (for the strips $\partial q/\partial u=\frac{3-v^2}4>0$ and $q>0$ there), so that smoothness on the faces is smoothness on the sphere; and for a smooth immersion the integrals exist, since $H^2\,dA$ is continuous.
 
 
 \section{Limitations}
 \begin{itemize}
-\item \textbf{No human has reviewed any part.} All argument, code and checks come from one AI system and its helpers, so they may share a blind spot. The computation relies on Lean's kernel, GMP and the hypotheses in Section \ref{lean}. Other AI readers have gone through the text and the Lean statements, last on 31 December. They found nothing that breaks the argument; the small gaps and inexact sentences they found are corrected here.
+\item \textbf{No human has reviewed any part.} All argument, code and checks come from one AI system and its helpers, so they may share a blind spot. The computation relies on Lean's kernel, GMP and the definitions described in Section \ref{lean}. Other AI readers have gone through the text and the Lean statements, last on 31 December. They found nothing that breaks the argument; the small gaps and inexact sentences they found are corrected here.
 \item \textbf{Homotopy class.} Rivière's minmax number \cite{Riv} is defined for paths homotopic to the Froissart--Morin eversion. Whether \eqref{flip} is in that class was not checked, so nothing is claimed about that number.
 \item \textbf{Weaker paths.} The lower bound is argued for paths continuous in $C^1$ and says nothing about $W^{2,2}$ paths.
 \item \textbf{Novelty.} We rely on a limited literature search. Bibliographic details should be checked before any use.
@@ -308,7 +311,7 @@ So the lower bound is assumed there, not proved. That the path is a regular homo
 \item G. Francis, J. M. Sullivan, R. B. Kusner, K. A. Brakke, C. Hartman and G. Chappell, \emph{The minimax sphere eversion} (1997): the numerical eversion, as reported by \cite{Sul}. 
 \item B. Morin, \emph{\'Equations du retournement de la sph\`ere} (1978): the first equations, as reported by \cite{Apery}.
 \item F. Ap\'ery, \emph{Le retournement du cubocta\`edre} (preprint IRMA 1994/003, Strasbourg): uniqueness of the quadruple point of the Froissart--Morin eversion, as reported by \cite{Sauv}.
-\item T. J. Willmore, \emph{Note on embedded surfaces} (1965): the energy, as reported by \cite{LY}. R. E. Moore, \emph{Interval analysis} (1966), as reported by \cite{Rump}. The theorem of R. Osserman on total curvature, as reported by \cite{Bryant}.
+\item T. J. Willmore, \emph{Note on embedded surfaces} (1965): the energy, as reported by \cite{LY}. R. E. Moore, \emph{Interval analysis} (1966), as reported by \cite{Rump}. The theorem of R. Osserman on total curvature, as reported by \cite{Bryant}. \cite{Simon}: the monotonicity identity, as reported by \cite{MRS} (read in part).
 \end{itemize}
 
 \section*{Credits}
@@ -332,10 +335,12 @@ The lower bound is due to Max and Banchoff together with Li and Yau, with a late
 \bibitem{MakBerz} K. Makino, M. Berz, \emph{Taylor models and other validated functional inclusion methods}, Int. J. Pure Appl. Math. 4 (2003), 379--456.
 \bibitem{MBS} E. Mäder-Baumdicker, J. Seidel, \emph{The Willmore energy landscape of spheres and avoidable singularities of the Willmore flow}, Forum of Mathematics, Sigma 14 (2026), e134, doi:10.1017/fms.2026.10282; arXiv:2506.23359.
 \bibitem{MP} B. Morin, J.-P. Petit, \emph{Le retournement de la sph\`ere}, Pour la Science 15 (1979), 34--49; reprinted in: Les progr\`es des math\'ematiques, Belin, Paris, 1980, 32--45.
+\bibitem{MRS} M. Müller, F. Rupp, C. Scharrer, \emph{Short closed geodesics and the Willmore energy}, arXiv:2304.01809.
 \bibitem{Nowik} T. Nowik, \emph{Quadruple points of regular homotopies of surfaces in 3-manifolds}, arXiv:math/9808046.
 \bibitem{Riv} T. Rivière, \emph{Willmore minmax surfaces and the cost of the sphere eversion}, J. Eur. Math. Soc. 23 (2021), 349--423; arXiv:1512.08918.
 \bibitem{Rump} S. M. Rump, \emph{Verification methods: rigorous results using floating-point arithmetic}, Acta Numer. 19 (2010), 287--449.
 \bibitem{Sauv} D. Sauvaget, \emph{A simple eversion of the $2$-sphere with a unique quadruple point}, arXiv:2209.01865 (2022).
+\bibitem{Simon} L. Simon, \emph{Existence of surfaces minimizing the Willmore functional}, Comm. Anal. Geom. 1 (1993), 281--326.
 \bibitem{SmaleImm} S. Smale, \emph{A classification of immersions of the two-sphere}, Trans. Amer. Math. Soc. 90 (1959), 281--290.
 \bibitem{SmaleSph} S. Smale, \emph{The classification of immersions of spheres in Euclidean spaces}, Ann. of Math. (2) 69 (1959), 327--344.
 \bibitem{Sul} J. M. Sullivan, \emph{``The Optiverse'' and other sphere eversions}, in: Bridges 1999, 265--274; arXiv:math/9905020.
@@ -343,10 +348,12 @@ The lower bound is due to Max and Banchoff together with Li and Yau, with a late
 
 \appendix
 \section{Code}
-The files are in the folder \texttt{certify/exact/lean-kernel/} of the project repository. \texttt{src/Spec.lean} holds the definitions and \texttt{src/Result.lean} the final theorem. \texttt{check.sh} repeats the whole check (about 25 minutes on $4$ cores, about $9$ GB of memory); \texttt{SECOND=1 ./check.sh} also runs the second checker. SHA-256:
+The files are in the folder \texttt{certify/exact/lean-kernel/} of the project repository. \texttt{src/Spec.lean} holds the definitions and \texttt{src/Result.lean} the final theorem. \texttt{check.sh} repeats the whole check (about 22 minutes on $4$ cores, about $9$ GB of memory); \texttt{SECOND=1 ./check.sh} also runs the second checker. SHA-256:
 \begin{verbatim}
-Spec.lean    d1c29f6ace07bb986992b9c438fe9266682be7a842f761ad0be6f80b41ee9908
-Result.lean  6733bfc8841acd5fbd0322774cdb7ebe39eb53500534b92cb5e3dcb83a1aa81f
+Spec.lean    f58181f6ccaa47685647152b6217fc7c1a71c7d024aa3a7c35e4cdfe17310ffc
+Result.lean  1f0a0415452a282d008d0402807f532bd330abb794b5eca8eae42d71a2362327
+LiYau.lean   35abb3c8708c44c8651c9e48a271fe8a4ac8ac58cc8f077dc3ce84d2ef0db93e
+Real.lean    7e806505f6bf7c0ffd879622d6ef07c09710dab0ce0363e896a35f1eabe3ce79
 Half16.lean  cc808621a4e2269bf6b0f86040be88fe91ff2c1f59ea141b4abf9d55ddf6d382
 Program.lean 71b3fecf68c3b04696bdf2103200ad89651e67d3267d15622bf6342927862bd2
 Data.lean    32e2667a9815a59afef06506faea985cf3171ff64abcacc613bc7197af091dc4
@@ -414,25 +421,20 @@ The other Lean files hold the computation and the proof that it is right. They a
 | Rules for integrals, π ≥ 3.14159265 | yes (`Integral.lean`, `Bounds.lean`, `Pi.lean`). The integral of f from a to b is defined as F(b) - F(a) with F' = f, over the square as an integral of integrals | - |
 | The halfway surface costs 16π, and four sheets meet there | yes (`Half.half16`, `Energy.energy_half`, `flip_four_sheets`) | - |
 | Every eversion has a moment with four sheets through a point | no | Max and Banchoff, Hughes, Nowik, and a limit argument (`hughes`) |
-| That costs 16π | no | Li and Yau 1982 (`liYau`) |
+| That costs 16π | yes, for smooth spheres and any number of sheets (`Plane.li_yau`; Li and Yau 1982, by L. Simon's identity) | - |
+| The numbers are the real numbers | yes: constructed from Cauchy sequences of fractions, with least upper bounds (`Real.lean`) | - |
 
 **Axioms.** `propext`, `Classical.choice`, `Quot.sound`, Lean's three standard ones. `check.sh` prints them. No `sorry`, no compiled code.
-**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (23 minutes on four cores).
+**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (18 minutes on four cores).
 
-## The hypotheses of `price_is_16pi` (`Result.lean`)
-| Name | Content | Where it is justified |
-|---|---|---|
-| `H : Complete` | nonempty sets with an upper bound have a least one | this is what makes the ordered field the real numbers |
-| `hughes` | every regular homotopy from a round sphere (of any size, turned or mirrored) to the same with every point at the opposite place has four sheets through a point at some time | paper, Section 5: Lemma 5.5, from the published theorem 5.1 |
-| `liYau` | a surface of a regular homotopy with four sheets through a point costs at least 16π | Li and Yau 1982, Theorem 6 |
-
-`r3 = sqrt 3` only gives √3 a name. The two theorems are used only for the last conclusion, that no eversion has a lower peak.
+## What is assumed
+- `flip_costs_16pi` (this flip never costs more than 16π): nothing.
+- `price_is_16pi` (no flip does better): `hughes`, every regular homotopy from a round sphere (of any size, turned or mirrored) to the same with every point at the opposite place has four sheets through a point at some time. Paper, Section 5: Lemma 5.5, from the published theorem 5.1.
 
 ## What a reader has to judge
-Whether the definitions in `Spec.lean` (155 lines) and before the theorem in `Result.lean` say what they should. Two facts behind them are not written out in Lean:
+Whether the definitions in `Spec.lean` (161 lines) and before the theorems in `Result.lean` say what they should. Two facts behind them are not written out in Lean:
 - *The faces are local coordinates.* Each is a smooth map of the plane to the sphere, and near its closed square it is invertible (faces 2 to 5: ∂q/∂u = (3 - v²)/4 > 0 and q > 0). So smooth on the faces means smooth on the sphere, and `Regular` is the usual notion: C^∞ immersions, continuous in the C¹ topology.
 - *The integral is the usual one.* `integral` is 0 for a function without an antiderivative. For a smooth immersion H² dA is continuous, so that case does not occur.
-
 - *Which eversions.* Those from a round sphere to the same sphere with every point at the opposite place, by C^∞ surfaces. Other parametrisations of the end sphere, and rougher surfaces, are not covered.
 
 `Calculus.lean` defines a small tactic, `krfl`: it proposes that two sides compute to the same thing, and the kernel decides. It adds nothing to trust.
@@ -595,6 +597,12 @@ structure Regular (p : α → Surf α) : Prop where
   smooth : ∀ s i c, -1 ≤ s → s ≤ 1 → Smooth fun u v => p s (face i u v).1 (face i u v).2 c
   immersed : ∀ s, -1 ≤ s → s ≤ 1 → Immersed (p s)
   cont : ∀ i c, Cont (fun s u v => p s (face i u v).1 (face i u v).2 c) ∧ Cont (fun s u v => (on (p s) i u v).x c) ∧ Cont fun s u v => (on (p s) i u v).y c
+/-- a/b and c/d are different points of the sphere (this also excludes the meaningless pair a = b = 0) -/
+def Differ (z w : Co α × Co α) : Prop := z.1 * w.2 ≠ w.1 * z.2
+/-- four different points of the sphere are sent to the same point of space -/
+def FourSheets (f : Surf α) : Prop :=
+  ∃ z1 z2 z3 z4 : Co α × Co α, Differ z1 z2 ∧ Differ z1 z3 ∧ Differ z1 z4 ∧ Differ z2 z3 ∧ Differ z2 z4 ∧ Differ z3 z4 ∧
+    f z1.1 z1.2 = f z2.1 z2.2 ∧ f z1.1 z1.2 = f z3.1 z3.2 ∧ f z1.1 z1.2 = f z4.1 z4.2
 end Spec
 ~~~~
 
@@ -605,6 +613,8 @@ end Spec
 import Join
 import Faces
 import Smooth
+import LiYau
+import Real
 import Part1
 import Part2
 import Part3
@@ -637,12 +647,6 @@ theorem corner_0 : corner (0 : α) = (1, 0) := by
   have := OrderedRing.zero_lt_one (R := α); unfold corner; grind
 theorem corner_1 : corner (1 : α) = (0, 1) := by
   have := OrderedRing.zero_lt_one (R := α); unfold corner; grind
-/-- a/b and c/d are different points of the sphere (this also excludes the meaningless pair a = b = 0) -/
-def Differ (z w : Co α × Co α) : Prop := z.1 * w.2 ≠ w.1 * z.2
-/-- four different points of the sphere are sent to the same point of space -/
-def FourSheets (f : Surf α) : Prop :=
-  ∃ z1 z2 z3 z4 : Co α × Co α, Differ z1 z2 ∧ Differ z1 z3 ∧ Differ z1 z4 ∧ Differ z2 z3 ∧ Differ z2 z4 ∧ Differ z3 z4 ∧
-    f z1.1 z1.2 = f z2.1 z2.2 ∧ f z1.1 z1.2 = f z3.1 z3.2 ∧ f z1.1 z1.2 = f z4.1 z4.2
 /-- the linear map with columns e0, e1, e2 -/
 def lin (e0 e1 e2 : Vec α) (p : Vec α) : Vec α := fun c => p 0 * e0 c + p 1 * e1 c + p 2 * e2 c
 /-- at time 1 the path is a round sphere (the standard one, enlarged by r and rotated or reflected), at time -1 the same with every point at the opposite place -/
@@ -690,17 +694,9 @@ theorem corner_near (s0 : α) : (Cert.Near s0 fun p : Cert.X3 α => (corner p.1)
   constructor <;> refine ⟨1, 4 + 2 * K, o, by grind, fun p q r t => ?_⟩
   · exact ⟨(B _ t.p1).1, (B _ t.q1).1, (L _ _ _ t.d1).1.mono (by have := t.d1.nonneg; have := Cert.mul_nn k0 this; grind)⟩
   · exact ⟨(B _ t.p1).2, (B _ t.q1).2, (L _ _ _ t.d1).2.mono (by have := t.d1.nonneg; have := Cert.mul_nn k0 this; grind)⟩
-/-- THE CLAIM. α is the field of real numbers: `H` says that bounded sets have least upper bounds. `energy` is the integral of H² dA over the sphere,
-    and `Regular p` says that p is a regular homotopy (a C¹-continuous path of smooth immersions of the sphere); all definitions are in Spec.lean.
-    Two theorems are assumed: `hughes` (every eversion has four sheets meeting at some time; paper, Section 5) and `liYau` (that costs 16π; Li and Yau 1982).
-    Conclusions: the flip is an eversion; it costs at most 16π, and 16π only at s = 0, where four sheets meet; no eversion has a lower peak. -/
-theorem price_is_16pi (H : Complete α) (r3 : α) (hr3 : r3 = sqrt 3)
-    (hughes : ∀ p : α → Surf α, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
-    (liYau : ∀ (p : α → Surf α) s, Regular p → -1 ≤ s → s ≤ 1 → FourSheets (p s) → 16 * pi ≤ energy (p s)) :
-    (Regular (flipAt r3) ∧ OppositeEnds (flipAt r3)) ∧
-    (∀ s, -1 ≤ s → s ≤ 1 → energy (flipAt r3 s) ≤ 16 * pi ∧ (energy (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧
-    FourSheets (flipAt r3 0) ∧
-    (∀ p : α → Surf α, Regular p → OppositeEnds p → ∀ b, (∀ s, -1 ≤ s → s ≤ 1 → energy (p s) ≤ b) → 16 * pi ≤ b) := by
+/-- the flip over any ordered field with least upper bounds, r = √3 -/
+theorem flip_over (H : Complete α) {r3 : α} (hr3 : r3 = sqrt 3) : Regular (flipAt r3) ∧ OppositeEnds (flipAt r3) ∧
+    (∀ s, -1 ≤ s → s ≤ 1 → energy (flipAt r3 s) ≤ 16 * pi ∧ (energy (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧ FourSheets (flipAt r3 0) := by
   have o := OrderedRing.zero_lt_one (R := α)
   obtain ⟨r0, r1⟩ : 0 < r3 ∧ r3 ^ 2 = 3 := hr3 ▸ Cert.sqrt_ok H (by grind)
   have r2 : 0 < 2 - r3 := Classical.byContradiction fun c => by
@@ -732,9 +728,19 @@ theorem price_is_16pi (H : Complete α) (r3 : α) (hr3 : r3 = sqrt 3)
     · have := key s c b; exact ⟨this.1.1, this.2.2⟩
     · obtain ⟨⟨_, i⟩, e, k1, k2⟩ := key (-s) (by grind) (by grind)
       rw [show - -s = s by grind] at i e; rw [e]; exact ⟨i, k1, k2.trans ⟨by grind, by grind⟩⟩
-  refine ⟨⟨Smooth.regular H r1 (fun s => (corner_near s).1) (fun s => (corner_near s).2) fun s a b => (all s a b).1, flip_opposite_ends r3⟩, fun s a b => (all s a b).2,
-    flip_four_sheets r3 (sqrt (2 - r3)) (sqrt (2 + r3)) r1 (Cert.sqrt_ok H r2).2 (Cert.sqrt_ok H (by grind)).2, fun p rp ep b hb => ?_⟩
+  exact ⟨Smooth.regular H r1 (fun s => (corner_near s).1) (fun s => (corner_near s).2) fun s a b => (all s a b).1, flip_opposite_ends r3, fun s a b => (all s a b).2,
+    flip_four_sheets r3 (sqrt (2 - r3)) (sqrt (2 + r3)) r1 (Cert.sqrt_ok H r2).2 (Cert.sqrt_ok H (by grind)).2⟩
+/-- CLAIM 1, without any assumption. `Real` is the field of real numbers (Real.lean), `energy` the integral of H² dA over the sphere, and `Regular p` says that p is
+    a regular homotopy (a C¹-continuous path of smooth immersions of the sphere); all definitions are in Spec.lean and above.
+    The flip is an eversion; it costs at most 16π, and 16π only at s = 0, where four sheets meet. -/
+theorem flip_costs_16pi : let F : Real → Surf Real := flipAt (sqrt 3)
+    Regular F ∧ OppositeEnds F ∧ (∀ s, -1 ≤ s → s ≤ 1 → energy (F s) ≤ 16 * pi ∧ (energy (F s) = 16 * pi ↔ s = 0)) ∧ FourSheets (F 0) := flip_over Real.complete rfl
+/-- CLAIM 2. One published theorem is assumed, `hughes`: every eversion has four sheets meeting at some time (paper, Section 5). Then no eversion has a lower peak.
+    That four sheets through a point cost 16π (Li and Yau 1982) is proved, in LiYau.lean. -/
+theorem price_is_16pi (hughes : ∀ p : Real → Surf Real, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
+    (p : Real → Surf Real) (rp : Regular p) (ep : OppositeEnds p) : ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ 16 * pi ≤ energy (p s) := by
   obtain ⟨s, a, c, q⟩ := hughes p rp ep
-  exact Std.le_trans (liYau p s rp a c q) (hb s a c)
+  exact ⟨s, a, c, Plane.four_sheets Real.complete p s rp a c q⟩
+#print axioms flip_costs_16pi
 #print axioms price_is_16pi
 ~~~~

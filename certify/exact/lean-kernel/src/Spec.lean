@@ -152,4 +152,10 @@ structure Regular (p : α → Surf α) : Prop where
   smooth : ∀ s i c, -1 ≤ s → s ≤ 1 → Smooth fun u v => p s (face i u v).1 (face i u v).2 c
   immersed : ∀ s, -1 ≤ s → s ≤ 1 → Immersed (p s)
   cont : ∀ i c, Cont (fun s u v => p s (face i u v).1 (face i u v).2 c) ∧ Cont (fun s u v => (on (p s) i u v).x c) ∧ Cont fun s u v => (on (p s) i u v).y c
+/-- a/b and c/d are different points of the sphere (this also excludes the meaningless pair a = b = 0) -/
+def Differ (z w : Co α × Co α) : Prop := z.1 * w.2 ≠ w.1 * z.2
+/-- four different points of the sphere are sent to the same point of space -/
+def FourSheets (f : Surf α) : Prop :=
+  ∃ z1 z2 z3 z4 : Co α × Co α, Differ z1 z2 ∧ Differ z1 z3 ∧ Differ z1 z4 ∧ Differ z2 z3 ∧ Differ z2 z4 ∧ Differ z3 z4 ∧
+    f z1.1 z1.2 = f z2.1 z2.2 ∧ f z1.1 z1.2 = f z3.1 z3.2 ∧ f z1.1 z1.2 = f z4.1 z4.2
 end Spec

@@ -20,15 +20,15 @@ The route is one short formula with time s:
 
 > U₁ = ( (7 - 5|w|²) w̄ + w³/4 , 4ζ - Im(w²)/2 ),  U₂ = ( -3i w̄ ζ , -5|w|² ),  U₃ = ( i w̄ , -ζ ).
 
-U₃ is a round sphere and wins for large s. For s going to minus infinity the same sphere appears inside out. Size does not matter for this energy. The same route was already computed numerically by Francis, Sullivan, Kusner and others in the 1990s; what this would add is guaranteed error bounds.
+U₃ is a round sphere and wins for large s. For s going to minus infinity the same sphere appears inside out. Size does not matter for this energy. In the 1990s Francis, Sullivan, Kusner and others computed a flip from the same halfway shape numerically, by letting the energy run downhill. This route is a different one, a fixed formula. Its energy does not fall all the way: ordinary numerics show a small rise from 15.357π to 15.383π near s = 1/2. What this would add is guaranteed error bounds.
 
 ## What rests on what
 | Step | Rests on |
 |---|---|
 | The halfway shape costs 16π | Short argument, Part 2 Lemma 3.3. Lean has checked it |
-| For s > 0 the surface never creases and costs less than 16π | **A computation whose every step was accepted by the core of the proof assistant Lean**, starting from the definition of the energy |
+| For s > 0 the surface never creases and costs less than 16π | **A computation whose every step was accepted by the core of the proof assistant Lean**, starting from the definition of the energy, with nothing assumed |
 | Negative s is the mirrored half, and the whole is a real inside-out turn | Short algebra, Part 2 Lemma 4.1; also in Lean |
-| No route can do better than 16π | Published theorems (Max and Banchoff; Hughes; Nowik; Li and Yau) plus a short argument by hand that any route could be nudged until those theorems apply. The theorem on four sheets itself uses a known example of a flip; the computed route could take its place |
+| No route can do better than 16π | Published theorems (Max and Banchoff; Hughes; Nowik; Li and Yau) plus a short argument by hand that any route could be nudged until those theorems apply. Lean has also checked that four sheets cost 16π (Li and Yau). The theorem that every flip has four sheets meeting is taken as given; it uses a known example of a flip; the computed route could take its place |
 
 An older, longer formula reached the same claim. It was checked by Lean in the same way, and by two programs outside Lean.
 
@@ -52,10 +52,10 @@ python3 path.py -2 -0.5 0 0.5 1 2 10
 Each line shows s and then W divided by π. It should be 16 at s = 0, the same at -0.5 and 0.5, and close to 4 for large s. A stronger version: write your own code from Part 2 alone and compare.
 
 ### C. With Lean (optional): the strongest check of the computed part
-Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 25 minutes on four cores, about 9 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean.
+Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 22 minutes on four cores, about 9 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean.
 
-- **You only need to read** `Spec.lean` (what the surface, a crease, the energy and a regular homotopy are) and the statement of the one final theorem in `Result.lean`. Both are in Part 4.
-- **It takes some things as given,** as visible assumptions: the published theorems on four sheets, and that the numbers are the real numbers. `TRUST.md` in Part 4 lists all of them.
+- **You only need to read** `Spec.lean` (what the surface, a crease, the energy and a regular homotopy are) and the statements of the two final theorems in `Result.lean`. Both are in Part 4.
+- **The first theorem** (this route never costs more than 16π) assumes nothing. **The second** (no route does better) takes one published theorem as given, as a visible assumption: every flip has a moment with four sheets through one point. `TRUST.md` in Part 4 explains this.
 
 A Lean user could help most by checking that `Spec.lean` really describes this surface and this energy.
 
