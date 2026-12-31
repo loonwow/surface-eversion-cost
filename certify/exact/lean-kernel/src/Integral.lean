@@ -85,15 +85,13 @@ theorem prim (H : Complete α) {f : α → α} {a b L : α} (l0 : 0 ≤ L) (h : 
     have := OrderedRing.mul_le_mul_of_nonneg_left c2 (lle he); grind
   · have A := S (x + t) x _ _ (by grind) (by grind) fun z a b => near z (by constructor <;> grind)
     have := OrderedRing.mul_le_mul_of_nonneg_left c1 (lle he); grind
-/-- the chain rule for p + q t -/
-theorem _root_.Spec.HasD.aff {F : α → α} {a x : α} (p q : α) (hq : 0 < q) (h : HasD F a (p + q * x)) : HasD (fun t => F (p + q * t)) (q * a) x := by
-  obtain ⟨φ, ⟨δ, d0, e⟩, l⟩ := HasD_iff.mp h
-  have i := Field.mul_inv_cancel (show q ≠ 0 by grind)
-  have sc : ∀ {P : α → Prop}, Nr P → Nr fun t => P (q * t) := fun ⟨δ, d0, h⟩ => ⟨δ * q⁻¹, OrderedRing.mul_pos d0 (inv_pos hq), fun t t1 t2 => by
-    have a := OrderedRing.mul_lt_mul_of_pos_left t1 hq; have b := OrderedRing.mul_lt_mul_of_pos_left t2 hq
-    exact h _ (by grind) (by grind)⟩
-  exact HasD_iff.mpr ⟨fun t => q * φ (q * t), (sc ⟨δ, d0, e⟩).imp fun t h => by rw [show p + q * (x + t) = p + q * x + q * t by grind]; grind,
-    (Lim.cst q).mul fun ε he => sc (l ε he)⟩
+/-- the chain rule -/
+theorem _root_.Spec.HasD.comp {F φ : α → α} {a b x : α} (h : HasD F a (φ x)) (k : HasD φ b x) : HasD (fun t => F (φ t)) (a * b) x := by
+  obtain ⟨ψ, e, l⟩ := HasD_iff.mp h; obtain ⟨χ, e', l'⟩ := HasD_iff.mp k
+  have sc : ∀ {P : α → Prop}, Nr P → Nr fun t => P (φ (x + t) - φ x) := fun ⟨δ, d0, h⟩ =>
+    (k.cont (δ / 2) (half_pos' d0)).imp fun t c => h _ (by grind [Bd]) (by grind [Bd])
+  exact HasD_iff.mpr ⟨fun t => ψ (φ (x + t) - φ x) * χ t, (sc e).and e' fun t p q => by
+    rw [show φ x + (φ (x + t) - φ x) = φ (x + t) by grind] at p; grind, .mul (fun ε he => sc (l ε he)) l'⟩
 section
 variable {a b : α} {f g : α → α}
 /-- then so has c f + d g -/
@@ -152,7 +150,7 @@ theorem int_aff (H : Complete α) {f F k : α → α} {p q r : α} (q0 : 0 < q) 
   rw [integral_eq H (F := fun x => r * F (p + q * x)) (by grind) fun x h k => ?_]
   · rw [show p + q * 1 = p + q by grind, show p + q * -1 = p - q by grind]; grind
   · have := mul_nn (lle q0) (show 0 ≤ 1 - x by grind); have := mul_nn (lle q0) (show 0 ≤ 1 + x by grind)
-    exact (((hF (p + q * x) (by grind) (by grind)).aff p q q0).smul r).congr (fun _ => rfl) (by rw [e]; grind)
+    exact ((HasD.comp (φ := fun t => p + q * t) (hF (p + q * x) (by grind) (by grind)) ((HasD.cst p x).add ((HasD.id x).smul q))).smul r).congr (fun _ => rfl) (by rw [e]; grind)
 /-- the integral over [-1,1] as the sum over the two halves -/
 theorem int_half (H : Complete α) {f : α → α} (hf : Prm (-1) 1 f) :
     integral (-1) 1 f = 1/2 * (integral (-1) 1 fun x => f ((x - 1) / 2)) + 1/2 * integral (-1) 1 fun x => f ((x + 1) / 2) := by

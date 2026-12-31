@@ -1,6 +1,7 @@
 /- THE FINAL THEOREM. Every bit of arithmetic is checked by Lean's kernel (no compiled code). -/
 import Join
-import Flux
+import Faces
+import Smooth
 import Part1
 import Part2
 import Part3
@@ -21,8 +22,6 @@ open Lean Lean.Grind Std Spec
 universe w
 attribute [local instance] Semiring.natCast Ring.intCast
 variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
-/-- a map of the sphere to space, written in homogeneous coordinates z = a/b -/
-abbrev Surf (α : Type w) := Co α → Co α → Vec α
 open Classical in
 /-- (u,v) for -1 ≤ s ≤ 1: from (0,-1) to (1,-1), then to (1,1), then to (0,1); s = 0 is (1,0) -/
 noncomputable def corner (s : α) : α × α := if 2 * s < -1 then (2 + 2 * s, -1) else if 2 * s ≤ 1 then (1, 2 * s) else (2 - 2 * s, 1)
@@ -77,60 +76,61 @@ theorem flip_four_sheets (r3 t u : α) (h3 : r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) (
     have e2 := congrArg Co.im e
     simp only [Cert.mre, Cert.mim, Co.real] at e1 e2
     grind
-/-- THE CLAIM. α is the field of real numbers: `H` says that bounded sets have least upper bounds. E f is the energy of the surface f, and `Regular p` says
-    that p is a regular homotopy (a C¹-continuous path of smooth immersions of the sphere). Neither is defined here; what is used about them is in the hypotheses.
-    `Cert.parts r3 j` are the partial derivatives of the two halves of the path, (1, s) and (s, 1); that they are the derivatives is part of their type.
-    About the energy: `energy` (while the surface has no crease, its energy is the integral of H² dA over the sphere), `plane` (at s = 0 the sphere
-    without one point serves as well), `turn`, `relabel` (it ignores a quarter turn of space and the relabelling z ↦ i/conj z of the sphere).
-    From topology and geometry: `reg` (Lean's immersion statement gives a regular homotopy), `hughes` (every eversion has four sheets meeting at some time;
-    paper, Section 5), `liYau` (that costs 16π; Li and Yau 1982).
+/-- the corner path is Lipschitz with constant 2 -/
+theorem corner_near (s0 : α) : (Cert.Near s0 fun p : Cert.X3 α => (corner p.1).1) ∧ Cert.Near s0 fun p : Cert.X3 α => (corner p.1).2 := by
+  have o := OrderedRing.zero_lt_one (R := α)
+  obtain ⟨K, k, _⟩ := Cert.abs_ex s0; have k0 := k.nonneg
+  have L : ∀ x y r : α, Cert.Bd (y - x) r → Cert.Bd ((corner y).1 - (corner x).1) (2 * r) ∧ Cert.Bd ((corner y).2 - (corner x).2) (2 * r) := fun x y r h => by
+    unfold corner; unfold Cert.Bd at *; grind
+  have B : ∀ x : α, Cert.Bd (x - s0) 1 → Cert.Bd (corner x).1 (4 + 2 * K) ∧ Cert.Bd (corner x).2 (4 + 2 * K) := fun x h => by
+    unfold corner; unfold Cert.Bd at *; grind
+  constructor <;> refine ⟨1, 4 + 2 * K, o, by grind, fun p q r t => ?_⟩
+  · exact ⟨(B _ t.p1).1, (B _ t.q1).1, (L _ _ _ t.d1).1.mono (by have := t.d1.nonneg; have := Cert.mul_nn k0 this; grind)⟩
+  · exact ⟨(B _ t.p1).2, (B _ t.q1).2, (L _ _ _ t.d1).2.mono (by have := t.d1.nonneg; have := Cert.mul_nn k0 this; grind)⟩
+/-- THE CLAIM. α is the field of real numbers: `H` says that bounded sets have least upper bounds. `energy` is the integral of H² dA over the sphere,
+    and `Regular p` says that p is a regular homotopy (a C¹-continuous path of smooth immersions of the sphere); all definitions are in Spec.lean.
+    Two theorems are assumed: `hughes` (every eversion has four sheets meeting at some time; paper, Section 5) and `liYau` (that costs 16π; Li and Yau 1982).
     Conclusions: the flip is an eversion; it costs at most 16π, and 16π only at s = 0, where four sheets meet; no eversion has a lower peak. -/
-theorem price_is_16pi (H : Complete α) (r3 : α) (hr3 : r3 = sqrt 3) (E : Surf α → α)
-    (energy : ∀ s, (Immersed (Cert.parts r3 0) s → E (Path r3 1 s) = total fun k x y => h (Cert.parts r3 0 k s) x y pow52) ∧
-      (Immersed (Cert.parts r3 1) s → E (Path r3 s 1) = total fun k x y => h (Cert.parts r3 1 k s) x y pow52))
-    (plane : (∀ x y, C r3 ⟨x, y⟩ ⟨1, 0⟩ ≠ 0 ∧ 0 < g (Cert.parts r3 0 0 0) x y) →
-      ∀ I, PlaneInt (fun x y => h (Cert.parts r3 0 0 0) x y pow52) I → E (Path r3 1 0) = I)
-    (turn : ∀ f, E (fun a b => Geo.quart (f a b)) = E f)
-    (relabel : ∀ f, E (fun a b => f (Geo.imul (Geo.conj b)) (Geo.conj a)) = E f)
-    (Regular : (α → Surf α) → Prop)
-    (reg : (∀ s, 0 ≤ s → s ≤ 1 → Immersed (Cert.parts r3 0) s ∧ Immersed (Cert.parts r3 1) s) → Regular (flipAt r3))
-    (hughes : ∀ p, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
-    (liYau : ∀ p s, Regular p → -1 ≤ s → s ≤ 1 → FourSheets (p s) → 16 * pi ≤ E (p s)) :
+theorem price_is_16pi (H : Complete α) (r3 : α) (hr3 : r3 = sqrt 3)
+    (hughes : ∀ p : α → Surf α, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
+    (liYau : ∀ (p : α → Surf α) s, Regular p → -1 ≤ s → s ≤ 1 → FourSheets (p s) → 16 * pi ≤ energy (p s)) :
     (Regular (flipAt r3) ∧ OppositeEnds (flipAt r3)) ∧
-    (∀ s, -1 ≤ s → s ≤ 1 → E (flipAt r3 s) ≤ 16 * pi ∧ (E (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧
+    (∀ s, -1 ≤ s → s ≤ 1 → energy (flipAt r3 s) ≤ 16 * pi ∧ (energy (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧
     FourSheets (flipAt r3 0) ∧
-    (∀ p, Regular p → OppositeEnds p → ∀ b, (∀ s, -1 ≤ s → s ≤ 1 → E (p s) ≤ b) → 16 * pi ≤ b) := by
+    (∀ p : α → Surf α, Regular p → OppositeEnds p → ∀ b, (∀ s, -1 ≤ s → s ≤ 1 → energy (p s) ≤ b) → 16 * pi ≤ b) := by
   have o := OrderedRing.zero_lt_one (R := α)
   obtain ⟨r0, r1⟩ : 0 < r3 ∧ r3 ^ 2 = 3 := hr3 ▸ Cert.sqrt_ok H (by grind)
   have r2 : 0 < 2 - r3 := Classical.byContradiction fun c => by
     have := Cert.mul_nn (show 0 ≤ r3 - 2 by grind) (show 0 ≤ r3 + 2 by grind); grind
-  have rt := Cert.pow52_ok H
-  have h0 : E (Path r3 1 0) = 16 * pi := Half.halfway_16pi H r3 r1 pow52 rt _ plane
-  have mirror : ∀ u v, E (Path r3 u (-v)) = E (Path r3 u v) := fun u v => by
-    rw [← relabel (Path r3 u (-v)), ← turn (Path r3 u v)]
-    congr 1; funext a b c; exact path_mirror r3 u v a b c
+  have F := fun j s h => Energy.all_faces (j := j) (s := s) H r1 h
   obtain ⟨imm, low, last⟩ := Cert.path_core Cert.chainA Cert.chainB Cert.chainC (by decide) (by decide) (by decide)
-    H r3 pi ⟨Cert.lle r0, r1⟩ (Cert.pi_low H) pow52 rt (fun s => E (Path r3 1 s)) (fun s => E (Path r3 s 1))
-    (fun s => mirror 1 s) (fun s => (energy s).1) (fun s => (energy s).2)
+    H r3 pi ⟨Cert.lle r0, r1⟩ (Cert.pi_low H) pow52 (Cert.pow52_ok H) (fun s => energy (Path r3 1 s)) (fun s => energy (Path r3 s 1))
+    (fun s h => (F 0 s h).2.2) (fun s h => (F 0 s h).2.1) (fun s h => (F 1 s h).2.1)
+  have h0 : energy (Path r3 1 0) = 16 * pi := Energy.energy_half H r1 (Energy.F_sq H 0 0 (Energy.all_pos H r1 (imm 0 (by grind) (by grind)).1) 0 r1)
   have hpi := Cert.pi_low H
   generalize (pi : α) = pi at *
-  have key : ∀ s, 0 ≤ s → s ≤ 1 → E (flipAt r3 s) ≤ 16 * pi ∧ (E (flipAt r3 s) = 16 * pi ↔ s = 0) := fun s s0 s1 => by
-    by_cases z : s = 0
-    · subst z; unfold flipAt; rw [corner_0]; exact ⟨by grind, by grind⟩
-    · unfold flipAt corner; rw [ite_eq_right (by grind)]
-      by_cases c : 2 * s ≤ 1
-      · rw [ite_eq_left c]; have := low (2 * s) (by grind) c; constructor <;> grind
-      · rw [ite_eq_right c]; have := last (2 - 2 * s) (by grind) (by grind); constructor <;> grind
-  refine ⟨⟨reg imm, flip_opposite_ends r3⟩, fun s a b => ?_,
+  -- the times s ≥ 0, and -s
+  have key : ∀ s, 0 ≤ s → s ≤ 1 → (Immersed (flipAt r3 s) ∧ Immersed (flipAt r3 (-s))) ∧ energy (flipAt r3 (-s)) = energy (flipAt r3 s) ∧
+      energy (flipAt r3 s) ≤ 16 * pi ∧ (energy (flipAt r3 s) = 16 * pi ↔ s = 0) := fun s s0 s1 => by
+    have n := corner_neg s0
+    by_cases c : 2 * s ≤ 1
+    · have e : corner s = (1, 2 * s) := by unfold corner; rw [ite_eq_right (by grind), ite_eq_left c]
+      obtain ⟨a, _, b⟩ := F 0 _ (imm (2 * s) (by grind) c).1
+      unfold flipAt; rw [n, e]; refine ⟨a, b, ?_⟩
+      by_cases z : s = 0
+      · subst z; dsimp only; rw [show 2 * (0:α) = 0 by grind]; exact ⟨by grind, by grind⟩
+      · have := low (2 * s) (by grind) c; dsimp only at *; constructor <;> grind
+    · have e : corner s = (2 - 2 * s, 1) := by unfold corner; rw [ite_eq_right (by grind), ite_eq_right c]
+      obtain ⟨a, _, b⟩ := F 1 _ (imm (2 - 2 * s) (by grind) (by grind)).2
+      unfold flipAt; rw [n, e]; refine ⟨a, b, ?_⟩
+      have := last (2 - 2 * s) (by grind) (by grind); dsimp only at *; constructor <;> grind
+  have all : ∀ s, -1 ≤ s → s ≤ 1 → Immersed (flipAt r3 s) ∧ energy (flipAt r3 s) ≤ 16 * pi ∧ (energy (flipAt r3 s) = 16 * pi ↔ s = 0) := fun s a b => by
+    by_cases c : 0 ≤ s
+    · have := key s c b; exact ⟨this.1.1, this.2.2⟩
+    · obtain ⟨⟨_, i⟩, e, k1, k2⟩ := key (-s) (by grind) (by grind)
+      rw [show - -s = s by grind] at i e; rw [e]; exact ⟨i, k1, k2.trans ⟨by grind, by grind⟩⟩
+  refine ⟨⟨Smooth.regular H r1 (fun s => (corner_near s).1) (fun s => (corner_near s).2) fun s a b => (all s a b).1, flip_opposite_ends r3⟩, fun s a b => (all s a b).2,
     flip_four_sheets r3 (sqrt (2 - r3)) (sqrt (2 + r3)) r1 (Cert.sqrt_ok H r2).2 (Cert.sqrt_ok H (by grind)).2, fun p rp ep b hb => ?_⟩
-  · by_cases c : 0 ≤ s
-    · exact key s c b
-    · obtain ⟨k1, k2⟩ := key (-s) (by grind) (by grind)
-      have q : E (flipAt r3 s) = E (flipAt r3 (-s)) := by
-        have := corner_neg (s := -s) (by grind)
-        rw [show - -s = s by grind] at this
-        unfold flipAt; rw [this]; exact mirror _ _
-      rw [q]; exact ⟨k1, k2.trans ⟨by grind, by grind⟩⟩
-  · obtain ⟨s, a, c, q⟩ := hughes p rp ep
-    exact Std.le_trans (liYau p s rp a c q) (hb s a c)
+  obtain ⟨s, a, c, q⟩ := hughes p rp ep
+  exact Std.le_trans (liYau p s rp a c q) (hb s a c)
 #print axioms price_is_16pi

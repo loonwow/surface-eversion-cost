@@ -1,5 +1,5 @@
 /- The halfway surface costs 16π. Over the z-plane, z = x + iy, it is Ψ = A/C with polynomials A, C. Lean checks: C > 0, Ψ is an immersion,
-   and H² dA = Δ log C dx dy. Flux.lean integrates Δ log C over the plane. -/
+   and H² dA = Δ log C dx dy. Half16.lean integrates Δ log C over the sphere. -/
 import Geometry
 open Lean Lean.Grind Std Spec
 open Cert hiding dot
@@ -144,15 +144,15 @@ theorem Cpos (r x y : α) (h : r^2 = 3) : 0 < (Cn r x y).v := by
   have := mul_nn (sqs s) (sq_le s0 k); have := sq_le (E := -E) s0 (by grind); grind
 /-- The halfway surface over the z-plane is an immersion, and H² dA = Δ log C dx dy, where Δ log C = (C ΔC - |∇C|²)/C². -/
 theorem density (r x y : α) (h : r ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1) :
-    0 < g (parts r 0 0 0) x y ∧ Spec.h (parts r 0 0 0) x y rt =
+    0 < g (SP r 1 0 0 x y) ∧ Spec.h (SP r 1 0 0 x y) rt =
       ((Cn r x y).v * ((Cn r x y).xx + (Cn r x y).yy) - (Cn r x y).x ^ 2 - (Cn r x y).y ^ 2) / (Cn r x y).v ^ 2 := by
   have c := Cpos r x y h; have s := Spos r x y h
   have hi : (Cn r x y).v * (Cn r x y).v⁻¹ = 1 := Field.mul_inv_cancel (by grind)
   have ip := inv_pos c
   have l0 : 0 < S r x y ^ 2 * (Cn r x y).v⁻¹ ^ 2 := by have := OrderedRing.mul_pos s ip; have := OrderedRing.mul_pos this this; grind
   have q0 : ∀ a b c d : α, cub3 1 0 a b c d = a := by intros; unfold cub3; grind
-  obtain ⟨X, Y, Z, N⟩ := alg (V := V r x y) (Px := (parts r 0 0 0).x x y) (Py := (parts r 0 0 0).y x y)
-    (PL := fun k => (parts r 0 0 0).xx x y k + (parts r 0 0 0).yy x y k) hi (by grind)
+  obtain ⟨X, Y, Z, N⟩ := alg (V := V r x y) (Px := (SP r 1 0 0 x y).x) (Py := (SP r 1 0 0 x y).y)
+    (PL := fun k => (SP r 1 0 0 x y).xx k + (SP r 1 0 0 x y).yy k) hi (by grind)
     (funext fun k => (q0 ..).trans (by match k with | 0 | 1 | 2 => rfl)) (funext fun k => (q0 ..).trans (by match k with | 0 | 1 | 2 => rfl))
     (funext fun k => by
       show cub3 1 0 _ _ _ _ + cub3 1 0 _ _ _ _ = (_ - (cub3 1 0 _ _ _ _ * _ + cub3 1 0 _ _ _ _ * _) * 2 - _) * _
@@ -164,9 +164,9 @@ theorem density (r x y : α) (h : r ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < 
   have R := Geo.rt_sq hrt l0
   rw [da] at N
   simp only [Spec.h, M, g, E1, F1, G1, normal]
-  generalize parts r 0 0 0 = d at *
+  generalize SP r 1 0 0 x y = d at *
   rw [X, Y, Z]
-  generalize dot (d.xx x y) (cross (d.x x y) (d.y x y)) = a at *; generalize dot (d.yy x y) (cross (d.x x y) (d.y x y)) = b at *
+  generalize dot d.xx (cross d.x d.y) = a at *; generalize dot d.yy (cross d.x d.y) = b at *
   generalize hl : S r x y ^ 2 * (Cn r x y).v⁻¹ ^ 2 = l at *
   rw [show l * l - 0 ^ 2 = l ^ 2 by grind]
   refine ⟨by have := OrderedRing.mul_pos l0 l0; grind, ?_⟩

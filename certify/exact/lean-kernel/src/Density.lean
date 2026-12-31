@@ -51,32 +51,35 @@ theorem fn_at {s0 : α} (r x y : Fn s0) (j : Nat) (k : Fin 4) : ∃ D D' : Fn s0
 /-- the energy at s on the piece j of the path (n = 0) and its derivatives (n = 1, 2) -/
 noncomputable def Eng (rt : α → α) (r : α) (j n : Nat) (s : α) : α := total fun k x y => Wx n rt r j k.val s x y / 4
 /-- n = 0 is the integral of the density in the claim -/
-theorem Eng_0 (rt : α → α) (r : α) (j : Nat) (s : α) : (total fun k x y => Spec.h (parts r j k s) x y rt) = Eng rt r j 0 s := by
+theorem Eng_0 (rt : α → α) (r : α) (j : Nat) (s : α) : (total fun k x y => Spec.h (pj r j k s x y) rt) = Eng rt r j 0 s := by
   unfold Eng; congr; funext k x y; exact h_eq ..
 variable (H : Complete α) {r s0 : α} {rt : α → α} (hrt : IsRt rt) {j : Nat}
-/-- the point (x, y) of rectangle k -/
-abbrev pt (k : Fin 4) (p : X3 α) : α × α := (cx k + hx k * p.2.1, hy k * p.2.2)
 include H
-/-- if the surface at s0 has no crease, then g and the formulas for the density and its two derivatives are bounded near s0 -/
-theorem Wx_near (imm : Immersed (parts r j) s0) (k : Fin 4) : Near s0 (fun p => Spec.g (parts r j k p.1) (pt k p).1 (pt k p).2) ∧
-    (IsRt rt → ∀ i, Near s0 fun p => Wx i rt r j k.val p.1 (pt k p).1 (pt k p).2) := by
-  obtain ⟨D, D', a, b, A⟩ := fn_at (⟨_, .cst r⟩ : Fn s0) ⟨fun p => (pt k p).1, (Near.cst _).add ((Near.cst _).mul .u)⟩ ⟨fun p => (pt k p).2, (Near.cst _).mul .v⟩ j k
-  obtain ⟨G, G', M, M', G2, M2, A⟩ := A ⟨_, D.2.inv' H fun u v hu hv => by rw [a, nd_den]; exact (imm k _ _ (in_rect k hu hv)).1⟩
+/-- if the surface at s0 has no crease at the points (X, Y) of rectangle or chart k, then g and the formulas for the density and its two derivatives are bounded near s0 -/
+theorem Wx_near {X Y : X3 α → α} (hX : Near s0 X) (hY : Near s0 Y) (k : Fin 4) (imm : ∀ u v, Bd u 1 → Bd v 1 → let p := (s0, u, v);
+    C r (za k (X p) (Y p)) (zb k (X p) (Y p)) ≠ 0 ∧ 0 < Spec.g (pj r j k s0 (X p) (Y p))) : Near s0 (fun p => Spec.g (pj r j k p.1 (X p) (Y p))) ∧
+    (IsRt rt → ∀ i, Near s0 fun p => Wx i rt r j k.val p.1 (X p) (Y p)) := by
+  obtain ⟨D, D', a, b, A⟩ := fn_at (⟨_, .cst r⟩ : Fn s0) ⟨X, hX⟩ ⟨Y, hY⟩ j k
+  obtain ⟨G, G', M, M', G2, M2, A⟩ := A ⟨_, D.2.inv' H fun u v hu hv => by rw [a, nd_den]; exact (imm u v hu hv).1⟩
     ⟨_, D'.2.inv' H fun u v _ _ => by rw [b]; exact sph_den k _ _⟩ (fun _ => rfl) (fun _ => rfl) ⟨_, .s⟩
   simp only [Prod.mk.injEq] at A
-  have g : Near s0 fun p => Spec.g (parts r j k p.1) (pt k p).1 (pt k p).2 := cast (congrArg _ (funext fun p => (A p).1.trans (gm_eq ..).1)) G.2
+  have g : Near s0 fun p => Spec.g (pj r j k p.1 (X p) (Y p)) := cast (congrArg _ (funext fun p => (A p).1.trans (gm_eq ..).1)) G.2
   refine ⟨g, fun hrt n => ?_⟩
-  have g0 := fun u v hu hv => (imm k _ _ (in_rect k (u := u) (v := v) hu hv)).2
+  have g0 := fun u v hu hv => (imm u v hu hv).2
   have y := g.rt H hrt g0; have I := g.inv H g0
-  have E : (fun p : X3 α => Wx n rt r j k.val p.1 (pt k p).1 (pt k p).2) = fun p => Wi n (M.1 p) (M'.1 p) (M2.1 p) (G'.1 p) (G2.1 p)
-      (rt (Spec.g (parts r j k p.1) (pt k p).1 (pt k p).2)) (Spec.g (parts r j k p.1) (pt k p).1 (pt k p).2)⁻¹ := funext fun p => by
+  have E : (fun p : X3 α => Wx n rt r j k.val p.1 (X p) (Y p)) = fun p => Wi n (M.1 p) (M'.1 p) (M2.1 p) (G'.1 p) (G2.1 p)
+      (rt (Spec.g (pj r j k p.1 (X p) (Y p)))) (Spec.g (pj r j k p.1 (X p) (Y p)))⁻¹ := funext fun p => by
     obtain ⟨_, a2, a3, a4, a5, a6⟩ := A p; rw [a2, a3, a4, a5, a6, ← (gm_eq ..).1]; rfl
   rw [E]
   exact Wi_near n M.2 M'.2 M2.2 G'.2 G2.2 y I
+/-- the same on the rectangles -/
+theorem Wx_rect (imm : Imm r j s0) (k : Fin 4) : Near s0 (fun p => Spec.g (pj r j k p.1 (cx k + hx k * p.2.1) (hy k * p.2.2))) ∧
+    (IsRt rt → ∀ i, Near s0 fun p => Wx i rt r j k.val p.1 (cx k + hx k * p.2.1) (hy k * p.2.2)) :=
+  Wx_near H ((Near.cst _).add ((Near.cst _).mul .u)) ((Near.cst _).mul .v) k fun _ _ hu hv => imm k _ _ (in_rect k hu hv)
 /-- a surface without a crease has none for all s near s0 -/
-theorem imm_near (imm : Immersed (parts r j) s0) : ∃ δ, 0 < δ ∧ ∀ s, Bd (s - s0) δ → Immersed (parts r j) s := by
-  have h : ∀ k, ∃ δ, 0 < δ ∧ ∀ s x y, Bd (s - s0) δ → InRect k x y → 0 < Spec.g (parts r j k s) x y := fun k => by
-    obtain ⟨δ, _, m, d0, m0, _, h⟩ := (Wx_near (rt := id) H imm k).1.low H fun u v hu hv => (imm k _ _ (in_rect k hu hv)).2
+theorem imm_near (imm : Imm r j s0) : ∃ δ, 0 < δ ∧ ∀ s, Bd (s - s0) δ → Imm r j s := by
+  have h : ∀ k, ∃ δ, 0 < δ ∧ ∀ s x y, Bd (s - s0) δ → InRect k x y → 0 < Spec.g (pj r j k s x y) := fun k => by
+    obtain ⟨δ, _, m, d0, m0, _, h⟩ := (Wx_rect (rt := id) H imm k).1.low H fun u v hu hv => (imm k _ _ (in_rect k hu hv)).2
     refine ⟨δ, d0, fun s x y hs hR => ?_⟩
     obtain ⟨u, v, hu, hv, rfl, rfl⟩ := root_surj k hR
     have := h (s, u, v) hs hu hv; simp only [root_eq]; dsimp only at this; grind
@@ -90,9 +93,9 @@ theorem total_D {F : α → Fin 4 → α → α → α} {F1 : Fin 4 → α → �
   ((((((h 0).smul (hx 0 * hy 0)).add ((h 1).smul (hx 1 * hy 1))).add ((h 2).smul (hx 2 * hy 2))).add ((h 3).smul (hx 3 * hy 3))).smul 2)
 include hrt in
 /-- where the surface has no crease, its energy has two derivatives in s, and they are the integrals of the derivatives of the density -/
-theorem energy_D (imm : Immersed (parts r 0) s0) : HasD (Eng rt r 0 0) (Eng rt r 0 1 s0) s0 ∧ HasD (Eng rt r 0 1) (Eng rt r 0 2 s0) s0 := by
+theorem energy_D (imm : Imm r 0 s0) : HasD (Eng rt r 0 0) (Eng rt r 0 1 s0) s0 ∧ HasD (Eng rt r 0 1) (Eng rt r 0 2 s0) s0 := by
   obtain ⟨δ, d0, h⟩ := imm_near H imm
-  have W := fun k n => ((Wx_near H imm k).2 hrt n).mul (.cst (1 / 4))
+  have W := fun k n => ((Wx_rect H imm k).2 hrt n).mul (.cst (1 / 4))
   simp only [show ∀ x : α, x * (1 / 4) = x / 4 by intros; grind] at W
   have D := fun k s u v (hs : Bd (s - s0) δ) (hu : Bd u 1) (hv : Bd v 1) => h_D r hrt k _ _ (h s hs k _ _ (in_rect k hu hv)).2
   have I0 := fun k => int2_D H (W k 0) (W k 1) ⟨δ, d0, fun s u v a b c => (D k s u v a b c).1⟩

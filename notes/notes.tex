@@ -89,7 +89,7 @@ If every step held up, the route would show that $16\pi$ is enough. \textbf{We a
 \section{How far we trust it}
 What speaks for it:
 \begin{itemize}
-\item Lean \cite{Lean} accepts a proof of the whole computation, apart from facts about the energy that are listed as assumptions (Section \ref{lean}). Its core does all the arithmetic. A second checker, nanoda, accepts it too.
+\item Lean \cite{Lean} accepts a proof of the whole computation, for the energy as it is defined there (Section \ref{lean}). Its core does all the arithmetic. A second checker, nanoda, accepts it too.
 \item Two programs with ordinary numerics give the same energies.
 \item The previous version of the path, a longer formula, was checked in the same way, and by two more programs with other methods. So the claim was reached along two different paths.
 \item AI helpers asked to find faults in the earlier versions found several, which were fixed, and none that sinks the argument.
@@ -98,7 +98,7 @@ What speaks for caution:
 \begin{itemize}
 \item \textbf{No mathematician has looked at it.} One AI system wrote the argument, the programs and the checks, so they may share a blind spot.
 \item A conjecture that has been open since 1984 is a strong reason to suspect a mistake we have not found.
-\item Lean takes basic facts about the energy as given. It did not check the published theorems or the lower bound.
+\item Lean takes the published theorems behind the lower bound as given. And it cannot say whether the definitions are the right ones.
 \item What was read, how, and what was not is listed below.
 \item Our search for earlier work was limited, so someone may have done this already.
 \end{itemize}
@@ -214,7 +214,7 @@ The first two are half squares around $0$ and $\infty$, the others lie between t
 \item If the derivative of $P(u,v)$ is injective at the points of the four closed pieces, then $P(u,v)$ is an immersion of the whole sphere, and $\W(P(u,v))$ is twice the integral of $H^2\,dA$ over the four pieces.
 \item If (1) applies to $P(1,s)$ and $P(s,1)$ for all $0\le s\le1$, then $G_\theta$ is an immersion for all $\theta$, and $\W(G_\theta)$ is a smooth function of $\theta$, also at $\theta=0$ and $\theta=\pm\frac\pi2$.
 \end{enumerate}\end{lemma}
-\begin{proof} (1) Each piece is the image of its rectangle under a map with invertible derivative. The four pieces and their images under $z\mapsto-z$ cover $\C\cup\{\infty\}$ and overlap only in their edges (both checked by Lean). Now $P(u,v)(-z)=\mathrm{diag}(-1,-1,1)P(u,v)(z)$, which holds for $\Ps$ by Step \ref{alg}(3) and can be read off from \eqref{U} for the $U_k$. The matrix is an isometry. So the derivative is injective at $-z$ if it is at $z$, and a piece and its image contribute the same energy.
+\begin{proof} (1) Each piece is the image of its rectangle under a map with invertible derivative. The four pieces and their images under $z\mapsto-z$ cover $\C\cup\{\infty\}$ and overlap only in their edges. (Lean has checked part (1) by another route, \S\ref{lean}.) Now $P(u,v)(-z)=\mathrm{diag}(-1,-1,1)P(u,v)(z)$, which holds for $\Ps$ by Step \ref{alg}(3) and can be read off from \eqref{U} for the $U_k$. The matrix is an isometry. So the derivative is injective at $-z$ if it is at $z$, and a piece and its image contribute the same energy.
 (2) Every $G_\theta$ with $\theta\ge0$ is a positive multiple of $P(1,s)$ or $P(s,1)$ for some $0\le s\le1$; for $\theta<0$ use Step \ref{sym}. $G_\theta$ depends smoothly on $\theta$, and the only denominators of $H^2\,dA$ are powers of the area element, which is nowhere $0$. So $\W$ can be differentiated under the integral over the compact sphere, as often as we like.\end{proof}
 
 \subsection{Where the numbers come from}\label{numbers} $16\pi$ is forced: four sheets, each costing $4\pi$. $2\sqrt3$ is forced by the choice of Kusner's surface. The other eight numbers in \eqref{flip}, the height $\frac3{16}$ and $7,5,\frac14,4,\frac12,3,5$, were found by a numerical search and then rounded. Computed step \ref{below} consists of strict inequalities, so nearby numbers work too. Table \ref{tab:range} shows how far each may move while the others stay (ordinary numerics on a coarse grid, so the last digits are not certain). The search started from a path with $36$ fitted numbers. Dropping any one more term, with the rest fitted again, failed each time; that does not show that fewer is impossible.
@@ -266,7 +266,7 @@ Hence distinct points with a common image under such a map are more than $r$ apa
 \emph{The limit.} By Steps \ref{smooth} and \ref{generic} there are eversions $F^n$ as in Published result \ref{MBpub} with $F^n_t\to F_t$ in $C^1$, uniformly in $t$. Each has a time $t_n$ and four distinct points with one image under $F^n_{t_n}$. These points are more than $r$ apart. So a convergent subsequence gives a time $t$ and four distinct points with one image under $F_t$.\end{proof}
 With Published result \ref{LYf} every eversion has $\max_t\W(F_t)\ge16\pi$. That is the ``at least'' in Goal \ref{sharp}, and it does not depend on the computation of Section \ref{comp}. Goal \ref{main} gives the ``at most''.
 
-The Lean files assume Step \ref{quadlem} for paths of smooth immersions, with ends $L\iota$ and $L\iota\circ a$ for one linear map $L$ that scales, turns or mirrors; $L^{-1}$ brings these back to the case here.
+The Lean files assume Step \ref{quadlem} for paths of smooth immersions that are continuous in the $C^1$ topology, with ends $L\iota$ and $L\iota\circ a$ for one linear map $L$ that scales, turns or mirrors; $L^{-1}$ brings these back to the case here.
 
 
 \subsection{Our own example for the count}\label{count} This uses the computed bounds of Section \ref{comp}, so we keep the published theorem as the main route.
@@ -283,24 +283,27 @@ whose only linear relation is $n_1+n_2-n_3-n_4=0$. The sheets move with the norm
 Hughes's proof needs one eversion whose track has normal crossings and an odd number of quadruple points. This one can replace that of Morin and Petit there, and gives Published result \ref{MBpub} as stated.
 
 \section{What Lean has checked}\label{lean}
-Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof only if every step follows from its axioms. It does not say whether the statement is the one we want. The kernel is the small part of Lean that accepts or rejects a proof. In \texttt{exact/lean-kernel/} the kernel does all the arithmetic itself, so no compiled program is trusted. One short file, \texttt{Spec.lean}, defines $\Ps$, \eqref{U}, $P(u,v)$, immersion and the integrand. For the surfaces so defined there is one final theorem, \texttt{price\_is\_16pi} in \texttt{Result.lean}: the path is an eversion with round ends; its energy is at most $16\pi$, and equal to it only at the halfway surface; there four different points of the sphere go to one point; and no eversion has a lower peak. The path runs along $(0,-1),(1,-1),(1,1),(0,1)$ in the $(u,v)$-plane, which gives the same surfaces as $G_\theta$ up to size. On the way Lean proves:
+Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof only if every step follows from its axioms. It does not say whether the statement is the one we want. The kernel is the small part of Lean that accepts or rejects a proof. In \texttt{exact/lean-kernel/} the kernel does all the arithmetic itself, so no compiled program is trusted. One short file, \texttt{Spec.lean}, defines $\Ps$, \eqref{U}, $P(u,v)$, and for any map of the sphere to space what an immersion, the energy and a regular homotopy are. There is one final theorem, \texttt{price\_is\_16pi} in \texttt{Result.lean}: the path is a regular homotopy with round ends, an eversion; its energy is at most $16\pi$, and equal to it only at the halfway surface; there four different points of the sphere go to one point; and no eversion has a lower peak. The path runs along $(0,-1),(1,-1),(1,1),(0,1)$ in the $(u,v)$-plane, which gives the same surfaces as $G_\theta$ up to size. On the way Lean proves:
 \begin{itemize}
 \item the immersion statement on the four pieces \eqref{pieces}, and the three bounds of Computed step \ref{below} (\texttt{chainA}, \texttt{chainB}, \texttt{chainC});
 \item \texttt{path\_ends}, \texttt{path\_mirror}: $P(1,0)=\Ps$, $P(0,\pm1)=\pm U_3$, and the identity in Step \ref{sym}, from which it gets $\W'=0$ at $s=0$;
-\item \texttt{halfway\_16pi}: $C>0$, $\Ps$ is an immersion on the whole $z$-plane, $H^2\,dA=\Delta\log C\,dx\,dy$ there, and the integral of $\Delta\log C$ over the squares $[-R,R]^2$ tends to $16\pi$ (divergence theorem; with $t=1/R$ the edge integrals are continuous at $t=0$, where they are $8\int_{-1}^1\frac{2\,dy}{1+y^2}=8\pi$ for each pair of edges). So $\W(\Ps)=16\pi$;
+\item that the energy is what the program computes. Like a cube, the sphere is cut into six faces, each a smooth image of the square $[-1,1]^2$: $|x|,|y|\le\frac12$ for $z=x+iy$ and for $z=1/(x+iy)$, and four strips between these squares. Lean proves that the faces cover the sphere and that interior points are met once (\texttt{face\_cover}, \texttt{face\_unique}). The energy is \emph{defined} as the sum of the integrals of $H^2\,dA$ over the faces. That $H^2\,dA$ is multiplied by the Jacobian under a change of coordinates is proved for these surfaces (\texttt{density\_sub}), and with it Step \ref{whole}(1) and $\W(P(u,-v))=\W(P(u,v))$ (\texttt{all\_faces});
+\item \texttt{half16}, \texttt{energy\_half}: $C>0$, $H^2\,dA=\Delta\log C\,dx\,dy$, and $\W(\Ps)=16\pi$. Here the divergence theorem is used on the faces: the integrals over the inner edges cancel, and those over the outer edges leave $\int_{-1}^1\frac{8\,dy}{1+y^2}=4\pi$ for each of the four strips;
 \item that all first and second derivatives used are the derivatives of the surfaces; that the integrand has the two time derivatives that the program bounds; and that the energy may be differentiated twice under the integral wherever the surface has no crease (\texttt{energy\_D});
 \item the rules for integrals: the integral of $f$ from $a$ to $b$ is defined as $F(b)-F(a)$ for a function $F$ with derivative $f$, and Lean proves that such an $F$ exists for the functions used here; also $\pi=\int_{-1}^1\frac{2\,dx}{1+x^2}\ge3.14159265$;
-\item facts about how to read the statement (\texttt{Geometry.lean}): with $k_1,k_2$ the solutions of $\det(\mathrm{II}-k\,\mathrm I)=0$ and $\omega$ the area element, the integrand is $(\frac{k_1+k_2}2)^2\omega$; the four pieces cover the sphere up to $z\mapsto-z$ and meet interior points only once; $P(u,v)(-z)=\mathrm{diag}(-1,-1,1)P(u,v)(z)$; and the surfaces depend only on the point $z$.
+\item facts about how to read the statement (\texttt{Geometry.lean}): with $k_1,k_2$ the solutions of $\det(\mathrm{II}-k\,\mathrm I)=0$ and $\omega$ the area element, the integrand is $(\frac{k_1+k_2}2)^2\omega$; and the surfaces depend only on the point $z$.
 \end{itemize}
-\emph{Axioms.} Only Lean's three standard axioms are used (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The kernel passes multiplications of large whole numbers to the library GMP, which is therefore trusted. The finished proof was also given to nanoda, a checker written separately from Lean's kernel. It accepted it, with the same three axioms (18 minutes on four cores).
+\emph{Axioms.} Only Lean's three standard axioms are used (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The kernel passes multiplications of large whole numbers to the library GMP, which is therefore trusted. The finished proof was also given to nanoda, a checker written separately from Lean's kernel. It accepted it, with the same three axioms (23 minutes on four cores).
 
 \emph{What the theorem assumes}, written out as hypotheses:
 \begin{itemize}
 \item \emph{the real numbers}, given as an ordered field in which bounded sets have least upper bounds;
-\item \emph{the energy}: for $P(1,s)$ and $P(s,1)$, when they have no crease, it is twice the integral of the integrand over the four pieces (Step \ref{whole}); for $\Ps$ it is also the integral of $H^2\,dA$ over the $z$-plane, the sphere without one point; and it ignores a relabelling of the sphere and a rotation of space;
-\item \emph{topology and geometry}: the immersion statement makes the path a regular homotopy (Step \ref{whole}), every eversion has a moment with four sheets through one point (Step \ref{quadlem}, which rests on Published result \ref{MBpub}), and that costs $16\pi$ (Published result \ref{LYf}).
+\item \emph{the two published theorems}: every eversion has a moment with four sheets through one point (Step \ref{quadlem}, which rests on Published result \ref{MBpub}), and that costs $16\pi$ (Published result \ref{LYf}).
 \end{itemize}
-``Regular homotopy'' and the energy of a general surface are not defined in the Lean files; they enter only through these hypotheses. So the lower bound is assumed there, not proved.
+So the lower bound is assumed there, not proved. That the path is a regular homotopy and what its energy is, is proved from the definitions: a regular homotopy is a path of $C^\infty$ immersions that is continuous in the $C^1$ topology, where smoothness and continuity are asked on the six faces.
+
+\emph{What a reader has to judge.} Whether these definitions say what they should. Two facts behind them are not written out in Lean: the maps of the faces are local coordinates of the sphere near the closed squares (for the strips $\partial q/\partial u=\frac{3-v^2}4>0$ and $q>0$ there), so that smoothness on the faces is smoothness on the sphere; and for a smooth immersion the integrals exist, since $H^2\,dA$ is continuous.
+
 
 \begin{thebibliography}{99}\small
 \bibitem{Apery} F. Ap\'ery, \emph{An algebraic halfway model for the eversion of the sphere}, with an appendix by B. Morin, Tohoku Math. J. 44 (1992), 103--150.
@@ -330,9 +333,9 @@ Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof
 \section{Code}
 The files are in the folder \texttt{certify/exact/lean-kernel/} of the project repository. \texttt{src/Spec.lean} holds the definitions and \texttt{src/Result.lean} the final theorem. \texttt{check.sh} repeats the whole check (about 25 minutes on $4$ cores, about $9$ GB of memory); \texttt{SECOND=1 ./check.sh} also runs the second checker. SHA-256:
 \begin{verbatim}
-Spec.lean    50dbe48fb531c2024d158f8efa0274a546b453a54d24feec6af68538042aa978
-Result.lean  630a40d3d33d11873cc2b83ee53185d33eefb75689892ea5d73594b5b3fb3d5d
-Flux.lean    55140c80b9c0ae949ee5a436c24eb97938d7efb65e29fa0409b377013727aa52
+Spec.lean    d1c29f6ace07bb986992b9c438fe9266682be7a842f761ad0be6f80b41ee9908
+Result.lean  6733bfc8841acd5fbd0322774cdb7ebe39eb53500534b92cb5e3dcb83a1aa81f
+Half16.lean  cc808621a4e2269bf6b0f86040be88fe91ff2c1f59ea141b4abf9d55ddf6d382
 Program.lean 71b3fecf68c3b04696bdf2103200ad89651e67d3267d15622bf6342927862bd2
 Data.lean    32e2667a9815a59afef06506faea985cf3171ff64abcacc613bc7197af091dc4
 \end{verbatim}

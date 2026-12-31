@@ -83,7 +83,7 @@ def vV (a : V3 α) : Vec α
   | 2 => a.z
 /-- g and M of the program are those of the claim -/
 theorem gm_eq (r : α) (j : Nat) (k : Fin 4) (x y : α) :
-    (gm s (cubO r j k.val x y)).g = Spec.g (parts r j k s) x y ∧ (gm s (cubO r j k.val x y)).M = Spec.M (parts r j k s) x y := by
+    (gm s (cubO r j k.val x y)).g = Spec.g (pj r j k s x y) ∧ (gm s (cubO r j k.val x y)).M = Spec.M (pj r j k s x y) := by
   have h := cubO_four r j k.val x y
   obtain ⟨e1, e2⟩ := dvec_eqO r j k s x y
   rw [e1, e2]
@@ -105,10 +105,10 @@ def Wx (i : Nat) (rt : α → α) (r : α) (j k : Nat) (s x y : α) : α :=
   let t := @gm α arA s (cubO r j k x y); let z := @gms α arA s (cubO r j k x y)
   Wi i t.M t.M' z.2 t.g' z.1 (rt t.g) t.g⁻¹
 /-- h is one fourth of the 0-th density formula -/
-theorem h_eq (r : α) (rt : α → α) (j : Nat) (k : Fin 4) (s x y : α) : Spec.h (parts r j k s) x y rt = Wx 0 rt r j k.val s x y / 4 := by
+theorem h_eq (r : α) (rt : α → α) (j : Nat) (k : Fin 4) (s x y : α) : Spec.h (pj r j k s x y) rt = Wx 0 rt r j k.val s x y / 4 := by
   unfold Wx Spec.h; rw [← (gm_eq ..).1, ← (gm_eq ..).2]; simp only [Wi]; grind
 /-- the other two density formulas are the derivatives of the first in s -/
-theorem h_D (r : α) {rt : α → α} (hrt : IsRt rt) (k : Fin 4) (x y : α) (g0 : 0 < Spec.g (parts r 0 k s) x y) :
+theorem h_D (r : α) {rt : α → α} (hrt : IsRt rt) (k : Fin 4) (x y : α) (g0 : 0 < Spec.g (pj r 0 k s x y)) :
     HasD (fun t => Wx 0 rt r 0 k.val t x y / 4) (Wx 1 rt r 0 k.val s x y / 4) s ∧ HasD (fun t => Wx 1 rt r 0 k.val t x y / 4) (Wx 2 rt r 0 k.val s x y / 4) s := by
   obtain ⟨G, M⟩ := gm_D (cubO_four r 0 k.val x y)
   obtain ⟨G, G1⟩ := G s; obtain ⟨M, M1⟩ := M s
@@ -429,7 +429,7 @@ theorem Wi_part0 (M q θ w : α) : @part0 α arA M q * (θ * w ^ 0 - 1) = M * M 
   simp only [part0, p0F]; grind
 /-- what is proved about a cell c in rectangle k with the answer o: the surface has no crease there, and o encloses the integral of the density formula -/
 def Good (r : α) (rt : α → α) (σ : α) (i : Nat) (m h : Int) (k : Fin 4) (c : Cell) (o : Out) : Prop :=
-  (∀ u v, Bd u 1 → Bd v 1 → C r (za k (cX c u) (cY c v)) (zb k (cX c u) (cY c v)) ≠ 0 ∧ 0 < Spec.g (parts r (pie i) k (sOf m h σ)) (cX c u) (cY c v)) ∧
+  (∀ u v, Bd u 1 → Bd v 1 → C r (za k (cX c u) (cY c v)) (zb k (cX c u) (cY c v)) ≠ 0 ∧ 0 < Spec.g (pj r (pie i) k (sOf m h σ) (cX c u) (cY c v))) ∧
     (Sq (fun u v => Wx (der i) rt r (pie i) k.val (sOf m h σ) (cX c u) (cY c v)) → OutOK σ o (cInt (Wx (der i) rt r (pie i) k.val (sOf m h σ)) c))
 /-- an accepted cell is good -/
 theorem cell_ok (H : Complete α) {r : α} (hr : 0 ≤ r ∧ r ^ 2 = 3) (hs : Bd σ 1) {rt : α → α} (hrt : IsRt rt) {i : Nat} {m h : Int}

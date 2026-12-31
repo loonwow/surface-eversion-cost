@@ -75,25 +75,6 @@ def U3 (p : Vec α) : Vec α
     t = 0 is the halfway surface; t = ±∞ (u = 0) is the round sphere U3. -/
 def Path (r3 : α) (u v : α) (a b : Co α) : Vec α := fun c =>
   u^3 * Psi r3 a b c + u^2 * v * U1 (sph a b) c + u * v^2 * U2 (sph a b) c + v^3 * U3 (sph a b) c
-/-! ## Four parameter rectangles
- 0: z = x+iy;  1: 1/z = x+iy;  on [0,1/2]×[-1/2,1/2]
- 2: z = q/(1-iy); 3: z = iq/(1-iy);  q = 2x + (1-x)(1+y²)/2, on [0,1]×[-1,1]
- Together they contain exactly one point of each pair {z,-z}, except on edges (`chart_cover`, `chart_unique` in Geometry.lean). -/
-def za (k : Fin 4) (x y : α) : Co α :=
-  match k with
-  | 0 => ⟨x, y⟩ | 1 => ⟨1, 0⟩
-  | 2 => ⟨2*x + (1 - x) * (1 + y^2) / 2, 0⟩ | 3 => ⟨0, 2*x + (1 - x) * (1 + y^2) / 2⟩
-def zb (k : Fin 4) (x y : α) : Co α :=
-  match k with
-  | 0 => ⟨1, 0⟩ | 1 => ⟨x, y⟩ | 2 => ⟨1, -y⟩ | 3 => ⟨1, -y⟩
-/-- centre and half widths of rectangle k -/
-def cx (k : Fin 4) : α := match k with | 0 => 1/4 | 1 => 1/4 | 2 => 1/2 | 3 => 1/2
-def hx (k : Fin 4) : α := match k with | 0 => 1/4 | 1 => 1/4 | 2 => 1/2 | 3 => 1/2
-def hy (k : Fin 4) : α := match k with | 0 => 1/2 | 1 => 1/2 | 2 => 1 | 3 => 1
-def InRect (k : Fin 4) (x y : α) : Prop := cx k - hx k ≤ x ∧ x ≤ cx k + hx k ∧ -hy k ≤ y ∧ y ≤ hy k
-/-- the two pieces of the second half of the path in rectangle k: j = 0: (u,v) = (1,s), and j = 1: (u,v) = (s,1), both for 0 ≤ s ≤ 1 -/
-def O (r3 : α) (j : Nat) (k : Fin 4) (s x y : α) : Vec α :=
-  if j = 1 then Path r3 s 1 (za k x y) (zb k x y) else Path r3 1 s (za k x y) (zb k x y)
 /-! ## Derivatives and integrals, by their properties -/
 /-- f has derivative f' at x: |f(x+t) - f(x) - t f'| ≤ ε|t| for |t| < δ -/
 def HasD (f : α → α) (f' x : α) : Prop :=
@@ -107,44 +88,29 @@ noncomputable def integral (a b : α) (f : α → α) : α :=
 noncomputable def integral2 (f : α → α → α) : α := integral (-1) 1 fun u => integral (-1) 1 (f u)
 /-- π = 4 arctan 1 -/
 noncomputable def pi : α := integral (-1) 1 fun x => 2 / (1 + x ^ 2)
-/-- I is the integral of f over the whole plane: the limit of the integrals over the squares [-R,R]² -/
-def PlaneInt (f : α → α → α) (I : α) : Prop :=
-  ∀ ε, 0 < ε → ∃ R0, ∀ R, R0 ≤ R → I - ε ≤ integral (-R) R (fun x => integral (-R) R (f x)) ∧ integral (-R) R (fun x => integral (-R) R (f x)) ≤ I + ε
-/-- f on rectangle k, pulled back to [-1,1]² -/
-def pull (k : Fin 4) (f : α → α → α) : α → α → α := fun u v => f (cx k + hx k * u) (hy k * v)
-/-- 2 · Σ over the four rectangles of ∫ f_k dx dy  (2 because of the symmetry z → -z) -/
-noncomputable def total (f : Fin 4 → α → α → α) : α :=
-  2 * (hx 0 * hy 0 * integral2 (pull 0 (f 0)) + hx 1 * hy 1 * integral2 (pull 1 (f 1)) + hx 2 * hy 2 * integral2 (pull 2 (f 2)) + hx 3 * hy 3 * integral2 (pull 3 (f 3)))
 /-! ## Geometry of the surfaces -/
-/-- the first and second partial derivatives of a surface P given over the plane, at the points of `dom`; elsewhere x, y, xx, xy, yy are not constrained -/
-structure Partials (P : α → α → Vec α) (dom : α → α → Prop) where
-  x : α → α → Vec α
-  y : α → α → Vec α
-  xx : α → α → Vec α
-  xy : α → α → Vec α
-  yy : α → α → Vec α
-  hx : ∀ u v c, dom u v → HasD (fun t => P t v c) (x u v c) u
-  hy : ∀ u v c, dom u v → HasD (fun t => P u t c) (y u v c) v
-  hxx : ∀ u v c, dom u v → HasD (fun t => x t v c) (xx u v c) u
-  hxy : ∀ u v c, dom u v → HasD (fun t => x u t c) (xy u v c) v
-  hyy : ∀ u v c, dom u v → HasD (fun t => y u t c) (yy u v c) v
+/-- the derivative of f at x (0 if there is none) -/
+noncomputable def deriv (f : α → α) (x : α) : α :=
+  open Classical in if h : ∃ d, HasD f d x then h.choose else 0
+/-- the first and second partial derivatives at one point of a surface P(x, y) -/
+structure Parts (α : Type w) where
+  (x y xx xy yy : Vec α)
+noncomputable def parts (P : α → α → Vec α) (x y : α) : Parts α :=
+  let X := fun x y c => deriv (fun t => P t y c) x; let Y := fun x y c => deriv (fun t => P x t c) y
+  ⟨X x y, Y x y, fun c => deriv (fun t => X t y c) x, fun c => deriv (fun t => X x t c) y, fun c => deriv (fun t => Y x t c) y⟩
 section
-variable {P : α → α → Vec α} {dom : α → α → Prop} (d : Partials P dom) (x y : α)
-def normal : Vec α := cross (d.x x y) (d.y x y)
-def E1 : α := dot (d.x x y) (d.x x y)
-def F1 : α := dot (d.x x y) (d.y x y)
-def G1 : α := dot (d.y x y) (d.y x y)
+variable (d : Parts α)
+def normal : Vec α := cross d.x d.y
+def E1 : α := dot d.x d.x
+def F1 : α := dot d.x d.y
+def G1 : α := dot d.y d.y
 /-- squared area element EG - F² -/
-def g : α := E1 d x y * G1 d x y - F1 d x y ^ 2
+def g : α := E1 d * G1 d - F1 d ^ 2
 /-- E (P_yy·n) - 2F (P_xy·n) + G (P_xx·n), n = P_x × P_y; the average of the principal curvatures is H = M/(2 g^(3/2)) -/
-def M : α := E1 d x y * dot (d.yy x y) (normal d x y) - 2 * F1 d x y * dot (d.xy x y) (normal d x y) + G1 d x y * dot (d.xx x y) (normal d x y)
+def M : α := E1 d * dot d.yy (normal d) - 2 * F1 d * dot d.xy (normal d) + G1 d * dot d.xx (normal d)
 /-- H² dA = M²/(4 g^(5/2)) dx dy; `rt t` stands for t^(-5/2) -/
-def h (rt : α → α) : α := M d x y ^ 2 * rt (g d x y) / 4
+def h (rt : α → α) : α := M d ^ 2 * rt (g d) / 4
 end
-/-- the partial derivatives of the piece j of the path, on all four rectangles at all times, where the denominator C is not 0 -/
-abbrev PathPartials (r3 : α) (j : Nat) := (k : Fin 4) → (s : α) → Partials (O r3 j k s) fun x y => C r3 (za k x y) (zb k x y) ≠ 0
-/-- the surface at s is an immersion (and Psi has a nonzero denominator) on all four rectangles -/
-def Immersed {r3 : α} {j : Nat} (d : PathPartials r3 j) (s : α) : Prop := ∀ k x y, InRect k x y → C r3 (za k x y) (zb k x y) ≠ 0 ∧ 0 < g (d k s) x y
 /-! ## The real numbers -/
 /-- Every nonempty set with an upper bound has a least one. The ordered field with this property is ℝ. -/
 def Complete (α : Type w) [LE α] : Prop :=
@@ -154,4 +120,36 @@ open Classical in
 noncomputable def sqrt (x : α) : α := if h : ∃ y, 0 < y ∧ y ^ 2 = x then h.choose else 0
 /-- t^(-5/2) -/
 noncomputable def pow52 (t : α) : α := (sqrt (t ^ 5))⁻¹
+/-! ## The energy of a surface
+A map of the sphere to space is given in homogeneous coordinates, z = a/b. Like a cube, the sphere is cut into six faces, each parametrised by (u, v) in [-1,1]². -/
+abbrev Surf (α : Type w) := Co α → Co α → Vec α
+/-- 0: z = (u + iv)/2;  1: 1/z = (u + iv)/2;  2, 3, 4, 5: z = q/(1-iv) times 1, i, -1, -i, where q goes from (1 + v²)/2 to 2.
+    They cover the sphere, and interior points only once (`face_cover`, `face_unique` in Geometry.lean). -/
+def face (i : Fin 6) (u v : α) : Co α × Co α :=
+  let q := 1 + u + (1 - u) * (1 + v ^ 2) / 4
+  match i with
+  | 0 => (⟨1/2 * u, 1/2 * v⟩, ⟨1, 0⟩) | 1 => (⟨1, 0⟩, ⟨1/2 * u, 1/2 * v⟩)
+  | 2 => (⟨q, 0⟩, ⟨1, -v⟩) | 3 => (⟨0, q⟩, ⟨1, -v⟩) | 4 => (⟨-q, 0⟩, ⟨1, -v⟩) | 5 => (⟨0, -q⟩, ⟨1, -v⟩)
+/-- the partial derivatives of the surface f on face i -/
+noncomputable def on (f : Surf α) (i : Fin 6) : α → α → Parts α := parts fun u v => f (face i u v).1 (face i u v).2
+/-- ∫ H² dA over face i -/
+noncomputable def part (f : Surf α) (i : Fin 6) : α := integral2 fun u v => h (on f i u v) pow52
+/-- THE ENERGY ∫ H² dA of the surface f -/
+noncomputable def energy (f : Surf α) : α := part f 0 + part f 1 + part f 2 + part f 3 + part f 4 + part f 5
+/-- f has no crease: its two first derivatives are independent at every point -/
+def Immersed (f : Surf α) : Prop := ∀ i u v, -1 ≤ u → u ≤ 1 → -1 ≤ v → v ≤ 1 → 0 < g (on f i u v)
+/-! ## Regular homotopies -/
+/-- F(s, u, v) is continuous on [-1,1] × ℝ² -/
+def Cont (F : α → α → α → α) : Prop := ∀ s u v ε, -1 ≤ s → s ≤ 1 → 0 < ε → ∃ δ, 0 < δ ∧ ∀ s' u' v', -1 ≤ s' → s' ≤ 1 →
+  -δ < s' - s → s' - s < δ → -δ < u' - u → u' - u < δ → -δ < v' - v → v' - v < δ → -ε < F s' u' v' - F s u v ∧ F s' u' v' - F s u v < ε
+/-- f(u, v) is C^∞: it belongs to a set of continuous functions that contains the two partial derivatives of each of its members -/
+def Smooth (f : α → α → α) : Prop := ∃ S : (α → α → α) → Prop, S f ∧ ∀ g, S g → Cont (fun _ => g) ∧
+  ∃ gu gv, S gu ∧ S gv ∧ ∀ u v, HasD (fun t => g t v) (gu u v) u ∧ HasD (g u) (gv u v) v
+/-- p(s), -1 ≤ s ≤ 1, is a path of C^∞ immersions of the sphere that is continuous in the C¹ topology. The first condition says that p(s) is a function
+    of the point z = a/b. The faces are smooth maps of ℝ² to the sphere, invertible near the closed squares; so the others can be checked on them. -/
+structure Regular (p : α → Surf α) : Prop where
+  point : ∀ s c a b, -1 ≤ s → s ≤ 1 → (c.re ≠ 0 ∨ c.im ≠ 0) → p s (c * a) (c * b) = p s a b
+  smooth : ∀ s i c, -1 ≤ s → s ≤ 1 → Smooth fun u v => p s (face i u v).1 (face i u v).2 c
+  immersed : ∀ s, -1 ≤ s → s ≤ 1 → Immersed (p s)
+  cont : ∀ i c, Cont (fun s u v => p s (face i u v).1 (face i u v).2 c) ∧ Cont (fun s u v => (on (p s) i u v).x c) ∧ Cont fun s u v => (on (p s) i u v).y c
 end Spec

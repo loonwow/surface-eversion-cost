@@ -74,14 +74,14 @@ theorem falls (H : Complete α) {f f' : α → α} {a b : α} (ab : a < b) (D : 
   have := not_up H (show a ≤ b - t by grind) fun s h k => D s h (by grind)
   rw [show b + -t = b - t by grind] at a2; grind
 /-- the derivative of an even function at 0 is 0 -/
-theorem even_0 {f : α → α} {p : α} (e : ∀ s, f (-s) = f s) (h : HasD f p 0) : p = 0 := by
+theorem even_0 {f : α → α} {p : α} (e : Nr fun s => f (-s) = f s) (h : HasD f p 0) : p = 0 := by
   by_cases c : p = 0
   · exact c
   obtain ⟨r, hr, k⟩ := abs_ex p
   have r0 := hr.nonneg
-  obtain ⟨δ, d0, F⟩ := h (r / 2) (by grind)
+  obtain ⟨a, a0, F⟩ := h (r / 2) (by grind); obtain ⟨b, b0, e⟩ := e; obtain ⟨δ, d0, _, _⟩ := min2 a0 b0
   have a := F (δ / 2) (δ / 2) (by grind) (by grind) (by grind) (by grind); have b := F (-(δ / 2)) (δ / 2) (by grind) (by grind) (by grind) (by grind)
-  rw [show 0 + -(δ / 2) = -(0 + δ / 2) by grind, e] at b
+  rw [show 0 + -(δ / 2) = -(0 + δ / 2) by grind, e _ (by grind) (by grind)] at b
   have := OrderedRing.mul_pos d0 (show 0 < r by grind)
   generalize f (0 + δ / 2) = y at *; clear h F hr; rcases k with rfl | rfl <;> grind
 end Cert

@@ -88,14 +88,14 @@ theorem AccI.ok (hs : Bd σ 1) {k : Fin 4} {c : Cell} (A : AccI i m h c o) : c.c
       rw [e]; exact (A' k1).add (B' k2)
 /-- on a stretch the surface has no crease, and o encloses twice the i-th derivative of the energy -/
 theorem StretchI.ok (hs : Bd σ 1) (S : StretchI i m h o) :
-    Immersed (parts r (pie i)) (sOf m h σ) ∧ OutOK σ o (2 * Eng rt r (pie i) (der i) (sOf m h σ)) := by
+    Imm r (pie i) (sOf m h σ) ∧ OutOK σ o (2 * Eng rt r (pie i) (der i) (sOf m h σ)) := by
   obtain ⟨g, A, rfl⟩ := S
   have A := fun k => (A k).ok H hr hrt hs (root_eq (α := α) k).2.2.2
-  have imm : Immersed (parts r (pie i)) (sOf m h σ) := fun k x y hR => by
+  have imm : Imm r (pie i) (sOf m h σ) := fun k x y hR => by
     obtain ⟨u, v, hu, hv, rfl, rfl⟩ := root_surj k hR; exact (A k).1 u v hu hv
   refine ⟨imm, ?_⟩
   have R : ∀ k : Fin 4, OutOK σ (g k) (4 * (hx k * hy k * integral2 (pull k fun x y => Wx (der i) rt r (pie i) k.val (sOf m h σ) x y / 4))) := fun k => by
-    have q := ((Wx_near H imm k).2 hrt (der i)).sq
+    have q := ((Wx_rect H imm k).2 hrt (der i)).sq
     have := (A k).2; simp only [cInt, root_eq] at this
     have e := ((rules H).smul (1 / 4) _ q).2
     simp only [show ∀ x : α, 1 / 4 * x = x / 4 by intros; grind] at e
@@ -103,7 +103,7 @@ theorem StretchI.ok (hs : Bd σ 1) (S : StretchI i m h o) :
   exact cast (congrArg _ (by unfold Eng total; grind)) ((((R 0).add (R 1)).add (R 2)).add (R 3))
 /-- the same at every point of a chain -/
 theorem Chain.ok {p : Out → Bool} {a z : Int} (C : Chain i p a z) (h1 : (a : α) * P 20 ≤ s) (h2 : s ≤ (z : α) * P 20) :
-    Immersed (parts r (pie i)) s ∧ ∃ σ o, Bd σ 1 ∧ p o = true ∧ OutOK σ o (2 * Eng rt r (pie i) (der i) s) := by
+    Imm r (pie i) s ∧ ∃ σ o, Bd σ 1 ∧ p o = true ∧ OutOK σ o (2 * Eng rt r (pie i) (der i) s) := by
   obtain ⟨L, S, l⟩ := C
   obtain ⟨b, o, m, q, σ, hs, rfl⟩ := linked_cov l h1 h2
   have := (S b o m).ok H hr hrt hs
@@ -175,9 +175,9 @@ theorem path_core {x c0 : Int} (ca : Chain 2 Out.neg 0 x) (cb : Chain 0 Out.low 
     (f0 : 0 ≤ c0) (f1 : c0 ≤ x) (f2 : x ≤ 2 ^ 20)
     (H : Complete α) (r3 pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (hpi : 314159265 / 100000000 ≤ pi)
     (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
-    (W V : α → α) (even : ∀ s, W (-s) = W s) (hW : ∀ s, Immersed (parts r3 0) s → W s = total fun k x y => Spec.h (parts r3 0 k s) x y rt)
-    (hV : ∀ s, Immersed (parts r3 1) s → V s = total fun k x y => Spec.h (parts r3 1 k s) x y rt) :
-    (∀ s, 0 ≤ s → s ≤ 1 → Immersed (parts r3 0) s ∧ Immersed (parts r3 1) s) ∧ (∀ s, 0 < s → s ≤ 1 → W s < W 0 ∨ W s ≤ 15999 / 1000 * pi) ∧
+    (W V : α → α) (even : ∀ s, Imm r3 0 s → W (-s) = W s) (hW : ∀ s, Imm r3 0 s → W s = total fun k x y => Spec.h (pj r3 0 k s x y) rt)
+    (hV : ∀ s, Imm r3 1 s → V s = total fun k x y => Spec.h (pj r3 1 k s x y) rt) :
+    (∀ s, 0 ≤ s → s ≤ 1 → Imm r3 0 s ∧ Imm r3 1 s) ∧ (∀ s, 0 < s → s ≤ 1 → W s < W 0 ∨ W s ≤ 15999 / 1000 * pi) ∧
     (∀ s, 0 ≤ s → s ≤ 1 → V s ≤ 15999 / 1000 * pi) := by
   have z : ((0 : Int) : α) * P 20 = 0 := by rw [Ring.intCast_zero]; grind
   have one : ((2 ^ 20 : Int) : α) * P 20 = 1 := by rw [cast_two_pow]; have : (P 20 : α) * _ = 1 := P_mul_pow 20; grind
@@ -186,7 +186,7 @@ theorem path_core {x c0 : Int} (ca : Chain 2 Out.neg 0 x) (cb : Chain 0 Out.low 
   have ga := fun (s : α) (h0 : 0 ≤ s) h1 => ca.ok H hr3 hrt (by rw [z]; exact h0) h1
   have gb := fun (s : α) h0 (h1 : s ≤ 1) => cb.ok H hr3 hrt h0 (by rw [one]; exact h1)
   have gc := fun (s : α) (h0 : 0 ≤ s) (h1 : s ≤ 1) => cc.ok H hr3 hrt (by rw [z]; exact h0) (by rw [one]; exact h1)
-  have imm : ∀ s : α, 0 ≤ s → s ≤ 1 → Immersed (parts r3 0) s ∧ Immersed (parts r3 1) s := fun s h0 h1 => by
+  have imm : ∀ s : α, 0 ≤ s → s ≤ 1 → Imm r3 0 s ∧ Imm r3 1 s := fun s h0 h1 => by
     refine ⟨?_, (gc s h0 h1).1⟩
     by_cases c : s ≤ (x:α) * P 20
     · exact (ga s h0 c).1
@@ -198,7 +198,8 @@ theorem path_core {x c0 : Int} (ca : Chain 2 Out.neg 0 x) (cb : Chain 0 Out.low 
     exact ⟨a.near ⟨δ, d0, fun t _ _ => (hW _ (h _ ⟨by grind, by grind⟩)).trans (Eng_0 ..)⟩, b⟩
   have HA : ∀ s : α, 0 ≤ s → s ≤ (x:α) * P 20 → Eng rt r3 0 2 s < 0 := fun s h0 h1 => by
     obtain ⟨_, _, _, t, n, o⟩ := ga s h0 h1; exact neg_ok t n o
-  have crit := even_0 even (A 0 (by grind) (by grind)).1
+  have crit := even_0 (by obtain ⟨δ, d0, h⟩ := imm_near H (imm 0 (by grind) (by grind)).1; exact ⟨δ, d0, fun t _ _ => even t (h t ⟨by grind, by grind⟩)⟩)
+    (A 0 (by grind) (by grind)).1
   have M : ∀ s, 0 < s → s ≤ (x:α) * P 20 → Eng rt r3 0 1 s < 0 := fun s h0 h1 => by
     have := falls H h0 (fun t t0 t1 => ⟨(A t t0 (by grind)).2, lle (HA t t0 (by grind))⟩) (HA s (lle h0) h1)
     rwa [crit] at this

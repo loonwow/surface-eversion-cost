@@ -25,8 +25,8 @@ U₃ is a round sphere and wins for large s. For s going to minus infinity the s
 ## What rests on what
 | Step | Rests on |
 |---|---|
-| The halfway shape costs 16π | Short argument, Part 2 Lemma 3.3. Lean has checked it, except that the plane (the sphere without one point) carries the whole energy |
-| For s > 0 the surface never creases and costs less than 16π | **A computation whose every step was accepted by the core of the proof assistant Lean**, with what the energy is as a stated assumption |
+| The halfway shape costs 16π | Short argument, Part 2 Lemma 3.3. Lean has checked it |
+| For s > 0 the surface never creases and costs less than 16π | **A computation whose every step was accepted by the core of the proof assistant Lean**, starting from the definition of the energy |
 | Negative s is the mirrored half, and the whole is a real inside-out turn | Short algebra, Part 2 Lemma 4.1; also in Lean |
 | No route can do better than 16π | Published theorems (Max and Banchoff; Hughes; Nowik; Li and Yau) plus a short argument by hand that any route could be nudged until those theorems apply. The theorem on four sheets itself uses a known example of a flip; the computed route could take its place |
 
@@ -52,16 +52,16 @@ python3 path.py -2 -0.5 0 0.5 1 2 10
 Each line shows s and then W divided by π. It should be 16 at s = 0, the same at -0.5 and 0.5, and close to 4 for large s. A stronger version: write your own code from Part 2 alone and compare.
 
 ### C. With Lean (optional): the strongest check of the computed part
-Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 24 minutes on four cores, about 9 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean.
+Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 25 minutes on four cores, about 9 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean.
 
-- **You only need to read** `Spec.lean` (what the surface, a crease and the energy density are) and the statement of the one final theorem in `Result.lean`. Both are in Part 4.
-- **It takes some things as given,** as visible assumptions: what the energy is, and the published theorems. `TRUST.md` in Part 4 lists all of them.
+- **You only need to read** `Spec.lean` (what the surface, a crease, the energy and a regular homotopy are) and the statement of the one final theorem in `Result.lean`. Both are in Part 4.
+- **It takes some things as given,** as visible assumptions: the published theorems on four sheets, and that the numbers are the real numbers. `TRUST.md` in Part 4 lists all of them.
 
 A Lean user could help most by checking that `Spec.lean` really describes this surface and this energy.
 
 ## Where a mistake is most likely to hide
 1. Between `Spec.lean` and the real surface: does the file say what the draft says?
-2. Part 2, Lemma 4.3 and the assumption `energy` in `Result.lean`: is the energy of the surface really the integral over the four pieces, as the assumption says?
+2. The definitions `energy` and `Regular` in `Spec.lean`: are they the usual Willmore energy and the usual regular homotopies? They are written on six faces that cover the sphere.
 3. Part 2, lower bound (section 5): is the theorem on four sheets quoted with its real conditions, and can every route really be nudged to meet them (Lemmas 5.3 and 5.4)?
 4. Part 2, Lemma 4.1: does changing the sign of s really give a true inside-out turn and not a loop back to the start?
 5. Whether the claim is already in print somewhere. An AI search found nothing, which is weak evidence.
@@ -113,7 +113,7 @@ The least possible value of $\max_\theta\W(E_\theta)$ over all eversions by path
 
 \subsection*{What is computed, what is argued by hand, what is quoted}
 \begin{center}\footnotesize\begin{tabular}{p{.36\textwidth}p{.18\textwidth}p{.40\textwidth}}\toprule Step&Where&Kind\\\midrule
-Halfway surface: smooth, energy $16\pi$&\S\ref{half}&hand; also checked by Lean on the $z$-plane (\S\ref{lean})\\
+Halfway surface: smooth, energy $16\pi$&\S\ref{half}&hand; also checked by Lean (\S\ref{lean})\\
 For $s>0$ the energy is below $16\pi$ and no surface has a crease&Prop.\ \ref{below}&\textbf{computed} with error bounds, checked by Lean's kernel\\
 The second half, and why it is an eversion&Lemma \ref{sym}&hand, exact algebra (the identity also checked by Lean)\\
 Every eversion has four sheets through a point&\S\ref{lower}&quoted: Max and Banchoff, Hughes, Nowik, for eversions with clean crossings; that every eversion is a limit of such ones is by hand\\
@@ -196,7 +196,7 @@ The first two are half squares around $0$ and $\infty$, the others lie between t
 \item If the derivative of $P(u,v)$ is injective at the points of the four closed pieces, then $P(u,v)$ is an immersion of the whole sphere, and $\W(P(u,v))$ is twice the integral of $H^2\,dA$ over the four pieces.
 \item If (1) applies to $P(1,s)$ and $P(s,1)$ for all $0\le s\le1$, then $G_\theta$ is an immersion for all $\theta$, and $\W(G_\theta)$ is a smooth function of $\theta$, also at $\theta=0$ and $\theta=\pm\frac\pi2$.
 \end{enumerate}\end{lemma}
-\begin{proof} (1) Each piece is the image of its rectangle under a map with invertible derivative. The four pieces and their images under $z\mapsto-z$ cover $\C\cup\{\infty\}$ and overlap only in their edges (both checked by Lean). Now $P(u,v)(-z)=\mathrm{diag}(-1,-1,1)P(u,v)(z)$, which holds for $\Ps$ by Lemma \ref{alg}(3) and can be read off from \eqref{U} for the $U_k$. The matrix is an isometry. So the derivative is injective at $-z$ if it is at $z$, and a piece and its image contribute the same energy.
+\begin{proof} (1) Each piece is the image of its rectangle under a map with invertible derivative. The four pieces and their images under $z\mapsto-z$ cover $\C\cup\{\infty\}$ and overlap only in their edges. (Lean has checked part (1) by another route, \S\ref{lean}.) Now $P(u,v)(-z)=\mathrm{diag}(-1,-1,1)P(u,v)(z)$, which holds for $\Ps$ by Lemma \ref{alg}(3) and can be read off from \eqref{U} for the $U_k$. The matrix is an isometry. So the derivative is injective at $-z$ if it is at $z$, and a piece and its image contribute the same energy.
 (2) Every $G_\theta$ with $\theta\ge0$ is a positive multiple of $P(1,s)$ or $P(s,1)$ for some $0\le s\le1$; for $\theta<0$ use Lemma \ref{sym}. $G_\theta$ depends smoothly on $\theta$, and the only denominators of $H^2\,dA$ are powers of the area element, which is nowhere $0$. So $\W$ can be differentiated under the integral over the compact sphere, as often as we like.\end{proof}
 
 \subsection{Where the numbers come from}\label{numbers} $16\pi$ is forced: four sheets, each costing $4\pi$. $2\sqrt3$ is forced by the choice of Kusner's surface. The other eight numbers in \eqref{flip}, the height $\frac3{16}$ and $7,5,\frac14,4,\frac12,3,5$, were found by a numerical search and then rounded. Proposition \ref{below} consists of strict inequalities, so nearby numbers work too. Table \ref{tab:range} shows how far each may move while the others stay (ordinary numerics on a coarse grid, so the last digits are not certain). The search started from a path with $36$ fitted numbers. Dropping any one more term, with the rest fitted again, failed each time; that does not show that fewer is impossible.
@@ -248,7 +248,7 @@ Hence distinct points with a common image under such a map are more than $r$ apa
 \emph{The limit.} By Lemmas \ref{smooth} and \ref{generic} there are eversions $F^n$ as in Theorem \ref{MBpub} with $F^n_t\to F_t$ in $C^1$, uniformly in $t$. Each has a time $t_n$ and four distinct points with one image under $F^n_{t_n}$. These points are more than $r$ apart. So a convergent subsequence gives a time $t$ and four distinct points with one image under $F_t$.\end{proof}
 With Theorem \ref{LYf} every eversion has $\max_t\W(F_t)\ge16\pi$. That is the ``at least'' in Claim \ref{sharp}, and it does not depend on the computation of Section \ref{comp}. Claim \ref{main} gives the ``at most''.
 
-The Lean files assume Lemma \ref{quadlem} for paths of smooth immersions, with ends $L\iota$ and $L\iota\circ a$ for one linear map $L$ that scales, turns or mirrors; $L^{-1}$ brings these back to the case here.
+The Lean files assume Lemma \ref{quadlem} for paths of smooth immersions that are continuous in the $C^1$ topology, with ends $L\iota$ and $L\iota\circ a$ for one linear map $L$ that scales, turns or mirrors; $L^{-1}$ brings these back to the case here.
 
 
 \subsection{Our own example for the count}\label{count} This uses the computed bounds of Section \ref{comp}, so we keep the published theorem as the main route.
@@ -265,24 +265,27 @@ whose only linear relation is $n_1+n_2-n_3-n_4=0$. The sheets move with the norm
 Hughes's proof needs one eversion whose track has normal crossings and an odd number of quadruple points. This one can replace that of Morin and Petit there, and gives Theorem \ref{MBpub} as stated.
 
 \section{What the proof assistant has checked}\label{lean}
-Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof only if every step follows from its axioms. It does not say whether the statement is the one we want. The kernel is the small part of Lean that accepts or rejects a proof. In \texttt{exact/lean-kernel/} the kernel does all the arithmetic itself, so no compiled program is trusted. One short file, \texttt{Spec.lean}, defines $\Ps$, \eqref{U}, $P(u,v)$, immersion and the integrand. For the surfaces so defined there is one final theorem, \texttt{price\_is\_16pi} in \texttt{Result.lean}: the path is an eversion with round ends; its energy is at most $16\pi$, and equal to it only at the halfway surface; there four different points of the sphere go to one point; and no eversion has a lower peak. The path runs along $(0,-1),(1,-1),(1,1),(0,1)$ in the $(u,v)$-plane, which gives the same surfaces as $G_\theta$ up to size. On the way Lean proves:
+Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof only if every step follows from its axioms. It does not say whether the statement is the one we want. The kernel is the small part of Lean that accepts or rejects a proof. In \texttt{exact/lean-kernel/} the kernel does all the arithmetic itself, so no compiled program is trusted. One short file, \texttt{Spec.lean}, defines $\Ps$, \eqref{U}, $P(u,v)$, and for any map of the sphere to space what an immersion, the energy and a regular homotopy are. There is one final theorem, \texttt{price\_is\_16pi} in \texttt{Result.lean}: the path is a regular homotopy with round ends, an eversion; its energy is at most $16\pi$, and equal to it only at the halfway surface; there four different points of the sphere go to one point; and no eversion has a lower peak. The path runs along $(0,-1),(1,-1),(1,1),(0,1)$ in the $(u,v)$-plane, which gives the same surfaces as $G_\theta$ up to size. On the way Lean proves:
 \begin{itemize}
 \item the immersion statement on the four pieces \eqref{pieces}, and the three bounds of Proposition \ref{below} (\texttt{chainA}, \texttt{chainB}, \texttt{chainC});
 \item \texttt{path\_ends}, \texttt{path\_mirror}: $P(1,0)=\Ps$, $P(0,\pm1)=\pm U_3$, and the identity in Lemma \ref{sym}, from which it gets $\W'=0$ at $s=0$;
-\item \texttt{halfway\_16pi}: $C>0$, $\Ps$ is an immersion on the whole $z$-plane, $H^2\,dA=\Delta\log C\,dx\,dy$ there, and the integral of $\Delta\log C$ over the squares $[-R,R]^2$ tends to $16\pi$ (divergence theorem; with $t=1/R$ the edge integrals are continuous at $t=0$, where they are $8\int_{-1}^1\frac{2\,dy}{1+y^2}=8\pi$ for each pair of edges). So $\W(\Ps)=16\pi$;
+\item that the energy is what the program computes. Like a cube, the sphere is cut into six faces, each a smooth image of the square $[-1,1]^2$: $|x|,|y|\le\frac12$ for $z=x+iy$ and for $z=1/(x+iy)$, and four strips between these squares. Lean proves that the faces cover the sphere and that interior points are met once (\texttt{face\_cover}, \texttt{face\_unique}). The energy is \emph{defined} as the sum of the integrals of $H^2\,dA$ over the faces. That $H^2\,dA$ is multiplied by the Jacobian under a change of coordinates is proved for these surfaces (\texttt{density\_sub}), and with it Lemma \ref{whole}(1) and $\W(P(u,-v))=\W(P(u,v))$ (\texttt{all\_faces});
+\item \texttt{half16}, \texttt{energy\_half}: $C>0$, $H^2\,dA=\Delta\log C\,dx\,dy$, and $\W(\Ps)=16\pi$. Here the divergence theorem is used on the faces: the integrals over the inner edges cancel, and those over the outer edges leave $\int_{-1}^1\frac{8\,dy}{1+y^2}=4\pi$ for each of the four strips;
 \item that all first and second derivatives used are the derivatives of the surfaces; that the integrand has the two time derivatives that the program bounds; and that the energy may be differentiated twice under the integral wherever the surface has no crease (\texttt{energy\_D});
 \item the rules for integrals: the integral of $f$ from $a$ to $b$ is defined as $F(b)-F(a)$ for a function $F$ with derivative $f$, and Lean proves that such an $F$ exists for the functions used here; also $\pi=\int_{-1}^1\frac{2\,dx}{1+x^2}\ge3.14159265$;
-\item facts about how to read the statement (\texttt{Geometry.lean}): with $k_1,k_2$ the solutions of $\det(\mathrm{II}-k\,\mathrm I)=0$ and $\omega$ the area element, the integrand is $(\frac{k_1+k_2}2)^2\omega$; the four pieces cover the sphere up to $z\mapsto-z$ and meet interior points only once; $P(u,v)(-z)=\mathrm{diag}(-1,-1,1)P(u,v)(z)$; and the surfaces depend only on the point $z$.
+\item facts about how to read the statement (\texttt{Geometry.lean}): with $k_1,k_2$ the solutions of $\det(\mathrm{II}-k\,\mathrm I)=0$ and $\omega$ the area element, the integrand is $(\frac{k_1+k_2}2)^2\omega$; and the surfaces depend only on the point $z$.
 \end{itemize}
-\emph{Axioms.} Only Lean's three standard axioms are used (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The kernel passes multiplications of large whole numbers to the library GMP, which is therefore trusted. The finished proof was also given to nanoda, a checker written separately from Lean's kernel. It accepted it, with the same three axioms (19 minutes on four cores).
+\emph{Axioms.} Only Lean's three standard axioms are used (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The kernel passes multiplications of large whole numbers to the library GMP, which is therefore trusted. The finished proof was also given to nanoda, a checker written separately from Lean's kernel. It accepted it, with the same three axioms (23 minutes on four cores).
 
 \emph{What the theorem assumes}, written out as hypotheses:
 \begin{itemize}
 \item \emph{the real numbers}, given as an ordered field in which bounded sets have least upper bounds;
-\item \emph{the energy}: for $P(1,s)$ and $P(s,1)$, when they have no crease, it is twice the integral of the integrand over the four pieces (Lemma \ref{whole}); for $\Ps$ it is also the integral of $H^2\,dA$ over the $z$-plane, the sphere without one point; and it ignores a relabelling of the sphere and a rotation of space;
-\item \emph{topology and geometry}: the immersion statement makes the path a regular homotopy (Lemma \ref{whole}), every eversion has a moment with four sheets through one point (Lemma \ref{quadlem}, which rests on Theorem \ref{MBpub}), and that costs $16\pi$ (Theorem \ref{LYf}).
+\item \emph{the two published theorems}: every eversion has a moment with four sheets through one point (Lemma \ref{quadlem}, which rests on Theorem \ref{MBpub}), and that costs $16\pi$ (Theorem \ref{LYf}).
 \end{itemize}
-``Regular homotopy'' and the energy of a general surface are not defined in the Lean files; they enter only through these hypotheses. So the lower bound is assumed there, not proved.
+So the lower bound is assumed there, not proved. That the path is a regular homotopy and what its energy is, is proved from the definitions: a regular homotopy is a path of $C^\infty$ immersions that is continuous in the $C^1$ topology, where smoothness and continuity are asked on the six faces.
+
+\emph{What a reader has to judge.} Whether these definitions say what they should. Two facts behind them are not written out in Lean: the maps of the faces are local coordinates of the sphere near the closed squares (for the strips $\partial q/\partial u=\frac{3-v^2}4>0$ and $q>0$ there), so that smoothness on the faces is smoothness on the sphere; and for a smooth immersion the integrals exist, since $H^2\,dA$ is continuous.
+
 
 \section{Limitations}
 \begin{itemize}
@@ -340,11 +343,11 @@ The lower bound is due to Max and Banchoff together with Li and Yau, with a late
 
 \appendix
 \section{Code}
-The files are in the folder \texttt{certify/exact/lean-kernel/} of the project repository. \texttt{src/Spec.lean} holds the definitions and \texttt{src/Result.lean} the final theorem. \texttt{check.sh} repeats the whole check (about 24 minutes on $4$ cores, about $9$ GB of memory); \texttt{SECOND=1 ./check.sh} also runs the second checker. SHA-256:
+The files are in the folder \texttt{certify/exact/lean-kernel/} of the project repository. \texttt{src/Spec.lean} holds the definitions and \texttt{src/Result.lean} the final theorem. \texttt{check.sh} repeats the whole check (about 25 minutes on $4$ cores, about $9$ GB of memory); \texttt{SECOND=1 ./check.sh} also runs the second checker. SHA-256:
 \begin{verbatim}
-Spec.lean    50dbe48fb531c2024d158f8efa0274a546b453a54d24feec6af68538042aa978
-Result.lean  630a40d3d33d11873cc2b83ee53185d33eefb75689892ea5d73594b5b3fb3d5d
-Flux.lean    55140c80b9c0ae949ee5a436c24eb97938d7efb65e29fa0409b377013727aa52
+Spec.lean    d1c29f6ace07bb986992b9c438fe9266682be7a842f761ad0be6f80b41ee9908
+Result.lean  6733bfc8841acd5fbd0322774cdb7ebe39eb53500534b92cb5e3dcb83a1aa81f
+Half16.lean  cc808621a4e2269bf6b0f86040be88fe91ff2c1f59ea141b4abf9d55ddf6d382
 Program.lean 71b3fecf68c3b04696bdf2103200ad89651e67d3267d15622bf6342927862bd2
 Data.lean    32e2667a9815a59afef06506faea985cf3171ff64abcacc613bc7197af091dc4
 \end{verbatim}
@@ -402,32 +405,35 @@ The other Lean files hold the computation and the proof that it is right. They a
 
 | Step | Lean's kernel | Taken from outside Lean |
 |---|---|---|
-| No crease along the formula | yes, on the four rectangles of `Spec.lean` | that this makes the whole surface an immersion (part of `reg`) |
-| The four rectangles are half of the sphere, and the other half is its half turn | yes (`chart_cover`, `chart_unique`, `path_half`) | - |
-| After the halfway moment the energy is at most 15.999π, or its second derivative is negative | yes, the whole computation included (`chainA`, `chainB`, `chainC`) | what the energy is (`energy`) |
-| The derivatives used are the derivatives of the surfaces, of the density and of the energy in time (differentiation under the integral, `energy_D`), and W' = 0 at s = 0 | yes | for W' = 0 also `turn` and `relabel` |
-| Rules for integrals, π ≥ 3.14159265 | yes (`Integral.lean`, `Bounds.lean`, `Pi.lean`). The integral of f from a to b is defined in `Spec.lean` as F(b) - F(a) with F' = f, over the square as an integral of integrals, over the plane as a limit over squares | - |
-| What is added up is H² dA | yes (`integrand_is_H2dA`), with the textbook formulas for the area element and the principal curvatures as definitions | - |
-| Mirror half, both ends, four sheets meeting halfway | yes (`path_mirror`, `path_ends`, `flip_four_sheets`) | that the energy ignores a turn and a relabelling (`turn`, `relabel`) |
-| The halfway surface costs 16π | yes, on the z-plane: C > 0, no crease, H² dA = Δ log C dx dy, and the integral of that is 16π (`Half.halfway_16pi`) | that the plane carries the whole energy (`plane`) |
-| Four sheets through a point cost 16π | no | Li and Yau 1982 (`liYau`) |
-| Every eversion has such a moment | no | Max and Banchoff, Hughes, Nowik, and a limit argument (`hughes`) |
+| The path is a regular homotopy: smooth immersions, changing continuously | yes (`Smooth.regular`) | - |
+| Its ends are the round sphere and the same sphere with opposite places | yes (`flip_opposite_ends`) | - |
+| The energy is the integral of H² dA over the sphere | this is the definition (`energy`), on six faces. Proved: the faces cover the sphere and interior points are met once (`face_cover`, `face_unique`); the integrand is H² times the area element (`integrand_is_H2dA`) | - |
+| The energy is twice the integral over the four rectangles that the program uses, and the same at s and -s | yes (`Energy.all_faces`), from the change of variables for H² dA (`density_sub`) and for integrals (`Change.lean`) | - |
+| After the halfway moment the energy is at most 15.999π, or its second derivative is negative | yes, the whole computation included (`chainA`, `chainB`, `chainC`) | - |
+| The derivatives used are the derivatives of the surfaces, of the density and of the energy in time, and W' = 0 at s = 0 | yes | - |
+| Rules for integrals, π ≥ 3.14159265 | yes (`Integral.lean`, `Bounds.lean`, `Pi.lean`). The integral of f from a to b is defined as F(b) - F(a) with F' = f, over the square as an integral of integrals | - |
+| The halfway surface costs 16π, and four sheets meet there | yes (`Half.half16`, `Energy.energy_half`, `flip_four_sheets`) | - |
+| Every eversion has a moment with four sheets through a point | no | Max and Banchoff, Hughes, Nowik, and a limit argument (`hughes`) |
+| That costs 16π | no | Li and Yau 1982 (`liYau`) |
 
 **Axioms.** `propext`, `Classical.choice`, `Quot.sound`, Lean's three standard ones. `check.sh` prints them. No `sorry`, no compiled code.
-**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (19 minutes on four cores).
+**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (23 minutes on four cores).
 
 ## The hypotheses of `price_is_16pi` (`Result.lean`)
 | Name | Content | Where it is justified |
 |---|---|---|
 | `H : Complete` | nonempty sets with an upper bound have a least one | this is what makes the ordered field the real numbers |
-| `energy` | when the surface at (1, s) or (s, 1) has no crease, its energy is 2 times the sum over the four rectangles of the integral of the density H² dA (the change of variables is part of this) | paper, Lemma 4.3 |
-| `plane` | if the halfway surface has no crease over the z-plane, its energy is the integral of H² dA over that plane (the limit over the squares [-R,R]²). This is about that one surface, not a textbook fact | the plane is the sphere without one point |
-| `turn`, `relabel` | the energy ignores a quarter turn of space and a relabelling of the sphere | the energy is defined by the shape alone |
-| `reg` | the immersion statement makes the path a regular homotopy (`Regular`, and the energy `E` of a general surface, are not defined in Lean) | paper, Lemma 4.3 |
 | `hughes` | every regular homotopy from a round sphere (of any size, turned or mirrored) to the same with every point at the opposite place has four sheets through a point at some time | paper, Section 5: Lemma 5.5, from the published theorem 5.1 |
-| `liYau` | that costs at least 16π | Li and Yau 1982, Theorem 6 |
+| `liYau` | a surface of a regular homotopy with four sheets through a point costs at least 16π | Li and Yau 1982, Theorem 6 |
 
-`r3 = sqrt 3` only gives √3 a name. No longer assumed, but proved: the other square roots, that the partial derivatives exist, the mean value theorem, the derivatives of the density in time, W' = 0 at the halfway moment, the rules for integrals, differentiation under the integral, the integral of Δ log C over the plane, and the bound for π.
+`r3 = sqrt 3` only gives √3 a name. The two theorems are used only for the last conclusion, that no eversion has a lower peak.
+
+## What a reader has to judge
+Whether the definitions in `Spec.lean` (155 lines) and before the theorem in `Result.lean` say what they should. Two facts behind them are not written out in Lean:
+- *The faces are local coordinates.* Each is a smooth map of the plane to the sphere, and near its closed square it is invertible (faces 2 to 5: ∂q/∂u = (3 - v²)/4 > 0 and q > 0). So smooth on the faces means smooth on the sphere, and `Regular` is the usual notion: C^∞ immersions, continuous in the C¹ topology.
+- *The integral is the usual one.* `integral` is 0 for a function without an antiderivative. For a smooth immersion H² dA is continuous, so that case does not occur.
+
+- *Which eversions.* Those from a round sphere to the same sphere with every point at the opposite place, by C^∞ surfaces. Other parametrisations of the end sphere, and rougher surfaces, are not covered.
 
 `Calculus.lean` defines a small tactic, `krfl`: it proposes that two sides compute to the same thing, and the kernel decides. It adds nothing to trust.
 ~~~~
@@ -512,25 +518,6 @@ def U3 (p : Vec α) : Vec α
     t = 0 is the halfway surface; t = ±∞ (u = 0) is the round sphere U3. -/
 def Path (r3 : α) (u v : α) (a b : Co α) : Vec α := fun c =>
   u^3 * Psi r3 a b c + u^2 * v * U1 (sph a b) c + u * v^2 * U2 (sph a b) c + v^3 * U3 (sph a b) c
-/-! ## Four parameter rectangles
- 0: z = x+iy;  1: 1/z = x+iy;  on [0,1/2]×[-1/2,1/2]
- 2: z = q/(1-iy); 3: z = iq/(1-iy);  q = 2x + (1-x)(1+y²)/2, on [0,1]×[-1,1]
- Together they contain exactly one point of each pair {z,-z}, except on edges (`chart_cover`, `chart_unique` in Geometry.lean). -/
-def za (k : Fin 4) (x y : α) : Co α :=
-  match k with
-  | 0 => ⟨x, y⟩ | 1 => ⟨1, 0⟩
-  | 2 => ⟨2*x + (1 - x) * (1 + y^2) / 2, 0⟩ | 3 => ⟨0, 2*x + (1 - x) * (1 + y^2) / 2⟩
-def zb (k : Fin 4) (x y : α) : Co α :=
-  match k with
-  | 0 => ⟨1, 0⟩ | 1 => ⟨x, y⟩ | 2 => ⟨1, -y⟩ | 3 => ⟨1, -y⟩
-/-- centre and half widths of rectangle k -/
-def cx (k : Fin 4) : α := match k with | 0 => 1/4 | 1 => 1/4 | 2 => 1/2 | 3 => 1/2
-def hx (k : Fin 4) : α := match k with | 0 => 1/4 | 1 => 1/4 | 2 => 1/2 | 3 => 1/2
-def hy (k : Fin 4) : α := match k with | 0 => 1/2 | 1 => 1/2 | 2 => 1 | 3 => 1
-def InRect (k : Fin 4) (x y : α) : Prop := cx k - hx k ≤ x ∧ x ≤ cx k + hx k ∧ -hy k ≤ y ∧ y ≤ hy k
-/-- the two pieces of the second half of the path in rectangle k: j = 0: (u,v) = (1,s), and j = 1: (u,v) = (s,1), both for 0 ≤ s ≤ 1 -/
-def O (r3 : α) (j : Nat) (k : Fin 4) (s x y : α) : Vec α :=
-  if j = 1 then Path r3 s 1 (za k x y) (zb k x y) else Path r3 1 s (za k x y) (zb k x y)
 /-! ## Derivatives and integrals, by their properties -/
 /-- f has derivative f' at x: |f(x+t) - f(x) - t f'| ≤ ε|t| for |t| < δ -/
 def HasD (f : α → α) (f' x : α) : Prop :=
@@ -544,44 +531,29 @@ noncomputable def integral (a b : α) (f : α → α) : α :=
 noncomputable def integral2 (f : α → α → α) : α := integral (-1) 1 fun u => integral (-1) 1 (f u)
 /-- π = 4 arctan 1 -/
 noncomputable def pi : α := integral (-1) 1 fun x => 2 / (1 + x ^ 2)
-/-- I is the integral of f over the whole plane: the limit of the integrals over the squares [-R,R]² -/
-def PlaneInt (f : α → α → α) (I : α) : Prop :=
-  ∀ ε, 0 < ε → ∃ R0, ∀ R, R0 ≤ R → I - ε ≤ integral (-R) R (fun x => integral (-R) R (f x)) ∧ integral (-R) R (fun x => integral (-R) R (f x)) ≤ I + ε
-/-- f on rectangle k, pulled back to [-1,1]² -/
-def pull (k : Fin 4) (f : α → α → α) : α → α → α := fun u v => f (cx k + hx k * u) (hy k * v)
-/-- 2 · Σ over the four rectangles of ∫ f_k dx dy  (2 because of the symmetry z → -z) -/
-noncomputable def total (f : Fin 4 → α → α → α) : α :=
-  2 * (hx 0 * hy 0 * integral2 (pull 0 (f 0)) + hx 1 * hy 1 * integral2 (pull 1 (f 1)) + hx 2 * hy 2 * integral2 (pull 2 (f 2)) + hx 3 * hy 3 * integral2 (pull 3 (f 3)))
 /-! ## Geometry of the surfaces -/
-/-- the first and second partial derivatives of a surface P given over the plane, at the points of `dom`; elsewhere x, y, xx, xy, yy are not constrained -/
-structure Partials (P : α → α → Vec α) (dom : α → α → Prop) where
-  x : α → α → Vec α
-  y : α → α → Vec α
-  xx : α → α → Vec α
-  xy : α → α → Vec α
-  yy : α → α → Vec α
-  hx : ∀ u v c, dom u v → HasD (fun t => P t v c) (x u v c) u
-  hy : ∀ u v c, dom u v → HasD (fun t => P u t c) (y u v c) v
-  hxx : ∀ u v c, dom u v → HasD (fun t => x t v c) (xx u v c) u
-  hxy : ∀ u v c, dom u v → HasD (fun t => x u t c) (xy u v c) v
-  hyy : ∀ u v c, dom u v → HasD (fun t => y u t c) (yy u v c) v
+/-- the derivative of f at x (0 if there is none) -/
+noncomputable def deriv (f : α → α) (x : α) : α :=
+  open Classical in if h : ∃ d, HasD f d x then h.choose else 0
+/-- the first and second partial derivatives at one point of a surface P(x, y) -/
+structure Parts (α : Type w) where
+  (x y xx xy yy : Vec α)
+noncomputable def parts (P : α → α → Vec α) (x y : α) : Parts α :=
+  let X := fun x y c => deriv (fun t => P t y c) x; let Y := fun x y c => deriv (fun t => P x t c) y
+  ⟨X x y, Y x y, fun c => deriv (fun t => X t y c) x, fun c => deriv (fun t => X x t c) y, fun c => deriv (fun t => Y x t c) y⟩
 section
-variable {P : α → α → Vec α} {dom : α → α → Prop} (d : Partials P dom) (x y : α)
-def normal : Vec α := cross (d.x x y) (d.y x y)
-def E1 : α := dot (d.x x y) (d.x x y)
-def F1 : α := dot (d.x x y) (d.y x y)
-def G1 : α := dot (d.y x y) (d.y x y)
+variable (d : Parts α)
+def normal : Vec α := cross d.x d.y
+def E1 : α := dot d.x d.x
+def F1 : α := dot d.x d.y
+def G1 : α := dot d.y d.y
 /-- squared area element EG - F² -/
-def g : α := E1 d x y * G1 d x y - F1 d x y ^ 2
+def g : α := E1 d * G1 d - F1 d ^ 2
 /-- E (P_yy·n) - 2F (P_xy·n) + G (P_xx·n), n = P_x × P_y; the average of the principal curvatures is H = M/(2 g^(3/2)) -/
-def M : α := E1 d x y * dot (d.yy x y) (normal d x y) - 2 * F1 d x y * dot (d.xy x y) (normal d x y) + G1 d x y * dot (d.xx x y) (normal d x y)
+def M : α := E1 d * dot d.yy (normal d) - 2 * F1 d * dot d.xy (normal d) + G1 d * dot d.xx (normal d)
 /-- H² dA = M²/(4 g^(5/2)) dx dy; `rt t` stands for t^(-5/2) -/
-def h (rt : α → α) : α := M d x y ^ 2 * rt (g d x y) / 4
+def h (rt : α → α) : α := M d ^ 2 * rt (g d) / 4
 end
-/-- the partial derivatives of the piece j of the path, on all four rectangles at all times, where the denominator C is not 0 -/
-abbrev PathPartials (r3 : α) (j : Nat) := (k : Fin 4) → (s : α) → Partials (O r3 j k s) fun x y => C r3 (za k x y) (zb k x y) ≠ 0
-/-- the surface at s is an immersion (and Psi has a nonzero denominator) on all four rectangles -/
-def Immersed {r3 : α} {j : Nat} (d : PathPartials r3 j) (s : α) : Prop := ∀ k x y, InRect k x y → C r3 (za k x y) (zb k x y) ≠ 0 ∧ 0 < g (d k s) x y
 /-! ## The real numbers -/
 /-- Every nonempty set with an upper bound has a least one. The ordered field with this property is ℝ. -/
 def Complete (α : Type w) [LE α] : Prop :=
@@ -591,6 +563,38 @@ open Classical in
 noncomputable def sqrt (x : α) : α := if h : ∃ y, 0 < y ∧ y ^ 2 = x then h.choose else 0
 /-- t^(-5/2) -/
 noncomputable def pow52 (t : α) : α := (sqrt (t ^ 5))⁻¹
+/-! ## The energy of a surface
+A map of the sphere to space is given in homogeneous coordinates, z = a/b. Like a cube, the sphere is cut into six faces, each parametrised by (u, v) in [-1,1]². -/
+abbrev Surf (α : Type w) := Co α → Co α → Vec α
+/-- 0: z = (u + iv)/2;  1: 1/z = (u + iv)/2;  2, 3, 4, 5: z = q/(1-iv) times 1, i, -1, -i, where q goes from (1 + v²)/2 to 2.
+    They cover the sphere, and interior points only once (`face_cover`, `face_unique` in Geometry.lean). -/
+def face (i : Fin 6) (u v : α) : Co α × Co α :=
+  let q := 1 + u + (1 - u) * (1 + v ^ 2) / 4
+  match i with
+  | 0 => (⟨1/2 * u, 1/2 * v⟩, ⟨1, 0⟩) | 1 => (⟨1, 0⟩, ⟨1/2 * u, 1/2 * v⟩)
+  | 2 => (⟨q, 0⟩, ⟨1, -v⟩) | 3 => (⟨0, q⟩, ⟨1, -v⟩) | 4 => (⟨-q, 0⟩, ⟨1, -v⟩) | 5 => (⟨0, -q⟩, ⟨1, -v⟩)
+/-- the partial derivatives of the surface f on face i -/
+noncomputable def on (f : Surf α) (i : Fin 6) : α → α → Parts α := parts fun u v => f (face i u v).1 (face i u v).2
+/-- ∫ H² dA over face i -/
+noncomputable def part (f : Surf α) (i : Fin 6) : α := integral2 fun u v => h (on f i u v) pow52
+/-- THE ENERGY ∫ H² dA of the surface f -/
+noncomputable def energy (f : Surf α) : α := part f 0 + part f 1 + part f 2 + part f 3 + part f 4 + part f 5
+/-- f has no crease: its two first derivatives are independent at every point -/
+def Immersed (f : Surf α) : Prop := ∀ i u v, -1 ≤ u → u ≤ 1 → -1 ≤ v → v ≤ 1 → 0 < g (on f i u v)
+/-! ## Regular homotopies -/
+/-- F(s, u, v) is continuous on [-1,1] × ℝ² -/
+def Cont (F : α → α → α → α) : Prop := ∀ s u v ε, -1 ≤ s → s ≤ 1 → 0 < ε → ∃ δ, 0 < δ ∧ ∀ s' u' v', -1 ≤ s' → s' ≤ 1 →
+  -δ < s' - s → s' - s < δ → -δ < u' - u → u' - u < δ → -δ < v' - v → v' - v < δ → -ε < F s' u' v' - F s u v ∧ F s' u' v' - F s u v < ε
+/-- f(u, v) is C^∞: it belongs to a set of continuous functions that contains the two partial derivatives of each of its members -/
+def Smooth (f : α → α → α) : Prop := ∃ S : (α → α → α) → Prop, S f ∧ ∀ g, S g → Cont (fun _ => g) ∧
+  ∃ gu gv, S gu ∧ S gv ∧ ∀ u v, HasD (fun t => g t v) (gu u v) u ∧ HasD (g u) (gv u v) v
+/-- p(s), -1 ≤ s ≤ 1, is a path of C^∞ immersions of the sphere that is continuous in the C¹ topology. The first condition says that p(s) is a function
+    of the point z = a/b. The faces are smooth maps of ℝ² to the sphere, invertible near the closed squares; so the others can be checked on them. -/
+structure Regular (p : α → Surf α) : Prop where
+  point : ∀ s c a b, -1 ≤ s → s ≤ 1 → (c.re ≠ 0 ∨ c.im ≠ 0) → p s (c * a) (c * b) = p s a b
+  smooth : ∀ s i c, -1 ≤ s → s ≤ 1 → Smooth fun u v => p s (face i u v).1 (face i u v).2 c
+  immersed : ∀ s, -1 ≤ s → s ≤ 1 → Immersed (p s)
+  cont : ∀ i c, Cont (fun s u v => p s (face i u v).1 (face i u v).2 c) ∧ Cont (fun s u v => (on (p s) i u v).x c) ∧ Cont fun s u v => (on (p s) i u v).y c
 end Spec
 ~~~~
 
@@ -599,7 +603,8 @@ end Spec
 ~~~~text
 /- THE FINAL THEOREM. Every bit of arithmetic is checked by Lean's kernel (no compiled code). -/
 import Join
-import Flux
+import Faces
+import Smooth
 import Part1
 import Part2
 import Part3
@@ -620,8 +625,6 @@ open Lean Lean.Grind Std Spec
 universe w
 attribute [local instance] Semiring.natCast Ring.intCast
 variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
-/-- a map of the sphere to space, written in homogeneous coordinates z = a/b -/
-abbrev Surf (α : Type w) := Co α → Co α → Vec α
 open Classical in
 /-- (u,v) for -1 ≤ s ≤ 1: from (0,-1) to (1,-1), then to (1,1), then to (0,1); s = 0 is (1,0) -/
 noncomputable def corner (s : α) : α × α := if 2 * s < -1 then (2 + 2 * s, -1) else if 2 * s ≤ 1 then (1, 2 * s) else (2 - 2 * s, 1)
@@ -676,73 +679,62 @@ theorem flip_four_sheets (r3 t u : α) (h3 : r3 ^ 2 = 3) (ht : t ^ 2 = 2 - r3) (
     have e2 := congrArg Co.im e
     simp only [Cert.mre, Cert.mim, Co.real] at e1 e2
     grind
-/-- THE CLAIM. α is the field of real numbers: `H` says that bounded sets have least upper bounds. E f is the energy of the surface f, and `Regular p` says
-    that p is a regular homotopy (a C¹-continuous path of smooth immersions of the sphere). Neither is defined here; what is used about them is in the hypotheses.
-    `Cert.parts r3 j` are the partial derivatives of the two halves of the path, (1, s) and (s, 1); that they are the derivatives is part of their type.
-    About the energy: `energy` (while the surface has no crease, its energy is the integral of H² dA over the sphere), `plane` (at s = 0 the sphere
-    without one point serves as well), `turn`, `relabel` (it ignores a quarter turn of space and the relabelling z ↦ i/conj z of the sphere).
-    From topology and geometry: `reg` (Lean's immersion statement gives a regular homotopy), `hughes` (every eversion has four sheets meeting at some time;
-    paper, Section 5), `liYau` (that costs 16π; Li and Yau 1982).
+/-- the corner path is Lipschitz with constant 2 -/
+theorem corner_near (s0 : α) : (Cert.Near s0 fun p : Cert.X3 α => (corner p.1).1) ∧ Cert.Near s0 fun p : Cert.X3 α => (corner p.1).2 := by
+  have o := OrderedRing.zero_lt_one (R := α)
+  obtain ⟨K, k, _⟩ := Cert.abs_ex s0; have k0 := k.nonneg
+  have L : ∀ x y r : α, Cert.Bd (y - x) r → Cert.Bd ((corner y).1 - (corner x).1) (2 * r) ∧ Cert.Bd ((corner y).2 - (corner x).2) (2 * r) := fun x y r h => by
+    unfold corner; unfold Cert.Bd at *; grind
+  have B : ∀ x : α, Cert.Bd (x - s0) 1 → Cert.Bd (corner x).1 (4 + 2 * K) ∧ Cert.Bd (corner x).2 (4 + 2 * K) := fun x h => by
+    unfold corner; unfold Cert.Bd at *; grind
+  constructor <;> refine ⟨1, 4 + 2 * K, o, by grind, fun p q r t => ?_⟩
+  · exact ⟨(B _ t.p1).1, (B _ t.q1).1, (L _ _ _ t.d1).1.mono (by have := t.d1.nonneg; have := Cert.mul_nn k0 this; grind)⟩
+  · exact ⟨(B _ t.p1).2, (B _ t.q1).2, (L _ _ _ t.d1).2.mono (by have := t.d1.nonneg; have := Cert.mul_nn k0 this; grind)⟩
+/-- THE CLAIM. α is the field of real numbers: `H` says that bounded sets have least upper bounds. `energy` is the integral of H² dA over the sphere,
+    and `Regular p` says that p is a regular homotopy (a C¹-continuous path of smooth immersions of the sphere); all definitions are in Spec.lean.
+    Two theorems are assumed: `hughes` (every eversion has four sheets meeting at some time; paper, Section 5) and `liYau` (that costs 16π; Li and Yau 1982).
     Conclusions: the flip is an eversion; it costs at most 16π, and 16π only at s = 0, where four sheets meet; no eversion has a lower peak. -/
-theorem price_is_16pi (H : Complete α) (r3 : α) (hr3 : r3 = sqrt 3) (E : Surf α → α)
-    (energy : ∀ s, (Immersed (Cert.parts r3 0) s → E (Path r3 1 s) = total fun k x y => h (Cert.parts r3 0 k s) x y pow52) ∧
-      (Immersed (Cert.parts r3 1) s → E (Path r3 s 1) = total fun k x y => h (Cert.parts r3 1 k s) x y pow52))
-    (plane : (∀ x y, C r3 ⟨x, y⟩ ⟨1, 0⟩ ≠ 0 ∧ 0 < g (Cert.parts r3 0 0 0) x y) →
-      ∀ I, PlaneInt (fun x y => h (Cert.parts r3 0 0 0) x y pow52) I → E (Path r3 1 0) = I)
-    (turn : ∀ f, E (fun a b => Geo.quart (f a b)) = E f)
-    (relabel : ∀ f, E (fun a b => f (Geo.imul (Geo.conj b)) (Geo.conj a)) = E f)
-    (Regular : (α → Surf α) → Prop)
-    (reg : (∀ s, 0 ≤ s → s ≤ 1 → Immersed (Cert.parts r3 0) s ∧ Immersed (Cert.parts r3 1) s) → Regular (flipAt r3))
-    (hughes : ∀ p, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
-    (liYau : ∀ p s, Regular p → -1 ≤ s → s ≤ 1 → FourSheets (p s) → 16 * pi ≤ E (p s)) :
+theorem price_is_16pi (H : Complete α) (r3 : α) (hr3 : r3 = sqrt 3)
+    (hughes : ∀ p : α → Surf α, Regular p → OppositeEnds p → ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s))
+    (liYau : ∀ (p : α → Surf α) s, Regular p → -1 ≤ s → s ≤ 1 → FourSheets (p s) → 16 * pi ≤ energy (p s)) :
     (Regular (flipAt r3) ∧ OppositeEnds (flipAt r3)) ∧
-    (∀ s, -1 ≤ s → s ≤ 1 → E (flipAt r3 s) ≤ 16 * pi ∧ (E (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧
+    (∀ s, -1 ≤ s → s ≤ 1 → energy (flipAt r3 s) ≤ 16 * pi ∧ (energy (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧
     FourSheets (flipAt r3 0) ∧
-    (∀ p, Regular p → OppositeEnds p → ∀ b, (∀ s, -1 ≤ s → s ≤ 1 → E (p s) ≤ b) → 16 * pi ≤ b) := by
+    (∀ p : α → Surf α, Regular p → OppositeEnds p → ∀ b, (∀ s, -1 ≤ s → s ≤ 1 → energy (p s) ≤ b) → 16 * pi ≤ b) := by
   have o := OrderedRing.zero_lt_one (R := α)
   obtain ⟨r0, r1⟩ : 0 < r3 ∧ r3 ^ 2 = 3 := hr3 ▸ Cert.sqrt_ok H (by grind)
   have r2 : 0 < 2 - r3 := Classical.byContradiction fun c => by
     have := Cert.mul_nn (show 0 ≤ r3 - 2 by grind) (show 0 ≤ r3 + 2 by grind); grind
-  have rt := Cert.pow52_ok H
-  have h0 : E (Path r3 1 0) = 16 * pi := Half.halfway_16pi H r3 r1 pow52 rt _ plane
-  have mirror : ∀ u v, E (Path r3 u (-v)) = E (Path r3 u v) := fun u v => by
-    rw [← relabel (Path r3 u (-v)), ← turn (Path r3 u v)]
-    congr 1; funext a b c; exact path_mirror r3 u v a b c
+  have F := fun j s h => Energy.all_faces (j := j) (s := s) H r1 h
   obtain ⟨imm, low, last⟩ := Cert.path_core Cert.chainA Cert.chainB Cert.chainC (by decide) (by decide) (by decide)
-    H r3 pi ⟨Cert.lle r0, r1⟩ (Cert.pi_low H) pow52 rt (fun s => E (Path r3 1 s)) (fun s => E (Path r3 s 1))
-    (fun s => mirror 1 s) (fun s => (energy s).1) (fun s => (energy s).2)
+    H r3 pi ⟨Cert.lle r0, r1⟩ (Cert.pi_low H) pow52 (Cert.pow52_ok H) (fun s => energy (Path r3 1 s)) (fun s => energy (Path r3 s 1))
+    (fun s h => (F 0 s h).2.2) (fun s h => (F 0 s h).2.1) (fun s h => (F 1 s h).2.1)
+  have h0 : energy (Path r3 1 0) = 16 * pi := Energy.energy_half H r1 (Energy.F_sq H 0 0 (Energy.all_pos H r1 (imm 0 (by grind) (by grind)).1) 0 r1)
   have hpi := Cert.pi_low H
   generalize (pi : α) = pi at *
-  have key : ∀ s, 0 ≤ s → s ≤ 1 → E (flipAt r3 s) ≤ 16 * pi ∧ (E (flipAt r3 s) = 16 * pi ↔ s = 0) := fun s s0 s1 => by
-    by_cases z : s = 0
-    · subst z; unfold flipAt; rw [corner_0]; exact ⟨by grind, by grind⟩
-    · unfold flipAt corner; rw [ite_eq_right (by grind)]
-      by_cases c : 2 * s ≤ 1
-      · rw [ite_eq_left c]; have := low (2 * s) (by grind) c; constructor <;> grind
-      · rw [ite_eq_right c]; have := last (2 - 2 * s) (by grind) (by grind); constructor <;> grind
-  refine ⟨⟨reg imm, flip_opposite_ends r3⟩, fun s a b => ?_,
+  -- the times s ≥ 0, and -s
+  have key : ∀ s, 0 ≤ s → s ≤ 1 → (Immersed (flipAt r3 s) ∧ Immersed (flipAt r3 (-s))) ∧ energy (flipAt r3 (-s)) = energy (flipAt r3 s) ∧
+      energy (flipAt r3 s) ≤ 16 * pi ∧ (energy (flipAt r3 s) = 16 * pi ↔ s = 0) := fun s s0 s1 => by
+    have n := corner_neg s0
+    by_cases c : 2 * s ≤ 1
+    · have e : corner s = (1, 2 * s) := by unfold corner; rw [ite_eq_right (by grind), ite_eq_left c]
+      obtain ⟨a, _, b⟩ := F 0 _ (imm (2 * s) (by grind) c).1
+      unfold flipAt; rw [n, e]; refine ⟨a, b, ?_⟩
+      by_cases z : s = 0
+      · subst z; dsimp only; rw [show 2 * (0:α) = 0 by grind]; exact ⟨by grind, by grind⟩
+      · have := low (2 * s) (by grind) c; dsimp only at *; constructor <;> grind
+    · have e : corner s = (2 - 2 * s, 1) := by unfold corner; rw [ite_eq_right (by grind), ite_eq_right c]
+      obtain ⟨a, _, b⟩ := F 1 _ (imm (2 - 2 * s) (by grind) (by grind)).2
+      unfold flipAt; rw [n, e]; refine ⟨a, b, ?_⟩
+      have := last (2 - 2 * s) (by grind) (by grind); dsimp only at *; constructor <;> grind
+  have all : ∀ s, -1 ≤ s → s ≤ 1 → Immersed (flipAt r3 s) ∧ energy (flipAt r3 s) ≤ 16 * pi ∧ (energy (flipAt r3 s) = 16 * pi ↔ s = 0) := fun s a b => by
+    by_cases c : 0 ≤ s
+    · have := key s c b; exact ⟨this.1.1, this.2.2⟩
+    · obtain ⟨⟨_, i⟩, e, k1, k2⟩ := key (-s) (by grind) (by grind)
+      rw [show - -s = s by grind] at i e; rw [e]; exact ⟨i, k1, k2.trans ⟨by grind, by grind⟩⟩
+  refine ⟨⟨Smooth.regular H r1 (fun s => (corner_near s).1) (fun s => (corner_near s).2) fun s a b => (all s a b).1, flip_opposite_ends r3⟩, fun s a b => (all s a b).2,
     flip_four_sheets r3 (sqrt (2 - r3)) (sqrt (2 + r3)) r1 (Cert.sqrt_ok H r2).2 (Cert.sqrt_ok H (by grind)).2, fun p rp ep b hb => ?_⟩
-  · by_cases c : 0 ≤ s
-    · exact key s c b
-    · obtain ⟨k1, k2⟩ := key (-s) (by grind) (by grind)
-      have q : E (flipAt r3 s) = E (flipAt r3 (-s)) := by
-        have := corner_neg (s := -s) (by grind)
-        rw [show - -s = s by grind] at this
-        unfold flipAt; rw [this]; exact mirror _ _
-      rw [q]; exact ⟨k1, k2.trans ⟨by grind, by grind⟩⟩
-  · obtain ⟨s, a, c, q⟩ := hughes p rp ep
-    exact Std.le_trans (liYau p s rp a c q) (hb s a c)
+  obtain ⟨s, a, c, q⟩ := hughes p rp ep
+  exact Std.le_trans (liYau p s rp a c q) (hb s a c)
 #print axioms price_is_16pi
-~~~~
-
-## The other definitions that the final theorem uses (from Geometry.lean)
-
-~~~~text
-def conj (a : Co α) : Co α := ⟨a.re, -a.im⟩
-def imul (a : Co α) : Co α := ⟨-a.im, a.re⟩
-/-- the quarter turn R(x1,x2,x3) = (-x2, x1, x3) -/
-def quart (p : Vec α) : Vec α
-  | 0 => - p 1
-  | 1 => p 0
-  | 2 => p 2
 ~~~~
