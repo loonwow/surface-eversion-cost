@@ -1,6 +1,6 @@
 # Can you find a mistake in this?
 
-31 December 2026. One self-contained text file: the claim, the argument, a short numerical check, and the Lean files that say what was proved.
+1 January 2027. One self-contained text file: the claim, the argument, a short numerical check, and the Lean files that say what was proved.
 **Status: a draft made entirely by an AI (Claude). No mathematician has checked it, so please do not treat or cite it as proved.** Finding a mistake would be a useful result.
 
 # PART 1. Start here
@@ -21,6 +21,8 @@ The route is one short formula with time s:
 > U₁ = ( (7 - 5|w|²) w̄ + w³/4 , 4ζ - Im(w²)/2 ),  U₂ = ( -3i w̄ ζ , -5|w|² ),  U₃ = ( i w̄ , -ζ ).
 
 U₃ is a round sphere and wins for large s. For s going to minus infinity the same sphere appears inside out. Size does not matter for this energy. In the 1990s Francis, Sullivan, Kusner and others computed a flip from the same minimal surface numerically, by letting the energy run downhill. This route is a different one, a fixed formula. Its energy does not fall all the way: ordinary numerics show a small rise from 15.357π to 15.383π near s = 1/2. What this would add is guaranteed error bounds.
+
+A side note on the numbers: the first route that passed a computer check with error bounds had 216 fitted numbers, a later one had 36, and this one has seven, plus the height 3/16 of the halfway shape. The seven are dials, not special values. The argument needs one setting that works, and nearby settings work too. Five of them aim the first move away from the halfway shape. By a published theorem there is, in a precise sense, only one direction in which that shape can be pushed so that its bending energy drops, and the five have to point into it. The other two steer the approach to the round sphere, where mainly their difference counts.
 
 ## What rests on what
 | Step | Rests on |
@@ -54,7 +56,7 @@ python3 path.py -2 -0.5 0 0.5 1 2 10
 Each line shows s and then W divided by π. It should be 16 at s = 0, the same at -0.5 and 0.5, and close to 4 for large s. A stronger version: write your own code from Part 2 alone and compare.
 
 ### C. With Lean (optional): the strongest check of the computed part
-Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 25 minutes on four cores, about 9 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean. ChatGPT reports that `./check.sh` ran to the end on its own machine (all 47 files, 44 minutes, same closing lines). It ran nanoda on part of the proof only.
+Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 25 minutes on four cores, about 9 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean. ChatGPT reports that `./check.sh` ran to the end on its own machine (all 47 files, 44 minutes, same closing lines). It ran nanoda on part of the proof only. A second outside AI reader reports the same for `./check.sh`, and that nanoda accepted the whole proof there.
 
 - **You only need to read** `Spec.lean` (what the surface, a crease, the energy and a regular homotopy are) and the statements of the two final theorems in `Result.lean`. Both are in Part 4.
 - **The first theorem** says that this route never costs more than 16π, **the second** that no route does better. The second is about every route that fits the definition of an eversion in `Spec.lean`. Nothing else is assumed beyond Lean's three standard axioms. `TRUST.md` in Part 4 explains this.
@@ -63,7 +65,7 @@ A Lean user could help most by checking that `Spec.lean` really describes this s
 
 ## Where a mistake is most likely to hide
 1. Between `Spec.lean` and the real surface: does the file say what the draft says?
-2. The definitions `energy` and `Regular` in `Spec.lean`: are they the usual Willmore energy and the usual regular homotopies? They are written on six faces that cover the sphere.
+2. The definitions `energy` and `Regular` in `Spec.lean`: are they the usual Willmore energy and the usual regular homotopies? They are written on six faces that cover the sphere. In that file a derivative or an integral that does not exist counts as 0; for the routes the two theorems speak about this never happens, and `TRUST.md` says why.
 3. Part 2, lower bound (section 5): do `OppositeEnds` and `FourSheets` in `Spec.lean` mean what the text says? The argument given there for four sheets is an outline; the complete finite version is in Lean and in `FOUR-SHEETS.md` in the zip.
 4. Part 2, Lemma 4.1: does changing the sign of s really give a true inside-out turn and not a loop back to the start?
 5. Whether the claim is already in print somewhere. An AI search found nothing, which is weak evidence.

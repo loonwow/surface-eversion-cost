@@ -2,8 +2,7 @@ s=open('../paper/paper.tex').read()
 def cut(a,b): i=s.index(a); return s[i:s.index(b,i)]
 tech=cut(r"\section{Definitions}",r"\section{Limitations}")
 bib=cut(r"\begin{thebibliography}",r"\appendix")
-bib=bib.replace('\\bibitem{HKMB}',r'''\bibitem{KS04} E. Kuwert, R. Schätzle, \emph{Removability of point singularities of Willmore surfaces}, Ann. of Math. 160 (2004), 315--357.
-\bibitem{HKMB}''')
+assert r'\bibitem{KS04}' in bib
 app=s[s.index(r"\section{Code}"):]
 fig=cut(r"\begin{figure}[h]\includegraphics",r"\end{figure}")+r"\end{figure}"   # the whole flip (in the introduction of the paper)
 sources=cut(r"\section{Which sources were read, and what rests on them}",r"\section*{Credits}").replace(r"\section{Which sources were read, and what rests on them}",r"\section{Which sources were read}")
@@ -23,9 +22,15 @@ pre=r"""\documentclass[11pt]{article}
 \newcommand{\known}{{\small\sffamily\color{green!40!black}[known]}}\newcommand{\ours}{{\small\sffamily\color{red!65!black}[ours, unchecked]}}
 \emergencystretch=3em\captionsetup[table]{skip=6pt}\setlength{\headheight}{14pt}\pagestyle{fancy}\fancyhf{}\lhead{\small Study notes. Not checked by a mathematician.}\rhead{\small\thepage}
 \setlist{itemsep=3pt,topsep=4pt}
+% layout: more room around formulas, as in the paper
+\linespread{1.06}\setlength{\jot}{7pt}\renewcommand{\arraystretch}{1.15}
+\makeatletter\g@addto@macro\normalsize{\setlength\abovedisplayskip{12pt plus 3pt minus 5pt}\setlength\belowdisplayskip{12pt plus 3pt minus 5pt}\setlength\abovedisplayshortskip{7pt plus 3pt minus 3pt}\setlength\belowdisplayshortskip{9pt plus 3pt minus 4pt}}\makeatother
+% numbered asides ("What we did here"); the argument does not use them
+\newcounter{did}\newcommand{\did}[2]{\par\addvspace{10pt plus 2pt}\refstepcounter{did}\noindent{\setlength{\fboxsep}{8pt}\fcolorbox{black!55}{black!4}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\setlength{\parskip}{3pt}\textbf{What we did here \thedid: #1.}\enspace#2}}}\par\addvspace{10pt plus 2pt}}
+\newcommand{\need}[1]{\par\begingroup\dimen0=\pagegoal\advance\dimen0-\pagetotal\ifdim\dimen0<#1\relax\newpage\fi\endgroup}
 \begin{document}
 \begin{center}{\LARGE Turning a sphere inside out}\\[6pt]{\large Study notes on how much bending it takes}\\[8pt]
-31 December 2026. Written by Claude, an AI system, while exploring the question with a curious non-mathematician.\end{center}
+1 January 2027. Written by Claude, an AI system, while exploring the question with a curious non-mathematician.\end{center}
 
 \noindent\fbox{\parbox{.97\textwidth}{\textbf{What this is.} Notes from an exploration, not a research paper. They set out what mathematicians have already found, what we tried, and what we could not verify. Nothing here should be cited as a result. Most of the ideas belong to the people named in the text.}}
 
@@ -59,13 +64,22 @@ So the energy climbs from $4\pi$ to $16\pi$ and comes down again. There is one s
 This is the sixth version. Each change replaced something hard to check by something easier.
 \begin{center}\small\begin{tabular}{p{.40\textwidth}p{.50\textwidth}}\toprule Before&Now\\\midrule
 Four straight stretches with two bumps, then a cubic path, then a separate last stretch&One formula, no corners\\
-$36$ fitted numbers in the formula, with up to seven digits&Eight simple ones: $\frac3{16},7,5,\frac14,4,\frac12,3,5$\\
+$216$ fitted numbers on the first path that passed a check with error bounds, then $36$ in one formula, with up to seven digits&Eight simple ones: $\frac3{16},7,5,\frac14,4,\frac12,3,5$. They are dials, not special values: one setting that works is all the argument needs, and nearby settings work too\\
 Three programs, each needing trust in a compiler or a library&One computation, every step of which Lean's core accepts\\
 Two published theorems on the flow that rounds off a sphere, and one on relabelling a sphere&Not needed; the end is exactly round, with every point where it belongs\\
 A lemma on how the two halves join&The sign of $s$\\
 The fact that the halfway shape is balanced&Not needed; it follows from the symmetry that the energy is level at $s=0$\\
 A quoted theorem that every flip has four sheets meeting, which itself needs a known example of a flip&A more direct argument that needs no example (Section \ref{lower}); Lean checks a version of it\\\bottomrule\end{tabular}\end{center}
 All of this is new here and checked by AI only.
+
+\subsection*{Where else the same things show up}
+None of this is used in the argument. These are places in other sciences where the same objects appear.
+\begin{itemize}
+\item \emph{Springy plates and shells.} The bending energy was proposed by Poisson and by Germain in the early 1800s to describe elastic shells (as recounted in \cite{MN}).
+\item \emph{Cell membranes.} Canham proposed an energy of this kind in 1970 to explain the dented shape of red blood cells, and it is one part of Helfrich's energy for cell membranes (1973) \cite{MS}. Marques and Neves also recount that vesicles in the shape of a ring were observed in the laboratory in 1991 \cite{MN}.
+\item \emph{A model of the atomic nucleus.} A map that physicists use in the Skyrme model to describe a nucleus of three particles \cite{HMS} is, after a rotation, the map that records which way Kusner's minimal surface faces at each point. We checked this by direct computation. The map is shared; the energies are different ones.
+\item \emph{Computer graphics.} The computed eversion of Sullivan and his coauthors became the film \emph{The Optiverse} \cite{Sul}.
+\end{itemize}
 
 \subsection*{What the enclosed volume says}
 A sphere has positive volume, and the same sphere inside out has negative volume when inside and outside are counted with a sign. So somewhere on the way the signed volume must pass through zero.
@@ -100,7 +114,7 @@ If every step held up, the route would show that $16\pi$ is enough. \textbf{We a
 \section{How far we trust it}
 What speaks for it:
 \begin{itemize}
-\item Lean \cite{Lean} accepts a proof of the whole computation, for the energy as it is defined there (Section \ref{lean}). Its core does all the arithmetic. A second checker, nanoda, accepts it too. ChatGPT reports that the same check ran to the end on its own machine (all 47 files, 44 minutes). That is a repeat with the same files and the same Lean, not a new argument, and it ran the second checker on part of the proof only.
+\item Lean \cite{Lean} accepts a proof of the whole computation, for the energy as it is defined there (Section \ref{lean}). Its core does all the arithmetic. A second checker, nanoda, accepts it too. ChatGPT reports that the same check ran to the end on its own machine (all 47 files, 44 minutes). That is a repeat with the same files and the same Lean, not a new argument, and it ran the second checker on part of the proof only. A second outside AI reader sent logs of the same kind: there the whole check passed, and the second checker accepted the whole proof.
 \item Two programs with ordinary numerics give the same energies.
 \item A separate program outside Lean, with other methods (Arb ball arithmetic), confirms that the formula never creases and stays below $16\pi$ except at the halfway shape. ChatGPT, another AI, wrote one more check of its own, which agrees.
 \item The previous version of the path, a longer formula, was checked in the same way, and by two more programs with other methods. So the claim was reached along two different paths.
@@ -136,6 +150,6 @@ This part keeps the technical detail for anyone who wants to check it. It uses t
 \section{What the working tries to show}
 \begin{claim}\label{main} There is a continuous path $(E_\theta)$, $-\frac\pi2\le\theta\le\frac\pi2$, of smooth immersions $\Sp\to\R^3$ from the antipodal map to the inclusion such that $\W(E_\theta)\le16\pi$, with equality only at $\theta=0$.\end{claim}
 \begin{claim}\label{sharp} Given Goal \ref{main}, the least possible value of $\sup_\theta\W(E_\theta)$ over all eversions is exactly $16\pi$.\end{claim}
-The second goal says nothing about weaker ($W^{2,2}$) paths, nor about Rivi\`ere's number \cite{Riv}, which is defined for paths homotopic to the Froissart--Morin eversion. Whether the present path is in that class was not checked.
+The supremum may be infinite for some eversions, because a regular homotopy is continuous only in $C^1$ and the energy involves second derivatives; the goal is about the least value over all eversions, which the path of Goal \ref{main} attains. The second goal says nothing about weaker ($W^{2,2}$) paths, nor about Rivi\`ere's number \cite{Riv}, which is defined for paths homotopic to the Froissart--Morin eversion. Whether the present path is in that class was not checked.
 """
 open('notes.tex','w').write(pre+tech+bib+"\\appendix\n"+app)

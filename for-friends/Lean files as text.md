@@ -1,6 +1,6 @@
 # The Lean files as text
 
-31 December 2026. For chats that cannot open `Lean check.zip`. AI-made, not reviewed by any mathematician.
+1 January 2027. For chats that cannot open `Lean check.zip`. AI-made, not reviewed by any mathematician.
 These are the files that say what is claimed, that connect it with the geometry, and the written argument for the four sheets, copied unchanged. The zip holds the rest: the program inside Lean and the proof that its answers are right.
 
 **What to check:** does `Spec.lean` describe the surface and the energy of the draft? Do the two final theorems in `Result.lean` say what the draft says they say, with every assumption visible as a hypothesis?
@@ -10,7 +10,7 @@ These are the files that say what is claimed, that connect it with the geometry,
 ~~~~text
 # What Lean proves here, and what is trusted
 
-31 December 2026, by Claude (AI). Not reviewed by any mathematician. Names refer to the files in `src/`.
+1 January 2027, by Claude (AI). Not reviewed by any mathematician. Names refer to the files in `src/`.
 
 | Step | Lean's kernel | Taken from outside Lean |
 |---|---|---|
@@ -36,6 +36,7 @@ Nothing beyond the three axioms. `flip_costs_16pi` (this flip never costs more t
 Whether the definitions in `Spec.lean` (167 lines) and before the theorems in `Result.lean` say what they should. The first point below is not written out in Lean; the others say what is.
 - *The faces are local coordinates.* Each is a smooth map of the plane to the sphere, and near its closed square it is invertible (faces 2 to 5: ∂q/∂u = (3 - v²)/4 > 0 and q > 0). So smooth on the faces means smooth on the sphere, and `Regular` is the usual notion: C^∞ immersions, continuous in the C¹ topology.
 - *The integral is the usual one.* `integral` is 0 for a function without an antiderivative. That case does not occur in the energy: at every time of every regular homotopy all its integrals exist (`energy_exists` in `Exists.lean`).
+- *The derivatives are the usual ones.* `deriv` is 0 at a point where a function has no derivative. That case does not occur either: `Regular` asks that every surface of the path is C^∞ on every face (`Smooth`), and `Smooth` asks for an actual derivative of every order (`HasD`), not for `deriv`. So for every surface of a regular homotopy `energy` is the integral of H² dA, and neither default value is used. `Immersed` (no crease) does not by itself ask for smoothness, and applied to a surface that is not smooth `energy` can return a number without meaning. Both final theorems use it only on the surfaces of regular homotopies.
 - *Which eversions.* Those from a round sphere (of any size, turned or mirrored) to the same sphere with every point at the opposite place, by C^∞ surfaces. Other parametrisations of the end sphere, and rougher surfaces, are not covered.
 
 `Calculus.lean` defines a small tactic, `krfl`: it proposes that two sides compute to the same thing, and the kernel decides. It adds nothing to trust.
