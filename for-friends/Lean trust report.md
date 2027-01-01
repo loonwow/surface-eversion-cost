@@ -10,7 +10,7 @@
 | The energy is twice the integral over the four rectangles that the program uses, and the same at s and -s | yes (`Energy.all_faces`), from the change of variables for H² dA (`density_sub`) and for integrals (`Change.lean`) | - |
 | After the halfway moment the energy is at most 15.999π, or its second derivative is negative | yes, the whole computation included (`chainA`, `chainB`, `chainC`) | - |
 | The derivatives used are the derivatives of the surfaces, of the density and of the energy in time, and W' = 0 at s = 0 | yes | - |
-| Rules for integrals, π ≥ 3.14159265 | yes (`Integral.lean`, `Bounds.lean`, `Pi.lean`). The integral of f from a to b is defined as F(b) - F(a) with F' = f, over the square as an integral of integrals | - |
+| Rules for integrals, π ≥ 3.14159265 | yes (`Integral.lean`, `Bounds.lean`, `Pi.lean`). The integral of f from a to b is defined as F(b) - F(a) with F' = f, over the square as an integral of integrals. Those in the energy exist (`energy_exists`) | - |
 | The halfway surface costs 16π, and four sheets meet there | yes (`Half.half16`, `Energy.energy_half`, `flip_four_sheets`) | - |
 | Every eversion has a moment with four sheets through a point | yes (`Sheets.four_sheets`), by an argument of its own, see `FOUR-SHEETS.md`; the theorem is due to Max and Banchoff, with later proofs by Hughes and Nowik | - |
 | That costs 16π | yes, for smooth spheres and any number of sheets (`Plane.li_yau`; Li and Yau 1982, by L. Simon's identity) | - |
@@ -20,12 +20,12 @@
 **Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (19 minutes on four cores).
 
 ## What is assumed
-Nothing beyond the three axioms, in `flip_costs_16pi` (this flip never costs more than 16π) and in `price_is_16pi` (no flip does better).
+Nothing beyond the three axioms. `flip_costs_16pi` (this flip never costs more than 16π) is about one path and has no hypothesis. `price_is_16pi` (no flip does better) is about every path that satisfies `Regular` and `OppositeEnds`, the two conditions in `Spec.lean` that say what an eversion is; it has no other hypothesis.
 
 ## What a reader has to judge
-Whether the definitions in `Spec.lean` (167 lines) and before the theorems in `Result.lean` say what they should. The first two points below are not written out in Lean; the third says what is covered.
+Whether the definitions in `Spec.lean` (167 lines) and before the theorems in `Result.lean` say what they should. The first point below is not written out in Lean; the others say what is.
 - *The faces are local coordinates.* Each is a smooth map of the plane to the sphere, and near its closed square it is invertible (faces 2 to 5: ∂q/∂u = (3 - v²)/4 > 0 and q > 0). So smooth on the faces means smooth on the sphere, and `Regular` is the usual notion: C^∞ immersions, continuous in the C¹ topology.
-- *The integral is the usual one.* `integral` is 0 for a function without an antiderivative. For a smooth immersion H² dA is continuous, so that case does not occur.
+- *The integral is the usual one.* `integral` is 0 for a function without an antiderivative. That case does not occur in the energy: at every time of every regular homotopy all its integrals exist (`energy_exists` in `Exists.lean`).
 - *Which eversions.* Those from a round sphere (of any size, turned or mirrored) to the same sphere with every point at the opposite place, by C^∞ surfaces. Other parametrisations of the end sphere, and rougher surfaces, are not covered.
 
 `Calculus.lean` defines a small tactic, `krfl`: it proposes that two sides compute to the same thing, and the kernel decides. It adds nothing to trust.

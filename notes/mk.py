@@ -45,7 +45,7 @@ It does not depend on size, and every round sphere has $\W=4\pi$, the smallest v
 \end{itemize}
 
 \section{What we tried}
-We started from the same halfway shape as Francis, Sullivan, Kusner and their coauthors and used the same quarter turn. There are two differences. Their surfaces follow the energy downhill, ours follow one fixed formula, whose energy has a small dip and rise on the way. And we asked the computer for limits on the error, not only for a picture.
+We started from the same minimal surface as Francis, Sullivan, Kusner and their coauthors, closed up in the same way by an inversion, and used the same quarter turn. There are two differences. Their surfaces follow the energy downhill, ours follow one fixed formula, whose energy has a small dip and rise on the way. And we asked the computer for limits on the error, not only for a picture.
 \begin{enumerate}
 \item Start at Kusner's halfway shape, at exactly $16\pi$. \known{}
 \item Write the whole flip as one short formula. If $\Psi$ is the halfway shape, the shape at time $s$ is $\Psi+s\,U_1+s^2\,U_2+s^3\,U_3$, where $U_1,U_2,U_3$ are short expressions with plain numbers such as $7$, $5$ and $\frac14$ (Section \ref{comp}). The time runs from $-\infty$ to $\infty$, like a clock that slows down near both ends. The last term wins in the end, and it is a round sphere: one way round for $s\to\infty$, inside out for $s\to-\infty$. \ours{}
@@ -64,7 +64,7 @@ Three programs, each needing trust in a compiler or a library&One computation, e
 Two published theorems on the flow that rounds off a sphere, and one on relabelling a sphere&Not needed; the end is exactly round, with every point where it belongs\\
 A lemma on how the two halves join&The sign of $s$\\
 The fact that the halfway shape is balanced&Not needed; it follows from the symmetry that the energy is level at $s=0$\\
-A quoted theorem that every flip has four sheets meeting, which itself needs a known example of a flip&A more direct argument that needs no example (Section \ref{lower}), checked by Lean\\\bottomrule\end{tabular}\end{center}
+A quoted theorem that every flip has four sheets meeting, which itself needs a known example of a flip&A more direct argument that needs no example (Section \ref{lower}); Lean checks a version of it\\\bottomrule\end{tabular}\end{center}
 All of this is new here and checked by AI only.
 
 \subsection*{What the enclosed volume says}
@@ -100,15 +100,15 @@ If every step held up, the route would show that $16\pi$ is enough. \textbf{We a
 \section{How far we trust it}
 What speaks for it:
 \begin{itemize}
-\item Lean \cite{Lean} accepts a proof of the whole computation, for the energy as it is defined there (Section \ref{lean}). Its core does all the arithmetic. A second checker, nanoda, accepts it too.
+\item Lean \cite{Lean} accepts a proof of the whole computation, for the energy as it is defined there (Section \ref{lean}). Its core does all the arithmetic. A second checker, nanoda, accepts it too. ChatGPT reports that the same check ran to the end on its own machine (all 47 files, 44 minutes). That is a repeat with the same files and the same Lean, not a new argument, and it ran the second checker on part of the proof only.
 \item Two programs with ordinary numerics give the same energies.
-\item A separate program outside Lean, with other methods (Arb ball arithmetic), confirms that the formula never creases and stays below $16\pi$ except at the halfway shape.
+\item A separate program outside Lean, with other methods (Arb ball arithmetic), confirms that the formula never creases and stays below $16\pi$ except at the halfway shape. ChatGPT, another AI, wrote one more check of its own, which agrees.
 \item The previous version of the path, a longer formula, was checked in the same way, and by two more programs with other methods. So the claim was reached along two different paths.
-\item AI helpers asked to find faults in the earlier versions found several, which were fixed, and none that sinks the argument.
+\item AI readers asked to find faults, ChatGPT among them, found several, which were fixed, and none that sinks the argument.
 \end{itemize}
 What speaks for caution:
 \begin{itemize}
-\item \textbf{No mathematician has looked at it.} One AI system wrote the argument, the programs and the checks, so they may share a blind spot.
+\item \textbf{No mathematician has looked at it.} One AI system wrote the argument and all the programs and checks but ChatGPT's, so they may share a blind spot.
 \item A conjecture that has been open since 1984 is a strong reason to suspect a mistake we have not found.
 \item Lean takes no theorem as given any more. But it cannot say whether the definitions are the right ones.
 \item What was read, how, and what was not is listed below.
@@ -124,11 +124,11 @@ What speaks for caution:
 \end{enumerate}
 
 \section{Credits}
-\emph{Ideas.} The question and the plan are Kusner's, first carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell with Brakke's Surface Evolver \cite{Sul}. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul}, with a simplification by Froissart \cite{MP,Apery}. The fact that there is one downhill direction, and its shape, come from Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}.
+\emph{Ideas.} The question and the plan are Kusner's, first carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell with Brakke's Surface Evolver \cite{Sul}. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul}, with a simplification by Froissart \cite{MP,Apery}. The fact that its Morse index is one (in short: essentially one way down), and the shape of that direction, come from Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}.
 We also use Sard's theorem and the divergence theorem. The energy is named after Willmore. Rivi\`ere \cite{Riv} studies the cost of eversions from another side.
 \emph{Methods.} Interval arithmetic \cite{Rump} and Taylor models \cite{MakBerz} are standard tools.
 \emph{Software.} Python, NumPy, Rust, Lean 4, nanoda and \LaTeX.
-\emph{Who did the work.} Claude, an AI system made by Anthropic, wrote the argument, programs, checks and notes. A person set the direction, asked the questions and supplied ten of the papers. None of the mathematicians named here has seen or endorsed these notes.
+\emph{Who did the work.} Claude, an AI system made by Anthropic, wrote the argument, the notes and all the programs and checks but one: ChatGPT (OpenAI) wrote a check of its own, and one step of Section \ref{lower} comes from its review. A person set the direction, asked the questions and supplied ten of the papers. None of the mathematicians named here has seen or endorsed these notes.
 
 \clearpage
 \part*{Part B. The working, unverified}

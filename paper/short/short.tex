@@ -15,7 +15,7 @@
 
 \medskip\noindent\textbf{Proof of the claim (computer-assisted, unreviewed).} Step 1 proves (A). Steps 2 to 5 prove (B).
 
-\step{Step 1. No eversion stays below $16\pi$.} \emph{Known.} At some moment four sheets meet at one point (Max and Banchoff \cite{MB}; other proofs by Hughes \cite{H} and Nowik \cite{N}), and a surface with four sheets through one point has energy at least $4\cdot4\pi=16\pi$ (Li and Yau \cite{LY}). The proof assistant Lean \cite{L} has checked a proof of both. For the four sheets it is a more direct one: the number of pairs of opposite points that meet on the way is odd, and if four sheets never met it would be even. The long version of this note has the argument.
+\step{Step 1. No eversion stays below $16\pi$.} \emph{Known.} At some moment four sheets meet at one point (Max and Banchoff \cite{MB}; other proofs by Hughes \cite{H} and, for generic eversions, Nowik \cite{N}), and a closed surface with four sheets through one point has energy at least $4\cdot4\pi=16\pi$ (Li and Yau \cite{LY}). The proof assistant Lean \cite{L} has checked a proof of both. For the four sheets it is a more direct one: the number of pairs of opposite points that meet on the way is odd, and if four sheets never met it would be even. The long version of this note has the argument.
 
 \step{Step 2. The halfway surface $\Psi$ has energy exactly $16\pi$.} This is Kusner's surface \cite{K}, one of the family found by Bryant \cite{B}. Let $z$ be the stereographic coordinate on the sphere, and put
 \[ D=z^4+2\sqrt3\,z^2-1,\quad N=\big(i(z^3-z),\;z^3+z,\;\tfrac i2(z^4+1)\big),\quad X=\re\frac ND+(0,0,\tfrac3{16}),\quad \Psi=\frac X{|X|^2}. \]
@@ -45,9 +45,9 @@ $0.1183\le s$&$\W\le15.999\pi$, also in the limit $s\to\infty$.
 
 \step{Conclusion.} Step 1 is (A). By Step 3 the path \eqref{F} is an eversion once Step 5 shows that it never creases. By Steps 2, 4 and 5 its energy is at most $16\pi$, and equal to it only at $s=0$. That is (B).\hfill$\square$
 
-\step{What stands behind each step.} Step 1 is known, and Lean has checked a proof of all of it. Step 2 is a hand calculation with known methods. The algebra in Steps 2, 3 and 4 is short, and Lean has checked it too, with the integral at the end of Step 2. Lean's kernel, the part that accepts or rejects proofs, has checked the whole of Step 5, and so has nanoda, a second checker. So in Lean neither (A) nor (B) rests on an unproved hypothesis. A separate program outside Lean (Arb ball arithmetic) has also confirmed (B), given Step 2. The same claim was reached before along a longer path, checked in the same way and by two programs outside Lean. All programs were written by the same AI system, so they are not independent in that sense.
+\step{What stands behind each step.} Step 1 is known, and Lean has checked a proof of all of it. Step 2 is a hand calculation with known methods. The algebra in Steps 2, 3 and 4 is short, and Lean has checked it too, with the integral at the end of Step 2. Lean's kernel, the part that accepts or rejects proofs, has checked the whole of Step 5, and so has nanoda, a second checker. So in Lean nothing is assumed for (B), and for (A) only what the word eversion means. A separate program outside Lean (Arb ball arithmetic) has also confirmed (B), given Step 2, and so has a program that ChatGPT, another AI, wrote on its own. The same claim was reached before along a longer path, checked in the same way and by two programs outside Lean. The other programs were all written by the same AI system, so they are not independent in that sense.
 
-\step{What is not new.} The surface, its energy and the lower bound are known. Sullivan \cite{S} and co-workers computed a flip from the same surface numerically, by letting the energy flow downhill. Ours is another path, given by a fixed formula. What this argument would add, if it holds, is Step 5: guaranteed bounds in place of numerical samples. The argument and the programs were produced by an AI system. No mathematician has reviewed them. The long version has the full list of sources and says which were read; the paper of Max and Banchoff was not, and is cited as reported by Hughes.
+\step{What is not new.} The surface, its energy and the lower bound are known. Sullivan \cite{S} and co-workers computed a flip from the same minimal surface numerically, by letting the energy flow downhill. Ours is another path, given by a fixed formula. What this argument would add, if it holds, is Step 5: guaranteed bounds in place of numerical samples. The argument and the programs were produced by AI systems. No mathematician has reviewed them. The long version has the full list of sources and says which were read; the paper of Max and Banchoff was not, and is cited as reported by Hughes.
 
 \begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}
 \bibitem{B} R. L. Bryant, \emph{A duality theorem for Willmore surfaces}, J. Differential Geom. 20 (1984), 23--53.
@@ -56,7 +56,7 @@ $0.1183\le s$&$\W\le15.999\pi$, also in the limit $s\to\infty$.
 \bibitem{LY} P. Li, S.-T. Yau, \emph{A new conformal invariant and its applications to the Willmore conjecture and the first eigenvalue of compact surfaces}, Invent. Math. 69 (1982), 269--291.
 \bibitem{MB} N. Max, T. Banchoff, \emph{Every sphere eversion has a quadruple point}, in: Contributions to Analysis and Geometry, Johns Hopkins Univ. Press, 1981, 191--209.
 \bibitem{L} L. de Moura, S. Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: CADE 28, Springer, 2021, 625--635.
-\bibitem{N} T. Nowik, \emph{Quadruple points of regular homotopies of surfaces in 3-manifolds}, arXiv:math/9808046.
+\bibitem{N} T. Nowik, \emph{Quadruple points of regular homotopies of surfaces in 3-manifolds}, Topology 39 (2000), 1069--1088; arXiv:math/9808046.
 \bibitem{S} J. M. Sullivan, \emph{``The Optiverse'' and other sphere eversions}, in: Bridges 1999, 265--274; arXiv:math/9905020.
 \end{thebibliography}
 \end{document}

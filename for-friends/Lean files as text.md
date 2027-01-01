@@ -20,7 +20,7 @@ These are the files that say what is claimed, that connect it with the geometry,
 | The energy is twice the integral over the four rectangles that the program uses, and the same at s and -s | yes (`Energy.all_faces`), from the change of variables for H² dA (`density_sub`) and for integrals (`Change.lean`) | - |
 | After the halfway moment the energy is at most 15.999π, or its second derivative is negative | yes, the whole computation included (`chainA`, `chainB`, `chainC`) | - |
 | The derivatives used are the derivatives of the surfaces, of the density and of the energy in time, and W' = 0 at s = 0 | yes | - |
-| Rules for integrals, π ≥ 3.14159265 | yes (`Integral.lean`, `Bounds.lean`, `Pi.lean`). The integral of f from a to b is defined as F(b) - F(a) with F' = f, over the square as an integral of integrals | - |
+| Rules for integrals, π ≥ 3.14159265 | yes (`Integral.lean`, `Bounds.lean`, `Pi.lean`). The integral of f from a to b is defined as F(b) - F(a) with F' = f, over the square as an integral of integrals. Those in the energy exist (`energy_exists`) | - |
 | The halfway surface costs 16π, and four sheets meet there | yes (`Half.half16`, `Energy.energy_half`, `flip_four_sheets`) | - |
 | Every eversion has a moment with four sheets through a point | yes (`Sheets.four_sheets`), by an argument of its own, see `FOUR-SHEETS.md`; the theorem is due to Max and Banchoff, with later proofs by Hughes and Nowik | - |
 | That costs 16π | yes, for smooth spheres and any number of sheets (`Plane.li_yau`; Li and Yau 1982, by L. Simon's identity) | - |
@@ -30,12 +30,12 @@ These are the files that say what is claimed, that connect it with the geometry,
 **Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (19 minutes on four cores).
 
 ## What is assumed
-Nothing beyond the three axioms, in `flip_costs_16pi` (this flip never costs more than 16π) and in `price_is_16pi` (no flip does better).
+Nothing beyond the three axioms. `flip_costs_16pi` (this flip never costs more than 16π) is about one path and has no hypothesis. `price_is_16pi` (no flip does better) is about every path that satisfies `Regular` and `OppositeEnds`, the two conditions in `Spec.lean` that say what an eversion is; it has no other hypothesis.
 
 ## What a reader has to judge
-Whether the definitions in `Spec.lean` (167 lines) and before the theorems in `Result.lean` say what they should. The first two points below are not written out in Lean; the third says what is covered.
+Whether the definitions in `Spec.lean` (167 lines) and before the theorems in `Result.lean` say what they should. The first point below is not written out in Lean; the others say what is.
 - *The faces are local coordinates.* Each is a smooth map of the plane to the sphere, and near its closed square it is invertible (faces 2 to 5: ∂q/∂u = (3 - v²)/4 > 0 and q > 0). So smooth on the faces means smooth on the sphere, and `Regular` is the usual notion: C^∞ immersions, continuous in the C¹ topology.
-- *The integral is the usual one.* `integral` is 0 for a function without an antiderivative. For a smooth immersion H² dA is continuous, so that case does not occur.
+- *The integral is the usual one.* `integral` is 0 for a function without an antiderivative. That case does not occur in the energy: at every time of every regular homotopy all its integrals exist (`energy_exists` in `Exists.lean`).
 - *Which eversions.* Those from a round sphere (of any size, turned or mirrored) to the same sphere with every point at the opposite place, by C^∞ surfaces. Other parametrisations of the end sphere, and rougher surfaces, are not covered.
 
 `Calculus.lean` defines a small tactic, `krfl`: it proposes that two sides compute to the same thing, and the kernel decides. It adds nothing to trust.
@@ -52,7 +52,7 @@ AI-written; no mathematician has read it. The Lean files prove Part II; Part I i
 
 What Lean checks: the path consists of C^∞ immersions, is continuous in C¹, starts at the round sphere x ↦ -x and ends at x ↦ x (up to one enlargement and one rotation or reflection). Hughes also covers other ends, and shows that the number of such points is odd in general position; that is not checked here.
 
-Those proofs use the classification of immersions or a known example of an eversion. The argument below uses neither. Its step 2 is a special case of Koschorke, Multiple points of immersions, and the Kahn–Priddy theorem, Math. Z. 169 (1979), Theorem F(b): for an immersed closed 3-manifold in R^4 the number of quadruple points and the Euler number of the double point surface have the same parity. (Cap the track with two balls; a below is w_1(S), so a²[S] is the Euler number mod 2.) He says that Theorem F contains folk theorems and many results of Freedman (1978). We have not found step 1, or this combination, in print, after a limited search.
+Those proofs use the classification of immersions or a known example of an eversion. The argument below uses neither. Its step 2 also follows from Koschorke, Multiple points of immersions, and the Kahn–Priddy theorem, Math. Z. 169 (1979), Theorem F(b): for an immersed closed 3-manifold in R^4 the number of quadruple points and the Euler number of the double point surface have the same parity. (Cap the track with two balls; a below is w_1(S), so a²[S] is the Euler number mod 2.) He says that Theorem F contains folk theorems and many results of Freedman (1978). We have not found step 1, or this combination, in print, after a limited search.
 
 # Part I. The idea
 
@@ -69,6 +69,8 @@ Push the sheets a little: f_t + bν, with ν a field transverse to the sheets. S
 - *A division by 4.* γ_b = ∂Z_b for a chain Z_b. The chains S_-b - 2Z_-b and S_b - 2Z_b have no boundary, so their intersection number is 0. With S_-b·S_b = 0 this gives 2 Z_-b·S_b + 2 S_-b·Z_b = 4 Z_-b·Z_b; hence lk(γ_-b, S_b) + lk(γ_b, S_-b) is even. (Linking numbers with S_b are taken mod 2, as ∂S_b = 2γ_b.) In other words, X(b) + X(-b) is even, where X(b) := lk(γ_-b, S_b).
 - *From -b to b.* While b passes through 0 the curve γ_-b meets S_b only at b = 0. There {z, w} contains x or y. If the other point is a third sheet, the crossings come in twos (once with x, once with y). If {z, w} = {x, y}, use the heights over the two sheets, in units of ν, as coordinates in the normal plane of S. There S_b and γ_-b differ by 2b(1,1), so at b = 0 all of γ lies on S_0. Push S_b further by small heights (h, -h), with h a generic function on S that changes sign when x and y are exchanged. The crossings are then the zeros of h on γ, all at b = 0, and their number mod 2 is a[γ] = a²[S].
 So a²[S] = X(b) - X(-b) = X(b) + X(-b) = 0 in Z/2. This contradicts step 1. ∎
+
+**A shorter way, not the one in Lean.** It uses general position and the theorem of Koschorke named above, and gives an odd number of quadruple points directly (section 5 of the paper). *Step 1:* over the pair {x, y} take the line spanned by x - y. This line bundle λ on S has w_1(λ) = a. The vector x + y is orthogonal to x - y, because |x| = |y|, so it is a section of the complement λ^⊥ in S × R^3, and w(λ^⊥) = 1/(1 + a) = 1 + a + a². So a²[S] is the parity of the number of zeros of x + y, that is, of pairs {x, -x}; it is odd as above. *Step 2:* in the capped track the two normals at a double point span the normal plane of S, and exchanging the sheets reverses its orientation, so a = w_1(S) and a²[S] is the Euler number of S mod 2, which by Koschorke is the number of quadruple points mod 2. (Pointed out by ChatGPT in a review, 31 December 2026; checked again by Claude.)
 
 # Part II. The finite version, as in Lean
 
@@ -498,6 +500,43 @@ theorem price_is_16pi (p : Real → Surf Real) (rp : Regular p) (ep : OppositeEn
   exact ⟨s, a, c, q, Plane.four_sheets Real.complete p s rp a c q⟩
 #print axioms flip_costs_16pi
 #print axioms price_is_16pi
+~~~~
+
+# FILE Exists.lean
+
+~~~~text
+/- The energies in the two final theorems are genuine integrals. `integral` is 0 for a function without an antiderivative;
+   here it is proved that this case does not occur, at any time of any regular homotopy. Nothing else depends on this file. -/
+import Simon
+open Lean Lean.Grind Std Spec
+open Cert hiding dot
+universe w
+namespace Plane
+attribute [local instance] Semiring.natCast Ring.intCast
+variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
+/-- On each of the six faces the inner integrals of H² dA and the outer one have an antiderivative `F` on [-1,1]. -/
+theorem energy_exists (H : Complete α) {p : α → Surf α} (rp : Regular p) {s : α} (a : -1 ≤ s) (b : s ≤ 1) (i : Fin 6) :
+    (∀ u, -1 ≤ u → u ≤ 1 → ∃ F : α → α, ∀ v, -1 ≤ v → v ≤ 1 → HasD F (h (on (p s) i u v) pow52) v) ∧
+    ∃ F : α → α, ∀ u, -1 ≤ u → u ≤ 1 → HasD F (integral (-1) 1 fun v => h (on (p s) i u v) pow52) u := by
+  obtain ⟨hf, im⟩ := of_regular rp a b
+  have S : Sq fun u v => h (on (p s) i u v) pow52 := by
+    have P : Sm (fc (p s) i) := hf.smooth i
+    have x : Near 0 fun p : X3 α => p.2.1 := .u
+    have y : Near 0 fun p : X3 α => p.2.2 := .v
+    have a : NV 0 fun q => (on (p s) i q.2.1 q.2.2).x := P.d.1.near H x y
+    have b : NV 0 fun q => (on (p s) i q.2.1 q.2.2).y := P.d.2.near H x y
+    have xx : NV 0 fun q => (on (p s) i q.2.1 q.2.2).xx := P.d.1.d.1.near H x y
+    have xy : NV 0 fun q => (on (p s) i q.2.1 q.2.2).xy := P.d.1.d.2.near H x y
+    have yy : NV 0 fun q => (on (p s) i q.2.1 q.2.2).yy := P.d.2.d.2.near H x y
+    have n := a.cross b
+    have := a.dot a; have := a.dot b; have := b.dot b; have := xx.dot n; have := xy.dot n; have := yy.dot n
+    have G : Near 0 fun q => g (on (p s) i q.2.1 q.2.2) := by unfold g E1 F1 G1; near
+    have r := G.rt H (pow52_ok H) fun u v a b => im i u v a.1 a.2 b.1 b.2
+    unfold Sq h M E1 F1 G1 normal; simp only [Field.div_eq_mul_inv]; near
+  obtain ⟨I, O⟩ := S.prm H
+  exact ⟨fun u a b => I u ⟨a, b⟩, O⟩
+end Plane
+#print axioms Plane.energy_exists
 ~~~~
 
 # FILE LiYau.lean
