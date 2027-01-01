@@ -30,6 +30,8 @@ U₃ is a round sphere and wins for large s. For s going to minus infinity the s
 | Negative s is the mirrored half, and the whole is a real inside-out turn | Short algebra, Part 2 Lemma 4.1; also in Lean |
 | No route can do better than 16π | Known theorems: every route has a moment when four sheets meet (Max and Banchoff; Hughes; Nowik), and that costs 16π (Li and Yau). **Lean has checked a proof of both, with nothing assumed.** For the first it is a different, more direct argument, Part 2 Section 5 |
 
+The current formula was also checked by a separate program outside Lean (Arb ball arithmetic).
+
 An older, longer formula reached the same claim. It was checked by Lean in the same way, and by two programs outside Lean.
 
 ## Ways to check it. Pick any one
@@ -81,7 +83,7 @@ Pictures and data files named in it are not included; nothing depends on them.
 \theoremstyle{definition}\newtheorem{defn}[claim]{Definition}\theoremstyle{remark}\newtheorem{rem}[claim]{Remark}
 \newcommand{\W}{\mathcal W}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Sp}{\mathbb S^2}\newcommand{\Ps}{\Psi}\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}
 \title[Turning a sphere inside out below $16\pi$]{A computer-assisted argument that a sphere can be turned inside out with Willmore energy at most $16\pi$}
-\author{[Author line to be decided]}
+\dedicatory{The argument, code and draft were produced by Claude, an AI.}
 \date{31 December 2026. \textbf{Unreviewed draft.}}
 \emergencystretch=3em\captionsetup[table]{skip=6pt}\begin{document}
 \begin{abstract}
@@ -111,7 +113,10 @@ The least possible value of $\sup_\theta\W(E_\theta)$ over all eversions is exac
 \addplot[thick,blue!70!black] table{flip.dat};\addplot[dashed,black!70,domain=-1:1]{16};\addplot[dashed,black!40,domain=-1:1]{4};\end{axis}\end{tikzpicture}
 \caption{The whole flip. \emph{Top:} the surfaces at seven times, computed from the formula. One side is blue, the other orange. \emph{Middle:} the same surfaces with the front half cut away, so the inside shows. Each picture is scaled to fill its frame. \emph{Bottom:} the energy, from ordinary numerics (floating point, without error bounds) at $201$ times. The curve has a small dip and rise near $s=\pm\frac12$, from $15.357\pi$ to $15.383\pi$. What is checked with error bounds is that it stays below $16\pi$ on the whole right half. The left half is its mirror image, exactly.}\label{fig:flip}\end{figure}
 
-\newpage
+\subsection*{What is not new} The halfway surface, its energy, the lower bound, the existence of exactly one downhill direction \cite{HMB,HKMB} and a numerical eversion \cite{Sul} were known. In \cite{MBS}, spheres are studied up to energy $12\pi$.
+Sullivan \cite{Sul} starts from the same surface and uses the same quarter turn, but another path: push off Kusner's surface downhill, follow gradient descent to the round sphere, and repeat with a quarter turn. Ours is not a descent but one fixed formula, and its energy does not fall all the way (Figure \ref{fig:flip}). He reports that he and others (see Credits) \emph{computed} this on surfaces made of a few thousand triangles, without error bounds, and notes that ``there's not enough theory'' to know in advance that the surface stays smooth.
+What the present argument would add, if it holds, is guaranteed bounds: every surface on an explicit path is smooth and below $16\pi$, all the way to a round sphere. An AI-run literature search found no proof, disproof or rigorous computation for the range up to $16\pi$. That does not show that none exists.
+
 \subsection*{What is computed, what is argued by hand, what is quoted}
 \begin{center}\footnotesize\begin{tabular}{p{.36\textwidth}p{.18\textwidth}p{.40\textwidth}}\toprule Step&Where&Kind\\\midrule
 Halfway surface: smooth, energy $16\pi$&\S\ref{half}&hand; also checked by Lean (\S\ref{lean})\\
@@ -119,10 +124,6 @@ For $s>0$ the energy is below $16\pi$ and every surface is immersed&Prop.\ \ref{
 The second half, and why it is an eversion&Lemma \ref{sym}&hand, exact algebra (the identity also checked by Lean)\\
 Every eversion has four sheets through a point&\S\ref{lower}&published: Max and Banchoff, Hughes, Nowik; also checked by Lean, by another argument\\
 Four sheets cost $16\pi$&Thm.\ \ref{LYf}&published: Li and Yau; for spheres also checked by Lean (\S\ref{lean})\\\bottomrule\end{tabular}\end{center}
-
-\subsection*{What is not new} The halfway surface, its energy, the lower bound, the existence of exactly one downhill direction \cite{HMB,HKMB} and a numerical eversion \cite{Sul} were known. In \cite{MBS}, spheres are studied up to energy $12\pi$.
-Sullivan \cite{Sul} starts from the same surface and uses the same quarter turn, but another path: push off Kusner's surface downhill, follow gradient descent to the round sphere, and repeat with a quarter turn. Ours is not a descent but one fixed formula, and its energy does not fall all the way (Figure \ref{fig:flip}). He reports that he and others (see Credits) \emph{computed} this on surfaces made of a few thousand triangles, without error bounds, and notes that ``there's not enough theory'' to know in advance that the surface stays smooth.
-What the present argument would add, if it holds, is guaranteed bounds: every surface on an explicit path is smooth and below $16\pi$, all the way to a round sphere. An AI-run literature search found no proof, disproof or rigorous computation for the range up to $16\pi$. That does not show that none exists.
 
 \section{Definitions}
 Immersions are $C^\infty$ unless stated otherwise. A \emph{regular homotopy} is a path of immersions continuous in the $C^1$ topology.
@@ -216,11 +217,13 @@ Sampling the energy at many times, as in Figure \ref{fig:flip}, proves nothing a
 \end{itemize}
 There are $28$ stretches and $24{,}116$ patches in all, of which $7{,}208$ are different. Two devices make this small enough for Lean's kernel. First, all coefficients of a polynomial are packed into one large whole number, so that one multiplication of whole numbers multiplies two polynomials (Kronecker substitution, a standard method). Second, the shape of a patch is worked out once and used for every stretch that needs it.
 
-The largest bound on the energy is $15.9986\,\pi$, on the stretch next to the overlap of the first two lines of Proposition \ref{below}. The kernel accepted the proposition and rejected slightly stronger claims (a bound of $15.998\,\pi$, or either range one step of $2^{-20}$ longer). In an earlier version of the files it also rejected a table of coefficients with one sign changed.
+The largest bound on the energy is $15.9986\,\pi$, on the stretch next to the overlap of the first two lines of Proposition \ref{below}. The energy itself is about $15.977\,\pi$ there (ordinary numerics); the rest is the error allowance. The kernel accepted the proposition and rejected slightly stronger claims (a bound of $15.998\,\pi$, or either range one step of $2^{-20}$ longer). In an earlier version of the files it also rejected a table of coefficients with one sign changed.
 
 \subsection{Other checks}\label{other} Several separately written programs with ordinary numerics give the same energies for \eqref{flip}, among them $15.3574\,\pi$ at $s=\frac12$, $13.8707\,\pi$ at $s=1$ and $10.5145\,\pi$ at $s=2$. At the centres of four stretches the program inside Lean agrees with them to $0.0001\,\pi$ before its error allowance is added.
 
-\emph{An older path.} Claim \ref{main} was checked before for a longer formula with $36$ fitted numbers, along which the energy falls all the way. Lean's kernel accepted it too, and so did two programs outside Lean, one of them with the library Arb \cite{Arb}. These two have not been run on \eqref{flip}. All programs were written by the same AI system.
+\emph{A program outside Lean.} Claim \ref{main} was also checked for \eqref{flip} by a separate program with ball arithmetic (Arb \cite{Arb}), written from the formulas in this paper alone. It uses one disc in polar coordinates, Gauss points with error bounds from complex neighbourhoods, and a power series at $s=0$. Given Lemma \ref{sixteen}, it shows that no surface of the flip has a crease, that $-1.467\,\pi s^2\le\W(F_s)-16\pi\le-1.453\,\pi s^2$ for $|s|\le\frac1{64}$, and that $\W(F_s)<15.9997\,\pi$ for $|s|\ge\frac1{64}$. It does not repeat the first line of Proposition \ref{below}, which it does not need.
+
+\emph{An older path.} Claim \ref{main} was checked before for a longer formula with $36$ fitted numbers, along which the energy falls all the way. Lean's kernel accepted it too, and so did two programs outside Lean, one of them with the library Arb \cite{Arb}. These two were not run on \eqref{flip}; the program above is a different one. All programs were written by the same AI system.
 
 \section{The lower bound}\label{lower}
 No eversion stays below $16\pi$, because of two published theorems.
@@ -228,14 +231,14 @@ No eversion stays below $16\pi$, because of two published theorems.
 \begin{fact}[Li--Yau {\cite[Theorem 6]{LY}}]\label{LYf} If an immersion of a compact surface sends $k$ distinct points to one point, then $\W\ge4\pi k$.\end{fact}
 Together they give $\sup_t\W(F_t)\ge16\pi$ for every eversion, which is the ``at least'' in Claim \ref{sharp}. Claim \ref{main} gives the ``at most''. In \cite{LY} (p.~286), as here, $H$ is the average of the principal curvatures.
 
-Lean has checked proofs of both theorems, the second for spheres, so the lower bound does not rest on the exact hypotheses of the published versions. (Nowik, for instance, treats only generic eversions.) For Theorem \ref{LYf} the proof is the short one that uses L. Simon's monotonicity identity \cite{Simon,MRS}. For Theorem \ref{MBpub} it is not one of the published proofs. Those use the classification of immersions or a known example of an eversion. The proof in Lean needs neither. Its idea, in the language of topology, is as follows. Lean checks a finite version of it, with sums over a fine grid; the details are in \texttt{FOUR-SHEETS.md}, next to the Lean files.
+Lean has checked proofs of both theorems, the second for spheres, so the lower bound does not rest on the exact hypotheses of the published versions. (Nowik, for instance, treats only generic eversions.) For Theorem \ref{LYf} the proof is the short one that uses L. Simon's monotonicity identity \cite{Simon,MRS}. For Theorem \ref{MBpub} it is not one of the published proofs. Those use the classification of immersions or a known example of an eversion. The proof in Lean needs neither. Its idea, in the language of topology, is as follows. The theorem that Lean proves (\texttt{four\_sheets}) is about every regular homotopy between opposite round spheres, as described in \S\ref{lean}. Only inside its proof is the topology replaced by sums over a fine grid; the details are in \texttt{FOUR-SHEETS.md}, next to the Lean files.
 
 Suppose that no four sheets ever meet. A small change of the path keeps this true, so we may take the path in general position. Let $S$ be the surface of all double points: pairs $\{x,y\}$, $x\ne y$, with a time $t$ such that $F_t(x)=F_t(y)$. Going around a loop in $S$ may exchange $x$ and $y$; this defines a class $\alpha\in H^1(S;\mathbb Z/2)$. One finds that $\alpha^2[S]\in\mathbb Z/2$, the value of $\alpha^2$ on $S$, is the parity of the number of pairs $\{x,-x\}$ with a time $t$ such that $F_t(x)=F_t(-x)$. This number is odd, because $F_t(x)-F_t(-x)$ is an odd function of $x$ that changes from $-2x$ to $2x$ or back. So $\alpha^2[S]=1$. On the other hand, push the sheets a little to either side. Let $\gamma\subset S$ be a curve dual to $\alpha$, and take the linking number mod $2$ of the copy of $\gamma$ on one side with the copy of $S$ on the other. Without quadruple points the two copies of $S$ are disjoint, and it follows that this number stays the same when the sides are exchanged. But the two values differ by $\alpha^2[S]$, which counts the crossings mod $2$ as the push passes through zero. So $\alpha^2[S]=0$, a contradiction. The second step, $\alpha^2[S]=0$, is a special case of a theorem of Koschorke \cite[Theorem F(b)]{Kos}. We have not found the first step, or the combination, in print, after a limited search.
 
 \section{What the proof assistant has checked}\label{lean}
 Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof only if every step follows from its axioms. It does not say whether the statement is the one we want. The kernel is the small part of Lean that accepts or rejects a proof. In \texttt{certify/exact/lean-kernel/} the kernel does all the arithmetic itself, so no compiled program of ours is trusted. One short file, \texttt{Spec.lean}, defines $\Ps$, \eqref{U} and $P(u,v)$, and says what an immersion, the energy, a regular homotopy and an eversion are for maps of the sphere to space. The two final theorems are in \texttt{Result.lean}. Neither has a hypothesis.
 \begin{itemize}
-\item \texttt{flip\_costs\_16pi}: the path is an eversion, its energy is at most $16\pi$, and it is equal to $16\pi$ only at the halfway surface, where four different points of the sphere go to one point. The path runs along $(0,-1),(1,-1),(1,1),(0,1)$ in the $(u,v)$-plane, which gives the same surfaces as $G_\theta$ up to size.
+\item \texttt{flip\_costs\_16pi}: the path is an eversion, its energy is at most $16\pi$, and it is equal to $16\pi$ only at the halfway surface, where four different points of the sphere go to one point. The path runs along $(0,-1),(1,-1),(1,1),(0,1)$ in the $(u,v)$-plane, which gives the same surfaces as $G_\theta$ up to size. It turns sharply at $(1,\pm1)$, that is, at the surfaces $F_{\pm1}$ (time $\pm\frac12$ in the Lean file). So this path is continuous in time, as a regular homotopy has to be, but not smooth in time there, while $G_\theta$ is smooth in $\theta$.
 \item \texttt{price\_is\_16pi}: every eversion has a moment when four sheets meet, and at that moment the energy is at least $16\pi$. The eversion may run from $L\circ\iota\circ a$ to $L\circ\iota$, where $L$ is any rotation or reflection combined with a scaling.
 \end{itemize}
 On the way Lean proves:
@@ -249,7 +252,7 @@ On the way Lean proves:
 \end{itemize}
 \emph{What is trusted.} Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), its kernel, and the library GMP, to which the kernel passes multiplications of large whole numbers. The checker nanoda, written separately from Lean's kernel, also accepted the finished proof, with the same three axioms (19 minutes on four cores).
 
-\emph{What a reader has to judge.} Whether the definitions say what they should. For a regular homotopy, smoothness and continuity are asked on the six faces. Two facts behind this are not written out in Lean. First, the maps of the faces are local coordinates of the sphere near the closed squares, so smoothness on the faces is smoothness on the sphere. (For the strips put $x=\frac{1+u}2$, $y=v$ in \eqref{pieces}; then $\partial q/\partial u=\frac{3-v^2}4>0$ and $q>0$.) Second, for a smooth immersion the integrals exist, since $H^2\,dA$ is continuous.
+\emph{What a reader has to judge.} Whether the definitions say what they should. For a regular homotopy, smoothness and continuity are asked on the six faces. Two facts behind this are not written out in Lean. First, the maps of the faces are local coordinates of the sphere near the closed squares, shared edges included, so smoothness on the faces is smoothness on the sphere. (For the strips put $x=\frac{1+u}2$, $y=v$ in \eqref{pieces}; then $\partial q/\partial u=\frac{3-v^2}4>0$ and $q>0$.) Second, for a smooth immersion the integrals exist, since $H^2\,dA$ is continuous.
 
 \section{Limitations}
 \begin{itemize}
@@ -278,7 +281,7 @@ On the way Lean proves:
 \section*{Credits}
 \emph{Ideas and theorems.} The question and the plan (start from a critical halfway surface and go downhill on both sides, using symmetry) are Kusner's; the plan was carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell with Brakke's Surface Evolver \cite{Sul}. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul,MP}; Froissart simplified the one by Phillips, and a symmetric version of his led to the halfway models of the type used here (\cite[pp.~38--42]{MP}, \cite[p.~136]{Apery}). The classification of critical spheres is Bryant's, the explicit formulas Kusner's.
 The lower bound is due to Max and Banchoff together with Li and Yau. Later Hughes gave another proof of the first part, Nowik a shorter route through part of the original proof, and Morin a formal version of the original (in \cite{Apery}). That there is exactly one downhill direction is due to Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}. The energy is named after Willmore.
-\emph{Methods.} Interval arithmetic \cite{Rump}, Taylor models \cite{MakBerz} and Kronecker substitution are standard; the program is a new implementation of them. The check of the older path uses Arb by F.~Johansson \cite{Arb} through python-flint.
+\emph{Methods.} Interval arithmetic \cite{Rump}, Taylor models \cite{MakBerz} and Kronecker substitution are standard; the program is a new implementation of them. The checks outside Lean, of the older path and of \eqref{flip}, use Arb by F.~Johansson \cite{Arb} through python-flint.
 \emph{Software.} Python and NumPy, Rust, Lean 4, nanoda and \LaTeX. Google's Gemini and other Claude sessions reviewed earlier versions and found several mistakes in the text, now corrected.
 \emph{Who did the work.} The argument beyond the cited results, the programs, the checks and this text were produced by Claude, an AI system made by Anthropic, at the request of a person who set the direction, asked for the simplifications and for the origin of every number, and supplied ten of the papers. None of the people named here has seen or endorsed this work.
 
@@ -310,7 +313,7 @@ The lower bound is due to Max and Banchoff together with Li and Yau. Later Hughe
 \appendix
 \section{Code}
 The files are in the folder \texttt{certify/exact/lean-kernel/} of the project repository. \texttt{src/Spec.lean} holds the definitions and \texttt{src/Result.lean} the final theorems. \texttt{check.sh} repeats the whole check (about 25 minutes on four cores, about 9 GB of memory); \texttt{SECOND=1 ./check.sh} also runs the second checker. SHA-256:
-\begin{verbatim}
+{\footnotesize\begin{verbatim}
 Spec.lean    cf03163153c7a37ba56a81d2848b8681f75212447ff342ac257b07b74c33e7c4
 Result.lean  865c86ccf8187721e30f5175777a959bbf04530754a95a901cfac61a0b2c1528
 Four.lean    43065d3dcb246d89b5cda77c188b91a08731875c83e9d70ed428a6ca1ba76671
@@ -319,7 +322,7 @@ Real.lean    7e806505f6bf7c0ffd879622d6ef07c09710dab0ce0363e896a35f1eabe3ce79
 Half16.lean  cc808621a4e2269bf6b0f86040be88fe91ff2c1f59ea141b4abf9d55ddf6d382
 Program.lean 71b3fecf68c3b04696bdf2103200ad89651e67d3267d15622bf6342927862bd2
 Data.lean    32e2667a9815a59afef06506faea985cf3171ff64abcacc613bc7197af091dc4
-\end{verbatim}
+\end{verbatim}}
 \end{document}
 ~~~~
 

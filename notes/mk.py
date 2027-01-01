@@ -102,6 +102,7 @@ What speaks for it:
 \begin{itemize}
 \item Lean \cite{Lean} accepts a proof of the whole computation, for the energy as it is defined there (Section \ref{lean}). Its core does all the arithmetic. A second checker, nanoda, accepts it too.
 \item Two programs with ordinary numerics give the same energies.
+\item A separate program outside Lean, with other methods (Arb ball arithmetic), confirms that the formula never creases and stays below $16\pi$ except at the halfway shape.
 \item The previous version of the path, a longer formula, was checked in the same way, and by two more programs with other methods. So the claim was reached along two different paths.
 \item AI helpers asked to find faults in the earlier versions found several, which were fixed, and none that sinks the argument.
 \end{itemize}

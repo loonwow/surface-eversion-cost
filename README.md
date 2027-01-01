@@ -21,6 +21,7 @@ Pick any one:
 | Ask your own Claude | Attach `for-friends/Can you find a mistake in this.md` to a new chat and paste the prompt under "A." inside it | Nothing installed (no clone needed) | Varies. It is a large file, so expect noticeable usage |
 | Read the argument | `paper/short/` (two pages), then `paper/` for the full draft | Nothing | |
 | Ordinary numerics (no guaranteed bounds) | `python3 simple-path/path.py -2 -0.5 0 0.5 1 2 10` | Python 3 with numpy | A few seconds |
+| A separate check of the formula, outside Lean (no crease; energy below 16π except halfway, given exactly 16π there) | `cd outside-check && python3 check.py 4` | Python 3 with python-flint, numpy and sympy | About 27 minutes on 4 cores |
 | The full Lean check | `cd certify/exact/lean-kernel && bash check.sh` (`SECOND=1 bash check.sh` also runs nanoda) | Lean 4.37.1, about 9 GB of memory (`JOBS=1` needs less and is slower) | About 25 minutes on 4 cores, about 45 with nanoda |
 
 `for-friends/Lean check.zip` holds the same Lean files without the rest of the repository.
@@ -68,8 +69,9 @@ neighbourhood. Details and the strength of each check are in `taylor/RESULT.md`.
 The paper draft is in `paper/`, a two-page version in `paper/short/`. It argues that a sphere eversion never needs more than 16π, along one short
 formula with small numbers (`simple-path/`). The bounds on that path are computed and checked inside Lean by its kernel alone
 (`certify/exact/lean-kernel/`, about 25 minutes, three standard axioms, no `sorry`); nanoda, a second checker, accepts the same proof.
-Lean defines the energy and regular homotopy; neither the upper nor the lower bound assumes anything beyond Lean's three standard axioms. A previous, longer formula was checked
-in the same way and by two programs outside Lean. **No mathematician has reviewed it.** An AI literature search found no earlier proof or disproof,
+Lean defines the energy and regular homotopy; neither the upper nor the lower bound assumes anything beyond Lean's three standard axioms. The current formula has also been checked
+outside Lean: a separate program using Arb ball arithmetic (`outside-check/`) finds no crease, and energy below 16π at every time except halfway,
+given exactly 16π there (a hand proof, also in Lean). A previous, longer formula was checked in the same way and by two programs outside Lean. **No mathematician has reviewed it.** An AI literature search found no earlier proof or disproof,
 which does not show that none exists. `sphere-live/` is a page that replays the runs of earlier versions.
 
 **Assumed**

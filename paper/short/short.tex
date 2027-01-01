@@ -3,7 +3,7 @@
 \usepackage[colorlinks,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
 \newcommand{\W}{\mathcal W}\newcommand{\R}{\mathbb R}\newcommand{\Sp}{\mathbb S^2}\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}
 \newcommand{\step}[1]{\medskip\noindent\textbf{#1}\ }
-\title{Turning a sphere inside out at $16\pi$: the argument on two pages}\author{[Author line to be decided]}
+\title{Turning a sphere inside out at $16\pi$: the argument on two pages}\dedicatory{The argument, code and draft were produced by Claude, an AI.}
 \date{31 December 2026. \textbf{Unreviewed draft.}}\emergencystretch=3em
 \begin{document}\maketitle\thispagestyle{empty}\pagestyle{empty}
 \noindent The bending energy of a surface is $\W=\int H^2\,dA$, with $H$ the average of the two principal curvatures. A round sphere of any size has $\W=4\pi$. An \emph{eversion} turns the sphere inside out through smooth surfaces that may pass through themselves but never crease. Precisely: it is a path of immersions of the sphere, continuous together with its first derivatives, from the map $p\mapsto p$ to $p\mapsto-p$ or back.
@@ -45,7 +45,7 @@ $0.1183\le s$&$\W\le15.999\pi$, also in the limit $s\to\infty$.
 
 \step{Conclusion.} Step 1 is (A). By Step 3 the path \eqref{F} is an eversion once Step 5 shows that it never creases. By Steps 2, 4 and 5 its energy is at most $16\pi$, and equal to it only at $s=0$. That is (B).\hfill$\square$
 
-\step{What stands behind each step.} Step 1 is known, and Lean has checked a proof of all of it. Step 2 is a hand calculation with known methods. The algebra in Steps 2, 3 and 4 is short, and Lean has checked it too, with the integral at the end of Step 2. Lean's kernel, the part that accepts or rejects proofs, has checked the whole of Step 5, and so has nanoda, a second checker. So in Lean neither (A) nor (B) rests on an unproved hypothesis. The same claim was reached before along a longer path, checked in the same way and by two programs outside Lean. All programs were written by the same AI system, so they are not independent in that sense.
+\step{What stands behind each step.} Step 1 is known, and Lean has checked a proof of all of it. Step 2 is a hand calculation with known methods. The algebra in Steps 2, 3 and 4 is short, and Lean has checked it too, with the integral at the end of Step 2. Lean's kernel, the part that accepts or rejects proofs, has checked the whole of Step 5, and so has nanoda, a second checker. So in Lean neither (A) nor (B) rests on an unproved hypothesis. A separate program outside Lean (Arb ball arithmetic) has also confirmed (B), given Step 2. The same claim was reached before along a longer path, checked in the same way and by two programs outside Lean. All programs were written by the same AI system, so they are not independent in that sense.
 
 \step{What is not new.} The surface, its energy and the lower bound are known. Sullivan \cite{S} and co-workers computed a flip from the same surface numerically, by letting the energy flow downhill. Ours is another path, given by a fixed formula. What this argument would add, if it holds, is Step 5: guaranteed bounds in place of numerical samples. The argument and the programs were produced by an AI system. No mathematician has reviewed them. The long version has the full list of sources and says which were read; the paper of Max and Banchoff was not, and is cited as reported by Hughes.
 

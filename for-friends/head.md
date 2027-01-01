@@ -30,6 +30,8 @@ U₃ is a round sphere and wins for large s. For s going to minus infinity the s
 | Negative s is the mirrored half, and the whole is a real inside-out turn | Short algebra, Part 2 Lemma 4.1; also in Lean |
 | No route can do better than 16π | Known theorems: every route has a moment when four sheets meet (Max and Banchoff; Hughes; Nowik), and that costs 16π (Li and Yau). **Lean has checked a proof of both, with nothing assumed.** For the first it is a different, more direct argument, Part 2 Section 5 |
 
+The current formula was also checked by a separate program outside Lean (Arb ball arithmetic).
+
 An older, longer formula reached the same claim. It was checked by Lean in the same way, and by two programs outside Lean.
 
 ## Ways to check it. Pick any one

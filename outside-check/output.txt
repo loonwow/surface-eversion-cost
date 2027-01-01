@@ -1,0 +1,128 @@
+block 0 of 1674 2s
+block 40 of 1674 44s
+block 80 of 1674 79s
+block 120 of 1674 109s
+block 160 of 1674 143s
+block 200 of 1674 175s
+block 240 of 1674 212s
+block 280 of 1674 247s
+block 320 of 1674 279s
+block 360 of 1674 318s
+block 400 of 1674 358s
+block 440 of 1674 388s
+block 480 of 1674 427s
+block 520 of 1674 464s
+block 560 of 1674 511s
+block 600 of 1674 550s
+block 640 of 1674 586s
+block 680 of 1674 625s
+block 720 of 1674 666s
+block 760 of 1674 696s
+block 800 of 1674 734s
+block 840 of 1674 770s
+block 880 of 1674 814s
+block 920 of 1674 856s
+block 960 of 1674 897s
+block 1000 of 1674 935s
+block 1040 of 1674 982s
+block 1080 of 1674 1021s
+block 1120 of 1674 1060s
+block 1160 of 1674 1097s
+block 1200 of 1674 1135s
+block 1240 of 1674 1167s
+block 1280 of 1674 1208s
+block 1320 of 1674 1249s
+block 1360 of 1674 1302s
+block 1400 of 1674 1340s
+block 1440 of 1674 1374s
+block 1480 of 1674 1412s
+block 1520 of 1674 1450s
+block 1560 of 1674 1482s
+block 1600 of 1674 1525s
+block 1640 of 1674 1561s
+accepted (patch, stretch) pairs: 1124643  seconds: 1612
+no crease: every pair was accepted in 1674 of 1674 blocks, so g > 0 for all s and all points
+W(0)/pi = [16.00000 +/- 2.57e-6]  contains 16: True
+W''(0)/pi = [-2.92 +/- 3.87e-3]
+(W(s)-16pi)/(pi s^2) for 0<|s|<=1/64 lies in [-1.46 +/- 6.66e-3]  negative: True
+P(1,s) s in [1/64, 2/64]  W/pi <= 15.999654  err/pi 1.1e-5  below 16: True
+P(1,s) s in [2/64, 4/64]  W/pi <= 15.998572  err/pi 1.1e-5  below 16: True
+P(1,s) s in [4/64, 6/64]  W/pi <= 15.994075  err/pi 1.1e-5  below 16: True
+P(1,s) s in [6/64, 8/64]  W/pi <= 15.986460  err/pi 0.00048  below 16: True
+P(1,s) s in [8/64, 10/64]  W/pi <= 15.973968  err/pi 0.00047  below 16: True
+P(1,s) s in [10/64, 12/64]  W/pi <= 15.956047  err/pi 0.00048  below 16: True
+P(1,s) s in [12/64, 14/64]  W/pi <= 15.931538  err/pi 0.00047  below 16: True
+P(1,s) s in [14/64, 16/64]  W/pi <= 15.899410  err/pi 0.00047  below 16: True
+P(1,s) s in [16/64, 18/64]  W/pi <= 15.858825  err/pi 0.00048  below 16: True
+P(1,s) s in [18/64, 20/64]  W/pi <= 15.809114  err/pi 0.00048  below 16: True
+P(1,s) s in [20/64, 22/64]  W/pi <= 15.749756  err/pi 0.00048  below 16: True
+P(1,s) s in [22/64, 24/64]  W/pi <= 15.680581  err/pi 0.00051  below 16: True
+P(1,s) s in [24/64, 26/64]  W/pi <= 15.602700  err/pi 0.00053  below 16: True
+P(1,s) s in [26/64, 28/64]  W/pi <= 15.520284  err/pi 0.00053  below 16: True
+P(1,s) s in [28/64, 30/64]  W/pi <= 15.442381  err/pi 0.00052  below 16: True
+P(1,s) s in [30/64, 32/64]  W/pi <= 15.383420  err/pi 0.00051  below 16: True
+P(1,s) s in [32/64, 34/64]  W/pi <= 15.365182  err/pi 0.00050  below 16: True
+P(1,s) s in [34/64, 36/64]  W/pi <= 15.381241  err/pi 0.00049  below 16: True
+P(1,s) s in [36/64, 38/64]  W/pi <= 15.383137  err/pi 0.00047  below 16: True
+P(1,s) s in [38/64, 40/64]  W/pi <= 15.376667  err/pi 0.00046  below 16: True
+P(1,s) s in [40/64, 42/64]  W/pi <= 15.336748  err/pi 0.00045  below 16: True
+P(1,s) s in [42/64, 44/64]  W/pi <= 15.261748  err/pi 0.00045  below 16: True
+P(1,s) s in [44/64, 46/64]  W/pi <= 15.158907  err/pi 0.00044  below 16: True
+P(1,s) s in [46/64, 48/64]  W/pi <= 15.036727  err/pi 0.00043  below 16: True
+P(1,s) s in [48/64, 50/64]  W/pi <= 14.902754  err/pi 0.00042  below 16: True
+P(1,s) s in [50/64, 52/64]  W/pi <= 14.762996  err/pi 0.00041  below 16: True
+P(1,s) s in [52/64, 54/64]  W/pi <= 14.622013  err/pi 0.00041  below 16: True
+P(1,s) s in [54/64, 56/64]  W/pi <= 14.483092  err/pi 0.00040  below 16: True
+P(1,s) s in [56/64, 58/64]  W/pi <= 14.348481  err/pi 0.00039  below 16: True
+P(1,s) s in [58/64, 60/64]  W/pi <= 14.219555  err/pi 0.00039  below 16: True
+P(1,s) s in [60/64, 62/64]  W/pi <= 14.097001  err/pi 0.00038  below 16: True
+P(1,s) s in [62/64, 64/64]  W/pi <= 13.980947  err/pi 0.00038  below 16: True
+P(s,1) s in [0/64, 2/64]  W/pi <= 4.0235060  err/pi 0.012  below 16: True
+P(s,1) s in [2/64, 4/64]  W/pi <= 4.0712050  err/pi 0.012  below 16: True
+P(s,1) s in [4/64, 6/64]  W/pi <= 4.1915929  err/pi 0.012  below 16: True
+P(s,1) s in [6/64, 8/64]  W/pi <= 4.4351454  err/pi 0.011  below 16: True
+P(s,1) s in [8/64, 9/64]  W/pi <= 4.6156476  err/pi 0.011  below 16: True
+P(s,1) s in [9/64, 10/64]  W/pi <= 4.8405646  err/pi 0.011  below 16: True
+P(s,1) s in [10/64, 11/64]  W/pi <= 5.1111902  err/pi 0.011  below 16: True
+P(s,1) s in [11/64, 12/64]  W/pi <= 5.4292544  err/pi 0.010  below 16: True
+P(s,1) s in [12/64, 13/64]  W/pi <= 5.7927656  err/pi 0.010  below 16: True
+P(s,1) s in [13/64, 14/64]  W/pi <= 6.1880773  err/pi 0.010  below 16: True
+P(s,1) s in [14/64, 15/64]  W/pi <= 6.5870886  err/pi 0.011  below 16: True
+P(s,1) s in [15/64, 16/64]  W/pi <= 6.9583109  err/pi 0.011  below 16: True
+P(s,1) s in [16/64, 17/64]  W/pi <= 7.2850392  err/pi 0.011  below 16: True
+P(s,1) s in [17/64, 18/64]  W/pi <= 7.5681615  err/pi 0.011  below 16: True
+P(s,1) s in [18/64, 19/64]  W/pi <= 7.8179048  err/pi 0.011  below 16: True
+P(s,1) s in [19/64, 20/64]  W/pi <= 8.0460683  err/pi 0.011  below 16: True
+P(s,1) s in [20/64, 21/64]  W/pi <= 8.2620789  err/pi 0.011  below 16: True
+P(s,1) s in [21/64, 22/64]  W/pi <= 8.4721019  err/pi 0.011  below 16: True
+P(s,1) s in [22/64, 23/64]  W/pi <= 8.6795934  err/pi 0.011  below 16: True
+P(s,1) s in [23/64, 24/64]  W/pi <= 8.8864612  err/pi 0.012  below 16: True
+P(s,1) s in [24/64, 25/64]  W/pi <= 9.0933478  err/pi 0.012  below 16: True
+P(s,1) s in [25/64, 26/64]  W/pi <= 9.3004096  err/pi 0.012  below 16: True
+P(s,1) s in [26/64, 27/64]  W/pi <= 9.5075989  err/pi 0.012  below 16: True
+P(s,1) s in [27/64, 28/64]  W/pi <= 9.7143039  err/pi 0.012  below 16: True
+P(s,1) s in [28/64, 29/64]  W/pi <= 9.9201186  err/pi 0.012  below 16: True
+P(s,1) s in [29/64, 30/64]  W/pi <= 10.124628  err/pi 0.012  below 16: True
+P(s,1) s in [30/64, 31/64]  W/pi <= 10.326903  err/pi 0.012  below 16: True
+P(s,1) s in [31/64, 32/64]  W/pi <= 10.526731  err/pi 0.012  below 16: True
+P(s,1) s in [32/64, 33/64]  W/pi <= 10.722895  err/pi 0.012  below 16: True
+P(s,1) s in [33/64, 34/64]  W/pi <= 10.914815  err/pi 0.012  below 16: True
+P(s,1) s in [34/64, 35/64]  W/pi <= 11.101747  err/pi 0.012  below 16: True
+P(s,1) s in [35/64, 36/64]  W/pi <= 11.282828  err/pi 0.012  below 16: True
+P(s,1) s in [36/64, 37/64]  W/pi <= 11.457236  err/pi 0.012  below 16: True
+P(s,1) s in [37/64, 38/64]  W/pi <= 11.624393  err/pi 0.012  below 16: True
+P(s,1) s in [38/64, 39/64]  W/pi <= 11.783967  err/pi 0.011  below 16: True
+P(s,1) s in [39/64, 40/64]  W/pi <= 11.935713  err/pi 0.011  below 16: True
+P(s,1) s in [40/64, 42/64]  W/pi <= 12.215277  err/pi 0.011  below 16: True
+P(s,1) s in [42/64, 44/64]  W/pi <= 12.461587  err/pi 0.011  below 16: True
+P(s,1) s in [44/64, 46/64]  W/pi <= 12.677618  err/pi 0.011  below 16: True
+P(s,1) s in [46/64, 48/64]  W/pi <= 12.866115  err/pi 0.011  below 16: True
+P(s,1) s in [48/64, 50/64]  W/pi <= 13.031760  err/pi 0.011  below 16: True
+P(s,1) s in [50/64, 52/64]  W/pi <= 13.179018  err/pi 0.010  below 16: True
+P(s,1) s in [52/64, 54/64]  W/pi <= 13.312381  err/pi 0.010  below 16: True
+P(s,1) s in [54/64, 56/64]  W/pi <= 13.435865  err/pi 0.010  below 16: True
+P(s,1) s in [56/64, 58/64]  W/pi <= 13.552374  err/pi 0.011  below 16: True
+P(s,1) s in [58/64, 60/64]  W/pi <= 13.664351  err/pi 0.010  below 16: True
+P(s,1) s in [60/64, 62/64]  W/pi <= 13.773503  err/pi 0.010  below 16: True
+P(s,1) s in [62/64, 64/64]  W/pi <= 13.881323  err/pi 0.011  below 16: True
+RESULT: no crease, and W < 16 pi for every s except s = 0
