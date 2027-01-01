@@ -13,11 +13,11 @@ section
 set_option maxRecDepth 100000
 join_patches
 namespace Cert
-/-- second derivative of the energy < 0 at (1,s), 0 ≤ s ≤ 66000/2^20 -/
-theorem chainA : Chain 2 Out.neg 0 66000 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
-/-- energy ≤ 15.999 π at (1,s), 66000/2^20 ≤ s ≤ 1 -/
-theorem chainB : Chain 0 Out.low 66000 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
-/-- energy ≤ 15.999 π at (s,1), 0 ≤ s ≤ 1 -/
+/-- second derivative of the energy < 0 at (1,s), 0 ≤ s ≤ 1/16 -/
+theorem chainA : Chain 2 Out.neg 0 65536 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
+/-- energy < 16 π at (1,s), 1/16 ≤ s ≤ 1 (65536 = 2^20/16) -/
+theorem chainB : Chain 0 Out.low 65536 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
+/-- energy < 16 π at (s,1), 0 ≤ s ≤ 1 -/
 theorem chainC : Chain 1 Out.low 0 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
 end Cert
 end

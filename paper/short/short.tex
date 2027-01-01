@@ -31,10 +31,10 @@ with
 
 \step{Step 5. Away from the halfway surface the energy stays below $16\pi$.} This is the one step that needs a computer. In full:
 \begin{center}\fbox{\parbox{.9\textwidth}{\centering\smallskip\emph{For $s\ge0$ the map $F_s$ is an immersion, and $\W(F_s)<16\pi$ for $s>0$.}\smallskip}}\end{center}
-\emph{Proof, by computer (validated numerics).} It uses exact integer arithmetic, and subdivides the sphere into patches and the range of $s$ into $26$ short intervals. For $s\ge1$ the parameter is $1/s$, so that this range is compact too. On each patch and interval it proves a bound that holds at every point and every $s$ in them, not only at sample points, and adds the bounds up. With $s_1=66000/2^{20}\approx0.063$, the sums give
+\emph{Proof, by computer (validated numerics).} It uses exact integer arithmetic, and subdivides the sphere into patches and the range of $s$ into $26$ short intervals. For $s\ge1$ the parameter is $1/s$, so that this range is compact too. On each patch and interval it proves a bound that holds at every point and every $s$ in them, not only at sample points, and adds the bounds up. The sums give
 \begin{center}\begin{tabular}{ll}
-$0\le s\le s_1$&$\W''<0$. With $\W'(0)=0$ the energy decreases from $16\pi$.\\
-$s_1\le s$&$\W\le15.999\pi$, also in the limit $s\to\infty$.
+$0\le s\le\frac1{16}$&$\W''<0$. With $\W'(0)=0$ the energy decreases from $16\pi$.\\
+$\frac1{16}\le s$&$\W<16\pi$, also in the limit $s\to\infty$.
 \end{tabular}\end{center}
 
 \begin{center}\includegraphics[width=.66\textwidth]{flip.png}\\[-2pt]

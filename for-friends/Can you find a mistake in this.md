@@ -50,10 +50,10 @@ An AI finding nothing wrong is weak evidence, since an AI also wrote it. A speci
 This is an ordinary numerical check, without guaranteed bounds. It needs Python 3 and numpy. Save the block in Part 3 as `path.py` and run
 
 ```
-python3 path.py -2 -0.5 0 0.5 1 2 10
+python3 path.py -2 -1 0 1 2 10
 ```
 
-Each line shows s and then W divided by π. It should be 16 at s = 0, the same at -0.5 and 0.5, and close to 4 for large s. A stronger version: write your own code from Part 2 alone and compare.
+Each line shows s and then W divided by π. It should be 16 at s = 0, the same at -1 and 1, and close to 4 for large s. A stronger version: write your own code from Part 2 alone and compare.
 
 ### C. With Lean (optional): the strongest check of the computed part
 Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 10 minutes on four cores, about 10 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean (about 15 minutes in all). For the previous version of the formula, ChatGPT reports that `./check.sh` ran to the end on its own machine (all 47 files, 44 minutes, same closing lines). It ran nanoda on part of the proof only. A second outside AI reader reports the same for `./check.sh`, and that nanoda accepted the whole proof there.
@@ -147,7 +147,7 @@ Figure \ref{fig:map} shows how the steps fit together. Figure \ref{fig:pass} sho
 \begin{tikzpicture}[font=\footnotesize,b/.style={draw=black!50,rounded corners=2pt,fill=fa!35,align=center,inner sep=5pt},r/.style={b,fill=fa},>={Stealth[length=5pt]},node distance=5mm and 6mm]
 \node[b,text width=3.4cm](h){The halfway surface has energy exactly $16\pi$};
 \node[b,text width=3.4cm,right=of h](n){Near $s=0$ the energy curve bends down: $\W''<0$};
-\node[b,text width=3.4cm,right=of n](f){On the rest of the path $\W\le15.999\,\pi$};
+\node[b,text width=3.4cm,right=of n](f){On the rest of the path $\W<16\pi$};
 \node[b,text width=3.4cm,below=of h](g){No surface on the path has a crease};
 \node[b,text width=3.4cm,below=of f](e){At the two ends: the round sphere, with opposite sides out};
 \node[r,text width=3.6cm,below=of n](c){\textbf{Claim 1.1}\\An eversion that never needs more than $16\pi$};
@@ -301,8 +301,8 @@ hence $|z|^3=|z|$. If $z=0$ then $\Phi_3=-\frac i2$ and $X_3=\frac3{16}>0$.
 If $|z|=1$, write $z^2=\cos\theta+i\sin\theta$. Then
 \[ \Phi_3=\frac{i\cos\theta}{2(\sqrt3+i\sin\theta)}, \]
 so
-\[ X_3=\frac3{16}+\frac{\cos\theta\sin\theta}{2(3+\sin^2\theta)}=\frac3{16}+\frac{\sin2\theta}{14-2\cos2\theta}\ \ge\ \frac3{16}-\frac1{\sqrt{192}}>0, \]
-because $|\sqrt{192}\,\sin t+2\cos t|\le14$ for all $t$, by the Cauchy--Schwarz inequality ($192+4=14^2$).
+\[ X_3=\frac3{16}+\frac{\cos\theta\sin\theta}{2(3+\sin^2\theta)}=\frac3{16}+\frac{\sin2\theta}{14-2\cos2\theta}\ \ge\ \frac3{16}-\frac{\sqrt3}{24}>0, \]
+because $|8\sqrt3\,\sin t+2\cos t|\le14$ for all $t$, by the Cauchy--Schwarz inequality ($(8\sqrt3)^2+2^2=14^2$).
 By Lemma \ref{alg}(3) the point $z=\infty$ is like $z=0$. After division by $(1+|z|^2)^4$, $A$ and $C$ are polynomials on $\Sp$, so $\Ps$ is real-analytic.
 
 \emph{Immersion.} Here and in the next proof $z=x+iy$. Let $S=|p|^2+|q|^2$ with $p,q$ from \eqref{pq}. They have no common zero, since the zeros of $q$ are $z=0$ and $z^2=\sqrt3$, where $p=1$ and $p=4$. So $S>0$. As $X$ is $\re\Phi$ plus a constant, $\Phi'=X_x-iX_y$. So $\Phi'\cdot\Phi'=0$ says that $X_x$ and $X_y$ are orthogonal and of equal length, and $|X_x|^2=\frac12|\Phi'|^2=S^2/|D|^4$ by \eqref{pq}. An inversion is conformal and multiplies lengths by $|X|^{-2}=|D|^2/C$. Hence $\Ps_x$ and $\Ps_y$ are orthogonal, both of length
@@ -367,15 +367,15 @@ Building the second half from the first by a quarter turn is not new: see Morin 
 
 \begin{prop}\label{below} $P(1,s)$ and $P(s,1)$ are immersions for $0\le s\le1$, and
 \begin{center}\begin{tabular}{ll}
-$\dfrac{d^2}{ds^2}\W(P(1,s))<0$&for $0\le s\le s_1=\dfrac{66000}{2^{20}}=0.0629\ldots$,\\[9pt]
-$\W(P(1,s))\le15.999\,\pi$&for $s_1\le s\le1$,\\[9pt]
-$\W(P(s,1))\le15.999\,\pi$&for $0\le s\le1$.
+$\dfrac{d^2}{ds^2}\W(P(1,s))<0$&for $0\le s\le\dfrac1{16}$,\\[9pt]
+$\W(P(1,s))<16\pi$&for $\dfrac1{16}\le s\le1$,\\[9pt]
+$\W(P(s,1))<16\pi$&for $0\le s\le1$.
 \end{tabular}\end{center}\end{prop}
 \begin{proof}[Derivation of Claim \ref{main}] Recall that $P(1,s)=F_s$. We have $\W(F_0)=16\pi$ by Lemma \ref{sixteen}, and $\frac d{ds}\W(F_s)=0$ at $s=0$ by Lemma \ref{sym}. So by the first line and Taylor's formula with integral remainder,
-\[ \W(F_s)-16\pi=\int_0^s(s-r)\,\frac{d^2}{dr^2}\W(F_r)\,dr<0\qquad\text{for }0<s\le s_1. \]
-The second line covers $s_1\le s\le1$. The third covers $s\ge1$ and the round sphere at the end, since $P(s,1)=s^3F_{1/s}$ for $s>0$ and $P(0,1)=U_3$. By Lemma \ref{sym} the same holds for $s<0$. All these surfaces are immersions by Lemma \ref{whole}. For $|\theta|<\frac\pi2$ the energy of $E_\theta$ is that of $F_{\tan\theta}$, and $E_{\pm\pi/2}$ are round. $E_\theta$ is a polynomial in $\cos\theta$ and $\sin\theta$, so it depends smoothly on $\theta$.\end{proof}
+\[ \W(F_s)-16\pi=\int_0^s(s-r)\,\frac{d^2}{dr^2}\W(F_r)\,dr<0\qquad\text{for }0<s\le\tfrac1{16}. \]
+The second line covers $\frac1{16}\le s\le1$. The third covers $s\ge1$ and the round sphere at the end, since $P(s,1)=s^3F_{1/s}$ for $s>0$ and $P(0,1)=U_3$. By Lemma \ref{sym} the same holds for $s<0$. All these surfaces are immersions by Lemma \ref{whole}. For $|\theta|<\frac\pi2$ the energy of $E_\theta$ is that of $F_{\tan\theta}$, and $E_{\pm\pi/2}$ are round. $E_\theta$ is a polynomial in $\cos\theta$ and $\sin\theta$, so it depends smoothly on $\theta$.\end{proof}
 
-\did{no margin at the top}{At $s=0$ the energy is exactly $16\pi$, so a computation with rounding errors cannot show $\W<16\pi$ near $s=0$ directly, however fine the subdivision. Near $s=0$ the program therefore encloses the second derivative instead, and the first derivative vanishes at $s=0$ by symmetry, without any computation. From $s_1$ on it encloses $\W$ itself, with a margin of $0.001\,\pi$. The claim needs only $\W<16\pi$ for $s\ne0$; it does not need the energy to decrease. More is possible: the check of the older path (\S\ref{other}) proved $\frac d{ds}\W<0$ on $37$ of its $42$ stretches.}
+\did{no margin at the top}{At $s=0$ the energy is exactly $16\pi$, so a computation with rounding errors cannot show $\W<16\pi$ near $s=0$ directly, however fine the subdivision. Near $s=0$ the program therefore encloses the second derivative instead, and the first derivative vanishes at $s=0$ by symmetry, without any computation. From $s=\frac1{16}$ on it encloses $\W$ itself, and compares the bound with $16$ times a rational number that Lean proves to be at most $\pi$. The claim needs only $\W<16\pi$ for $s\ne0$; it does not need the energy to decrease. More is possible: the check of the older path (\S\ref{other}) proved $\frac d{ds}\W<0$ on $37$ of its $42$ stretches.}
 
 The computation works on four closed pieces that cover half of the sphere, each the image of a rectangle:
 \begin{equation}\label{pieces} \begin{aligned} &z=x+iy&&\text{and}\quad z=1/(x+iy)&&\text{for }0\le x\le\tfrac12,\ |y|\le\tfrac12,\\ &z=q/(1-iy)&&\text{and}\quad z=iq/(1-iy)&&\text{for }0\le x\le1,\ |y|\le1,\\ &&&&&\text{with }q=2x+\tfrac12(1-x)(1+y^2). \end{aligned}\end{equation}
@@ -403,7 +403,7 @@ The eversion \eqref{flip} is the member of this family with
 Part of what we use holds for every choice, and part was checked for ours only.
 \begin{itemize}
 \item \emph{For every choice.} The two symmetries, $F_{-s}\circ\sigma=R\circ F_s$ (Lemma \ref{sym}) and $P(u,v)(-z)=\mathrm{diag}(-1,-1,1)P(u,v)(z)$ (used in Lemma \ref{whole}). Their proofs use only which terms occur, not the values of the coefficients, and Lemma \ref{alg}(3) holds for every height. Also the ends: $G_{\pm\pi/2}=\pm U_3$ are round spheres.
-\item \emph{For every height $\beta_0>1/\sqrt{192}=0.0721\ldots$} The halfway surface is an immersion with a quadruple point at $0$ and energy $16\pi$. The proofs of Lemmas \ref{regular} and \ref{sixteen} apply with $2\beta_0$ and $\beta_0^2$ in place of $\frac38$ and $\frac9{256}$; they use the height only through $\beta_0-1/\sqrt{192}>0$.
+\item \emph{For every height $\beta_0>\frac{\sqrt3}{24}$.} The halfway surface is an immersion with a quadruple point at $0$ and energy $16\pi$. The proofs of Lemmas \ref{regular} and \ref{sixteen} apply with $2\beta_0$ and $\beta_0^2$ in place of $\frac38$ and $\frac9{256}$; they use the height only through $\beta_0-\frac{\sqrt3}{24}>0$.
 \item \emph{For our choice only.} Proposition \ref{below}: that every $F_s$ is an immersion, and that $\W(F_s)<16\pi$ for $s\ne0$. The computation and the theorems in Lean are about the numbers above and no others.
 \end{itemize}
 
@@ -434,26 +434,26 @@ The two numbers that matter most are $\beta_1=7$ and $\beta_2=5$, and their rati
 \begin{tikzpicture}\begin{axis}[width=.55\textwidth,height=6cm,xmin=4,xmax=10,ymin=2.5,ymax=7.5,xlabel={$\beta_1$ (in place of $7$)},ylabel={$\beta_2$ (in place of $5$)},colormap={ok}{color(0)=(fc) color(.1)=(fc) color(.11)=(black!4) color(1)=(black!28)},point meta min=0,point meta max=1]
 \addplot graphics[xmin=3.97,xmax=10.03,ymin=2.47,ymax=7.53]{ab.png};
 \addplot[dashed,black!70,domain=4:10]{5*x/7};\addplot[only marks,mark=*,mark size=2.2pt,orange!85!red] coordinates{(7,5)};\node[anchor=north west,font=\footnotesize] at (axis cs:7,5){ours};\end{axis}\end{tikzpicture}
-\caption{Which pairs $(\beta_1,\beta_2)$ work when the other numbers keep our values. Blue: the highest energy along the path is $16\pi$. Grey: it is higher, the darker the higher. The dashed line keeps the ratio $7:5$. Non-rigorous numerics.\label{fig:pairs}}\end{figure}
-\begin{rem}[nearby parameters]\label{open} If Proposition \ref{below} holds for our choice, then Claim \ref{main} holds for every choice of $(\beta_0,\dots,\beta_7)$ close enough to ours. Indeed, the maps $G_\theta$ and their derivatives depend continuously on the parameters, uniformly in $\theta$ and on $\Sp$. So all $G_\theta$ remain immersions, and $\W(G_\theta)$ and its derivatives in $\theta$ are continuous in $\theta$ and the parameters together. On the compact range $s_1\le|s|\le\infty$ we have $\W\le15.999\,\pi$, which leaves a margin, so $\W<16\pi$ persists. On $|s|\le s_1$ the inequality $\frac{d^2}{ds^2}\W(F_s)<0$ persists for the same reason, while $\W(F_0)=16\pi$ and $\frac d{ds}\W(F_s)=0$ at $s=0$ hold exactly for all nearby choices, by the first two items above. This gives no size for the neighbourhood. It is a remark by hand, and Lean has not checked it.\end{rem}
+\caption{Which pairs $(\beta_1,\beta_2)$ work when the other numbers keep our values. Blue: the highest energy along the path is $16\pi$. Grey: it is higher, the darker the higher. The dashed line keeps the ratio $7:5$. The blue region is tilted against that line because the other numbers are held fixed here: multiplying $\beta_1,\dots,\beta_5$ by $t$, $\beta_6$ and $\beta_7$ by $t^2$, and $U_3$ by $t^3$ only replaces $s$ by $ts$ and gives the same surfaces. Non-rigorous numerics.\label{fig:pairs}}\end{figure}
+\begin{rem}[nearby parameters]\label{open} If Proposition \ref{below} holds for our choice, then Claim \ref{main} holds for every choice of $(\beta_0,\dots,\beta_7)$ close enough to ours. Indeed, the maps $G_\theta$ and their derivatives depend continuously on the parameters, uniformly in $\theta$ and on $\Sp$. So all $G_\theta$ remain immersions, and $\W(G_\theta)$ and its derivatives in $\theta$ are continuous in $\theta$ and the parameters together. On the compact range $\frac1{16}\le|s|\le\infty$ we have $\W<16\pi$, and a continuous function on a compact set attains its maximum, which leaves a margin, so $\W<16\pi$ persists. On $|s|\le\frac1{16}$ the inequality $\frac{d^2}{ds^2}\W(F_s)<0$ persists for the same reason, while $\W(F_0)=16\pi$ and $\frac d{ds}\W(F_s)=0$ at $s=0$ hold exactly for all nearby choices, by the first two items above. This gives no size for the neighbourhood. It is a remark by hand, and Lean has not checked it.\end{rem}
 
 \did{fewer numbers}{The first path for which a computation with error bounds succeeded was a chain of four line segments through four fitted surfaces. Each of these was the halfway surface used at that time (the same construction with height $\frac12$) plus a polynomial map of degree $5$ with $54$ fitted coefficients, so the path had $216$ fitted numbers. It ended at a surface with energy below $8\pi$; from there the argument quoted the theorem of Kuwert and Sch\"atzle that the Willmore flow of a sphere with energy at most $8\pi$ converges to a round sphere \cite{KS04}. The next version was a single formula with $36$ fitted numbers, the older path of \S\ref{other}. The present formula has seven numbers and the height $\frac3{16}$: terms were dropped one at a time and the rest fitted again, as long as the numerically computed energy stayed below $16\pi$ away from $s=0$, and the result was rounded. Two of the numbers were changed once more: $\frac14$ and $\frac12$ became $\beta_3=\frac13$ and $\beta_5=\frac23$, which leaves more room below $16\pi$ near $s=0$ and gives an energy that falls all the way to the round sphere (\S\ref{other}). We call the version with $\frac14$ and $\frac12$ the \emph{previous numbers}.}
 
 \begin{figure}[h]\centering
-\begin{tikzpicture}\begin{axis}[name=p,width=.355\textwidth,height=3.9cm,title={$s=0$, \ $\W=16\pi$},view={0}{90},xmin=0,xmax=360,ymin=-1,ymax=1,xtick={0,180,360},xticklabels={$0$,$180^\circ$,},ytick={-1,0,1},ylabel={height $\zeta$},colormap name=bend,point meta min=0,point meta max=20]
+\begin{tikzpicture}\begin{axis}[name=p,width=.355\textwidth,height=3.9cm,title={$s=0\vphantom{\frac12}$},view={0}{90},xmin=0,xmax=360,ymin=-1,ymax=1,xtick={0,180,360},xticklabels={$0$,$180^\circ$,},ytick={-1,0,1},ylabel={height $\zeta$},colormap name=bend,point meta min=0,point meta max=20]
 \addplot graphics[xmin=0,xmax=360,ymin=-1,ymax=1]{dens0.png};\end{axis}
-\begin{axis}[name=q,at={(p.east)},anchor=west,xshift=4mm,width=.355\textwidth,height=3.9cm,title={$s=\frac12$, \ $\W=15.31\pi$},xmin=0,xmax=360,ymin=-1,ymax=1,xtick={0,180,360},xticklabels={$0$,$180^\circ$,},ytick={-1,0,1},yticklabels={},colormap name=bend,point meta min=0,point meta max=20]
+\begin{axis}[name=q,at={(p.east)},anchor=west,xshift=4mm,width=.355\textwidth,height=3.9cm,title={$s=\frac12$},xmin=0,xmax=360,ymin=-1,ymax=1,xtick={0,180,360},xticklabels={$0$,$180^\circ$,},ytick={-1,0,1},yticklabels={},colormap name=bend,point meta min=0,point meta max=20]
 \addplot graphics[xmin=0,xmax=360,ymin=-1,ymax=1]{densh.png};\end{axis}
-\begin{axis}[at={(q.east)},anchor=west,xshift=4mm,width=.355\textwidth,height=3.9cm,title={$s=2$, \ $\W=10.91\pi$},xmin=0,xmax=360,ymin=-1,ymax=1,xtick={0,180,360},xticklabels={$0$,$180^\circ$,$360^\circ$},ytick={-1,0,1},yticklabels={},colormap name=bend,point meta min=0,point meta max=20,colorbar,colorbar style={width=.18cm,ytick={0,10,20}}]
+\begin{axis}[at={(q.east)},anchor=west,xshift=4mm,width=.355\textwidth,height=3.9cm,title={$s=2\vphantom{\frac12}$},xmin=0,xmax=360,ymin=-1,ymax=1,xtick={0,180,360},xticklabels={$0$,$180^\circ$,$360^\circ$},ytick={-1,0,1},yticklabels={},colormap name=bend,point meta min=0,point meta max=20,colorbar,colorbar style={width=.18cm,ytick={0,10,20}}]
 \addplot graphics[xmin=0,xmax=360,ymin=-1,ymax=1]{dens2.png};\end{axis}\end{tikzpicture}
 \caption{Distribution of the Willmore energy on the sphere. Each picture is the sphere unrolled, longitude across and height $\zeta$ upwards, so that equal areas in the picture are equal areas on the sphere. The colour is the energy per unit of area of the sphere, and values above $20$ are drawn in the darkest colour. At $s=0$ it sits in two bands at each pole. By $s=2$ it has spread out near the lower pole, while a concentration remains at the upper one. On the round sphere it is the same everywhere, with the value $1$. Non-rigorous numerics.\label{fig:bend}}\end{figure}
 
 \begin{figure}[h]\centering
 \begin{tikzpicture}\begin{axis}[name=a,width=.5\textwidth,height=5.2cm,xmode=log,ymode=log,xmin=.01,xmax=50,ymin=1e-4,ymax=20,xlabel={$s$},ylabel={room $16-\W/\pi$},grid=major,grid style={black!10}]
 \addplot[thick,fd] table{room.dat};\addplot[dashed,black!55,domain=.01:1]{1.9*x^2};\end{axis}
-\begin{axis}[at={(a.outer east)},anchor=outer west,xshift=2mm,width=.49\textwidth,height=5.2cm,xmin=0,xmax=1,ymin=0,ymax=1.45,xlabel={$s$ (drawn at $s/(1+s)$)},ylabel={smallest stretch},xtick={0,.3333,.5,.6667,.83333,1},xticklabels={$0$,$\frac12$,$1$,$2$,$5$,$\infty$},grid=major,grid style={black!10}]
+\begin{axis}[at={(a.outer east)},anchor=outer west,xshift=2mm,width=.49\textwidth,height=5.2cm,xmin=0,xmax=1,ymin=0,ymax=1.45,xlabel={$s$ (drawn at $s/(1+s)$)},ylabel={smallest stretch},ytick={0,.5,1},yticklabels={$0$,$\frac12$,$1$},xtick={0,.3333,.5,.6667,.83333,1},xticklabels={$0$,$\frac12$,$1$,$2$,$5$,$\infty$},grid=major,grid style={black!10}]
 \addplot[thick,fd] table{crease.dat};\end{axis}\end{tikzpicture}
-\caption{The margin below $16\pi$ and the distance from a singular point. \emph{Left:} the distance of the energy from $16\pi$, on logarithmic scales. Near $s=0$ it is about $1.9\,s^2$ (dashed). \emph{Right:} the smallest factor by which $G_\theta$ stretches a tangent direction anywhere on the sphere. The value $0$ would be a crease, a point where the derivative is not injective. Non-rigorous numerics.\label{fig:room}}\end{figure}
+\caption{The margin below $16\pi$ and the distance from a singular point. \emph{Left:} the distance of the energy from $16\pi$, on logarithmic scales. Near $s=0$ it is close to $\frac{19}{10}\,s^2$ (dashed); the program of \S\ref{other} encloses the factor between $\frac{15}8$ and $\frac{19}{10}$. \emph{Right:} the smallest factor by which $G_\theta$ stretches a tangent direction anywhere on the sphere. The value $0$ would be a crease, a point where the derivative is not injective. Non-rigorous numerics.\label{fig:room}}\end{figure}
 
 Figure \ref{fig:bend} shows where on the sphere the energy sits at three times, and Figure \ref{fig:room} the margin below $16\pi$ and the distance from a crease.
 
@@ -467,7 +467,7 @@ Sampling the energy at many values of $s$, as in Figure \ref{fig:flip}, proves n
 where a prime is a derivative in $s$.
 \item \emph{Adding up.} The polynomials are integrated exactly over the patches and added. This gives a polynomial in $\tau$ and a remainder bound, and so a bound for the whole stretch.
 \end{itemize}
-There are $26$ stretches, which use $6{,}249$ patches in all. The program works them out in $1{,}127$ groups, covering $1{,}110$ different rectangles (some are reached by more than one sequence of subdivisions). The subdivision is supplied as data and serves as a certificate: it is not trusted, because the kernel verifies the bound on every patch, and a poor subdivision could only make the check fail.
+There are $26$ stretches, which use $6{,}222$ patches in all. The program works them out in $1{,}093$ groups, covering $1{,}077$ different rectangles (some are reached by more than one sequence of subdivisions). The subdivision is supplied as data and serves as a certificate: it is not trusted, because the kernel verifies the bound on every patch, and a poor subdivision could only make the check fail.
 
 Four devices make this small enough for Lean's kernel.
 \begin{itemize}
@@ -477,28 +477,28 @@ Four devices make this small enough for Lean's kernel.
 \item The degree $10$ in $a,b$ is high enough for large patches. With degree $6$ the same numbers took $23{,}959$ patches.
 \end{itemize}
 
-\did{a smaller check}{In an earlier version Lean ran the arithmetic as compiled code, which adds the compiler to what is trusted; that run took about $45$ minutes on four cores, and by our estimate the kernel would have been about $10^5$ times slower on the same arithmetic. With the first two devices above, the kernel alone checked the older path (\S\ref{other}): $42$ stretches and $56{,}158$ patches, $6{,}756$ of them different, in $65$ minutes on four cores. For the present formula, with the previous numbers, it took $24{,}116$ patches on $5{,}632$ different rectangles and about $25$ minutes. With the other two devices and the present numbers it takes $6{,}249$ patches on $1{,}110$ rectangles, $5$ kB of data for the subdivision, and about $10$ minutes on four cores, including the lower bound and the construction of the real numbers. The times are from our own runs, and the checks do not all prove the same statements, so the comparison is only rough.}
+\did{a smaller check}{In an earlier version Lean ran the arithmetic as compiled code, which adds the compiler to what is trusted; that run took about $45$ minutes on four cores, and by our estimate the kernel would have been about $10^5$ times slower on the same arithmetic. With the first two devices above, the kernel alone checked the older path (\S\ref{other}): $42$ stretches and $56{,}158$ patches, $6{,}756$ of them different, in $65$ minutes on four cores. For the present formula, with the previous numbers, it took $24{,}116$ patches on $5{,}632$ different rectangles and about $25$ minutes. With the other two devices and the present numbers it takes $6{,}222$ patches on $1{,}077$ rectangles, $5$ kB of data for the subdivision, and about $10$ minutes on four cores, including the lower bound and the construction of the real numbers. The times are from our own runs, and the checks do not all prove the same statements, so the comparison is only rough.}
 
-The largest bound on the energy is $15.9989\,\pi$, on the stretch next to the overlap of the first two lines of Proposition \ref{below}. The energy itself is at most about $15.9923\,\pi$ there (non-rigorous numerics); the rest is the width of the enclosure. The kernel accepted the proposition.
+The largest bound on the energy comes within about $\frac{\pi}{7000}$ of $16\pi$ (from a run of the same program as compiled code), on the stretch that begins at $s=\frac1{16}$. The energy itself is at most about $15.9924\,\pi$ there (non-rigorous numerics); the rest is the width of the enclosure. The kernel accepted the proposition.
 
-\subsection{Other checks}\label{other} Several separately written programs with non-rigorous numerics give the same energies for \eqref{flip}, among them $15.3124\,\pi$ at $s=\frac12$, $14.4130\,\pi$ at $s=1$ and $10.9120\,\pi$ at $s=2$. At the centres of four stretches the program inside Lean agrees with them to $0.0001\,\pi$ before its remainder bound is added. Non-rigorous numerics also show how far the path stays from a crease: the smallest factor by which $G_\theta$ stretches a direction anywhere on the unit sphere is about $0.193$, near $s=1.14$ (at the round ends it is $1$, and a crease would be $0$; Figure \ref{fig:room}).
+\subsection{Other checks}\label{other} Several separately written programs with non-rigorous numerics give the same energies for \eqref{flip}, among them $15.3124\,\pi$ at $s=\frac12$, $14.4130\,\pi$ at $s=1$ and $10.9120\,\pi$ at $s=2$. At the centres of four stretches the program inside Lean agrees with them to $10^{-4}\,\pi$ before its remainder bound is added. Non-rigorous numerics also show how far the path stays from a crease: the smallest factor by which $G_\theta$ stretches a direction anywhere on the unit sphere is about $0.193$, near $s=1.14$ (at the round ends it is $1$, and a crease would be $0$; Figure \ref{fig:room}).
 
 \emph{A program outside Lean.} Claim \ref{main} was also checked for \eqref{flip} by a separate program with ball arithmetic (Arb \cite{Arb}), written from the formulas in this paper alone. It uses one disc in polar coordinates, Gauss points with error bounds from complex neighbourhoods, and a power series at $s=0$. Given Lemma \ref{sixteen}, it shows that every surface of the eversion is an immersion, that
 \begin{align*}
--1.894\,\pi s^2\le\W(F_s)-16\pi&\le-1.881\,\pi s^2&&\text{for }|s|\le\tfrac1{64},\\
-\W(F_s)&<15.9996\,\pi&&\text{for }|s|\ge\tfrac1{64},\\
+-\tfrac{19}{10}\,\pi s^2\le\W(F_s)-16\pi&\le-\tfrac{15}8\,\pi s^2&&\text{for }|s|\le\tfrac1{64},\\
+\W(F_s)&<16\pi-\tfrac{\pi}{2500}&&\text{for }|s|\ge\tfrac1{64},\\
 \text{and that}\quad\frac d{ds}\W(F_s)&<0&&\text{for all }s>0.
 \end{align*}
 So the energy falls all the way from $16\pi$ to $4\pi$ on either side of the halfway surface. Lean does not check this last statement, and the claims do not need it. An earlier version of this program covered the previous numbers, without the last line.
 
-\emph{A program by another AI.} ChatGPT (OpenAI) was given this paper and the Lean files and wrote its own check in integer arithmetic with error bounds. It follows the plan of \S\ref{how}, with the same four pieces and the degrees used at that time ($6$ in $a,b$ and $4$ in $\tau$), but with its own code, stretches and subdivision, and it reads no data from the Lean check. On $42$ stretches and $172{,}996$ patches it finds
+\emph{A program by another AI.} ChatGPT (OpenAI) was given this paper and the Lean files and wrote its own check in integer arithmetic with error bounds. It follows the plan of \S\ref{how}, with the same four pieces and the degrees used at that time ($6$ in $a,b$ and $4$ in $\tau$), but with its own code, stretches and subdivision, and it reads no data from the Lean check. On $42$ stretches and $172{,}996$ patches its bounds give
 \begin{align*}
-\frac{d^2}{ds^2}\W(P(1,s))&<-2.73\,\pi&&\text{for }0\le s\le\frac{126002}{2^{20}},\\
-\W(P(1,s))&<15.985\,\pi&&\text{for }\frac{123998}{2^{20}}\le s\le1,\\
-\text{and}\quad\W(P(s,1))&<14.918\,\pi&&\text{for }0\le s\le1.
-\end{align*} By another method, the signs of Bernstein coefficients, it also finds that every surface of the eversion is an immersion. It takes Lemmas \ref{sixteen} and \ref{sym} from this paper. We read the programs and reran them with the same results. All this was for the previous numbers ($\beta_3=\frac14$, $\beta_5=\frac12$). We then put the present numbers into its program for the energy and ran it on the same stretches. It finds the bounds $-3.58\,\pi$, $15.979\,\pi$ and $15.324\,\pi$ in place of the three above, on $173{,}845$ patches. Its separate test for immersions was not repeated. ChatGPT reports that the whole Lean check for the previous numbers ran on its machine with the same result, and that non-rigorous numerics agree with Lean's program at the centres of all $28$ stretches used then to $0.0001\,\pi$.
+\frac{d^2}{ds^2}\W(P(1,s))&<-\tfrac52\,\pi&&\text{for }0\le s\le\tfrac3{25},\\
+\W(P(1,s))&<16\pi-\tfrac{\pi}{100}&&\text{for }\tfrac3{25}\le s\le1,\\
+\text{and}\quad\W(P(s,1))&<15\pi&&\text{for }0\le s\le1.
+\end{align*} By another method, the signs of Bernstein coefficients, it also finds that every surface of the eversion is an immersion. It takes Lemmas \ref{sixteen} and \ref{sym} from this paper. We read the programs and reran them with the same results. All this was for the previous numbers ($\beta_3=\frac14$, $\beta_5=\frac12$). We then put the present numbers into its program for the energy and ran it on the same stretches. Its bounds then give $-\frac72\pi$, $16\pi-\frac{\pi}{50}$ and $\frac{31}2\pi$ in place of the three above, on $173{,}845$ patches. Its separate test for immersions was not repeated. ChatGPT reports that the whole Lean check for the previous numbers ran on its machine with the same result, and that non-rigorous numerics agree with Lean's program at the centres of all $28$ stretches used then to $10^{-4}\,\pi$.
 
-\emph{A second outside reader.} Another AI reader, working from an earlier version of this paper and the Lean files, with the previous numbers, wrote a report. It derived the lemmas of \S\ref{half} and \S\ref{comp} again by hand, ran the whole Lean check and the second checker nanoda on its machine, and compared its own non-rigorous numerics with our energies and with Lean's program at the centres of the stretches, with agreement to $0.0001\,\pi$. It found no error that breaks a claim, and listed fourteen smaller points. Those that hold are corrected here. Its main reservation stands: Proposition \ref{below} has no proof that a person can read, and rests on two proof checkers. We read its report and logs and did not rerun its programs.
+\emph{A second outside reader.} Another AI reader, working from an earlier version of this paper and the Lean files, with the previous numbers, wrote a report. It derived the lemmas of \S\ref{half} and \S\ref{comp} again by hand, ran the whole Lean check and the second checker nanoda on its machine, and compared its own non-rigorous numerics with our energies and with Lean's program at the centres of the stretches, with agreement to $10^{-4}\,\pi$. It found no error that breaks a claim, and listed fourteen smaller points. Those that hold are corrected here. Its main reservation stands: Proposition \ref{below} has no proof that a person can read, and rests on two proof checkers. We read its report and logs and did not rerun its programs.
 
 \emph{An older path.} Claim \ref{main} was checked before for a longer formula with $36$ fitted numbers, along which the energy decreases throughout. Lean's kernel accepted it too, and so did two programs outside Lean, one of them with the library Arb \cite{Arb}. Those two programs are not the ones described above, and were not run on \eqref{flip}. Apart from ChatGPT's program and the second reader's numerics, all programs were written by the same AI system.
 
@@ -555,7 +555,7 @@ On the way Lean proves:
 times the area element, with $k_1,k_2$ the principal curvatures (\texttt{integrand\_is\_H2dA});
 \item Theorem \ref{LYf} for smooth immersions of the sphere (\texttt{li\_yau}) and Theorem \ref{MBpub} (\texttt{four\_sheets});
 \item the real numbers, constructed from Cauchy sequences of rational numbers; the rules for integrals, where the integral of $f$ from $a$ to $b$ is defined as $F(b)-F(a)$ for a function $F$ with derivative $f$, and as $0$ if there is no such $F$; and
-\[ \pi=\int_{-1}^1\frac{2\,dx}{1+x^2}\ge3.14159265; \]
+\[ \pi=\int_{-1}^1\frac{2\,dx}{1+x^2}\ge\frac{314159265}{10^8}; \]
 \item that the case of no such $F$ never occurs in the energy: at every time of every regular homotopy, all the integrals in its definition exist (\texttt{energy\_exists}, in the separate file \texttt{Exists.lean}).
 \end{itemize}
 \emph{What is trusted.} Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), its kernel, and the library GMP, to which the kernel passes multiplications of large integers. The checker nanoda, written separately from Lean's kernel, also accepted the finished proof, with the same three axioms (6 minutes on four cores).
@@ -649,7 +649,7 @@ The program outside Lean for \eqref{flip} (\S\ref{other}) is in the folder \text
 The files are in the folder \texttt{certify/exact/lean-kernel/} of the project repository. \texttt{src/Spec.lean} holds the definitions and \texttt{src/Result.lean} the final theorems. \texttt{check.sh} repeats the whole check (about 10 minutes on four cores, about 10 GB of memory), and \texttt{SECOND=1 ./check.sh} also runs the second checker. SHA-256:
 {\small\begin{verbatim}
 Spec.lean    faefcea920922ed5dfb8cdfbd154ff6c970ca7acb782f9736c5ee29e789f09a2
-Result.lean  a4077652b9481a7938b41d28d31c97704f373885e2868aeaf6c2a6750ec1ac31
+Result.lean  de31d6faa0e4074d29eb024c8f97c5a50078394e1f6d76269549c7e657297f0a
 Four.lean    43065d3dcb246d89b5cda77c188b91a08731875c83e9d70ed428a6ca1ba76671
 LiYau.lean   35abb3c8708c44c8651c9e48a271fe8a4ac8ac58cc8f077dc3ce84d2ef0db93e
 Real.lean    7e806505f6bf7c0ffd879622d6ef07c09710dab0ce0363e896a35f1eabe3ce79
@@ -714,7 +714,7 @@ The other Lean files hold the computation and the proof that it is right. They a
 | Its ends are the round sphere and the same sphere with opposite places | yes (`flip_opposite_ends`) | - |
 | The energy is the integral of H² dA over the sphere | this is the definition (`energy`), on six faces. Proved: the faces cover the sphere and interior points are met once (`face_cover`, `face_unique`); the integrand is H² times the area element (`integrand_is_H2dA`) | - |
 | The energy is twice the integral over the four rectangles that the program uses, and the same at s and -s | yes (`Energy.all_faces`), from the change of variables for H² dA (`density_sub`) and for integrals (`Change.lean`) | - |
-| After the halfway moment the energy is at most 15.999π, or its second derivative is negative | yes, the whole computation included (`chainA`, `chainB`, `chainC`) | - |
+| After the halfway moment the energy is below 16π, or its second derivative is negative | yes, the whole computation included (`chainA`, `chainB`, `chainC`) | - |
 | The derivatives used are the derivatives of the surfaces, of the density and of the energy in time, and W' = 0 at s = 0 | yes | - |
 | Rules for integrals, π ≥ 3.14159265 | yes (`Integral.lean`, `Bounds.lean`, `Pi.lean`). The integral of f from a to b is defined as F(b) - F(a) with F' = f, over the square as an integral of integrals. Those in the energy exist (`energy_exists`) | - |
 | The halfway surface costs 16π, and four sheets meet there | yes (`Half.half16`, `Energy.energy_half`, `flip_four_sheets`) | - |
@@ -928,11 +928,11 @@ section
 set_option maxRecDepth 100000
 join_patches
 namespace Cert
-/-- second derivative of the energy < 0 at (1,s), 0 ≤ s ≤ 66000/2^20 -/
-theorem chainA : Chain 2 Out.neg 0 66000 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
-/-- energy ≤ 15.999 π at (1,s), 66000/2^20 ≤ s ≤ 1 -/
-theorem chainB : Chain 0 Out.low 66000 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
-/-- energy ≤ 15.999 π at (s,1), 0 ≤ s ≤ 1 -/
+/-- second derivative of the energy < 0 at (1,s), 0 ≤ s ≤ 1/16 -/
+theorem chainA : Chain 2 Out.neg 0 65536 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
+/-- energy < 16 π at (1,s), 1/16 ≤ s ≤ 1 (65536 = 2^20/16) -/
+theorem chainB : Chain 0 Out.low 65536 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
+/-- energy < 16 π at (s,1), 0 ≤ s ≤ 1 -/
 theorem chainC : Chain 1 Out.low 0 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
 end Cert
 end

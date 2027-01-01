@@ -62,5 +62,5 @@ if __name__=='__main__':
     print('\\draw[sc] '+q(-1,u[0],4)+'--'+q(-1,u[0],20)+';')
     for w in (4,8,12,16,20): print('\\draw[sc] '+q(-1,u[0],w)+'--++(-2.5pt,0) node[left,lb]{$%d\\pi$};'%w)
     for xx,l in ((-1,'-\\infty'),(-.323,'-1'),(0,'0'),(.323,'1'),(1,'\\infty')): print('\\draw[sc] '+q(xx,u[0],4)+'--++(0,-2.5pt) node[below,lb]{$%s$};'%l)
-    for uu in (-.5,0,.5): print('\\draw[sc] '+q(1,uu,iw(uu))+'--++(2.5pt,0) node[right,lb]{$%g$};'%uu)
+    for uu,lab in ((-.5,'-\\frac12'),(0,'0'),(.5,'\\frac12')): print('\\draw[sc] '+q(1,uu,iw(uu))+'--++(2.5pt,0) node[right,lb]{$%s$};'%lab)
     print('pass',q(0,0,16),'left end',q(-1,0,4),'right end',q(1,0,4),'back corners',q(-1,u[-1],W[0,-1]),q(1,u[-1],W[-1,-1]),'front corners',q(-1,u[0],4),q(1,u[0],4),'top of the back',q(0,u[-1],W[n//2,-1]))

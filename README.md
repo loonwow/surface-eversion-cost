@@ -22,7 +22,7 @@ Pick any one:
 | Read the argument | `paper/short/` (two pages), then `paper/` for the full draft | Nothing | |
 | Ordinary numerics (no guaranteed bounds) | `python3 simple-path/path.py -2 -0.5 0 0.5 1 2 10` | Python 3 with numpy | A few seconds |
 | A separate check of the formula, outside Lean (no crease; energy below 16π except halfway, and falling on both sides of it, given exactly 16π there) | `cd outside-check && python3 check.py 4` | Python 3 with python-flint, numpy and sympy | About 34 minutes on 4 cores |
-| The full Lean check | `cd certify/exact/lean-kernel && bash check.sh` (`SECOND=1 bash check.sh` also runs nanoda) | Lean 4.37.1, about 2.5 GB of memory for each of 4 jobs (`JOBS=1` needs less and is slower) | About 10 minutes on 4 cores, about 15 with nanoda |
+| The full Lean check | `cd certify/exact/lean-kernel && bash check.sh` (`SECOND=1 bash check.sh` also runs nanoda) | Lean 4.37.1, about 2.5 GB of memory for each of 4 jobs (`JOBS=1` needs less and is slower) | About 10 minutes on 4 cores, about 18 with nanoda |
 
 `for-friends/Lean check.zip` holds the same Lean files without the rest of the repository.
 

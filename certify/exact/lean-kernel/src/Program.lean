@@ -474,8 +474,8 @@ namespace Cert
 def Out.beq (a b : Out) : Bool := decide (a.a0 = b.a0) && decide (a.a1 = b.a1) && decide (a.a2 = b.a2) && decide (a.a3 = b.a3) && decide (a.a4 = b.a4) && decide (a.er = b.er)
 /-- the total is negative for all |σ| ≤ 1 -/
 def Out.neg (o : Out) : Bool := decide (o.a0 + (o.a1.natAbs + o.a2.natAbs + o.a3.natAbs + o.a4.natAbs : Nat) + o.er < 0)
-/-- the total stays below 2 · 15.999 · 3.14159265 -/
-def Out.low (o : Out) : Bool := decide ((o.a0 + (o.a1.natAbs + o.a2.natAbs + o.a3.natAbs + o.a4.natAbs : Nat) + o.er) * 10 ^ 11 ≤ 51975 * 2 ^ 60 * (2 * 15999 * 314159265))
+/-- the total stays below 2 · 16 · 3.14159265 -/
+def Out.low (o : Out) : Bool := decide ((o.a0 + (o.a1.natAbs + o.a2.natAbs + o.a3.natAbs + o.a4.natAbs : Nat) + o.er) * 10 ^ 8 < 51975 * 2 ^ 60 * (2 * 16 * 314159265))
 /-! ## all stretches at once -/
 /-- the part of a patch that depends on the stretch; q is the shape -/
 def cQ (i : Nat) (m h : Int) (c : Cell) (q : T3 F) : Option Out := match i with | 0 => c0Q m h c (turnT 0 q) | 1 => c0Q m h c (turnT 1 q) | _ => c2Q m h c q

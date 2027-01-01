@@ -21,9 +21,9 @@ theorem neg_ok (hs : Bd σ 1) {o : Out} {X : α} (h : o.neg = true) (H : OutOK �
   by_cases c : X < 0
   · exact c
   · have := mul_nn (mul_nn (lle (QQ_pos (α := α))) (lle (pow_ps two_pos 20))) (show 0 ≤ X by grind); grind
-/-- the test `low` proves W ≤ 15.999 π -/
-theorem low_ok (hs : Bd σ 1) {o : Out} {W pi : α} (h : o.low = true) (hpi : 314159265 / 100000000 ≤ pi) (H : OutOK σ o (2 * W)) : W ≤ 15999 / 1000 * pi := by
-  have E := cast_le (α := α) (of_decide_eq_true h)
+/-- the test `low` proves W < 16 π -/
+theorem low_ok (hs : Bd σ 1) {o : Out} {W pi : α} (h : o.low = true) (hpi : 314159265 / 100000000 ≤ pi) (H : OutOK σ o (2 * W)) : W < 16 * pi := by
+  have E := cast_lt (α := α) (of_decide_eq_true h)
   have A := upper_ok hs H
   rw [Ring.intCast_mul] at E
   generalize ((o.a0 + (o.a1.natAbs + o.a2.natAbs + o.a3.natAbs + o.a4.natAbs : Nat) + o.er : Int) : α) = U at *
@@ -170,15 +170,15 @@ theorem chain_ok {J : List Jb} {R0 R1 R2 R3 : Res} (h0 : AccR J (roots.getD 0 de
   obtain ⟨a, b, ha, hb, rfl⟩ := zipA_mem q
   have S : ∀ {c R o}, AccR J c R → (j, o) ∈ R → AccI t.i t.m t.h c o := fun H h => by obtain ⟨t', k', A⟩ := H _ _ h; rw [k] at k'; cases k'; exact A
   exact ⟨fun | 0 => a | 1 => b | 2 => c | 3 => d, fun | 0 => S h0 ha | 1 => S h1 hb | 2 => S h2 hc | 3 => S h3 hd, rfl⟩
-/-- the energy at (1,s) is smaller than at (1,0), or at most 15.999 π; at (s,1) it is at most 15.999 π -/
+/-- the energy at (1,s) is smaller than at (1,0), or below 16 π; at (s,1) it is below 16 π -/
 theorem path_core {x c0 : Int} (ca : Chain 2 Out.neg 0 x) (cb : Chain 0 Out.low c0 (2 ^ 20)) (cc : Chain 1 Out.low 0 (2 ^ 20))
     (f0 : 0 ≤ c0) (f1 : c0 ≤ x) (f2 : x ≤ 2 ^ 20)
     (H : Complete α) (r3 pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (hpi : 314159265 / 100000000 ≤ pi)
     (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
     (W V : α → α) (even : ∀ s, Imm r3 0 s → W (-s) = W s) (hW : ∀ s, Imm r3 0 s → W s = total fun k x y => Spec.h (pj r3 0 k s x y) rt)
     (hV : ∀ s, Imm r3 1 s → V s = total fun k x y => Spec.h (pj r3 1 k s x y) rt) :
-    (∀ s, 0 ≤ s → s ≤ 1 → Imm r3 0 s ∧ Imm r3 1 s) ∧ (∀ s, 0 < s → s ≤ 1 → W s < W 0 ∨ W s ≤ 15999 / 1000 * pi) ∧
-    (∀ s, 0 ≤ s → s ≤ 1 → V s ≤ 15999 / 1000 * pi) := by
+    (∀ s, 0 ≤ s → s ≤ 1 → Imm r3 0 s ∧ Imm r3 1 s) ∧ (∀ s, 0 < s → s ≤ 1 → W s < W 0 ∨ W s < 16 * pi) ∧
+    (∀ s, 0 ≤ s → s ≤ 1 → V s < 16 * pi) := by
   have z : ((0 : Int) : α) * P 20 = 0 := by rw [Ring.intCast_zero]; grind
   have one : ((2 ^ 20 : Int) : α) * P 20 = 1 := by rw [cast_two_pow]; have : (P 20 : α) * _ = 1 := P_mul_pow 20; grind
   have x1 := OrderedRing.mul_le_mul_of_nonneg_right (cast_le (α := α) f2) (Pn 20); rw [one] at x1

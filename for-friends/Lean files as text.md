@@ -18,7 +18,7 @@ These are the files that say what is claimed, that connect it with the geometry,
 | Its ends are the round sphere and the same sphere with opposite places | yes (`flip_opposite_ends`) | - |
 | The energy is the integral of H² dA over the sphere | this is the definition (`energy`), on six faces. Proved: the faces cover the sphere and interior points are met once (`face_cover`, `face_unique`); the integrand is H² times the area element (`integrand_is_H2dA`) | - |
 | The energy is twice the integral over the four rectangles that the program uses, and the same at s and -s | yes (`Energy.all_faces`), from the change of variables for H² dA (`density_sub`) and for integrals (`Change.lean`) | - |
-| After the halfway moment the energy is at most 15.999π, or its second derivative is negative | yes, the whole computation included (`chainA`, `chainB`, `chainC`) | - |
+| After the halfway moment the energy is below 16π, or its second derivative is negative | yes, the whole computation included (`chainA`, `chainB`, `chainC`) | - |
 | The derivatives used are the derivatives of the surfaces, of the density and of the energy in time, and W' = 0 at s = 0 | yes | - |
 | Rules for integrals, π ≥ 3.14159265 | yes (`Integral.lean`, `Bounds.lean`, `Pi.lean`). The integral of f from a to b is defined as F(b) - F(a) with F' = f, over the square as an integral of integrals. Those in the energy exist (`energy_exists`) | - |
 | The halfway surface costs 16π, and four sheets meet there | yes (`Half.half16`, `Energy.energy_half`, `flip_four_sheets`) | - |
@@ -387,11 +387,11 @@ section
 set_option maxRecDepth 100000
 join_patches
 namespace Cert
-/-- second derivative of the energy < 0 at (1,s), 0 ≤ s ≤ 66000/2^20 -/
-theorem chainA : Chain 2 Out.neg 0 66000 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
-/-- energy ≤ 15.999 π at (1,s), 66000/2^20 ≤ s ≤ 1 -/
-theorem chainB : Chain 0 Out.low 66000 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
-/-- energy ≤ 15.999 π at (s,1), 0 ≤ s ≤ 1 -/
+/-- second derivative of the energy < 0 at (1,s), 0 ≤ s ≤ 1/16 -/
+theorem chainA : Chain 2 Out.neg 0 65536 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
+/-- energy < 16 π at (1,s), 1/16 ≤ s ≤ 1 (65536 = 2^20/16) -/
+theorem chainB : Chain 0 Out.low 65536 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
+/-- energy < 16 π at (s,1), 0 ≤ s ≤ 1 -/
 theorem chainC : Chain 1 Out.low 0 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
 end Cert
 end

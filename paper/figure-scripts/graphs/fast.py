@@ -74,11 +74,9 @@ class Fam:
         F = S.jets(S.coef(P, np.atleast_1d(s)), P[7]); M, g, tr = S.dens(F)
         W = (M*M/(4*g**2.5)*S.w).sum(-1)/np.pi
         return (W, (2*np.sqrt(g)/tr).min(-1), ) if crease else W
-OUR = np.array([7, 5, .25, 4, .5, 3, 5, 3/16, 1]); TIDY = np.array([7, 5, .25, 4, .25, 4, 4, 3/16, 1])
+OUR = np.array([7, 5, 1/3, 4, 2/3, 3, 5, 3/16, 1])
 if __name__ == '__main__':
     import time
     s = np.array([0, .01, .15, .3, .5, .57, 1, 2, 5, 1000])
     for n in (16, 20, 24, 32, 48, 64):
         f = Fam(n, n); t = time.time(); w = f.W(OUR, s); t = time.time()-t; print(n, np.round(w, 7), '%.2f ms each' % (t*100))
-    import path; print([round(path.energy(x), 7) for x in s])
-    f = Fam(48, 48); print(np.round(f.W(TIDY, s, 1), 6))

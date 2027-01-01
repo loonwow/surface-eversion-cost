@@ -50,10 +50,10 @@ An AI finding nothing wrong is weak evidence, since an AI also wrote it. A speci
 This is an ordinary numerical check, without guaranteed bounds. It needs Python 3 and numpy. Save the block in Part 3 as `path.py` and run
 
 ```
-python3 path.py -2 -0.5 0 0.5 1 2 10
+python3 path.py -2 -1 0 1 2 10
 ```
 
-Each line shows s and then W divided by π. It should be 16 at s = 0, the same at -0.5 and 0.5, and close to 4 for large s. A stronger version: write your own code from Part 2 alone and compare.
+Each line shows s and then W divided by π. It should be 16 at s = 0, the same at -1 and 1, and close to 4 for large s. A stronger version: write your own code from Part 2 alone and compare.
 
 ### C. With Lean (optional): the strongest check of the computed part
 Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 10 minutes on four cores, about 10 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean (about 15 minutes in all). For the previous version of the formula, ChatGPT reports that `./check.sh` ran to the end on its own machine (all 47 files, 44 minutes, same closing lines). It ran nanoda on part of the proof only. A second outside AI reader reports the same for `./check.sh`, and that nanoda accepted the whole proof there.

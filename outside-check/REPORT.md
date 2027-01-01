@@ -28,7 +28,7 @@ A program written from the paper's formulas alone (Arb ball arithmetic, 34 minut
 
 **Where it is tightest.** For the energy: only next to s = 0. For the slope: near s = 0.58, where W' is about -0.44π by ordinary numerics and the check gives at most -0.39π. (Next to s = 0 and at the round sphere W' goes to 0 as it must; there the quotients in the table are what was bounded.)
 
-At s = 0.1183, where the paper's bound 15.999π starts, the energy is about 15.9707π (ordinary numerics).
+At s = 0.1183 the energy is about 15.9707π (ordinary numerics).
 
 **Not repeated here:** W'' < 0 on an interval next to 0 (first line of Proposition 4.2). This check reaches its claims without it. **Lean does not check** that the energy falls all the way; that statement rests on this program and METHOD.md.
 
