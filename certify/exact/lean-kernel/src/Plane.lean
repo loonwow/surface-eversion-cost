@@ -32,7 +32,6 @@ theorem C0.of_box {f : α → α → α} (h : ∀ u v ε, 0 < ε → ∃ δ, 0 <
   obtain ⟨δ, d0, h⟩ := h u v ε he; exact (a δ d0).and (b δ d0) fun t => h _ _
 /-- `Cont` of Spec.lean is the same for functions that do not depend on s -/
 theorem C0_iff {f : α → α → α} : Cont (fun _ => f) ↔ C0 f := by
-  have o := OrderedRing.zero_lt_one (R := α)
   refine ⟨fun h => .of_box fun u v ε he => ?_, fun h s u v ε _ _ he => ?_⟩
   · obtain ⟨δ, d0, h⟩ := h 0 u v ε (by grind) (by grind) he
     refine ⟨δ / 2, half_pos' d0, fun x y a b => ?_⟩
@@ -108,7 +107,6 @@ inductive Cl : (α → α → α) → Prop
   | comp {f X Y} : Cl f → Cl X → Cl Y → Cl fun u v => f (X u v) (Y u v)
 theorem _root_.Spec.Smooth.pd {f : α → α → α} (h : Smooth f) : C0 f ∧ ∃ fu fv, Smooth fu ∧ Smooth fv ∧ Pd f fu fv := by
   obtain ⟨S, s, h⟩ := h; obtain ⟨c, fu, fv, a, b, d⟩ := h f s; exact ⟨C0_iff.1 c, fu, fv, ⟨S, a, h⟩, ⟨S, b, h⟩, d⟩
-theorem halves {δ s r : α} (a : -(δ / 2) < s) (b : s < δ / 2) (c : -(δ / 2) < r) (d : r < δ / 2) : -δ < s + r ∧ s + r < δ := by constructor <;> grind
 variable (H : Complete α)
 include H
 theorem Cl.c0 {f : α → α → α} (h : Cl f) : C0 f := by
@@ -165,8 +163,6 @@ theorem _root_.Spec.Smooth.pow (h : Smooth f) (n : Nat) : Smooth fun u v => f u 
   | succ n i => simp only [Semiring.pow_succ]; exact i.mul H h
 /-- 1/f for f without zeros -/
 theorem _root_.Spec.Smooth.inv (h : Smooth f) (n : ∀ u v, f u v ≠ 0) : Smooth fun u v => (f u v)⁻¹ := ((Cl.of h).inv n).smooth H
-theorem _root_.Spec.Smooth.div (h : Smooth f) (k : Smooth g) (n : ∀ u v, g u v ≠ 0) : Smooth fun u v => f u v / g u v := by
-  simp only [Field.div_eq_mul_inv]; exact h.mul H (k.inv H n)
 /-- the square root, from t^(-5/2) -/
 theorem sqrt_52 {t : α} (h : 0 < t) : sqrt t = t ^ 3 * pow52 t := by
   obtain ⟨a, b⟩ := sqrt_ok H h; obtain ⟨c, d⟩ := pow52_ok H t h
@@ -187,8 +183,6 @@ theorem _root_.Spec.Smooth.d (h : Smooth f) : Smooth (d1 f) ∧ Smooth (d2 f) �
   have e1 : fu = d1 f := funext fun u => funext fun v => (deriv_eq (d u v).1).symm
   have e2 : fv = d2 f := funext fun u => funext fun v => (deriv_eq (d u v).2).symm
   subst e1 e2; exact ⟨a, b, d⟩
-omit H in
-theorem Pd.eq {fu fv : α → α → α} (h : Pd f fu fv) (u v : α) : d1 f u v = fu u v ∧ d2 f u v = fv u v := ⟨deriv_eq (h u v).1, deriv_eq (h u v).2⟩
 /-- the chain rule along a curve -/
 theorem _root_.Spec.Smooth.chain (h : Smooth f) {X Y : α → α} {p q s : α} (hX : HasD X p s) (hY : HasD Y q s) :
     HasD (fun t => f (X t) (Y t)) (d1 f (X s) (Y s) * p + d2 f (X s) (Y s) * q) s := Plane.chain H h.d.2.2 h.d.1.pd.1 hX hY

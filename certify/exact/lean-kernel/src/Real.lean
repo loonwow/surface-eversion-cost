@@ -167,7 +167,7 @@ theorem inv_ex {x : Real} (h : x ≠ 0) : ∃ y, x * y = 1 := by
   · exact inv_pos x k
   · have ⟨y, hy⟩ := inv_pos (-x) (by grind)
     exact ⟨-y, by grind⟩
-theorem one_ne : (1 : Real) ≠ 0 := by have := OrderedRing.zero_lt_one (R := Real); grind
+theorem one_ne : (1 : Real) ≠ 0 := by grind
 theorem mul_inv {x : Real} (h : x ≠ 0) : x * x⁻¹ = 1 := by simp only [Inv.inv, dite_eq_left (inv_ex h)]; exact (inv_ex h).choose_spec
 theorem inv_zero : (0 : Real)⁻¹ = 0 := dite_eq_right fun ⟨_, h⟩ => one_ne (by grind)
 theorem inv_inv (x : Real) : x⁻¹⁻¹ = x := by

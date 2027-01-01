@@ -33,12 +33,12 @@ noncomputable def corner (s : α) : α × α := if 2 * s < -1 then (2 + 2 * s, -
 /-- the whole flip, -1 ≤ s ≤ 1 -/
 noncomputable def flipAt (r3 s : α) : Surf α := Path r3 (corner s).1 (corner s).2
 /-- the corner path at -s, at 0 and at 1 -/
-theorem corner_neg {s : α} (h : 0 ≤ s) : corner (-s) = ((corner s).1, -(corner s).2) := by
-  have := OrderedRing.zero_lt_one (R := α); unfold corner; grind
+theorem corner_neg {s : α} : corner (-s) = ((corner s).1, -(corner s).2) := by
+  unfold corner; grind
 theorem corner_0 : corner (0 : α) = (1, 0) := by
-  have := OrderedRing.zero_lt_one (R := α); unfold corner; grind
+  unfold corner; grind
 theorem corner_1 : corner (1 : α) = (0, 1) := by
-  have := OrderedRing.zero_lt_one (R := α); unfold corner; grind
+  unfold corner; grind
 /-- the flip ends in the round sphere and in the same sphere with opposite places -/
 theorem flip_opposite_ends (r3 : α) : OppositeEnds (flipAt r3) := by
   have o := OrderedRing.zero_lt_one (R := α)
@@ -46,7 +46,7 @@ theorem flip_opposite_ends (r3 : α) : OppositeEnds (flipAt r3) := by
   all_goals try (simp only [dot]; grind)
   · intro a b; funext c; unfold flipAt; rw [corner_1]; refine (path_ends r3 a b c).2.1.trans ?_
     match c with | 0 | 1 | 2 => simp only [frame, U3]; grind
-  · intro a b c; unfold flipAt; rw [corner_neg (by grind), corner_1]; refine (path_ends r3 a b c).2.2.trans ?_
+  · intro a b c; unfold flipAt; rw [corner_neg, corner_1]; refine (path_ends r3 a b c).2.2.trans ?_
     match c with | 0 | 1 | 2 => simp only [frame, U3]; grind
 /-- where D = 0 the halfway surface passes through the origin -/
 theorem psi_origin (r3 : α) (a b : Co α) (h : D r3 a b = ⟨0, 0⟩) : flipAt r3 0 a b = fun _ => 0 := by
@@ -84,7 +84,6 @@ theorem corner_near (s0 : α) : (Cert.Near s0 fun p : Cert.X3 α => (corner p.1)
 theorem flip_over (H : Complete α) {r3 : α} (hr3 : r3 = sqrt 3) : Regular (flipAt r3) ∧ OppositeEnds (flipAt r3) ∧ FourSheets (flipAt r3 0) ∧
     energy (flipAt r3 0) = 16 * pi ∧ energy (flipAt r3 1) = 4 * pi ∧ (∀ s, 0 ≤ s → s ≤ 1 → energy (flipAt r3 (-s)) = energy (flipAt r3 s)) ∧
     ∀ s t, 0 ≤ s → s < t → t ≤ 1 → energy (flipAt r3 t) < energy (flipAt r3 s) := by
-  have o := OrderedRing.zero_lt_one (R := α)
   obtain ⟨r0, r1⟩ : 0 < r3 ∧ r3 ^ 2 = 3 := hr3 ▸ Cert.sqrt_ok H (by grind)
   have r2 : 0 < 2 - r3 := Classical.byContradiction fun c => by
     have := Cert.mul_nn (show 0 ≤ r3 - 2 by grind) (show 0 ≤ r3 + 2 by grind); grind
@@ -98,7 +97,7 @@ theorem flip_over (H : Complete α) {r3 : α} (hr3 : r3 = sqrt 3) : Regular (fli
   have h0 : energy (Path r3 1 0) = 16 * pi := Energy.energy_half H r1 (Energy.F_sq H 0 0 (Energy.all_pos H r1 (i0 0 (by grind) (by grind))) 0 r1)
   -- the times s ≥ 0, and -s
   have key : ∀ s, 0 ≤ s → s ≤ 1 → (Immersed (flipAt r3 s) ∧ Immersed (flipAt r3 (-s))) ∧ energy (flipAt r3 (-s)) = energy (flipAt r3 s) := fun s s0 s1 => by
-    unfold flipAt; rw [corner_neg s0]
+    unfold flipAt; rw [corner_neg]
     by_cases c : 2 * s ≤ 1
     · obtain ⟨a, _, b⟩ := F 0 _ (i0 (2 * s) (by grind) c); rw [c0 s s0 c]; exact ⟨a, b⟩
     · obtain ⟨a, _, b⟩ := F 1 _ (i1 (2 - 2 * s) (by grind) (by grind)); rw [c1 s (by grind)]; exact ⟨a, b⟩

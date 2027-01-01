@@ -35,7 +35,7 @@ theorem push_small {ε θ l b b' ζ ζ' c : α} (e0 : 0 < ε) (h1 : 4 * θ ≤ �
   have a3 : Bd (l * (b' - b) - 2 * ((1 - l) * c) * ζ) (2 * θ) := bdt (a2.add a1.neg) (by grind) (by grind)
   have z : Bd ζ (4 * θ) := cut (by grind) D (bdt (((Bd.self l0).mul hd).add ((Bd.self k0).mul a3).neg) (by grind) (by have := mul_nn l0 h0; grind))
   have d : Bd (b' - b) (4 * θ) := cut (by grind) D (bdt (((Bd.self l0).mul a3).add (((Bd.self k0).mul (Bd.self c0)).mul hd |>.scale (c := 2) (by grind))) (by grind)
-    (by have := mul_nn (show 0 ≤ 1 - (1 - l) * c by grind) h0; have := mul_nn s1 h0; grind))
+    (by have := mul_nn s1 h0; grind))
   have b5 : Bd b (5 * θ) := by have := sb z; constructor <;> grind [Bd]
   exact ⟨a1, a2, z, b5, by constructor <;> grind [Bd]⟩
 namespace Grid
@@ -126,7 +126,7 @@ theorem supp (H : ∀ i ∈ IL, Hit D u (dif (G.h i))) (hx : Cube D u x) :
     rw [← (G.hr_c c).1, ← (G.hr_c c).2.1, ← (G.hr_c c).2.2]; revert c; exact fun | 0 | 1 | 2 => ⟨s _ (by decide) x hx, s _ (by decide) x hx, s _ (by decide) x hx⟩
   have N := fun x hx => G.near_1 (fun c => (S x hx c).1) (fun c => (S x hx c).2.1) fun c => (S x hx c).2.2
   have ru := Cube.refl D u
-  have z := (G.jump Z_pf X_pf hx ((N x hx).1.imp And.left id) ((N u ru).1.imp And.left id)).2; have w := (G.jump W_pf Y_pf hx ((N x hx).2.imp And.left id) ((N u ru).2.imp And.left id)).2
+  have z := (G.jump Z_pf X_pf hx ((N u ru).1.imp And.left id)).2; have w := (G.jump W_pf Y_pf hx ((N u ru).2.imp And.left id)).2
   refine ⟨z, w, fun nz nw => ?_⟩
   have F := fun x hx => G.far_1 (fun c => (S x hx c).1) (fun c => (S x hx c).2.1) (fun c => (S x hx c).2.2) (s 9 (by decide) x hx) (s 13 (by decide) x hx)
   have d := G.d_a X_pf Y_pf hx ru; have c := (G.gf_sl 10).bd hx ru; have sm := G.sm
@@ -163,7 +163,7 @@ theorem h_face {l} {D : List Nat} {v} (hD : ∀ i ∈ [2, 3, 6, 7], i ∈ D) : �
   · exact absurd e (by rw [show G.len l 9 = G.B from rfl]; omega)
   · exact absurd e (by rw [show G.len l 10 = G.B from rfl]; omega)
 /-! ## 5.4, 5.5: the integrals -/
-theorem lt13 : ∀ i ∈ [8, 9, 0, 1, 2, 3, 4, 5, 6, 7], i ∈ IL ∧ i < 10 := by decide
+theorem lt13 : ∀ i ∈ [8, 9, 0, 1, 2, 3, 4, 5, 6, 7], i < 10 := by decide
 /-- at l = 0 the functions are the old ones -/
 theorem h_0 {u : V} (h : u 11 = 0) {i} (hi : i < 13) : G.h i u = G.f i u := by
   unfold Grid.h Grid.f Coch.sign; rw [G.hr_0 h hi, show G.ht i u = G.tie i u by unfold ht; rw [ite_eq_left (by omega), ite_eq_right (by omega)]]
@@ -178,7 +178,7 @@ theorem h_13 {u : V} (h : u 11 = 0) (h0 : 0 < u 9) : G.h 13 (Coch.set 10 G.B u) 
 theorem T3_eq : 2 ∣ box (G.len 0) DE (fun u => G.cs u * wd (IL.map G.h) DE u) (zb 0) - G.T3 := by
   have E := elim (n := G.len 0) (A := [8, 9, 0, 1, 2, 3, 4, 5, 6, 7].map G.f) (L := [G.h 13]) (M := DT) (F := [10]) (v := zb 0) (p := G.cs) (q := fun _ => 1) (r := fun _ => 1)
     (fun a ha => by
-      obtain ⟨i, hi, rfl⟩ := List.mem_map.1 ha; have := (lt13 i hi).2
+      obtain ⟨i, hi, rfl⟩ := List.mem_map.1 ha; have := lt13 i hi
       exact free_of fun u => by match i with | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 => rfl) (free_of fun _ => rfl) rfl (by decide) fun u hu => by
     have b : 0 ≤ u 9 ∧ u 9 < G.B := (hu 9).1 (by decide)
     have s : ups DT u 9 = u 9 + 1 := by simp [ups, Coch.up]

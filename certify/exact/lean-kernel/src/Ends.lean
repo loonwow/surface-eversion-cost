@@ -24,7 +24,7 @@ variable {N : Nat → Nat} {D : List Nat} {v : V}
 private theorem su_const : Const N D v (fun u => G.nr (Z u) (X u)) (L3 G.su) := fun u _ H i hi => by
   have k := fun x (hx : Cube D u x) => (G.su_far (fun c => H _ (mem_L3 _ c)) hx).2.imp And.left id
   have hx : Cube D u (Coch.up i u) := Edge.up ⟨hi, rfl, .refl D u⟩
-  exact (G.jump Z_pf X_pf hx (k _ hx) (k _ (.refl D u))).2
+  exact (G.jump Z_pf X_pf hx (k _ (.refl D u))).2
 private theorem su_face (hN : ∀ i ∈ [4, 6, 9], N i = G.len 0 i) (hD : 6 ∈ D) : ∀ i ∈ [4, 6, 9], Face N D v (fun u => G.nr (Z u) (X u)) (L3 G.su) i := by
   have F : ∀ a ∈ L3 G.su, G.Fam PS a := all_L3 fun c => .sign G fun u z p q => ⟨by unfold gu; rw [q 8 (by omega), q 9 (by omega), G.Fc (p Z (by simp)), G.Fc (p X (by simp))], rfl⟩
   have M : G.Fam PS fun u => G.nr (Z u) (X u) := .nr G (by simp) (by simp)

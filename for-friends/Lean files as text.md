@@ -72,7 +72,7 @@ Push the sheets a little: f_t + bν, with ν a field transverse to the sheets. S
 - *From -b to b.* While b passes through 0 the curve γ_-b meets S_b only at b = 0. There {z, w} contains x or y. If the other point is a third sheet, the crossings come in twos (once with x, once with y). If {z, w} = {x, y}, use the heights over the two sheets, in units of ν, as coordinates in the normal plane of S. There S_b and γ_-b differ by 2b(1,1), so at b = 0 all of γ lies on S_0. Push S_b further by small heights (h, -h), with h a generic function on S that changes sign when x and y are exchanged. The crossings are then the zeros of h on γ, all at b = 0, and their number mod 2 is a[γ] = a²[S].
 So a²[S] = X(b) - X(-b) = X(b) + X(-b) = 0 in Z/2. This contradicts step 1. ∎
 
-**A shorter way, not the one in Lean.** It uses general position and the theorem of Koschorke named above, and gives an odd number of quadruple points directly (section 5 of the paper). *Step 1:* over the pair {x, y} take the line spanned by x - y. This line bundle λ on S has w_1(λ) = a. The vector x + y is orthogonal to x - y, because |x| = |y|, so it is a section of the complement λ^⊥ in S × R^3, and w(λ^⊥) = 1/(1 + a) = 1 + a + a². So a²[S] is the parity of the number of zeros of x + y, that is, of pairs {x, -x}; it is odd as above. *Step 2:* in the capped track the two normals at a double point span the normal plane of S, and exchanging the sheets reverses its orientation, so a = w_1(S) and a²[S] is the Euler number of S mod 2, which by Koschorke is the number of quadruple points mod 2. (Pointed out by ChatGPT in a review, 31 December 2026; checked again by Claude.)
+**A shorter way, not the one in Lean.** It uses general position and the theorem of Koschorke named above, and gives an odd number of quadruple points directly (Appendix D of the paper). *Step 1:* over the pair {x, y} take the line spanned by x - y. This line bundle λ on S has w_1(λ) = a. The vector x + y is orthogonal to x - y, because |x| = |y|, so it is a section of the complement λ^⊥ in S × R^3, and w(λ^⊥) = 1/(1 + a) = 1 + a + a². So a²[S] is the parity of the number of zeros of x + y, that is, of pairs {x, -x}; it is odd as above. *Step 2:* in the capped track the two normals at a double point span the normal plane of S, and exchanging the sheets reverses its orientation, so a = w_1(S) and a²[S] is the Euler number of S mod 2, which by Koschorke is the number of quadruple points mod 2. (Pointed out by ChatGPT in a review, 31 December 2026; checked again by Claude.)
 
 # Part II. The finite version, as in Lean
 
@@ -408,12 +408,12 @@ noncomputable def corner (s : α) : α × α := if 2 * s < -1 then (2 + 2 * s, -
 /-- the whole flip, -1 ≤ s ≤ 1 -/
 noncomputable def flipAt (r3 s : α) : Surf α := Path r3 (corner s).1 (corner s).2
 /-- the corner path at -s, at 0 and at 1 -/
-theorem corner_neg {s : α} (h : 0 ≤ s) : corner (-s) = ((corner s).1, -(corner s).2) := by
-  have := OrderedRing.zero_lt_one (R := α); unfold corner; grind
+theorem corner_neg {s : α} : corner (-s) = ((corner s).1, -(corner s).2) := by
+  unfold corner; grind
 theorem corner_0 : corner (0 : α) = (1, 0) := by
-  have := OrderedRing.zero_lt_one (R := α); unfold corner; grind
+  unfold corner; grind
 theorem corner_1 : corner (1 : α) = (0, 1) := by
-  have := OrderedRing.zero_lt_one (R := α); unfold corner; grind
+  unfold corner; grind
 /-- the flip ends in the round sphere and in the same sphere with opposite places -/
 theorem flip_opposite_ends (r3 : α) : OppositeEnds (flipAt r3) := by
   have o := OrderedRing.zero_lt_one (R := α)
@@ -421,7 +421,7 @@ theorem flip_opposite_ends (r3 : α) : OppositeEnds (flipAt r3) := by
   all_goals try (simp only [dot]; grind)
   · intro a b; funext c; unfold flipAt; rw [corner_1]; refine (path_ends r3 a b c).2.1.trans ?_
     match c with | 0 | 1 | 2 => simp only [frame, U3]; grind
-  · intro a b c; unfold flipAt; rw [corner_neg (by grind), corner_1]; refine (path_ends r3 a b c).2.2.trans ?_
+  · intro a b c; unfold flipAt; rw [corner_neg, corner_1]; refine (path_ends r3 a b c).2.2.trans ?_
     match c with | 0 | 1 | 2 => simp only [frame, U3]; grind
 /-- where D = 0 the halfway surface passes through the origin -/
 theorem psi_origin (r3 : α) (a b : Co α) (h : D r3 a b = ⟨0, 0⟩) : flipAt r3 0 a b = fun _ => 0 := by
@@ -459,7 +459,6 @@ theorem corner_near (s0 : α) : (Cert.Near s0 fun p : Cert.X3 α => (corner p.1)
 theorem flip_over (H : Complete α) {r3 : α} (hr3 : r3 = sqrt 3) : Regular (flipAt r3) ∧ OppositeEnds (flipAt r3) ∧ FourSheets (flipAt r3 0) ∧
     energy (flipAt r3 0) = 16 * pi ∧ energy (flipAt r3 1) = 4 * pi ∧ (∀ s, 0 ≤ s → s ≤ 1 → energy (flipAt r3 (-s)) = energy (flipAt r3 s)) ∧
     ∀ s t, 0 ≤ s → s < t → t ≤ 1 → energy (flipAt r3 t) < energy (flipAt r3 s) := by
-  have o := OrderedRing.zero_lt_one (R := α)
   obtain ⟨r0, r1⟩ : 0 < r3 ∧ r3 ^ 2 = 3 := hr3 ▸ Cert.sqrt_ok H (by grind)
   have r2 : 0 < 2 - r3 := Classical.byContradiction fun c => by
     have := Cert.mul_nn (show 0 ≤ r3 - 2 by grind) (show 0 ≤ r3 + 2 by grind); grind
@@ -473,7 +472,7 @@ theorem flip_over (H : Complete α) {r3 : α} (hr3 : r3 = sqrt 3) : Regular (fli
   have h0 : energy (Path r3 1 0) = 16 * pi := Energy.energy_half H r1 (Energy.F_sq H 0 0 (Energy.all_pos H r1 (i0 0 (by grind) (by grind))) 0 r1)
   -- the times s ≥ 0, and -s
   have key : ∀ s, 0 ≤ s → s ≤ 1 → (Immersed (flipAt r3 s) ∧ Immersed (flipAt r3 (-s))) ∧ energy (flipAt r3 (-s)) = energy (flipAt r3 s) := fun s s0 s1 => by
-    unfold flipAt; rw [corner_neg s0]
+    unfold flipAt; rw [corner_neg]
     by_cases c : 2 * s ≤ 1
     · obtain ⟨a, _, b⟩ := F 0 _ (i0 (2 * s) (by grind) c); rw [c0 s s0 c]; exact ⟨a, b⟩
     · obtain ⟨a, _, b⟩ := F 1 _ (i1 (2 - 2 * s) (by grind) (by grind)); rw [c1 s (by grind)]; exact ⟨a, b⟩
@@ -591,7 +590,6 @@ theorem collect {f : Surf α} (hf : OnSphere f) {c : Vec α} (L : List (Co α ×
     f z.1 z.2 = c) :
     ∃ l0 l1 : List (α × α), l0.Nodup ∧ l1.Nodup ∧ l0.length + l1.length = L.length ∧ (∀ p ∈ l0, ch0 f p.1 p.2 = c ∧ ∃ z ∈ L, z.1 = ⟨p.1, p.2⟩ * z.2) ∧
       ∀ p ∈ l1, p = (0, 0) ∧ ch1 f p.1 p.2 = c ∧ ∃ z ∈ L, z.2 = ⟨0, 0⟩ := by
-  have o : (1 : α) ≠ 0 := by have := OrderedRing.zero_lt_one (R := α); grind
   induction L with
   | nil => exact ⟨[], [], by simp⟩
   | cons z L ih =>
@@ -643,7 +641,7 @@ theorem box_low {P : α → α → Vec α} (hP : Sm P) (p : Imm P) {c : Vec α} 
     ∃ ε0, 0 < ε0 ∧ ∀ ε, 0 < ε → ε ≤ ε0 → (l.length : α) * pi - η ≤ box (dens P c ε) r := by
   have i := inv1 r0; have ip := inv_pos r0
   obtain ⟨ε0, e0, h⟩ := (piece H hP p r0).sheets H (c := c) (l.map fun q => (r⁻¹ * q.1, r⁻¹ * q.2)) (List.pairwise_map.2 (nd.imp fun {a b} n e => n (by
-      have := congrArg Prod.fst e; have := congrArg Prod.snd e; dsimp only at *; exact Prod.ext (by grind) (by grind)))) (fun q hq => by
+      exact Prod.ext (by grind) (by grind)))) (fun q hq => by
       obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hq; obtain ⟨⟨h1, h2, h3, h4⟩, h⟩ := hl a ha
       have m := fun {x : α} (h : 0 < x) => OrderedRing.mul_pos ip h
       have := m (show 0 < r - a.1 by grind); have := m (show 0 < r + a.1 by grind); have := m (show 0 < r - a.2 by grind); have := m (show 0 < r + a.2 by grind)
@@ -838,9 +836,9 @@ theorem C_eq (r x y : α) : C r ⟨x, y⟩ ⟨1, 0⟩ = (Cn r x y).v := by
   have := ch_v 0 x y; rw [show C r ⟨x, y⟩ ⟨1, 0⟩ = C r (za 0 x y) (zb 0 x y) from rfl, ← this.1, ← this.2]; exact (psi_v ..).2.symm
 section
 variable (r x y : α) (h : r^2 = 3)
-include h
 /- V/S is the unit normal of X = A/Q, S/Q its conformal factor, B/S its distance function X·n. All of it as polynomial identities. -/
 theorem i1 : dot (V r x y) (V r x y) = S r x y ^ 2 := by un
+include h
 theorem i2 : dot (V r x y) (fun c => (An r x y c).v) = Q r x y * B r x y := by un
 theorem i3 : dot (V r x y) (fun c => (An r x y c).x) = B r x y * Qx r x y := by un
 theorem i4 : dot (V r x y) (fun c => (An r x y c).y) = B r x y * Qy r x y := by un
@@ -912,9 +910,9 @@ theorem quot_eq {r : α} (h : r ^ 2 = 3) (x y : α) (c : Fin 3) : pc c (quot (nd
   · obtain ⟨h1, h2⟩ := chD 0 hX hY
     have c0 : (Cn r (X s) (Y s)).v ≠ 0 := by have := Cpos r (X s) (Y s) h; grind
     exact quot_D (psiD r h1 h2) c0 c
-/-- The halfway surface over the z-plane is an immersion, and H² dA = Δ log C dx dy, where Δ log C = (C ΔC - |∇C|²)/C². -/
+/-- For the halfway surface over the z-plane, H² dA = Δ log C dx dy, where Δ log C = (C ΔC - |∇C|²)/C². -/
 theorem density (r x y : α) (h : r ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1) :
-    0 < g (SP r 1 0 0 x y) ∧ Spec.h (SP r 1 0 0 x y) rt =
+    Spec.h (SP r 1 0 0 x y) rt =
       ((Cn r x y).v * ((Cn r x y).xx + (Cn r x y).yy) - (Cn r x y).x ^ 2 - (Cn r x y).y ^ 2) / (Cn r x y).v ^ 2 := by
   have c := Cpos r x y h; have s := Spos r x y h
   have hi : (Cn r x y).v * (Cn r x y).v⁻¹ = 1 := Field.mul_inv_cancel (by grind)
@@ -929,7 +927,7 @@ theorem density (r x y : α) (h : r ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < 
       show cub3 1 0 _ _ _ _ + cub3 1 0 _ _ _ _ = (_ - (cub3 1 0 _ _ _ _ * _ + cub3 1 0 _ _ _ _ * _) * 2 - _) * _
       simp only [q0]; rw [show pc k (quot (nd r (0 : Fin 4).val x y)) = _ from quot_eq h x y k]
       match k with | 0 | 1 | 2 => exact lap _ _ _)
-    (i1 r x y h) (i2 r x y h) (i3 r x y h) (i4 r x y h) (i5 r x y h)
+    (i1 r x y) (i2 r x y h) (i3 r x y h) (i4 r x y h) (i5 r x y h)
     (j0 r x y h) (j1 r x y h) (j2 r x y h) (j3 r x y h) (j5 r x y h) (j6 r x y h) (j7 r x y h)
   have j := j4 r x y h
   have R := Geo.rt_sq hrt l0
@@ -940,7 +938,6 @@ theorem density (r x y : α) (h : r ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < 
   generalize dot d.xx (cross d.x d.y) = a at *; generalize dot d.yy (cross d.x d.y) = b at *
   generalize hl : S r x y ^ 2 * (Cn r x y).v⁻¹ ^ 2 = l at *
   rw [show l * l - 0 ^ 2 = l ^ 2 by grind]
-  refine ⟨by have := OrderedRing.mul_pos l0 l0; grind, ?_⟩
   exact cost hi s hl N R j
 end Half
 ~~~~
@@ -1257,7 +1254,7 @@ theorem loc {i : Fin 6} {u v : α} (h : Inner u v) (n : ((face i u v).2.re ≠ 0
     have s1 : 0 ≤ s := by rw [hs]; grind
     have s2 : s ≠ 0 := fun z => by rw [z, Semiring.mul_zero] at c; clear hs e a b; grind
     have s0 : 0 < s := by clear hs e a b c; grind
-    simp only [Loc]; rw [← hs]; have i := inv1 s0; clear hs e n
+    simp only [Loc]; rw [← hs]; clear hs e n
     have M := fun a (h : 0 < a) => OrderedRing.mul_pos h s0
     have := M (1 - u) (by grind); have := M (1 + u) (by grind); have := M (1 - v) (by grind); have := M (1 + v) (by grind)
     have := M (2 - (u * u + v * v)) (by grind)

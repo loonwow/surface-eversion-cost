@@ -43,7 +43,6 @@ theorem flat {f : α → α} (h : ∀ x, 0 ≤ x → x ≤ 1 → HasD f 0 x) : f
   have := mean H (OrderedRing.zero_le_one (R := α)) fun s a b => ⟨h s a b, Bd.zero⟩; grind [Bd]
 /-- the addition theorem in the form that belongs to a corner of a rectangle -/
 theorem atan2_add {z m n : α} (m0 : 0 < m) (e : m * n = 1 + z ^ 2) : atan2 (z + m) + atan2 (z + n) = atan2 z + pi := by
-  have o := OrderedRing.zero_lt_one (R := α)
   have := flat H (f := fun t => atan2 (z * t + (1 + (m - 1) * t)) + atan2 (z * t + (1 + (z * t) ^ 2) * (1 + (m - 1) * t)⁻¹) + -atan2 (z * t)) fun t a b => by
     have M : 0 < 1 + (m - 1) * t := by
       by_cases c : t = 1
@@ -59,12 +58,10 @@ theorem atan2_add {z m n : α} (m0 : 0 < m) (e : m * n = 1 + z ^ 2) : atan2 (z +
       apply inv_eq
       generalize (1 + (z * t) ^ 2)⁻¹ = Z at *; generalize (1 + (z * t + (1 + (m - 1) * t)) ^ 2)⁻¹ = X at *
       generalize (1 + (m - 1) * t)⁻¹ = I at *; generalize 1 + (m - 1) * t = m at *; generalize z * t = z at *; clear a b M dz dm dy e m0
-      have : (1 + (z + (1 + z ^ 2) * I) ^ 2) * m ^ 2 = (1 + z ^ 2) * (1 + (z + m) ^ 2) := by grind
       grind
     rw [jy]; clear jy dy dz dm
     generalize (1 + (z * t) ^ 2)⁻¹ = Z at *; generalize (1 + (z * t + (1 + (m - 1) * t)) ^ 2)⁻¹ = X at *
     generalize (1 + (m - 1) * t)⁻¹ = I at *; generalize m - 1 = n at *; generalize 1 + n * t = m at *; generalize z * t = y at *; clear a b M e m0
-    have : (1 + y ^ 2) * (X * (1 + (y + m) ^ 2)) = 1 + y ^ 2 := by grind
     grind
   have i : (1 + (m - 1) * 1)⁻¹ = m⁻¹ := by congr 1; grind
   have j : (1 + (m - 1) * 0)⁻¹ = (1 : α) := inv_eq (by grind)

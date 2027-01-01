@@ -14,7 +14,6 @@ theorem Sm.V1 {Q : α → α → Vec α} (h : Sm Q) (x y : α) : VD (fun t => Q 
 theorem Sm.V2 {Q : α → α → Vec α} (h : Sm Q) (x y : α) : VD (Q x) (dv Q x y) y := fun c => ((h c).d.2.2 x y).2
 /-- (a, b) is not (0, 0) on the faces -/
 theorem fc_point (i : Fin 6) (u v : α) : ((face i u v).1.re ≠ 0 ∨ (face i u v).1.im ≠ 0) ∨ (face i u v).2.re ≠ 0 ∨ (face i u v).2.im ≠ 0 := by
-  have := OrderedRing.zero_lt_one (R := α)
   match i with | 0 | 1 | 2 | 3 | 4 | 5 => simp only [face]; grind
 end Plane
 namespace Sheets
@@ -89,13 +88,14 @@ theorem Ct.of {F : α → α → α → α} (h : Cont F) : Ct F := fun s u v ε 
 section
 variable {F G : α → α → α → α} (H : Complete α) (h : Ct F) (k : Ct G)
 include H h k
+omit H in
 theorem Ct.app {f : α → α → α} (e : Smooth f) : Ct fun s u v => f (F s u v) (G s u v) := fun s u v ε hs he => by
   obtain ⟨η, h0, e⟩ := e.pd.1.box (F s u v) (G s u v) he
   obtain ⟨a, a0, h⟩ := h s u v η hs h0; obtain ⟨b, b0, k⟩ := k s u v η hs h0; obtain ⟨d, d0, d1, d2⟩ := min2 a0 b0
   exact ⟨d, d0, fun s' u' v' x p q r => e _ _ (h _ _ _ x (p.mono d1) (q.mono d1) (r.mono d1)) (k _ _ _ x (p.mono d2) (q.mono d2) (r.mono d2))⟩
-theorem Ct.add : Ct fun s u v => F s u v + G s u v := h.app H k ((Smooth.u H).add H (.v H))
-theorem Ct.sub : Ct fun s u v => F s u v - G s u v := h.app H k ((Smooth.u H).sub H (.v H))
-theorem Ct.mul : Ct fun s u v => F s u v * G s u v := h.app H k ((Smooth.u H).mul H (.v H))
+theorem Ct.add : Ct fun s u v => F s u v + G s u v := h.app k ((Smooth.u H).add H (.v H))
+theorem Ct.sub : Ct fun s u v => F s u v - G s u v := h.app k ((Smooth.u H).sub H (.v H))
+theorem Ct.mul : Ct fun s u v => F s u v * G s u v := h.app k ((Smooth.u H).mul H (.v H))
 end
 theorem Ct.cst (c : α) : Ct fun _ _ _ => c := fun _ _ _ _ _ he => ⟨1, OrderedRing.zero_lt_one, fun _ _ _ _ _ _ _ => .z (lle he)⟩
 theorem Ct.congr {F G : α → α → α → α} (h : Ct G) (e : ∀ s u v, Bd s 1 → F s u v = G s u v) : Ct F := fun s u v ε hs he => by
@@ -119,10 +119,10 @@ theorem q_on (n : Int) {p : α} (a : 2 * (n : α) ≤ p) (b : p ≤ 2 * (n : α)
   have ex : ∃ n : Int, 2 * (n : α) ≤ p ∧ p < 2 * (n : α) + 2 := by
     by_cases h : p < 2 * (n : α) + 2
     · exact ⟨n, a, h⟩
-    · exact ⟨n + 1, by grind, by have := OrderedRing.zero_lt_one (R := α); grind⟩
+    · exact ⟨n + 1, by grind, by grind⟩
   unfold q; rw [dite_eq_left ex]; have ⟨k1, k2⟩ := ex.choose_spec; generalize ex.choose = m at *
   have c' := int_1 (α := α) m
-  have l1 := OrderedRing.lt_of_intCast_lt_intCast (R := α) m (n + 1 + 1) (by rw [int_1, c]; have := OrderedRing.zero_lt_one (R := α); grind)
+  have l1 := OrderedRing.lt_of_intCast_lt_intCast (R := α) m (n + 1 + 1) (by rw [int_1, c]; grind)
   have l2 := OrderedRing.lt_of_intCast_lt_intCast (R := α) n (m + 1) (by grind)
   obtain rfl | rfl : m = n ∨ m = n + 1 := by omega
   · rfl
@@ -137,7 +137,7 @@ theorem q_01 {p : α} (a : 0 ≤ p) (b : p ≤ 2) : q p = half p := by
   have := q_on 0 (p := p) (by rw [Ring.intCast_zero]; grind) (by rw [Ring.intCast_zero]; grind)
   rw [this, Ring.intCast_zero, show p - 2 * 0 = p by grind]; rw [show (sg 0 : α) = 1 from rfl]; refine Prod.ext ?_ ?_ <;> dsimp only <;> grind
 theorem half_1 (p : α) : (half p).1 * (half p).1 + (half p).2 * (half p).2 = 1 := by
-  have i := Field.mul_inv_cancel (show 1 + (1 - p) ^ 2 ≠ 0 by have := OrderedRing.zero_lt_one (R := α); have := OrderedRing.sq_nonneg (a := 1 - p); grind)
+  have i := Field.mul_inv_cancel (show 1 + (1 - p) ^ 2 ≠ 0 by have := OrderedRing.sq_nonneg (a := 1 - p); grind)
   unfold half; dsimp only; generalize (1 + (1 - p) ^ 2)⁻¹ = I at *; generalize 1 - p = m at *; grind
 section
 variable (H : Complete α)
@@ -148,7 +148,7 @@ theorem floor (p : α) : ∃ n : Int, 2 * (n : α) ≤ p ∧ p < 2 * (n : α) + 
   let E := fun p : α => ∃ n : Int, 2 * (n : α) ≤ p ∧ p < 2 * (n : α) + 2
   have S : ∀ a b : α, a ≤ b → (E a ↔ E b) := fun a b l =>
     cousin H l (R := fun a b => E a ↔ E b) (fun _ _ _ _ _ _ _ h k => h.trans k) fun x _ _ => ⟨1, o, fun p q _ _ _ _ _ _ => by
-      constructor <;> intro ⟨n, a, b⟩ <;> have c := int_1 (α := α) n <;> have c' := int_1 (α := α) (n - 1) <;> rw [show n - 1 + 1 = n by omega] at c'
+      constructor <;> intro ⟨n, a, b⟩ <;> have c' := int_1 (α := α) (n - 1) <;> rw [show n - 1 + 1 = n by omega] at c'
       · by_cases k : q < 2 * (n : α) + 2
         · exact ⟨n, by grind, k⟩
         · exact ⟨n + 1, by grind, by grind⟩
@@ -174,18 +174,17 @@ end
 /-- the point (k, p) of the sphere, 0 ≤ k ≤ 1, p of period 4, as a/b (k = 0: the point 0, k = 1: ∞), and as a unit vector -/
 noncomputable def sp (x : α × α) : Co α × Co α := (⟨x.1 * (q x.2).1, x.1 * (q x.2).2⟩, ⟨1 - x.1, 0⟩)
 noncomputable def U (x : α × α) : Vec α := sph (sp x).1 (sp x).2
-theorem den (k : α) : (k * k + (1 - k) * (1 - k)) * (k * k + (1 - k) * (1 - k))⁻¹ = 1 ∧ Bd (k * k + (1 - k) * (1 - k))⁻¹ 2 ∧ 0 < (k * k + (1 - k) * (1 - k))⁻¹ := by
-  have o := OrderedRing.zero_lt_one (R := α); have := sqs (1 - 2 * k)
+theorem den (k : α) : (k * k + (1 - k) * (1 - k)) * (k * k + (1 - k) * (1 - k))⁻¹ = 1 ∧ 0 < (k * k + (1 - k) * (1 - k))⁻¹ := by
+  have := sqs (1 - 2 * k)
   have l : 1/2 ≤ k * k + (1 - k) * (1 - k) := by grind
-  have := inv_le (show (0:α) < 1/2 by grind) l; rw [inv_eq (show (1/2 : α) * 2 = 1 by grind)] at this
-  exact ⟨inv1 (by grind), this, inv_pos (by grind)⟩
+  exact ⟨inv1 (by grind), inv_pos (by grind)⟩
 section
 variable (H : Complete α)
 include H
 theorem sp_pt (x : α × α) : IsPoint (sp x) := by
   have := q_1 H x.2; unfold IsPoint sp; dsimp only; refine Classical.byContradiction fun n => ?_
   obtain ⟨n, m⟩ : (x.1 * (q x.2).1 = 0 ∧ x.1 * (q x.2).2 = 0) ∧ 1 - x.1 = 0 := by grind
-  have o := OrderedRing.zero_lt_one (R := α); grind
+  grind
 /-- the coordinates of U; the denominator is at least 1/2 -/
 theorem U_eq (k p : α) : let D := (k * k + (1 - k) * (1 - k))⁻¹
     U (k, p) 0 = 2 * k * (1 - k) * D * (q p).1 ∧ U (k, p) 1 = 2 * k * (1 - k) * D * (q p).2 ∧ U (k, p) 2 = (1 - 2 * k) * D := by
@@ -203,7 +202,7 @@ theorem unit_bd {y : Vec α} (h : dot y y = 1) (i : Fin 3) : Bd (y i) 1 := by
 theorem U_bd (x : α × α) (i : Fin 3) : Bd (U x i) 1 := unit_bd (U_1 H x) i
 /-- k = 0 and k = 1 are the poles -/
 theorem U_pole (p : α) : U (0, p) = (fun | 0 => 0 | 1 => 0 | 2 => 1) ∧ U (1, p) = (fun | 0 => 0 | 1 => 0 | 2 => -1) := by
-  obtain ⟨a, b, c⟩ := U_eq H 0 p; obtain ⟨a', b', c'⟩ := U_eq H 1 p; have i := (den (0:α)).1; have j := (den (1:α)).1
+  obtain ⟨a, b, c⟩ := U_eq H 0 p; obtain ⟨a', b', c'⟩ := U_eq H 1 p
   constructor <;> funext t <;> match t with | 0 | 1 | 2 => grind
 /-- exchange of the hemispheres, the opposite point, the period -/
 theorem U_ref (k p : α) : U (1 - k, p) = (fun | 0 => U (k, p) 0 | 1 => U (k, p) 1 | 2 => -U (k, p) 2) := by
@@ -216,7 +215,7 @@ theorem U_anti (k p : α) (i : Fin 3) : U (1 - k, p + 2) i = -U (k, p) i := by
 theorem U_per (k p : α) : U (k, p + 4) = U (k, p) := by unfold U sp; dsimp only; rw [q_4 H]
 /-- the height is positive for k < 1/2 -/
 theorem U_pos (k p : α) : 0 < U (k, p) 2 ↔ k < 1/2 := by
-  rw [(U_eq H k p).2.2]; have := (den k).2.2; generalize (k * k + (1 - k) * (1 - k))⁻¹ = D at *
+  rw [(U_eq H k p).2.2]; have := (den k).2; generalize (k * k + (1 - k) * (1 - k))⁻¹ = D at *
   constructor <;> intro h
   · refine Classical.byContradiction fun n => ?_; have := mul_nn (show 0 ≤ 2 * k - 1 by grind) (lle this); grind
   · exact OrderedRing.mul_pos (by grind) this
@@ -229,7 +228,7 @@ def wt (u v : α) : α := 1 + (1/2 * u) ^ 2 + (1/2 * v) ^ 2
 theorem wt_1 (u v : α) : 1 ≤ wt u v := by unfold wt; have := OrderedRing.sq_nonneg (a := 1/2 * u); have := OrderedRing.sq_nonneg (a := 1/2 * v); grind
 /-- the unit vector of the point (u, v) of a chart -/
 theorem sph_fc (i : Bool) (u v : α) : fc sph (ix i) u v = v3 (u * (wt u v)⁻¹) (si i * (v * (wt u v)⁻¹)) (si i * (2 * (wt u v)⁻¹ - 1)) := by
-  have o := OrderedRing.zero_lt_one (R := α); have j := inv1 (show 0 < wt u v by have := wt_1 u v; grind)
+  have j := inv1 (show 0 < wt u v by have := wt_1 u v; grind)
   have E : ∀ x y : α, 1/2 * x * (1/2 * x) + 1/2 * y * (1/2 * y) + (1 * 1 + 0 * 0) = wt x y ∧ 1 * 1 + 0 * 0 + (1/2 * x * (1/2 * x) + 1/2 * y * (1/2 * y)) = wt x y := fun x y => by
     unfold wt; constructor <;> grind
   have hw : wt u v = 1 + (1/2 * u) ^ 2 + (1/2 * v) ^ 2 := rfl
@@ -251,7 +250,7 @@ theorem sph_1 {z : Co α × Co α} (h : IsPoint z) : dot (sph z.1 z.2) (sph z.1 
 theorem rep {f : Surf α} (hf : Hg f) {z : Co α × Co α} (h : IsPoint z) (i : Bool) (n : 1 + si i * sph z.1 z.2 2 ≠ 0) :
     f z.1 z.2 = fc f (ix i) (cu i (sph z.1 z.2)) (cv i (sph z.1 z.2)) := by
   have e := inv1 (ptn h); have j := Field.mul_inv_cancel n
-  have o : (1 : α) ≠ 0 := by have := OrderedRing.zero_lt_one (R := α); grind
+  have o : (1 : α) ≠ 0 := by grind
   obtain ⟨⟨a, b⟩, ⟨c, d⟩⟩ := z
   dsimp only at *; unfold fc cu cv; generalize (1 + si i * sph (⟨a, b⟩ : Co α) ⟨c, d⟩ 2)⁻¹ = J at *
   simp only [sph, Co.reConj, Field.div_eq_mul_inv] at *; generalize (a * a + b * b + (c * c + d * d))⁻¹ = n at *
@@ -273,7 +272,7 @@ theorem at_pt (x : Pt α) : IsPoint (face (ix x.1) x.2.1.1 x.2.2.1) := fc_point 
 /-- two points at distance ≤ r ≤ 1/10 are points of one chart whose coordinates differ by at most 12 r -/
 theorem pts {z z' : Co α × Co α} (h : IsPoint z) (h' : IsPoint z') {r : α} (d : ds (uv z) (uv z') ≤ r) (r1 : r ≤ 1/10) :
     ∃ x y : Pt α, BP x (12 * r) y ∧ (∀ f, Hg f → f z.1 z.2 = at_ f x) ∧ ∀ f, Hg f → f z'.1 z'.2 = at_ f y := by
-  have o := OrderedRing.zero_lt_one (R := α); have D : ∀ i, Bd (sph z.1 z.2 i - sph z'.1 z'.2 i) r := ds_le.1 d; have ha := sph_1 h; have hb := sph_1 h'
+  have D : ∀ i, Bd (sph z.1 z.2 i - sph z'.1 z'.2 i) r := ds_le.1 d; have ha := sph_1 h; have hb := sph_1 h'
   have R := fun f (hf : Hg f) => rep hf h; have R' := fun f (hf : Hg f) => rep hf h'
   generalize sph z.1 z.2 = y at *; generalize sph z'.1 z'.2 = y' at *
   obtain ⟨i, s1, s2⟩ : ∃ i : Bool, 0 ≤ si i * y 2 ∧ Bd (si i * y 2 - si i * y' 2) r := by
@@ -281,7 +280,7 @@ theorem pts {z z' : Co α × Co α} (h : IsPoint z) (h' : IsPoint z') {r : α} (
     by_cases c : 0 ≤ y 2
     · exact ⟨false, by simp only [si]; grind [Bd]⟩
     · exact ⟨true, by simp only [si]; grind [Bd]⟩
-  have r0 := s2.nonneg; have two : Bd (2:α) 2 := .self (by grind)
+  have two : Bd (2:α) 2 := .self (by grind)
   have l : 1/2 ≤ 1 + si i * y' 2 := by grind [Bd]
   have hs : Bd (si i : α) 1 := by cases i <;> simp only [si] <;> grind [Bd]
   have a := inv_le (show (0:α) < 1/2 by grind) (show 1/2 ≤ 1 + si i * y 2 by grind); have b := inv_le (show (0:α) < 1/2 by grind) l
@@ -298,11 +297,9 @@ theorem pts {z z' : Co α × Co α} (h : IsPoint z) (h' : IsPoint z') {r : α} (
   have S : ∀ {x r : α}, Bd x r → Bd (si i * x) r := fun h => (hs.mul h).mono (by grind)
   exact ⟨(i, ⟨_, (B 0).1⟩, ⟨_, S (B 1).1⟩), (i, ⟨_, (B 0).2⟩, ⟨_, S (B 1).2⟩), ⟨rfl, E 0, bdt (S (E 1)) (by grind) (Std.le_refl _)⟩, R, R'⟩
 theorem pt4 {z : Co α × Co α} (h : IsPoint z) : ∃ x : Pt α, ∀ f, Hg f → f z.1 z.2 = at_ f x := by
-  have o := OrderedRing.zero_lt_one (R := α)
   obtain ⟨x, _, _, e, _⟩ := pts h h (r := 1/10) (by rw [ds_self]; grind) (Std.le_refl _); exact ⟨x, e⟩
 /-- functions of the points are functions of the unit vectors -/
 theorem Hg.eq {f : Surf α} (hf : Hg f) {z w : Co α × Co α} (h : IsPoint z) (k : IsPoint w) (e : uv z = uv w) : f z.1 z.2 = f w.1 w.2 := by
-  have o := OrderedRing.zero_lt_one (R := α)
   obtain ⟨⟨i, u, v⟩, ⟨_, u', v'⟩, ⟨a, b, c⟩, e1, e2⟩ := pts h k (r := 0) (by rw [e, ds_self]; grind) (by grind)
   cases a; rw [e1 f hf, e2 f hf, show u' = u from Subtype.ext (by grind [BI, Bd]), show v' = v from Subtype.ext (by grind [BI, Bd])]
 /-! ## A path in the coordinates given by its ends -/

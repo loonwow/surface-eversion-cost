@@ -101,7 +101,7 @@ theorem loc {i : Fin 6} {u v : α} (h : Inner u v) (n : ((face i u v).2.re ≠ 0
     have s1 : 0 ≤ s := by rw [hs]; grind
     have s2 : s ≠ 0 := fun z => by rw [z, Semiring.mul_zero] at c; clear hs e a b; grind
     have s0 : 0 < s := by clear hs e a b c; grind
-    simp only [Loc]; rw [← hs]; have i := inv1 s0; clear hs e n
+    simp only [Loc]; rw [← hs]; clear hs e n
     have M := fun a (h : 0 < a) => OrderedRing.mul_pos h s0
     have := M (1 - u) (by grind); have := M (1 + u) (by grind); have := M (1 - v) (by grind); have := M (1 + v) (by grind)
     have := M (2 - (u * u + v * v)) (by grind)

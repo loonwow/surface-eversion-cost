@@ -73,11 +73,11 @@ def kb2 : Nat := L2.kb
 def nk2 : Nat := L2.nk
 def BM : Nat := 2 ^ 128 - 1
 def E40 : Nat := 2 ^ 40
-@[reducible] def absQ (H LM T N : Nat) : Nat := Nat.sub (Nat.add (Nat.land T LM) N) (Nat.mul 2 (Nat.land T (Nat.sub N (Nat.shiftRight N 118))))
-@[reducible] def nrA (KH K : Nat) (kb nk e T A k : Nat) : F :=
+@[reducible] def absQ (LM T N : Nat) : Nat := Nat.sub (Nat.add (Nat.land T LM) N) (Nat.mul 2 (Nat.land T (Nat.sub N (Nat.shiftRight N 118))))
+@[reducible] def nrA (KH : Nat) (kb nk e T A k : Nat) : F :=
   ⟨zB (Nat.shiftRight (Nat.land T KH) 40) kb, Nat.add (Nat.div k E40) nk, Nat.add (Nat.add (Nat.div (Nat.add e (Nat.sub (Nat.mod A BM) k)) E40) 1) nk⟩
-@[reducible] def nrB (KH K : Nat) (kb nk e T A : Nat) : F := nrA KH K kb nk e T A (Nat.mod (Nat.land A K) BM)
-@[reducible] def nrC (H LM KH K : Nat) (kb nk e T : Nat) : F := nrB KH K kb nk e T (absQ H LM T (Nat.sub H (Nat.land T H)))
+@[reducible] def nrB (KH K : Nat) (kb nk e T A : Nat) : F := nrA KH kb nk e T A (Nat.mod (Nat.land A K) BM)
+@[reducible] def nrC (H LM KH K : Nat) (kb nk e T : Nat) : F := nrB KH K kb nk e T (absQ LM T (Nat.sub H (Nat.land T H)))
 def norm2 (e P N : Nat) : F := nrC H2 LM2 KH2 K2 kb2 nk2 e (Nat.sub P N)
 def E118 : Nat := 2 ^ 118
 @[reducible] def mmp (a b : F) : Nat := Nat.mul (Nat.succ a.m) (Nat.succ b.m)
@@ -378,7 +378,6 @@ def kapp (d : Int) (n : Nat) : Int := powI (2 ^ 80 / (2 ^ 40 - d) + 1) n - 2 ^ 4
 def F.sup (a : F) : Nat := Nat.add a.m a.e
 /-- s = (m + σ h)/2^20 -/
 def sMod (m h : Int) : F := ⟨m * 2 ^ 20 + h * 2 ^ 20 * 2 ^ 56448, (m.natAbs + h.natAbs) * 2 ^ 20, 0⟩
-def bindO {β γ : Type} (a : Option β) (f : β → Option γ) : Option γ := match a with | none => none | some q => f q
 def roots : List Cell := [⟨0, 1, 0, 2, 1⟩, ⟨1, 1, 0, 2, 1⟩, ⟨2, 1, 0, 1, 0⟩, ⟨3, 1, 0, 1, 0⟩]
 def split (c : Cell) (d : Bool) : Cell × Cell :=
   bif d then ({ c with y := 2 * c.y - 1, ky := c.ky + 1 }, { c with y := 2 * c.y + 1, ky := c.ky + 1 })

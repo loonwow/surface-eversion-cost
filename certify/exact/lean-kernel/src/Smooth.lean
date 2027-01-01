@@ -97,7 +97,7 @@ theorem face_rat (i : Fin 6) : Rc (fun _ u v => (face (α := α) i u v).1) ∧ R
   match i with | 0 | 1 | 2 | 3 | 4 | 5 => simp only [Spec.face]; constructor <;> constructor <;> dsimp only <;> rat
 theorem face_ne {r : α} (h3 : r ^ 2 = 3) (i : Fin 6) (u v : α) : C r (face i u v).1 (face i u v).2 ≠ 0 ∧
     Co.reConj (face i u v).1 (face i u v).1 + Co.reConj (face i u v).2 (face i u v).2 ≠ 0 := by
-  have o := OrderedRing.zero_lt_one (R := α); have a := sqs (1/2 * u); have b := sqs (1/2 * v); have c := sqs v
+  have a := sqs (1/2 * u); have b := sqs (1/2 * v); have c := sqs v
   match i with
   | 1 => exact ⟨C_ne h3 1 (1/2 * u) (1/2 * v), by simp only [Spec.face, Co.reConj]; grind⟩
   | 0 | 2 | 3 | 4 | 5 =>

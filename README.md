@@ -10,7 +10,14 @@ The first round of work is written up in `Cost of turning a surface inside out.p
 The claim being checked: a sphere can be turned inside out without ever costing more than 16π. It is an **unreviewed, AI-made draft**.
 Finding a mistake is a useful result.
 
-The route is **one short formula for the whole flip** (`simple-path/`): a round sphere (4π), up to a halfway shape (16π), and down to the sphere inside out (4π). The energy rises all the way and then falls all the way.
+The paper, "Two arguments that a sphere can be turned inside out with Willmore energy at most 16π" (`paper/`), argues this twice:
+
+1. **By hand**, its main text (sections 3 to 10). **Lean has not checked this one.**
+2. **By one explicit formula** with a Lean check (Appendix A). The lower bound, that no flip does better (section 11), is also checked in Lean.
+
+No person has reviewed either argument. The rest of this page, apart from "Read the argument", is about the second one and the lower bound.
+
+In the second argument the route is **one short formula for the whole flip** (`simple-path/`): a round sphere (4π), up to a halfway shape (16π), and down to the sphere inside out (4π). The energy rises all the way and then falls all the way.
 
 Get the files: `git clone https://github.com/loonwow/surface-eversion-cost && cd surface-eversion-cost`
 
@@ -19,7 +26,7 @@ Pick any one:
 | Way | What to do | Needs | Time |
 |---|---|---|---|
 | Ask your own Claude | Attach `for-friends/Can you find a mistake in this.md` to a new chat and paste the prompt under "A." inside it | Nothing installed (no clone needed) | Varies. It is a large file, so expect noticeable usage |
-| Read the argument | `paper/short/` (two pages), then `paper/` for the full draft | Nothing | |
+| Read the argument | `paper/` for both arguments; `paper/short/` (two pages) covers the formula only | Nothing | |
 | Ordinary numerics (no guaranteed bounds) | `python3 simple-path/path.py -2 -0.5 0 0.5 1 2 10` | Python 3 with numpy | A few seconds |
 | A separate check of the formula, outside Lean (no crease; energy below 16π except halfway, and falling on both sides of it, given exactly 16π there) | `cd outside-check && python3 check.py 4` | Python 3 with python-flint, numpy and sympy | About 34 minutes on 4 cores |
 | The full Lean check | `cd certify/exact/lean-kernel && bash check.sh` (`SECOND=1 bash check.sh` also runs nanoda) | Lean 4.37.1, about 2.5 GB of memory for each of 4 jobs (`JOBS=1` needs less and is slower; nanoda needs about 7 GB) | About 19 minutes on 4 cores, about 35 with nanoda |
@@ -68,8 +75,8 @@ plus exact and random-point checks, and the downhill direction is already in the
 neighbourhood. Details and the strength of each check are in `taylor/RESULT.md`.
 
 **Draft computer-assisted argument that 16π is enough (`certify/`), not a proven result**
-The paper draft is in `paper/`, a two-page version in `paper/short/`. It argues that a sphere eversion never needs more than 16π, along one short
-formula with small numbers (`simple-path/`). The bounds on that path are computed and checked inside Lean by its kernel alone
+The paper draft is in `paper/`, with two arguments that a sphere eversion never needs more than 16π: one by hand, not checked by Lean, and one along one short
+formula (a two-page version of that one is in `paper/short/`). The second uses a formula with small numbers (`simple-path/`). The bounds on that path are computed and checked inside Lean by its kernel alone
 (`certify/exact/lean-kernel/`, about 19 minutes, three standard axioms, no `sorry`); nanoda, a second checker, accepts the same proof.
 Lean defines the energy and regular homotopy; neither the upper nor the lower bound assumes anything beyond Lean's three standard axioms. ChatGPT, another AI, also wrote a check of the energy bounds
 (described in the paper; its code is not here). The current formula has also been checked

@@ -134,7 +134,7 @@ theorem _root_.Spec.HasD.rt {g : α → α} {rt : α → α} (hrt : ∀ t, 0 < t
   have g2 := h.mul h
   obtain ⟨φ, e, l⟩ := HasD_iff.mp (((g2.mul g2).mul h).invP (by have := pow_ps hg 5; grind))
   have sq : ∀ t, 0 < t → 0 < rt t ∧ (t * t * (t * t) * t)⁻¹ = rt t * rt t := fun t ht => by
-    obtain ⟨p, q⟩ := hrt t ht; have := Field.mul_inv_cancel (show t * t * (t * t) * t ≠ 0 by have := pow_ps ht 5; grind)
+    obtain ⟨p, q⟩ := hrt t ht; have := Field.mul_inv_cancel (show t * t * (t * t) * t ≠ 0 by grind)
     refine ⟨p, ?_⟩; generalize (t * t * (t * t) * t)⁻¹ = I at *; clear ht p; grind
   obtain ⟨y0, s0⟩ := sq _ hg
   have q0 := (hrt _ hg).2
@@ -503,7 +503,7 @@ theorem cellCubO_sound {u v r : α} (hu : Bd u 1) (hv : Bd v 1) (hr : 0 ≤ r �
     {k : Fin 4} (hk : c.ch = k.val) (σ : α) (j : Nat) : C r (za k (cX c u) (cY c v)) (zb k (cX c u) (cY c v)) ≠ 0 ∧
       ∃ Q : T3 (Md kp3 1975 (mo u v σ)), Four3 Q ∧ Q.map (·.1.1) = turnT j q ∧ Q.map (·.1.2) = cubO r j k.val (cX c u) (cY c v) := by
   obtain ⟨⟨_, d'⟩, rfl, S⟩ := shapeR ok2 (wt2 hu hv) instArF arF_eq.1 ⟨(r3F, r), r3_sound hr.1 hr.2⟩
-    ⟨(F.affu c.x c.kx, cX c u), affu_sound hu c.x c.kx⟩ ⟨(F.affv c.y c.ky, cY c v), affv_sound hv c.y c.ky⟩ k
+    ⟨(F.affu c.x c.kx, cX c u), affu_sound c.x c.kx⟩ ⟨(F.affv c.y c.ky, cY c v), affv_sound c.y c.ky⟩ k
   change cubF r3F (sphND (chI c.ch (F.affu c.x c.kx) (F.affv c.y c.ky))) = some q at h
   rw [hk] at h; obtain ⟨i', i, hi', hi, rfl⟩ := cubF_ok h
   obtain ⟨⟨_, d⟩, rfl, S⟩ := S ⟨(i', (me k.val (cX c u) (cY c v)).2.v⁻¹), (inverse_sound hu hv d' hi').2⟩ rfl

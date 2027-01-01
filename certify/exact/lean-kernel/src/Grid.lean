@@ -40,10 +40,10 @@ def ci (N : Nat) (i : Int) : Int := if i ≤ 0 then 0 else if N ≤ i then N els
 def fr (N : Nat) (i : Int) : α := (ci N i : α) * ((N : Int) : α)⁻¹
 section
 variable {N : Nat} (h : 1 ≤ N)
+theorem fr_0 {i : Int} (k : i ≤ 0) : (fr N i : α) = 0 := by unfold fr ci; rw [ite_eq_left k, Ring.intCast_zero]; grind
 include h
 theorem Npos : (0:α) < ((N : Int) : α) := OrderedRing.pos_intCast_of_pos _ (by omega)
 theorem Ninv : (0:α) < ((N : Int) : α)⁻¹ := inv_pos (Npos h)
-theorem fr_0 {i : Int} (k : i ≤ 0) : (fr N i : α) = 0 := by unfold fr ci; rw [ite_eq_left k, Ring.intCast_zero]; grind
 theorem fr_1 {i : Int} (k : (N : Int) ≤ i) : (fr N i : α) = 1 := by unfold fr ci; rw [ite_eq_right (by omega), ite_eq_left k]; exact inv1 (Npos h)
 theorem fr_ref (i : Int) : (fr N (N - i) : α) = 1 - fr N i := by
   have := inv1 (Npos (α := α) h)
@@ -61,7 +61,7 @@ theorem fr_step {i j : Int} (a : i ≤ j + 1) (b : j ≤ i + 1) : Bd (fr N i - f
   unfold fr; constructor <;> grind
 end
 theorem fr_half {K : Nat} (h : 1 ≤ K) (k : Int) : (fr (2 * K) k : α) < 1/2 ↔ k < K := by
-  have o := OrderedRing.zero_lt_one (R := α); have h2 : 1 ≤ 2 * K := by omega
+  have h2 : 1 ≤ 2 * K := by omega
   have i := inv1 (Npos (α := α) h2); have p := Ninv (α := α) h2
   have e : (((2 * K : Nat) : Int) : α) = 2 * ((K : Int) : α) := by rw [show ((2 * K : Nat) : Int) = 2 * (K : Int) by omega, Ring.intCast_mul]; grind
   rw [e] at i p
@@ -70,7 +70,6 @@ theorem fr_half {K : Nat} (h : 1 ≤ K) (k : Int) : (fr (2 * K) k : α) < 1/2 �
     have := mul_nn (show (0:α) ≤ (ci (2 * K) k : α) - ((K : Int) : α) by grind) (lle p); grind
   · have := OrderedRing.mul_pos (show (0:α) < ((K : Int) : α) - (ci (2 * K) k : α) by have := cast_lt (α := α) a; grind) p; grind
 theorem arch (H : Complete α) {x : α} (hx : 0 < x) : ∃ N : Nat, 1 ≤ N ∧ 2 * ((N : Int) : α)⁻¹ ≤ x := by
-  have o := OrderedRing.zero_lt_one (R := α)
   obtain ⟨n, a, b⟩ := floor H (4 * x⁻¹); have ip := inv_pos hx; have i := inv1 hx
   have : (0:α) < ((n + 1 : Int) : α) := by rw [Ring.intCast_add, Ring.intCast_one]; grind
   have : 0 < n + 1 := OrderedRing.lt_of_intCast_lt_intCast (R := α) _ _ (by rw [Ring.intCast_zero]; exact this)
@@ -161,7 +160,7 @@ theorem U_can {K n : Nat} (hK : 1 ≤ K) (hn : 1 ≤ n) {x y : Gp} (h : can K n 
   unfold can at h
   by_cases a : x.1 ≤ 0
   · have b : y.1 ≤ 0 := by grind
-    rw [fr_0 h2 a, fr_0 h2 b]; exact (P _ _).1
+    rw [fr_0 a, fr_0 b]; exact (P _ _).1
   by_cases a' : 2 * (K : Int) ≤ x.1
   · have b : 2 * (K : Int) ≤ y.1 := by grind
     rw [fr_1 h2 (by omega), fr_1 h2 (by omega)]; exact (P _ _).2
@@ -174,13 +173,13 @@ theorem U_can {K n : Nat} (hK : 1 ≤ K) (hn : 1 ≤ n) {x y : Gp} (h : can K n 
   clear H h c d; generalize ((n : Int) : α) = N at *; generalize (z : α) = Z; generalize (y.2 : α) = Y; grind
 omit H in
 theorem q_x {p : α} (a : 0 ≤ p) (b : p ≤ 2) : ∃ I, 0 < I ∧ (q p).1 = 2 * (1 - p) * I ∧ (p = 1 → (q p).2 = 1) := by
-  have o := OrderedRing.zero_lt_one (R := α); have := OrderedRing.sq_nonneg (a := 1 - p)
+  have := OrderedRing.sq_nonneg (a := 1 - p)
   rw [q_01 a b]; refine ⟨_, inv_pos (show 0 < 1 + (1 - p) ^ 2 by grind), rfl, ?_⟩
-  rintro rfl; have := inv1 (show (0:α) < 1 + (1 - 1) ^ 2 by grind); unfold half; dsimp only; grind
+  rintro rfl; unfold half; dsimp only; grind
 /-- the sign of the first coordinate -/
 theorem U_x {k p : α} (k0 : 0 < k) (k1 : k < 1) (p0 : 0 ≤ p) (p4 : p ≤ 4) :
     ∃ I, 0 < I ∧ ((p ≤ 2 ∧ U (k, p) 0 = (1 - p) * I) ∨ (2 ≤ p ∧ U (k, p) 0 = (p - 3) * I)) := by
-  have g := OrderedRing.mul_pos (OrderedRing.mul_pos k0 (show 0 < 1 - k by grind)) (den k).2.2; have e := (U_eq H k p).1; rw [e]
+  have g := OrderedRing.mul_pos (OrderedRing.mul_pos k0 (show 0 < 1 - k by grind)) (den k).2; have e := (U_eq H k p).1; rw [e]
   generalize (k * k + (1 - k) * (1 - k))⁻¹ = D at *; clear e
   by_cases h : p ≤ 2
   · obtain ⟨I, i, e, _⟩ := q_x p0 h; have := OrderedRing.mul_pos g i; exact ⟨4 * (k * (1 - k) * D * I), by grind, .inl ⟨h, by rw [e]; grind⟩⟩
@@ -224,7 +223,7 @@ theorem grid (D : Data α) : Nonempty (Grid α) := by
   have FF : ∀ {t t' : Int} {b x y}, t ≤ t' + 1 → t' ≤ t + 1 → Bd b 1 → nb x y → ds (D.F (tm t) b (pt x)) (D.F (tm t') b (pt y)) ≤ e := fun {t t' b x y} h k hb g => by
     have s := step x y g; have := fr_step (α := α) n1 h k
     exact (sl _ _ _ _ _ _ (tb t) (tb t') hb hb (fr_01 n2 _) (fr_01 n2 _) (by dsimp only [tm]; constructor <;> grind [Bd]) (.z (lle d0)) s.1 s.2).1
-  have t0 : ∀ t : Int, t ≤ 0 → tm t = -1 := fun t h => by dsimp only [tm]; rw [fr_0 n1 h]; grind
+  have t0 : ∀ t : Int, t ≤ 0 → tm t = -1 := fun t h => by dsimp only [tm]; rw [fr_0 h]; grind
   have t1 : tm n = 1 := by dsimp only [tm]; rw [fr_1 n1 (by omega)]; grind
   have range : ∀ p : Int, 0 ≤ p → p ≤ 4 * n → (0:α) ≤ (p : α) * ((n : Int) : α)⁻¹ ∧ (p : α) * ((n : Int) : α)⁻¹ ≤ 4 := fun p a b => by
     have := mul_nn (castnn (α := α) a) (lle T0); have := mul_nn (castnn (α := α) (show 0 ≤ 4 * n - p by omega)) (lle T0)
@@ -379,10 +378,10 @@ def bt (b : Int) : α := G.ε * (2 * fr G.B b - 1)
 open Classical in
 noncomputable def cc (b : Int) : α := if (fr G.B b : α) ≤ 1/2 then 2 * fr G.B b else 2 - 2 * fr G.B b
 def ze (x y : Gp) : α := G.ε / 8 * (G.U x 1 - G.U y 1)
-theorem bt_0 {b} (h : b ≤ 0) : G.bt b = -G.ε := by unfold bt; rw [fr_0 G.B1 h]; grind
+theorem bt_0 {b} (h : b ≤ 0) : G.bt b = -G.ε := by unfold bt; rw [fr_0 h]; grind
 theorem bt_B {b} (h : (G.B : Int) ≤ b) : G.bt b = G.ε := by unfold bt; rw [fr_1 G.B1 h]; grind
-theorem cc_0 {b} (h : b ≤ 0) : G.cc b = 0 := by unfold cc; rw [fr_0 G.B1 h]; have := OrderedRing.zero_lt_one (R := α); split <;> grind
-theorem cc_B {b} (h : (G.B : Int) ≤ b) : G.cc b = 0 := by unfold cc; rw [fr_1 G.B1 h]; have := OrderedRing.zero_lt_one (R := α); split <;> grind
+theorem cc_0 {b} (h : b ≤ 0) : G.cc b = 0 := by unfold cc; rw [fr_0 h]; split <;> grind
+theorem cc_B {b} (h : (G.B : Int) ≤ b) : G.cc b = 0 := by unfold cc; rw [fr_1 G.B1 h]; split <;> grind
 theorem bt_bd (b) : Bd (G.bt b) G.ε := by
   have := fr_01 (α := α) G.B1 b; have := mul_nn (lle G.ε0) this.1; have := mul_nn (lle G.ε0) (show (0:α) ≤ 1 - fr G.B b by grind); unfold bt; constructor <;> grind
 theorem bt_off {b r} (h : Bd (G.bt b) r) (k : r < G.ε) : b ≠ 0 ∧ b ≠ G.B := by
@@ -411,7 +410,7 @@ theorem Fp_sl {P Q : V → Gp} (hP : Pf P) (hQ : Pf Q) {β s : V → α} {t} (ht
     Sl (5 * (G.C * G.e)) fun u => G.Fp (β u) (s u) (t u) (P u) (Q u) c := by
   have := G.sm; have := G.εe
   refine (G.F_sl hP ht (h.sub (k.mul (G.ze_sl hP hQ) hs fun u => G.ze_bd _ _)) (fun u => (G.Fp_bd (hb u) (hs u) (P u) (Q u)).mono (by grind)) c).mono ?_
-  have := OrderedRing.mul_le_mul_of_nonneg_left (show 2 * G.e + (2 * G.e * (G.ε / 4) + 1 * G.e) ≤ 4 * G.e by grind) (show 0 ≤ G.C by have := G.sm; grind); grind
+  have := OrderedRing.mul_le_mul_of_nonneg_left (show 2 * G.e + (2 * G.e * (G.ε / 4) + 1 * G.e) ≤ 4 * G.e by grind) (show 0 ≤ G.C by grind); grind
 /-- the four pushed points, as vectors -/
 noncomputable def Fx (u : V) : Vec α := G.Fp (-G.bt (u 9)) (G.cc (u 9)) (u 8) (X u) (Y u)
 noncomputable def Fy (u : V) : Vec α := G.Fp (-G.bt (u 9)) (G.cc (u 9)) (u 8) (Y u) (X u)
@@ -426,7 +425,7 @@ noncomputable def gf : Nat → V → α
   | 9 => fun u => G.U (X u) 0 - G.U (Y u) 0 | 10 => fun u => G.U (X u) 2 - G.U (Y u) 2
   | 11 => fun u => G.U (Z u) 0 - G.U (W u) 0 | _ => fun u => G.U (Z u) 2 - G.U (W u) 2
 /-! ## The functions of the homotopy 5.5, with b' = 10 and l = 11. At l = 0 they are the functions above. -/
-theorem z01 : Bd (0:α) 1 := Bd.zero.mono (by have := OrderedRing.zero_lt_one (R := α); grind)
+theorem z01 : Bd (0:α) 1 := Bd.zero.mono (by grind)
 def ll (u : V) : α := fr G.m (u 11)
 noncomputable def ts (u : V) : α := (1 - G.ll u) * G.cc (u 9)
 def tE (u : V) : α := (1 - G.ll u) * G.bt (u 9) + G.ll u * G.bt (u 10)
@@ -481,7 +480,7 @@ theorem hg_sl (c) : Sl G.a (G.hal c) ∧ Sl G.a (G.hbe c) ∧ Sl G.a (G.hka c) �
 /-- the ends -/
 theorem hg_0 {u : V} (h : u 11 = 0) (c) : G.hal c u = G.Fx u c - G.Fy u c ∧ G.hbe c u = G.Fz u c - G.Fw u c ∧ G.hka c u = G.Fx u c + G.Fy u c - (G.Fz u c + G.Fw u c) ∧
     G.hde u = G.bt (u 10) - G.bt (u 9) := by
-  have l : G.ll u = 0 := fr_0 G.m1 (Int.le_of_eq h)
+  have l : G.ll u = 0 := fr_0 (Int.le_of_eq h)
   have s : G.ts u = G.cc (u 9) := by unfold ts; rw [l]; grind
   have e : G.tE u = G.bt (u 9) := by unfold tE; rw [l]; grind
   have x : G.Hx u = G.Fx u := by unfold Hx; rw [s]; rfl
@@ -668,9 +667,9 @@ theorem nf {t b b' x y r s} (hb : Bd b (4 * G.ε)) (hb' : Bd b' (4 * G.ε)) (h :
 /-- the distance is very small or > ρ -/
 def Nf (x y : Gp) : Prop := G.d x y ≤ 6 * (G.C * G.a) ∨ G.ρ < G.d x y
 /-- at two points of a cube: the masks agree -/
-theorem jump {P Q : V → Gp} (hP : Pf P) (hQ : Pf Q) {D u x} (hx : Cube D u x) (h : G.Nf (P x) (Q x)) (k : G.Nf (P u) (Q u)) :
+theorem jump {P Q : V → Gp} (hP : Pf P) (hQ : Pf Q) {D u x} (hx : Cube D u x) (k : G.Nf (P u) (Q u)) :
     G.mu (P x) (Q x) = G.mu (P u) (Q u) ∧ G.nr (P x) (Q x) = G.nr (P u) (Q u) := by
-  have a := G.d_a hP hQ hx (.refl D u); have s := G.sm; unfold Nf at h k
+  have a := G.d_a hP hQ hx (.refl D u); have s := G.sm; unfold Nf at k
   unfold mu nr; constructor <;> split <;> split <;> grind [Bd]
 /-- S1 at one point -/
 def Sep (t : Int) (x y : Gp) : Prop := G.Nf x y ∧ (t = 0 ∨ t = G.T → G.d x y < G.ρ / 2)
@@ -686,7 +685,7 @@ theorem pair {t b b' x y} (hb : Bd b (2 * G.ε)) (hb' : Bd b' (2 * G.ε)) (h : �
 /-- S1 in a cube: the mask μ is constant, and if it is not 0 then the cube has no point at the times 0, T -/
 theorem sep {P Q : V → Gp} (hP : Pf P) (hQ : Pf Q) {D u} (h : ∀ x, Cube D u x → G.Sep (x 8) (P x) (Q x)) {x} (hx : Cube D u x) :
     G.mu (P x) (Q x) = G.mu (P u) (Q u) ∧ (G.mu (P u) (Q u) ≠ 0 → x 8 ≠ 0 ∧ x 8 ≠ G.T) := by
-  have j := (G.jump hP hQ hx (h x hx).1 (h u (.refl D u)).1).1
+  have j := (G.jump hP hQ hx (h u (.refl D u)).1).1
   exact ⟨j, fun m => by have := G.mu_1 (j ▸ m); constructor <;> intro e <;> have := (h x hx).2 (by simp [e]) <;> grind⟩
 section
 variable {D : List Nat} {u x : V}
@@ -743,7 +742,7 @@ theorem S2 (h : ∀ i, i < 9 → Hit D u (dif (G.f i))) (m : G.mm u ≠ 0) (hx :
       (show _ ≤ G.d _ _ by grind) (show _ ≤ G.d _ _ by grind) (show _ ≤ G.d _ _ by grind) ⟨ds_le.2 fun c => (V c).1.mono (by grind),
         ds_le.2 fun c => show Bd (G.Fx x c - G.Fz x c) _ by have := V c; grind [Bd], ds_le.2 fun c => show Bd (G.Fx x c - G.Fw x c) _ by have := V c; grind [Bd]⟩
   have t3 := two _ _ (X x) m2; have t4 := two _ _ (Y x) m2; rw [G.nr_comm (X x), G.nr_comm (X x)] at t3; rw [G.nr_comm (Y x), G.nr_comm (Y x)] at t4
-  exact ⟨by grind, (G.jump Z_pf X_pf hx ((zx x hx).imp And.left id) ((zx u (.refl D u)).imp And.left id)).2, two _ _ _ m1, two _ _ _ m1, t3, t4, by grind⟩
+  exact ⟨by grind, (G.jump Z_pf X_pf hx ((zx u (.refl D u)).imp And.left id)).2, two _ _ _ m1, two _ _ _ m1, t3, t4, by grind⟩
 end
 /-! ## `Face`, `Const`, `Inv` for lists that contain the functions f i -/
 section

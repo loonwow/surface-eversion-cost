@@ -10,7 +10,6 @@ theorem inv_eq {a b : α} (h : a * b = 1) : a⁻¹ = b := by
   have := Field.mul_inv_cancel (show a ≠ 0 by intro e; rw [e] at h; grind); grind
 /-- some d > 0 has K d ≤ e -/
 theorem small {K e : α} (k0 : 0 ≤ K) (e0 : 0 < e) : ∃ d, 0 < d ∧ K * d ≤ e := by
-  have o := OrderedRing.zero_lt_one (R := α)
   have i := inv1 (show 0 < K + 1 by grind); have j := OrderedRing.mul_pos e0 (inv_pos (show 0 < K + 1 by grind))
   exact ⟨_, j, by have : (K + 1) * (e * (K + 1)⁻¹) = e := (by grind); grind⟩
 /-- What holds for all short intervals around each point of [a,b], and for [x,z] if it holds for [x,y] and [y,z], holds for [a,b]. -/
@@ -31,7 +30,6 @@ theorem cousin (H : Complete α) {R : α → α → Prop} {a b : α} (ab : a ≤
   · have := U (c + d / 2) ⟨by grind, by grind, up _ (by grind) (by grind) (by grind)⟩; grind
 /-- positive numbers have a positive square root: else y² < x would not change along [0, x+1] -/
 theorem root (H : Complete α) {x : α} (hx : 0 < x) : ∃ y, 0 < y ∧ y ^ 2 = x := Classical.byContradiction fun n => by
-  have o := OrderedRing.zero_lt_one (R := α)
   have := cousin H (R := fun p q => p * p < x → q * q < x) (show 0 ≤ x + 1 by grind) (fun _ _ _ _ _ _ _ h k l => k (h l)) fun y y0 _ => by
     have e : y * y ≠ x := fun e => n ⟨y, by grind, by grind⟩
     -- y² - x and (y+t)² - x have the same sign for small t

@@ -122,7 +122,7 @@ theorem h_D (r : α) {rt : α → α} (hrt : IsRt rt) (j : Nat) (k : Fin 4) (x y
 /-- `upI` rounds the product of two numbers with 40 binary digits up -/
 theorem upI_le (a b : Int) : (P 40 * (a : α)) * (P 40 * (b : α)) ≤ P 40 * (upI a b : α) := by
   have p := P_pos (α := α) 40
-  have h := OrderedRing.mul_le_mul_of_nonneg_left (fdiv (α := α) (a * b) (m := 2 ^ 40) (by decide)).2 (lle (OrderedRing.mul_pos p p))
+  have h := OrderedRing.mul_le_mul_of_nonneg_left (fdiv (α := α) (a * b) (m := 2 ^ 40) (by decide)) (lle (OrderedRing.mul_pos p p))
   have := p40 (α := α)
   unfold upI; rw [Ring.intCast_add, Ring.intCast_one]; rw [Ring.intCast_mul] at h
   generalize ((2 ^ 40 : Int) : α) = N at *
@@ -152,7 +152,7 @@ theorem powI_gap {θ w : α} {iv : Int} (h : Bd (θ - 1) (P 40 * (iv : α) * (P 
     exact ((((a.mul k).add a).add (t.mul k)).add k).mono (by show _ ≤ P 40 * (upI (powI iv (2 + j)) iv : α) - _; grind)
 /-- `upN` rounds up -/
 theorem upN_le (k : Nat) (a b : Int) : P k * ((a : α) * (b : α)) ≤ (upN k a b : α) := by
-  have h := OrderedRing.mul_le_mul_of_nonneg_left (fdiv (α := α) (a * b) (m := 2 ^ k) (Int.pow_pos (by decide))).2 (Pn (α := α) k)
+  have h := OrderedRing.mul_le_mul_of_nonneg_left (fdiv (α := α) (a * b) (m := 2 ^ k) (Int.pow_pos (by decide))) (Pn (α := α) k)
   have e : P k * ((2 ^ k : Int) : α) = 1 := by rw [cast_two_pow]; exact P_mul_pow k
   unfold upN; rw [Ring.intCast_add, Ring.intCast_one]; rw [Ring.intCast_mul] at h
   generalize ((2 ^ k : Int) : α) = N at *
@@ -160,7 +160,7 @@ theorem upN_le (k : Nat) (a b : Int) : P k * ((a : α) * (b : α)) ≤ (upN k a 
 /-- y = g^(-5/2) and 1/g in terms of the guess p, when |1 - g p²| ≤ d < 1 and c ≥ 1/(1-d) -/
 theorem root_rel {g p y d c : α} (hp : 0 < p) (h : Bd (1 - g * (p * p)) d) (hd : d < 1) (hc : 1 ≤ c * (1 - d)) (hy : 0 < y) (hy2 : y ^ 2 * g ^ 5 = 1) :
     ∃ θ w, y = p ^ 5 * θ ∧ g⁻¹ = p ^ 2 * w ∧ Bd (θ - 1) (c * c * c - 1) ∧ Bd (w - 1) (c - 1) := by
-  have hg := (g_pos h hd).1
+  have hg := g_pos h hd
   have ip : p * p⁻¹ = 1 := Field.mul_inv_cancel (by grind)
   have ig : g * g⁻¹ = 1 := Field.mul_inv_cancel (by grind)
   have i := inv_pos hp; have j := OrderedRing.mul_pos (inv_pos hg) (pow_ps i 2)
@@ -205,7 +205,6 @@ theorem sF_filter {w : Nat → α} {g : Nat → Int} {q : Nat → Bool} {L : Lis
   induction L with
   | nil => rfl
   | cons i L ih =>
-    have := Ring.intCast_zero (α := α)
     rw [List.filter_cons, sF, ih fun j m => h j (.tail _ m)]; cases c : q i
     · rcases h i (.head _) c with e | e <;> rw [e] <;> simp only [Bool.false_eq_true, if_false] <;> grind
     · rfl
@@ -409,7 +408,7 @@ theorem root_pt {rt : α → α} (hrt : IsRt rt) {g : F} {x : α} (hg : E3 u v �
     have := OrderedRing.mul_lt_mul_of_pos_left (cast_lt (α := α) (show (d : Int) < 2 ^ 40 by omega)) (P_pos (α := α) 40); rwa [pq] at this
   have hc := recip (α := α) (m := 2 ^ 40 - (d:Int)) (by omega)
   rw [Ring.intCast_sub _ (d:Int), show ∀ a b : α, P 40 * (a - b) = P 40 * a - P 40 * b by intros; grind, pq] at hc
-  have g0 := (g_pos D hlt).1
+  have g0 := g_pos D hlt
   obtain ⟨θ, W, e1, e2, b1, b2⟩ := root_rel q0 D hlt hc (hrt x g0).1 (hrt x g0).2
   have t := powI_sound b1 b2 0
   rw [show θ * W ^ 0 - 1 = θ - 1 by grind] at t

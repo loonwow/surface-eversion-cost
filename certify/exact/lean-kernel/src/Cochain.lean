@@ -331,7 +331,7 @@ theorem box_elim {A L M F} {c : V → Int} (h : ∀ a ∈ A, Free F a) (e : A.le
   have ⟨a, b, q⟩ := List.nodup_append.1 nd
   rw [box_append]; congr 1; funext u; rw [← box_mul]; refine box_congr b fun z hz => ?_
   have J := wd_map (L := A) (v := u) (J := fun w k => if k ∈ F then z k else w k) a fun i hi w => by
-    funext k; have := q i hi; simp only [up]; grind
+    funext k; simp only [up]; grind
   rw [show (fun k => if k ∈ F then z k else u k) = z by funext k; have := (hz k).2; grind] at J
   rw [wd_elim h e, J, show A.map (fun a (w : V) => a fun k => if k ∈ F then z k else w k) = A.map id from
     List.map_congr_left fun a ha => funext fun w => h a ha _ _ fun k hk => by simp [hk], List.map_id]; grind

@@ -213,13 +213,13 @@ def mm (u v : α) : α := qq u v * (1 + v ^ 2)⁻¹
 def mu (v : α) : α := (1 - (1 + v ^ 2) / 4) * (1 + v ^ 2)⁻¹
 def mv (u v : α) : α := (1 - u) * v / 2 * (1 + v ^ 2)⁻¹ - 2 * v * mm u v * (1 + v ^ 2)⁻¹
 theorem mm_D (u v : α) : HasD (fun t => mm t v) (mu v) u ∧ HasD (mm u) (mv u v) v := by
-  have o := OrderedRing.zero_lt_one (R := α); have v0 := OrderedRing.sq_nonneg (a := v)
+  have v0 := OrderedRing.sq_nonneg (a := v)
   have J : HasD (fun t : α => (1 + t ^ 2)⁻¹) (-(2 * v * ((1 + v ^ 2)⁻¹ * (1 + v ^ 2)⁻¹))) v :=
     (((HasD.cst 1 v).add ((HasD.id v).mul (HasD.id v))).congr (g := fun t : α => 1 + t ^ 2) (fun t => by grind) (show 2 * v = _ by grind)).inv (by grind)
   obtain ⟨a, b⟩ := qq_D u v
   exact ⟨mulr _ a, (b.mul J).congr (fun _ => rfl) (by unfold mv mm; grind)⟩
 theorem mm_pos {u v : α} (hu : Bd u 1) (hv : Bd v 1) : 0 < mu v ∧ 0 < mm u v := by
-  have o := OrderedRing.zero_lt_one (R := α); have v2 := (hv.mul hv).2; have v0 := OrderedRing.sq_nonneg (a := v)
+  have v2 := (hv.mul hv).2; have v0 := OrderedRing.sq_nonneg (a := v)
   have ip := inv_pos (show 0 < 1 + v ^ 2 by grind)
   exact ⟨OrderedRing.mul_pos (by grind) ip, OrderedRing.mul_pos (by have := mul_nn (show 0 ≤ 1 - u by grind [Bd]) v0; unfold qq; grind [Bd]) ip⟩
 /-- the derivatives of the map (1 + iv)(c + is) q/(1 + v²) and their determinant -/
@@ -234,7 +234,7 @@ theorem band_D {c s : α} (h : c ^ 2 + s ^ 2 = 1) (u v : α) :
 theorem band0 {f : Surf α} (hf : OnSphere f) (c s u v : α) :
     band f c s u v = ch0 f ((c - s * v) * mm u v) ((s + c * v) * mm u v) := by
   have i := ne1 v; unfold ch0 band mm
-  rw [← hf.point ⟨1, -v⟩ _ ⟨1, 0⟩ (.inl (show (1:α) ≠ 0 by have := OrderedRing.zero_lt_one (R := α); grind))]
+  rw [← hf.point ⟨1, -v⟩ _ ⟨1, 0⟩ (.inl (show (1:α) ≠ 0 by grind))]
   generalize (1 + v ^ 2)⁻¹ = I at *; congr 1 <;> apply ce <;> simp only [mre, mim] <;> grind
 /-- and 1/z = (c - is)(1 - iv)/q -/
 theorem band1 {f : Surf α} (hf : OnSphere f) {c s u v : α} (h : c ^ 2 + s ^ 2 = 1) (q0 : qq u v ≠ 0) :
@@ -286,7 +286,6 @@ theorem flux_in {c s v : α} (h : c ^ 2 + s ^ 2 = 1) (hv : Bd v 1) : let x := 1/
 /-- the sides v = 1 and v = -1 -/
 theorem flux_side {c s u v : α} (h : c ^ 2 + s ^ 2 = 1) (hu : Bd u 1) (hv : v = 1 ∨ v = -1) : let x := (c - s * v) * (qq u 1 / 2); let y := (s + c * v) * (qq u 1 / 2)
     FB (band f c s) (band V c s) u v = 1/4 * ((c - s * v) * FB (ch0 f) (ch0 V) x y - (s + c * v) * FA (ch0 f) (ch0 V) x y) := by
-  have o := OrderedRing.zero_le_one (R := α)
   have := (flux_band H hf hV h hu (show Bd v 1 by grind [Bd])).2
   have v2 : v ^ 2 = 1 := by grind
   unfold mu mm at this; dsimp only at this ⊢; rw [show qq u v = qq u 1 by unfold qq; grind, v2, inv_eq (show (1 + 1 : α) * (1/2) = 1 by grind), show ∀ a : α, a * (1/2)
@@ -295,7 +294,7 @@ theorem flux_side {c s u v : α} (h : c ^ 2 + s ^ 2 = 1) (hu : Bd u 1) (hv : v =
 /-- the outer edge u = 1, from the coordinate 1/z -/
 theorem flux_out {c s v : α} (h : c ^ 2 + s ^ 2 = 1) (hv : Bd v 1) : let x := 1/2 * (c - s * v); let y := 1/2 * -(s + c * v)
     FA (band f c s) (band V c s) 1 v = 1/2 * (s * FB (ch1 f) (ch1 V) x y - c * FA (ch1 f) (ch1 V) x y) := by
-  have o := OrderedRing.zero_lt_one (R := α); have v2 := (hv.mul hv).2
+  have v2 := (hv.mul hv).2
   have q2 : qq 1 v = 2 := by unfold qq; grind
   have qi : (qq 1 v)⁻¹ = 1/2 := inv_eq (by grind)
   obtain ⟨a, b⟩ := qq_D 1 v

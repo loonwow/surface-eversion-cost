@@ -87,7 +87,7 @@ theorem Piece.near {a b κ : α} (ha : Bd a 1) (hb : Bd b 1) (hκ : 0 < κ) : �
   have low := f.low
   have m0 : 0 < w a b ^ 2 * (dot (X a b) (X a b) + dot (Y a b) (Y a b))⁻¹ := OrderedRing.mul_pos (pow_ps w0 2) (inv_pos (by have := f.E0; have := f.G0; grind))
   generalize w a b ^ 2 * (dot (X a b) (X a b) + dot (Y a b) (Y a b))⁻¹ = m at *
-  have C0 : 0 ≤ (1 + (κ / 2)⁻¹) * (3 * (K * K)) := mul_nn (by have := OrderedRing.zero_lt_one (R := α); grind) (by have := mul_nn k0 k0; grind)
+  have C0 : 0 ≤ (1 + (κ / 2)⁻¹) * (3 * (K * K)) := mul_nn (by grind) (by have := mul_nn k0 k0; grind)
   obtain ⟨r1, p1, h1⟩ := small C0 (OrderedRing.mul_pos κ2 m0); obtain ⟨r2, p2, h2⟩ := small l0 (OrderedRing.mul_pos hκ w0)
   obtain ⟨r3, p3, l1, l2⟩ := min2 p1 p2; obtain ⟨r0, p0, l3, l4⟩ := min2 p3 (OrderedRing.zero_lt_one (R := α))
   refine ⟨r0, p0, fun u v hu hv hs ht => ⟨?_, ?_⟩⟩
@@ -139,7 +139,7 @@ theorem Piece.peak {p : α × α} (p0 : -1 < p.1 ∧ p.1 < 1 ∧ -1 < p.2 ∧ p.
   have f := S.form ha hb; have w0 := f.w0; have low := f.low
   have π0 : 0 < (pi : α) := pi_pos H
   obtain ⟨κ', k', l⟩ := small (show 0 ≤ 3 * (pi : α) by grind) (half_pos' hη)
-  obtain ⟨κ, k0, k1, k2⟩ := min2 k' (show (0 : α) < 1 / 3 by have := OrderedRing.zero_lt_one (R := α); grind)
+  obtain ⟨κ, k0, k1, k2⟩ := min2 k' (show (0 : α) < 1 / 3 by grind)
   obtain ⟨r0, q0, N⟩ := S.near H ha hb k0; obtain ⟨r1, q1, l1, l2⟩ := min2 q0 hr
   obtain ⟨ε0, e0, B⟩ := bump H f p0.1 p0.2.1 p0.2.2.1 p0.2.2.2 (half_pos' hη)
   have m0 : 0 < w a b ^ 2 * (dot (X a b) (X a b) + dot (Y a b) (Y a b))⁻¹ := OrderedRing.mul_pos (pow_ps w0 2) (inv_pos (by have := f.E0; have := f.G0; grind))
@@ -204,7 +204,7 @@ theorem apart (p : α × α) (l : List (α × α)) (n : p ∉ l) : ∃ r, 0 < r 
     simp only [List.mem_cons, _root_.not_or] at n
     obtain ⟨r, r0, h⟩ := ih n.2
     obtain ⟨m, a1, a2, _, a4⟩ := max_abs (p.1 - q.1) (p.2 - q.2)
-    have m0 : 0 < m := Classical.byContradiction fun k => n.1 (Prod.ext (by have := a1; grind [Bd]) (by have := a2; grind [Bd]))
+    have m0 : 0 < m := Classical.byContradiction fun k => n.1 (Prod.ext (by grind [Bd]) (by grind [Bd]))
     obtain ⟨d, d0, d1, d2⟩ := min2 r0 (show 0 < m / 3 by grind)
     refine ⟨d, d0, fun x hx u v a b => ?_⟩
     rcases List.mem_cons.1 hx with rfl | hx

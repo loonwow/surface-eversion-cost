@@ -37,7 +37,7 @@ def P (s : Int) : α := (2 : α) ^ (-s)
 omit [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α] in
 theorem P_zero : (P 0 : α) = 1 := Field.zpow_zero _
 theorem P_add (a b : Int) : (P (a + b) : α) = P a * P b := by
-  unfold P; rw [Int.neg_add]; exact Field.zpow_add (by have := two_pos (α := α); grind) _ _
+  unfold P; rw [Int.neg_add]; exact Field.zpow_add (by grind) _ _
 theorem P_neg_nat (k : Nat) : (P (-(k:Int)) : α) = 2 ^ k := by
   unfold P; rw [Int.neg_neg]; exact Field.zpow_natCast _ _
 theorem P_mul_pow (k : Nat) : (P (k:Int) : α) * 2 ^ k = 1 := by
@@ -66,8 +66,8 @@ theorem sq_le {a b : α} (h : a * a ≤ b * b) (hb : 0 ≤ b) : a ≤ b := by
   have := OrderedRing.mul_pos (a := a - b) (b := a + b); grind
 theorem le_of_mul_le {a b c : α} (h : a * c ≤ b * c) (hc : 0 < c) : a ≤ b := (Field.IsOrdered.mul_le_mul_iff_of_pos_right hc).1 h
 theorem sqs (a : α) : 0 ≤ a * a := by have := OrderedRing.sq_nonneg (a := a); grind
-/-- g > 0 from |1 - g p²| ≤ d < 1 (no hypothesis on p at all); also p ≠ 0. -/
-theorem g_pos {g p d : α} (h : Bd (1 - g * (p * p)) d) (hd : d < 1) : 0 < g ∧ p ≠ 0 := by
+/-- g > 0 from |1 - g p²| ≤ d < 1 (no hypothesis on p at all) -/
+theorem g_pos {g p d : α} (h : Bd (1 - g * (p * p)) d) (hd : d < 1) : 0 < g := by
   have := mul_nn (a := -g) (b := p * p); have := sqs p; grind [Bd]
 /-- y = (1-t)^(-5/2) (characterised by y>0, y²(1-t)^5 = 1) lies in [1-k,1+k], k = c³-1, c ≥ 1/(1-d). -/
 theorem rel_bound {t d y c : α} (ht : Bd t d) (hd : d < 1) (hc : 1 ≤ c * (1 - d))
@@ -87,14 +87,13 @@ theorem rel_bound {t d y c : α} (ht : Bd t d) (hd : d < 1) (hc : 1 ≤ c * (1 -
   constructor <;> grind
 /-- floor division in α -/
 theorem fdiv (c : Int) {m : Int} (hm : 0 < m) :
-    ((c / m : Int) : α) * m ≤ c ∧ (c : α) ≤ ((c / m : Int) : α) * m + m := by
-  have := cast_le (α := α) (Int.ediv_mul_le c (b := m) (by omega))
+    (c : α) ≤ ((c / m : Int) : α) * m + m := by
   have := cast_le (α := α) (Int.le_of_lt (Int.lt_ediv_add_one_mul_self c hm))
   grind
 theorem p40 : (P 40 : α) * ((2 ^ 40 : Int) : α) = 1 := by rw [cast_two_pow]; exact P_mul_pow 40
 /-- 2^80/m + 1 is at least 2^40/(m 2^-40) -/
 theorem recip {m : Int} (hm : 0 < m) : 1 ≤ P 40 * ((2 ^ 80 / m + 1 : Int) : α) * (P 40 * (m : α)) := by
-  have h1 := OrderedRing.mul_le_mul_of_nonneg_left (fdiv (α := α) (2 ^ 80) hm).2 (sqs (P 40))
+  have h1 := OrderedRing.mul_le_mul_of_nonneg_left (fdiv (α := α) (2 ^ 80) hm) (sqs (P 40))
   have h2 := p40 (α := α)
   grind
 /-- a positive factor in a bound can be cancelled -/
@@ -102,11 +101,11 @@ theorem Bd.div {x y b c : α} (h : Bd x y) (hx : x = c * b) {e : α} (hy : y ≤
   ⟨le_of_mul_le (c := c) (by grind [Bd]) hc, le_of_mul_le (c := c) (by grind [Bd]) hc⟩
 /-- METHOD A6 with the scale Q cleared: if |1 - f q| ≤ D/Q < 1 and |q| ≤ a/Q, then |1/f - q| ≤ E/Q for every E ≥ a D/(Q - D) -/
 theorem inverse_bound {f q Q D a E : α} (h : Bd (Q * (1 - f * q)) D) (hd : D < Q) (hq : Bd (Q * q) a) (hE : a * D ≤ E * (Q - D)) :
-    f ≠ 0 ∧ Bd (Q * (f⁻¹ - q)) E := by
+    Bd (Q * (f⁻¹ - q)) E := by
   have hf : f ≠ 0 := by intro h0; subst h0; grind [Bd]
   have h0 : 0 ≤ E := le_of_mul_le (c := Q - D) (by have := mul_nn hq.nonneg h.nonneg; grind) (by grind)
   have := OrderedRing.mul_le_mul_of_nonneg_left (show Q - D ≤ Q * (f * q) by grind [Bd]) h0
-  exact ⟨hf, (hq.mul h).div (c := Q * (f * q)) (by grind) (by grind) (by grind [Bd])⟩
+  exact (hq.mul h).div (c := Q * (f * q)) (by grind) (by grind) (by grind [Bd])
 def nc (n : Nat) : α := ((n : Int) : α)
 theorem nc_add (a b : Nat) : (nc (a + b) : α) = nc a + nc b := by unfold nc; rw [Int.natCast_add, Ring.intCast_add]
 theorem nc_mul (a b : Nat) : (nc (a * b) : α) = nc a * nc b := by unfold nc; rw [Int.natCast_mul, Ring.intCast_mul]
@@ -200,12 +199,6 @@ theorem ab_z {z : List Int} (h : ∀ x ∈ z, x = 0) (l) : abL (l ++ z) = abL l 
 theorem ev_z (w : Nat → α) {z : List Int} (h : ∀ x ∈ z, x = 0) (n l) : evl w n (l ++ z) = evl w n l := by
   induction l generalizing n <;> first
     | grind [evl] | (induction z generalizing n <;> simp_all [evl, Ring.intCast_zero, Semiring.zero_mul, AddCommMonoid.add_zero])
-/-- small coefficients are determined by the packed number -/
-theorem pk_inj : ∀ {a b : List Int}, a.length = b.length → abL a ≤ ℍ → abL b ≤ ℍ → pk a = pk b → a = b
-  | [], [], _, _, _, _ => rfl
-  | x :: a, y :: b, hl, ha, hb, h => by
-    simp only [pk, abL] at *
-    rw [show x = y by omega, pk_inj (by simpa using hl) (by omega) (by omega) (show pk a = pk b by omega)]
 /-! ## natural numbers -/
 def pn : List Nat → Nat
   | [] => 0
@@ -342,7 +335,7 @@ theorem abs_eq : absP l (S dg) = S (fun x => x.2.natAbs) := by
   omega
 /-- `norm` keeps the enclosure -/
 theorem norm_sound (e : Nat) :
-    ∃ a : List Int, a.length = l.n ∧ Sp kp 0 a ∧ pk a = (norm l (pk t) e).c ∧ abL a ≤ (norm l (pk t) e).m ∧
+    ∃ a : List Int, Sp kp 0 a ∧ pk a = (norm l (pk t) e).c ∧ abL a ≤ (norm l (pk t) e).m ∧
       ∀ (w : Nat → α), (∀ i, Bd (w i) 1) → ∀ x : α, Bd (nc (2 ^ 40) * nc (2 ^ 40) * x - evl w 0 t) (nc e) →
         Bd (nc (2 ^ 40) * x - evl w 0 a) (nc (norm l (pk t) e).e) := by
   have D := dg_lt hs; have A := ixl_ab 0 t
@@ -369,11 +362,10 @@ theorem norm_sound (e : Nat) :
     exact Int.sub_eq_iff_eq_add.2 (pn_pk fun x hx => by have := D x hx; unfold nw; split <;> omega)
   unfold norm; simp only
   rw [T_eq ok hl hs, abs_eq ok hl hs, eK, ec, show (2:Nat) ^ 128 - 1 = 𝔹 - 1 by decide, ek, ea, s1]
-  refine ⟨_, ?_, s5, rfl, by omega, fun w hw x B => ?_⟩
-  · have := congrArg List.length (ixl_snd 0 t); simp_all
-  · have := B.add (nw_ev w hw kp 0 t)
-    rw [show ∀ q x E A : α, q * q * x - E + (E - q * A) = q * (q * x - A) by intros; grind, ← nc_add] at this
-    exact unscale this (by omega)
+  refine ⟨_, s5, rfl, by omega, fun w hw x B => ?_⟩
+  have := B.add (nw_ev w hw kp 0 t)
+  rw [show ∀ q x E A : α, q * q * x - E + (E - q * A) = q * (q * x - A) by intros; grind, ← nc_add] at this
+  exact unscale this (by omega)
 end
 /-! ## enclosures -/
 /-- 2^40 -/
@@ -512,7 +504,7 @@ theorem sop_sound {l : Lv} (ok : LvOK l kp h) (hw : Wt kp w) {ps : List (F × F)
     obtain ⟨t, t1, t2, t3, t4⟩ := pr_sound hw H q
     have o5 := ok.o5
     have Z := zs_all (l.n - t.length)
-    obtain ⟨a, a1, a2, a3, a4, a5⟩ := norm_sound (α := α) ok (t := t ++ zs (l.n - t.length)) (by unfold zs; simp; omega) (by rw [ab_z Z]; omega) (se_ ps)
+    obtain ⟨a, a2, a3, a4, a5⟩ := norm_sound (α := α) ok (t := t ++ zs (l.n - t.length)) (by unfold zs; simp; omega) (by rw [ab_z Z]; omega) (se_ ps)
     rw [pk_z Z, t2] at a3 a4 a5
     have B := a5 w hw.b z (by rw [ev_z w Z]; exact t4)
     have dz := sp_zero (0 + h) (a.drop h) (fun i hi => by have := ok.o4 i; grind) (sp_drop h 0 a a2)

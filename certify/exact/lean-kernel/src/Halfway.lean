@@ -124,9 +124,9 @@ theorem C_eq (r x y : α) : C r ⟨x, y⟩ ⟨1, 0⟩ = (Cn r x y).v := by
   have := ch_v 0 x y; rw [show C r ⟨x, y⟩ ⟨1, 0⟩ = C r (za 0 x y) (zb 0 x y) from rfl, ← this.1, ← this.2]; exact (psi_v ..).2.symm
 section
 variable (r x y : α) (h : r^2 = 3)
-include h
 /- V/S is the unit normal of X = A/Q, S/Q its conformal factor, B/S its distance function X·n. All of it as polynomial identities. -/
 theorem i1 : dot (V r x y) (V r x y) = S r x y ^ 2 := by un
+include h
 theorem i2 : dot (V r x y) (fun c => (An r x y c).v) = Q r x y * B r x y := by un
 theorem i3 : dot (V r x y) (fun c => (An r x y c).x) = B r x y * Qx r x y := by un
 theorem i4 : dot (V r x y) (fun c => (An r x y c).y) = B r x y * Qy r x y := by un
@@ -198,9 +198,9 @@ theorem quot_eq {r : α} (h : r ^ 2 = 3) (x y : α) (c : Fin 3) : pc c (quot (nd
   · obtain ⟨h1, h2⟩ := chD 0 hX hY
     have c0 : (Cn r (X s) (Y s)).v ≠ 0 := by have := Cpos r (X s) (Y s) h; grind
     exact quot_D (psiD r h1 h2) c0 c
-/-- The halfway surface over the z-plane is an immersion, and H² dA = Δ log C dx dy, where Δ log C = (C ΔC - |∇C|²)/C². -/
+/-- For the halfway surface over the z-plane, H² dA = Δ log C dx dy, where Δ log C = (C ΔC - |∇C|²)/C². -/
 theorem density (r x y : α) (h : r ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1) :
-    0 < g (SP r 1 0 0 x y) ∧ Spec.h (SP r 1 0 0 x y) rt =
+    Spec.h (SP r 1 0 0 x y) rt =
       ((Cn r x y).v * ((Cn r x y).xx + (Cn r x y).yy) - (Cn r x y).x ^ 2 - (Cn r x y).y ^ 2) / (Cn r x y).v ^ 2 := by
   have c := Cpos r x y h; have s := Spos r x y h
   have hi : (Cn r x y).v * (Cn r x y).v⁻¹ = 1 := Field.mul_inv_cancel (by grind)
@@ -215,7 +215,7 @@ theorem density (r x y : α) (h : r ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < 
       show cub3 1 0 _ _ _ _ + cub3 1 0 _ _ _ _ = (_ - (cub3 1 0 _ _ _ _ * _ + cub3 1 0 _ _ _ _ * _) * 2 - _) * _
       simp only [q0]; rw [show pc k (quot (nd r (0 : Fin 4).val x y)) = _ from quot_eq h x y k]
       match k with | 0 | 1 | 2 => exact lap _ _ _)
-    (i1 r x y h) (i2 r x y h) (i3 r x y h) (i4 r x y h) (i5 r x y h)
+    (i1 r x y) (i2 r x y h) (i3 r x y h) (i4 r x y h) (i5 r x y h)
     (j0 r x y h) (j1 r x y h) (j2 r x y h) (j3 r x y h) (j5 r x y h) (j6 r x y h) (j7 r x y h)
   have j := j4 r x y h
   have R := Geo.rt_sq hrt l0
@@ -226,6 +226,5 @@ theorem density (r x y : α) (h : r ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < 
   generalize dot d.xx (cross d.x d.y) = a at *; generalize dot d.yy (cross d.x d.y) = b at *
   generalize hl : S r x y ^ 2 * (Cn r x y).v⁻¹ ^ 2 = l at *
   rw [show l * l - 0 ^ 2 = l ^ 2 by grind]
-  refine ⟨by have := OrderedRing.mul_pos l0 l0; grind, ?_⟩
   exact cost hi s hl N R j
 end Half

@@ -101,9 +101,9 @@ theorem aff_sound {x : α} (n : Int) (k i : Nat) (h1 : kp2 (1 + i) = true) (hi :
     have hk : k ≤ 40 := Nat.le_of_ble_eq_true hc
     refine Enc.two i (by decide) h1 hi (mo_0 _ _ _) (by simp [Int.natAbs_mul, Int.natAbs_pow, Nat.add_mul]) ?_
     rw [hx, Ring.intCast_mul, cast_two_pow, ← PQ (j := k) (by omega)]; grind
-theorem affu_sound (hu : Bd u 1) (n : Int) (k : Nat) : En u v (F.affu n k) (((n : α) + u) * P k) :=
+theorem affu_sound (n : Int) (k : Nat) : En u v (F.affu n k) (((n : α) + u) * P k) :=
   aff_sound n k 0 (by decide) (by decide) (by simp only [mo]; grind)
-theorem affv_sound (hv : Bd v 1) (n : Int) (k : Nat) : En u v (F.affv n k) (((n : α) + v) * P k) :=
+theorem affv_sound (n : Int) (k : Nat) : En u v (F.affv n k) (((n : α) + v) * P k) :=
   aff_sound n k 20 (by decide) (by decide) (by simp only [mo]; grind)
 theorem r3_sound {r : α} (h0 : 0 ≤ r) (h : r ^ 2 = 3) : En u v r3F r := by
   refine fun _ => ⟨[1904410002820], ⟨by decide, ⟨fun q => absurd q (by decide), trivial⟩, by decide, by decide⟩, ?_⟩
@@ -157,7 +157,7 @@ theorem inverse_sound (hu : Bd u 1) (hv : Bd v 1) {f r : F} {x : α} (H : En u v
       rw [nc_mul, nc_mul, hD] at m
       refine ⟨a, ⟨ra.l, ra.s, ra.c, ra.m⟩, ?_⟩
       show Bd _ (nc (q.e + ((q.m + q.e) * D / (2 ^ 40 - D) + 1)))
-      have := ea.add (inverse_bound B hlt (hq.sup (wt2 hu hv).b qm) m).2
+      have := ea.add (inverse_bound B hlt (hq.sup (wt2 hu hv).b qm) m)
       rw [nc_add]; grind
 end Cert
 end

@@ -59,7 +59,7 @@ theorem cross_cmb (a b : Vec α) (p q r s : α) (c : Fin 3) : cross (cmb a b p q
 noncomputable def nc (f : Surf α) (i : Bool) (u v : α) : Vec α := fun c => wt u v ^ 2 * cross (du (fc f (ix i)) u v) (dv (fc f (ix i)) u v) c
 theorem nf_fc (H : Complete α) {f : Surf α} (hf : OnSphere f) (i : Bool) : fc (nf f) (ix i) = nc f i := by
   funext u v c; unfold nc
-  have o := OrderedRing.zero_lt_one (R := α); have w1 := wt_1 u v; have s2 := si_2 (α := α) i
+  have w1 := wt_1 u v; have s2 := si_2 (α := α) i
   have hw : wt u v = 1 + (1/2 * u) ^ 2 + (1/2 * v) ^ 2 := rfl; have j := inv1 (show 0 < wt u v by grind); have jp := inv_pos (show 0 < wt u v by grind)
   have hz : IsPoint (face (ix i) u v) := fc_point ..
   have hy : uv (face (ix i) u v) = v3 _ _ _ := sph_fc i u v
@@ -84,7 +84,6 @@ theorem nf_fc (H : Complete α) {f : Surf α} (hf : OnSphere f) (i : Bool) : fc 
   simp only [R, cross_cmb]; generalize (cross _ _ c : α) = g; rw [y0, y1, y2]; dsimp only [pq]; clear R D hy J n y0 y1 y2 hf hz w1 jp pq; generalize (si i : α) = s at *; grind
 /-! ## Continuous and Lipschitz fields -/
 theorem cptP (H : Complete α) : Cpt (BP (α := α)) :=
-  have o := OrderedRing.zero_lt_one (R := α)
   have c := Cpt.int H (show (0:α) ≤ 4 by grind)
   Cpt.bool.prod (c.prod c BI.mono) fun _ _ _ _ _ h => h
 /-- the times -/
@@ -136,7 +135,7 @@ theorem lipS (H : Complete α) {G : Bool → α → α → Vec α} (h : ∀ i, S
     have k := h.2 x y x' y' r a b a' b' d e; ⟨k.1.mono l, k.2.mono (OrderedRing.mul_le_mul_of_nonneg_right l d.nonneg)⟩⟩
   have T : ∀ i, ∃ L, ∀ c, Q i c L := fun i => by
     obtain ⟨a, ha⟩ := (h i 0).lip H 4; obtain ⟨b, hb⟩ := (h i 1).lip H 4; obtain ⟨c, hc⟩ := (h i 2).lip H 4
-    have := ha.1; have := hb.1; have := hc.1
+    have := hb.1; have := hc.1
     exact ⟨a + b + c, all3.2 ⟨m ha (by grind), m hb (by grind), m hc (by grind)⟩⟩
   obtain ⟨a, ha⟩ := T false; obtain ⟨b, hb⟩ := T true; have a0 := (ha 0).1; have b0 := (hb 0).1
   have k : ∀ i c, Q i c (a + b) := fun i c => match i with | false => m (ha c) (by grind) | true => m (hb c) (by grind)
@@ -146,14 +145,14 @@ theorem lipS (H : Complete α) {G : Bool → α → α → Vec α} (h : ∀ i, S
 /-- the unit vector of (k, p) as a smooth function, for 0 ≤ p ≤ 2; U is ± this function or its reflection on each interval 2 n ≤ p ≤ 2 n + 2 -/
 def Uh (k p : α) : Vec α := let D := (k * k + (1 - k) * (1 - k))⁻¹; v3 (2 * k * (1 - k) * D * (half p).1) (2 * k * (1 - k) * D * (half p).2) ((1 - 2 * k) * D)
 theorem Uh_sm (H : Complete α) : Sm (Uh : α → α → Vec α) := by
-  have o := OrderedRing.zero_lt_one (R := α); have c := Smooth.cst (α := α) H; have u := Smooth.u (α := α) H; have v := (c 1).sub H (Smooth.v H)
+  have c := Smooth.cst (α := α) H; have u := Smooth.u (α := α) H; have v := (c 1).sub H (Smooth.v H)
   have D := ((u.mul H u).add H (((c 1).sub H u).mul H ((c 1).sub H u))).inv H fun k _ => by have := (den k).1; intro e; rw [e] at this; grind
   have I := ((c 1).add H (v.pow H 2)).inv H fun _ p => by have := OrderedRing.sq_nonneg (a := 1 - p); grind
   have A := (((c 2).mul H u).mul H ((c 1).sub H u)).mul H D
   exact all3.2 ⟨A.mul H (((c 2).mul H v).mul H I), A.mul H (((c 1).sub H (v.pow H 2)).mul H I), ((c 1).sub H ((c 2).mul H u)).mul H D⟩
 theorem U_lip (H : Complete α) : ∃ L, 0 ≤ L ∧ ∀ (x y : α × α) r,
     0 ≤ x.1 ∧ x.1 ≤ 1 → 0 ≤ y.1 ∧ y.1 ≤ 1 → Bd (x.1 - y.1) r → Bd (x.2 - y.2) r → ds (U x) (U y) ≤ L * r := by
-  have o := OrderedRing.zero_lt_one (R := α); obtain ⟨L, L0, hL⟩ := lipS H (G := fun _ => Uh) fun _ => Uh_sm H
+  obtain ⟨L, L0, hL⟩ := lipS H (G := fun _ => Uh) fun _ => Uh_sm H
   -- on one of the intervals
   have E : ∀ (n : Int) (k p k' p' r : α), Bd k 4 → Bd k' 4 → 2 * (n : α) ≤ p → p ≤ 2 * n + 2 → 2 * (n : α) ≤ p' → p' ≤ 2 * n + 2 →
       Bd (k - k') r → Bd (p - p') r → ds (U (k, p)) (U (k', p')) ≤ L * r := fun n k p k' p' r hk hk' a b a' b' h h' => by
@@ -163,7 +162,7 @@ theorem U_lip (H : Complete α) : ∃ L, 0 ≤ L ∧ ∀ (x y : α × α) r,
     obtain ⟨e0, e1, e2⟩ := U_eq H k p; obtain ⟨f0, f1, f2⟩ := U_eq H k' p'; rw [q_on n a b] at e0 e1; rw [q_on n a' b'] at f0 f1
     refine ds_le.2 (all3.2 ⟨bdt (s.mul (K 0)) ?_ (by grind), bdt (s.mul (K 1)) ?_ (by grind), bdt (K 2) ?_ (Std.le_refl _)⟩) <;> simp only [e0, e1, e2, f0, f1, f2, Uh, v3] <;> grind
   have W : ∀ k p k' p' r : α, p ≤ p' → Bd k 4 → Bd k' 4 → Bd (k - k') r → Bd (p - p') r → ds (U (k, p)) (U (k', p')) ≤ (2 * L + 1) * r := fun k p k' p' r l hk hk' h h' => by
-    obtain ⟨n, a, b⟩ := floor H p; have c := int_1 (α := α) n; have r0 := h.nonneg; have := mul_nn L0 r0
+    obtain ⟨n, a, b⟩ := floor H p; have r0 := h.nonneg; have := mul_nn L0 r0
     by_cases i : p' ≤ 2 * n + 2
     · have := E n k p k' p' r hk hk' a (lle b) (by grind) i h h'; grind
     by_cases i' : p' ≤ 2 * n + 4
@@ -208,7 +207,6 @@ theorem Nu.join {P ν ν' : α → Surf α} {a b c L L' : α} (ab : a ≤ b) (bc
 theorem ramp (a b : α) : ∃ (f : α → α) (J : α), 0 ≤ J ∧ (∀ s, 0 ≤ f s ∧ f s ≤ 1) ∧ (∀ s, s ≤ a → f s = 0) ∧ (∀ s, a < b → b ≤ s → f s = 1) ∧
     ∀ s s' r, Bd (s' - s) r → Bd (f s' - f s) (J * r) := by
   classical
-  have o := OrderedRing.zero_lt_one (R := α)
   by_cases e : a ≤ b
   case neg => exact ⟨fun _ => 0, 0, Std.le_refl _, fun _ => by grind, fun _ _ => rfl, fun _ l => by grind, fun _ _ _ _ => bdt .zero (by grind) (by grind)⟩
   have J0 : 0 ≤ (b - a)⁻¹ := Field.IsOrdered.inv_nonneg_iff.2 (by grind)
@@ -274,7 +272,7 @@ theorem Nu.short {a b : α} (ab : a ≤ b) (ha : Bd a 1) (hb : Bd b 1)
     · have := OrderedRing.mul_pos (show 0 < f s by grind) t2; grind
 /-- 3.3 -/
 theorem push_field : ∃ ν L, Nu P (-1) 1 ν L := by
-  have o := OrderedRing.zero_lt_one (R := α); obtain ⟨δ, d0, T⟩ := trans H h
+  obtain ⟨δ, d0, T⟩ := trans H h
   exact cousin H (R := fun a b => ∃ ν L, Nu P a b ν L) (show (-1 : α) ≤ 1 by grind) (fun x y z _ a b _ ⟨_, _, h⟩ ⟨_, _, k⟩ => h.join a b k) fun x a b =>
     ⟨δ / 2, half_pos' d0, fun p q p1 p2 q1 q2 l m => Nu.short H h (by grind) ⟨p1, by grind⟩ ⟨by grind, q2⟩ fun y s s' s1 s2 s3 s4 =>
       T y s s' ⟨by grind, by grind⟩ ⟨by grind, by grind⟩ ⟨by grind, by grind⟩⟩
@@ -395,7 +393,7 @@ theorem F_low : ∃ ρ C, 0 < ρ ∧ 0 < C ∧ ∀ t b b' z z' r, Bd t 1 → Bd 
 /-- 3.5, upper half -/
 theorem F_up : ∃ C, 0 < C ∧ ∀ t b b' z z' r, Bd t 1 → Bd b 1 → Bd b' 1 → IsPoint z → IsPoint z' → Bd (b - b') r →
     ds (Fs P ν t b z) (Fs P ν t b' z') ≤ C * (ds (uv z) (uv z') + r) := by
-  have o := OrderedRing.zero_lt_one (R := α); have L0 := n.lip.1
+  have L0 := n.lip.1
   obtain ⟨δ, d0, N⟩ := near_inj H h n; have I := inv_pos d0
   obtain ⟨e, e0, e1, e2⟩ := min2 (show 0 < δ / 12 by grind) (show (0:α) < 1/10 by grind); have J := mul_nn (show 0 ≤ δ⁻¹ + L by grind) (lle (inv_pos e0))
   refine ⟨12 * (δ⁻¹ + L) + 2 * ((δ⁻¹ + L) * e⁻¹), by grind, fun t b b' z z' r ht hb hb' hz hz' hr => ?_⟩
@@ -506,10 +504,8 @@ structure Data (α : Type w) [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLi
     ¬(ds (pF P ν t b1 x1) (pF P ν t b2 x2) ≤ 100 * η ∧ ds (pF P ν t b1 x1) (pF P ν t b3 x3) ≤ 100 * η ∧ ds (pF P ν t b1 x1) (pF P ν t b4 x4) ≤ 100 * η)
 /-- 3.8: an eversion without quadruple points gives such data -/
 theorem data (H : Complete α) {p : α → Surf α} (rp : Regular p) (ep : OppositeEnds p) (no : ∀ s, -1 ≤ s → s ≤ 1 → ¬FourSheets (p s)) : Nonempty (Data α) := by
-  have o := OrderedRing.zero_lt_one (R := α)
   obtain ⟨P, h, back⟩ := coords H rp ep
   obtain ⟨ν, L, n⟩ := push_field H h
-  have one : Bd (1:α) 1 := .self (by grind)
   obtain ⟨ρ1, C1, r1, c1, low⟩ := F_low H h n
   obtain ⟨C2, c2, up⟩ := F_up H h n
   obtain ⟨ρ, r0, l1, l2⟩ := min2 r1 (show (0:α) < 1/10 by grind)

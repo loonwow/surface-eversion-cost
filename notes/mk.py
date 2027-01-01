@@ -1,25 +1,28 @@
 s=open('../paper/paper.tex').read()
 def cut(a,b): i=s.index(a); return s[i:s.index(b,i)]
-tech=cut(r"\section{Definitions}",r"\section{Limitations}")
-bib=cut(r"\begin{thebibliography}",r"\appendix")
+tech=cut(r"\section{Definitions}",r"\section{Limitations}")   # definitions, the argument by hand, the lower bound
+bib=s[s.index(r"\begin{thebibliography}"):]   # references, to the end of the file
 assert r'\bibitem{KS04}' in bib
-app=s[s.index(r"\section{Code}"):]
-fig=cut(r"\begin{figure}[h]\includegraphics",r"\end{figure}")+r"\end{figure}"   # the whole flip (in the introduction of the paper)
+app=r"\renewcommand{\thesubsection}{\thesection.\Roman{subsection}}"+"\n"+cut(r"\section{A second argument: one formula, checked in Lean}",r"\begin{thebibliography}")   # the five appendices
 def figof(l): k=s.index(r"\label{fig:"+l+"}"); i=s.rindex(r"\begin{figure}",0,k); e=r"\end{figure}"; return s[i:s.index(e,k)]+e
-passfig=figof("pass").replace("[h]","[H]")
+fig=figof("flip")   # the whole flip (in the introduction of the paper)
+passfig=figof("pass")
 defs=cut(r"\usetikzlibrary{positioning",r"\newtheorem")
 sources=cut(r"\section{Which sources were read, and what rests on them}",r"\section*{Credits}").replace(r"\section{Which sources were read, and what rests on them}",r"\section{Which sources were read}")
-R=[(r"\begin{proof}[Derivation of Claim \ref{main}]",r"\begin{proof}[Putting \ref{main} together]"),
+R=[(r"\begin{proof}[Derivation of Claim \ref{explicit}]",r"\begin{proof}[Putting \ref{explicit} together]"),
 ("Proposition \\ref","Computed step \\ref"),("Propositions \\ref","Computed steps \\ref"),("Lemma \\ref","Step \\ref"),("Lemmas \\ref","Steps \\ref"),
 ("Claim \\ref","Goal \\ref"),("Theorem \\ref","Published result \\ref"),
-(r"\section{What the proof assistant has checked}",r"\section{What Lean has checked}")]
+(r"\subsection{What the proof assistant has checked}",r"\subsection{What Lean has checked}")]
+assert tech.count(R[0][0])+app.count(R[0][0])==1 and app.count(R[-1][0])==1
 for a,b in R: tech=tech.replace(a,b); app=app.replace(a,b)
-tech=tech.replace(r"\begin{table}[h]",r"\begin{table}[H]").replace(r"\begin{figure}[h]",r"\begin{figure}[H]").replace("How the bounds are guaranteed","How the programs bound the energy"); fig=fig.replace("[h]","[H]")
+app=app.replace("How the bounds are guaranteed","How the programs bound the energy")
+assert "[h]" not in tech+app+fig+passfig
 pre=r"""\documentclass[11pt]{article}
 \usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=1in]{geometry}\usepackage{microtype,amsmath,amsthm,amssymb,booktabs,caption,graphicx,pgfplots,xcolor,listings,longtable,float,fancyhdr,enumitem}
 \usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}\pgfplotsset{compat=1.17}"""+defs+r"""
 \theoremstyle{definition}\newtheorem{claim}{Goal}[section]\newtheorem{lemma}[claim]{Step}\newtheorem{prop}[claim]{Computed step}\newtheorem{fact}[claim]{Published result}\newtheorem{defn}[claim]{Definition}\newtheorem{rem}[claim]{Remark}
 \renewcommand{\proofname}{Our reasoning}\renewcommand{\qedsymbol}{}
+\newcommand{\E}{\mathcal E}\newcommand{\step}[1]{\par\addvspace{6pt}\noindent\textbf{#1}\enspace}
 \newcommand{\W}{\mathcal W}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Sp}{\mathbb S^2}\newcommand{\Ps}{\Psi}\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}
 \lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,frame=single,rulecolor=\color{black!30}}
 \newcommand{\known}{{\small\sffamily\color{green!40!black}[known]}}\newcommand{\ours}{{\small\sffamily\color{red!65!black}[ours, unchecked]}}
@@ -48,15 +51,31 @@ It does not depend on size, and every round sphere has $\W=4\pi$, the smallest v
 \item \textbf{It must reach at least $16\pi$.} \known{} Max and Banchoff showed that at some moment four sheets of the surface pass through one point; in 1981 (as reported by Hughes \cite{Hughes}). He gave another proof, and Nowik \cite{Nowik} a shorter route through part of theirs. Li and Yau \cite{LY} showed that $k$ sheets through one point cost at least $4\pi k$.
 \item \textbf{There is a natural halfway shape at exactly $16\pi$.} \known{} Morin found the kind of halfway shape \cite{MP}. Bryant \cite{Bryant} classified the spheres where the bending energy is balanced (its critical points), and Kusner \cite{Kusner} gave explicit formulas \cite{Kusner89} for the one used here.
 \item \textbf{From below $8\pi$ the way down is known.} \known{} Kuwert and Sch\"atzle \cite{KS04} showed that a sphere with energy at most $8\pi$ relaxes smoothly to a round one.
-\item \textbf{Kusner's conjecture, from the early 1980s: $16\pi$ is enough.} \known{} as a conjecture. His plan was to start at the halfway shape and let the energy carry the surface downhill to a round sphere on either side \cite{Kusner95}. Three statements go with this plan: that a flip exists which never goes above $16\pi$ (called the $16\pi$-Conjecture, with the year 1984, in \cite{MBS}, which also settles a related question up to $12\pi$); that $16\pi$ is the lowest possible peak (asked as an open problem in \cite{Riv}); and that the downhill flow itself carries the halfway shape to a round sphere (called the $16\pi$ conjecture in \cite{HKMB}; in \cite{LMR} the name covers the second and the third together). We found all three still listed as open. These notes are about the first. With the floor above it gives the second when every flip is allowed; \cite{Riv} allows flips of one type only, and we have not checked that ours is of that type. It says nothing about the third, because our path is not the downhill flow.
+\item \textbf{Kusner's conjecture, from the early 1980s: $16\pi$ is enough.} \known{} as a conjecture. His plan was to start at the halfway shape and let the energy carry the surface downhill to a round sphere on either side \cite{Kusner95}. Three statements go with this plan: that a flip exists which never goes above $16\pi$ (called the $16\pi$-Conjecture, with the year 1984, in \cite{MBS}, which also settles a related question up to $12\pi$); that $16\pi$ is the lowest possible peak (asked as an open problem in \cite{Riv}); and that the downhill flow itself carries the halfway shape to a round sphere (called the $16\pi$ conjecture in \cite{HKMB}; in \cite{LMR} the name covers the second and the third together). We found all three still listed as open. These notes are about the first. With the floor above it gives the second when every flip is allowed; \cite{Riv} allows flips of one type only, and we have not checked that ours are of that type. It says nothing about the third, because our paths are not the downhill flow.
 \item \textbf{Computer pictures say yes.} \known{} Francis, Sullivan, Kusner, Brakke, Hartman and Chappell pushed Kusner's shape downhill on a computer and watched it relax to a round sphere \cite{FSKBHC}. Repeating this with a quarter turn gives the whole eversion; the film \emph{The Optiverse} shows it \cite{Sul}. These runs used meshes of one to two thousand triangles and carry no error bounds. Sullivan points out that theory does not promise in advance that the surface stays smooth.
 \end{itemize}
 
 \section{What we tried}
+We tried two ways. Neither uses the other, and they show different things. The paper, and Part B of these notes, call them the first and the second argument.
+
+\subsection*{First way: by hand, with no computer}
+This way was written on 1 January 2027, after the second. It builds the flip from pieces whose energy can be worked out on paper.
+\begin{enumerate}
+\item Start at a halfway shape at exactly $16\pi$: a minimal surface with four flat ends, closed up by an inversion. \known{} (Bryant \cite{Bryant}, Kusner \cite{Kusner})
+\item Bend the minimal surface so that its ends are no longer flat but widen like the ends of a catenoid, the shape of a soap film between two rings. Closed up at infinity, a minimal sphere with four ends costs exactly $16\pi$, however it is bent (Step \ref{h:four}). \known{}
+\item Cut off each widening end and close it with a piece of a round sphere that touches it. This saves energy, so the cost drops below $16\pi$ (Step \ref{h:caps}). Closing an end with a touching sphere is an idea of M\"ader-Baumdicker and Seidel \cite{MBS}; that it works here, where there is no room to spare, is \ours{}
+\item Let the surface turn into a chain of three catenoid necks between round spheres, and close the necks by explicit formulas: first the two outer ones, which brings the cost down to about $8\pi$, then the last one, which brings it down to $4\pi$. \ours{}
+\item The other half of the flip is the mirror image. \ours{}
+\end{enumerate}
+This way shows only that a flip at or below $16\pi$ exists. It gives no formula for the whole flip, and its constants are only ``large enough'' and ``small enough''. Lean has not checked it. Other sessions of the same AI system read it and tried to break it. The working is in Sections \ref{h:plan} to \ref{h:remarks}.
+
+\subsection*{Second way: one formula, checked by computer}
+This way gives one exact flip, along which the energy falls all the way from $16\pi$ to $4\pi$, and Lean has checked it. The working is in Appendix \ref{formula}.
+
 We started from the same minimal surface as Francis, Sullivan, Kusner and their coauthors, closed up in the same way by an inversion, and used the same quarter turn. There are two differences. Their surfaces follow the energy downhill, ours follow one fixed formula. And we asked the computer for limits on the error, not only for a picture.
 \begin{enumerate}
 \item Start at Kusner's halfway shape, at exactly $16\pi$. \known{}
-\item Write the whole flip as one short formula. If $\Psi$ is the halfway shape, the shape at time $s$ is $\Psi+s\,U_1+s^2\,U_2+s^3\,U_3$, where $U_1,U_2,U_3$ are short expressions with plain numbers such as $7$, $5$ and $\frac13$ (Section \ref{comp}). The time runs from $-\infty$ to $\infty$, like a clock that slows down near both ends. The last term wins in the end, and it is a round sphere: one way round for $s\to\infty$, inside out for $s\to-\infty$. \ours{}
+\item Write the whole flip as one short formula. If $\Psi$ is the halfway shape, the shape at time $s$ is $\Psi+s\,U_1+s^2\,U_2+s^3\,U_3$, where $U_1,U_2,U_3$ are short expressions with plain numbers such as $7$, $5$ and $\frac13$ (Appendix \ref{comp}). The time runs from $-\infty$ to $\infty$, like a clock that slows down near both ends. The last term wins in the end, and it is a round sphere: one way round for $s\to\infty$, inside out for $s\to-\infty$. \ours{}
 \item Get the other half for free. Changing the sign of $s$ gives the same surface after a quarter turn. The idea is Morin's \cite{Apery,MP}; that it fits this formula is exact algebra. \ours{}
 \item Have a computer show, for whole stretches of time at once, that no crease appears and that the energy keeps falling, from $16\pi$ at the halfway moment down to $4\pi$ at the round sphere. The proof assistant Lean checks each step of that computation. \ours{}
 \end{enumerate}
@@ -64,8 +83,8 @@ We started from the same minimal surface as Francis, Sullivan, Kusner and their 
 So the energy climbs from $4\pi$ to $16\pi$ and comes down again. It only rises and then only falls; Lean checks this too. The next picture shows it as a walk over a mountain pass.
 """+passfig+r"""
 
-\subsection*{What became simpler}
-This is the seventh version. Each change replaced something hard to check by something easier.
+\subsection*{What became simpler in the second way}
+The formula is in its seventh version. Each change replaced something hard to check by something easier.
 \begin{center}\small\begin{tabular}{p{.40\textwidth}p{.50\textwidth}}\toprule Before&Now\\\midrule
 Four straight stretches with two bumps, then a cubic path, then a separate last stretch&One formula, no corners\\
 $216$ fitted numbers on the first path that passed a check with error bounds, then $36$ in one formula, with up to seven digits&Eight simple ones: $\frac3{16},7,5,\frac13,4,\frac23,3,5$. They are dials, not special values: one setting that works is all the argument needs, and nearby settings work too\\
@@ -73,7 +92,7 @@ Three programs, each needing trust in a compiler or a library&One computation, e
 Two published theorems on the flow that rounds off a sphere, and one on relabelling a sphere&Not needed; the end is exactly round, with every point where it belongs\\
 A lemma on how the two halves join&The sign of $s$\\
 The fact that the halfway shape is balanced&Not needed; it follows from the symmetry that the energy is level at $s=0$\\
-A quoted theorem that every flip has four sheets meeting, which itself needs a known example of a flip&A more direct argument that needs no example (Section \ref{lower}); Lean checks a version of it\\\bottomrule\end{tabular}\end{center}
+A quoted theorem that every flip has four sheets meeting, which itself needs a known example of a flip&A more direct argument that needs no example (Appendix \ref{kos}); Lean checks a version of it\\\bottomrule\end{tabular}\end{center}
 All of this is new here and checked by AI only.
 
 \subsection*{Where else the same things show up}
@@ -113,12 +132,13 @@ A sphere has positive volume, and the same sphere inside out has negative volume
 \item \emph{Sine, cosine, tangent and their inverses.} Replacing $s$ everywhere by $\tan s$, $\arctan s$ or any other steadily increasing function gives the same shapes at different times, so only mixtures can matter. We searched for routes built from mixtures (ordinary numerics, $14$ short searches). With three shape lists, one sine and cosine mixture reached $7.6\pi$ while staying at or below $16\pi$ at the times tried, just as the cubic does, and its search was a little quicker. A second one and an arctangent mixture also reached $7.6\pi$ but went slightly over $16\pi$ on the way, and a tangent mixture had only reached $13.5\pi$ when its time ran out. With two lists, none of the mixtures reached $8\pi$, and neither did the plain powers. So trigonometric routes work but are not better than the cubic. The tangent does help in one place. With $s=\tan\theta$ the present formula becomes a cubic in $\cos\theta$ and $\sin\theta$, and the endless time $s$ becomes a quarter turn of an angle on each side.
 \end{itemize}
 
-If every step held up, the route would show that $16\pi$ is enough. \textbf{We are not claiming that it does.} That is for someone qualified to judge.
+If every step of either way held up, it would show that $16\pi$ is enough. \textbf{We are not claiming that it does.} That is for someone qualified to judge.
 
 \section{How far we trust it}
 What speaks for it:
 \begin{itemize}
-\item Lean \cite{Lean} accepts a proof of the whole computation, for the energy as it is defined there (Section \ref{lean}). Its core does all the arithmetic. A second checker, nanoda, accepts it too. For the previous numbers ($\frac14$ and $\frac12$ in place of $\frac13$ and $\frac23$) ChatGPT reports that the same check ran to the end on its own machine (all 47 files, 44 minutes). That is a repeat with the same files and the same Lean, not a new argument, and it ran the second checker on part of the proof only. A second outside AI reader sent logs of the same kind: there the whole check passed, and the second checker accepted the whole proof.
+\item The two ways are separate arguments, so a mistake in one does not spoil the other.
+\item For the second way, Lean \cite{Lean} accepts a proof of the whole computation, for the energy as it is defined there (Appendix \ref{lean}). Its core does all the arithmetic. A second checker, nanoda, accepts it too. For the previous numbers ($\frac14$ and $\frac12$ in place of $\frac13$ and $\frac23$) ChatGPT reports that the same check ran to the end on its own machine (all 47 files, 44 minutes). That is a repeat with the same files and the same Lean, not a new argument, and it ran the second checker on part of the proof only. A second outside AI reader sent logs of the same kind: there the whole check passed, and the second checker accepted the whole proof.
 \item Two programs with ordinary numerics give the same energies.
 \item A separate program outside Lean, with other methods (Arb ball arithmetic), confirms that the formula never creases and stays below $16\pi$ except at the halfway shape. ChatGPT, another AI, wrote one more check of its own, which agreed for the previous numbers; its energy part, with the new numbers put in by us, agrees too.
 \item An earlier version of the path, a longer formula, was checked in the same way, and by two more programs with other methods. So the claim was reached along two different paths.
@@ -130,30 +150,35 @@ What speaks for caution:
 \item A conjecture that has been open for about forty years is a strong reason to suspect a mistake we have not found.
 \item Lean takes no theorem as given any more. But it cannot say whether the definitions are the right ones.
 \item What was read, how, and what was not is listed below.
-\item Two AI-run searches for earlier work, the second by ChatGPT with 36 sources, found no proof or disproof of such a flip. A search cannot show that there is none, so someone may have done this already.
+\item Lean has not checked the first way, the one by hand. It was written in one day and has been read only by other sessions of the same AI system.
+\item Three AI-run searches for earlier work, the second by ChatGPT with 36 sources and the third for the way by hand, found no proof or disproof of such a flip. A search cannot show that there is none, so someone may have done this already.
 \end{itemize}
 """+sources+r"""
 \section{Questions we would ask a mathematician}
 \begin{enumerate}
 \item Has this already been done, or is there a known reason why it cannot work?
 \item Is the one formula right, and does the change of sign really give the second half (Step \ref{sym})?
-\item Is the short argument that four sheets must meet (Section \ref{lower}) known in this form?
-\item Is the way the program bounds the slope of the energy sound in principle (Section \ref{comp})?
+\item Is the short argument that four sheets must meet (Appendix \ref{kos}) known in this form?
+\item Is the way the program bounds the slope of the energy sound in principle (Appendix \ref{how})?
+\item In the way by hand: is the estimate for closing a widening end with a touching sphere right (Step \ref{h:caps}), and are the constants in Section \ref{h:s4} chosen in a sound order?
 \end{enumerate}
 
 \section{Credits}
 \emph{Ideas.} The question and the plan are Kusner's \cite{Kusner95}, first carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell with Brakke's Surface Evolver \cite{FSKBHC,Sul}. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul}, with a simplification by Froissart \cite{MP,Apery}. The fact that its Morse index is one (in short: essentially one way down), and the shape of that direction, come from Hirsch and M\"ader-Baumdicker \cite{HMB} and from Hirsch, Kusner and M\"ader-Baumdicker \cite{HKMB}.
+In the way by hand, closing a growing end with a touching sphere and the distinction between good and wrong sides are due to M\"ader-Baumdicker and Seidel \cite{MBS}; the other sources of that argument are named in Section \ref{h:remarks}.
 We also use Sard's theorem and the divergence theorem. The energy is named after Willmore. Rivi\`ere \cite{Riv} studies the cost of eversions from another side.
 \emph{Methods.} Interval arithmetic \cite{Rump} and Taylor models \cite{MakBerz} are standard tools.
 \emph{Software.} Python, NumPy, Rust, Lean 4, nanoda and \LaTeX.
-\emph{Who did the work.} Claude, an AI system made by Anthropic, wrote the argument, the notes and all the programs and checks but one: ChatGPT (OpenAI) wrote a check of its own, one step of Section \ref{lower} comes from its review, and its literature search supplied ten of the references and the distinction between the three statements of the conjecture. A person set the direction, asked the questions and supplied ten of the papers. None of the mathematicians named here has seen or endorsed these notes.
+\emph{Who did the work.} Claude, an AI system made by Anthropic, wrote both arguments, the notes and all the programs and checks but one: ChatGPT (OpenAI) wrote a check of its own, one step of Appendix \ref{kos} comes from its review, and its literature search supplied ten of the references and the distinction between the three statements of the conjecture. A person set the direction, asked the questions and supplied ten of the papers. None of the mathematicians named here has seen or endorsed these notes.
 
 \clearpage
 \part*{Part B. The working, unverified}
 This part keeps the technical detail for anyone who wants to check it. It uses the usual shape of definitions and steps because that makes mistakes easier to find, not because the steps are established. Everything marked ``Goal'', ``Step'' or ``Computed step'' is our own working unless a source is named. ``Published result'' means a theorem by the people cited.
 \section{What the working tries to show}
-\begin{claim}\label{main} There is a continuous path $(E_\theta)$, $-\frac\pi2\le\theta\le\frac\pi2$, of smooth immersions $\Sp\to\R^3$ from the antipodal map to the inclusion such that $\W(E_\theta)\le16\pi$, with equality only at $\theta=0$.\end{claim}
+\begin{claim}\label{main} There is a sphere eversion along which the Willmore energy never exceeds $16\pi$.\end{claim}
 \begin{claim}\label{sharp} Given Goal \ref{main}, the least possible value of $\sup_\theta\W(E_\theta)$ over all eversions is exactly $16\pi$.\end{claim}
-The supremum may be infinite for some eversions, because a regular homotopy is continuous only in $C^1$ and the energy involves second derivatives; the goal is about the least value over all eversions, which the path of Goal \ref{main} attains. The second goal says nothing about weaker ($W^{2,2}$) paths, nor about Rivi\`ere's number \cite{Riv}, which is defined for paths homotopic to the Froissart--Morin eversion. Whether the present path is in that class was not checked.
+The supremum may be infinite for some eversions, because a regular homotopy is continuous only in $C^1$ and the energy involves second derivatives; the goal is about the least value over all eversions, which the paths of both arguments attain. The second goal says nothing about weaker ($W^{2,2}$) paths, nor about Rivi\`ere's number \cite{Riv}, which is defined for paths homotopic to the Froissart--Morin eversion. Whether either of our paths is in that class was not checked.
+
+Sections \ref{h:plan} to \ref{h:remarks} give the first argument for Goal \ref{main}, by hand. Appendix \ref{formula} gives the second, by one formula; its Goal \ref{explicit} says more, namely that the energy falls all the way on that path. Lean has checked the second argument and the lower bound (Section \ref{lower}), and not the first.
 """
-open('notes.tex','w').write(pre+tech+bib+"\\appendix\n"+app)
+open('notes.tex','w').write(pre+tech+"\\clearpage\n\\appendix\n"+app+bib)

@@ -71,7 +71,6 @@ theorem ring_out {m m1 : α → α → α} (e : Same2 m m1) {c s r v : α} (h : 
   have r1 : (1 : α) / (2 * r) = r⁻¹ / 2 := by rw [Field.div_eq_mul_inv, inv_eq (show 2 * r * (r⁻¹ / 2) = 1 by grind)]; grind
   have r2 : (1 : α) / (2 * r ^ 2) = r⁻¹ ^ 2 / 2 := by rw [Field.div_eq_mul_inv, inv_eq (show 2 * r ^ 2 * (r⁻¹ ^ 2 / 2) = 1 by grind)]; grind
   rw [r1, r2, q]; clear q r1 r2
-  have P := OrderedRing.mul_pos (pow_ps r0 2) p
   generalize (1 + v ^ 2)⁻¹ = I at *; generalize r⁻¹ = J at *
   -- |z|² = 4 r²/(1 + v²)
   have w : (c - s * v) ^ 2 + (s + c * v) ^ 2 = 1 + v ^ 2 := by grind
@@ -139,7 +138,6 @@ noncomputable def mass (m0 m1 : α → α → α) (r : α) : α :=
   box m0 (1/2 * r) + box m1 (1 / (2 * r)) + ring m0 1 0 r + ring m0 0 1 r + ring m0 (-1) 0 r + ring m0 0 (-1) r
 /-- it does not depend on r -/
 theorem mass_eq (H : Complete α) {m0 m1 : α → α → α} (h0 : Smooth m0) (h1 : Smooth m1) (e : Same2 m0 m1) {r : α} (hr : 1 ≤ r) : mass m0 m1 r = mass m0 m1 1 := by
-  have o := OrderedRing.zero_lt_one (R := α)
   have D : ∀ t, 1 ≤ t → t ≤ r → HasD (mass m0 m1) 0 t ∧ Bd (0 : α) 0 := fun t a _ => by
     have t0 : 0 < t := by grind
     have i := inv1 t0
@@ -187,7 +185,6 @@ theorem dens_sm {P : α → α → Vec α} (hP : Sm P) (p : Imm P) (c : Vec α) 
 theorem inv_gg {P Q : α → α → Vec α} (hP : Sm P) (e : ∀ x y, x ≠ 0 ∨ y ≠ 0 → Q x y = P (x * (x ^ 2 + y ^ 2)⁻¹) (-y * (x ^ 2 + y ^ 2)⁻¹)) {x y : α} (n : x ≠ 0 ∨ y ≠ 0) :
     0 < (x ^ 2 + y ^ 2)⁻¹ ^ 2 ∧ gg (du Q x y) (dv Q x y) = ((x ^ 2 + y ^ 2)⁻¹ ^ 2) ^ 2 *
       gg (du P (x * (x ^ 2 + y ^ 2)⁻¹) (-y * (x ^ 2 + y ^ 2)⁻¹)) (dv P (x * (x ^ 2 + y ^ 2)⁻¹) (-y * (x ^ 2 + y ^ 2)⁻¹)) := by
-  have o := OrderedRing.zero_lt_one (R := α)
   have r0 : 0 < x ^ 2 + y ^ 2 := by have := Geo.rc_pos ⟨x, y⟩ n; unfold Co.reConj at this; grind
   have i := inv1 r0; have ip := inv_pos r0
   have X : HasD (fun t => (t ^ 2 + y ^ 2)⁻¹) (-(2 * x * ((x ^ 2 + y ^ 2)⁻¹ * (x ^ 2 + y ^ 2)⁻¹))) x :=

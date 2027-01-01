@@ -24,7 +24,6 @@ theorem collect {f : Surf α} (hf : OnSphere f) {c : Vec α} (L : List (Co α ×
     f z.1 z.2 = c) :
     ∃ l0 l1 : List (α × α), l0.Nodup ∧ l1.Nodup ∧ l0.length + l1.length = L.length ∧ (∀ p ∈ l0, ch0 f p.1 p.2 = c ∧ ∃ z ∈ L, z.1 = ⟨p.1, p.2⟩ * z.2) ∧
       ∀ p ∈ l1, p = (0, 0) ∧ ch1 f p.1 p.2 = c ∧ ∃ z ∈ L, z.2 = ⟨0, 0⟩ := by
-  have o : (1 : α) ≠ 0 := by have := OrderedRing.zero_lt_one (R := α); grind
   induction L with
   | nil => exact ⟨[], [], by simp⟩
   | cons z L ih =>
@@ -76,7 +75,7 @@ theorem box_low {P : α → α → Vec α} (hP : Sm P) (p : Imm P) {c : Vec α} 
     ∃ ε0, 0 < ε0 ∧ ∀ ε, 0 < ε → ε ≤ ε0 → (l.length : α) * pi - η ≤ box (dens P c ε) r := by
   have i := inv1 r0; have ip := inv_pos r0
   obtain ⟨ε0, e0, h⟩ := (piece H hP p r0).sheets H (c := c) (l.map fun q => (r⁻¹ * q.1, r⁻¹ * q.2)) (List.pairwise_map.2 (nd.imp fun {a b} n e => n (by
-      have := congrArg Prod.fst e; have := congrArg Prod.snd e; dsimp only at *; exact Prod.ext (by grind) (by grind)))) (fun q hq => by
+      exact Prod.ext (by grind) (by grind)))) (fun q hq => by
       obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hq; obtain ⟨⟨h1, h2, h3, h4⟩, h⟩ := hl a ha
       have m := fun {x : α} (h : 0 < x) => OrderedRing.mul_pos ip h
       have := m (show 0 < r - a.1 by grind); have := m (show 0 < r + a.1 by grind); have := m (show 0 < r - a.2 by grind); have := m (show 0 < r + a.2 by grind)

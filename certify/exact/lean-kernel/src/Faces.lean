@@ -98,11 +98,11 @@ omit H h3 in
 theorem ph_eq (u v : α) : ph u v = 2 * ((1 + v ^ 2) * (1/4) * (1 - u) * (Qj u v).v⁻¹) - 1 := by
   unfold ph Xj rI; simp only [ej, bx, by']; jets; grind
 omit H h3 in
-theorem ph_ok {u v : α} (hu : Bd u 1) (hv : Bd v 1) (q : 0 < (Qj u v).v) : Bd (ph u v) 1 := by
+theorem ph_ok {u v : α} (hu : Bd u 1) (q : 0 < (Qj u v).v) : Bd (ph u v) 1 := by
   have i := lle (inv_pos q); obtain ⟨_, x, y, _⟩ := Xj_v q; unfold ph
   generalize (Qj u v).v⁻¹ = I at *; generalize (Xj u v).v = X at *
   have := mul_nn i (show 0 ≤ 1 + u by grind [Bd]); have := mul_nn (mul_nn (show 0 ≤ (1 + v^2)/4 by have := sqs v; grind) i) (show 0 ≤ 1 - u by grind [Bd])
-  rw [← x] at this; clear q x hv; constructor <;> grind
+  rw [← x] at this; clear q x; constructor <;> grind
 omit H h3 in
 theorem Xj_jet {u v : α} (h : 0 < (Qj u v).v) : Jet Xj u v := by
   have h : (Qj u v).v ≠ 0 := by grind
@@ -122,7 +122,6 @@ macro "cq" h:term:max u:term:max v:term:max : tactic => `(tactic| (obtain ⟨a, 
 /-- the point z' of a face and the point X + iv of the next rectangle: z' = i/conj z, or minus that -/
 theorem face_neg (i : Fin 6) {u v : α} (hu : Bd u 1) (hv : Bd v 1) : (Pos r p q → 0 < g (on (Path r p (-q)) i u v)) ∧ h (on (Path r p (-q)) i u v) pow52 = match i with
     | 0 => F r p q 1 v u | 1 => F r p q 0 (-v) (-u) | 2 | 4 => dm u v * F r p q 3 (ph u v) v | 3 | 5 => dm u v * F r p q 2 (ph u v) v := by
-  have o := OrderedRing.zero_lt_one (R := α)
   -- faces 0 and 1
   have A : ∀ (i : Fin 6) (k : Fin 4) (X Y : α → α → J α), (∀ u v, Jet X u v ∧ Jet Y u v) →
       (∀ u v, Path r p (-q) (face i u v).1 (face i u v).2 = rot 1 (Path r p q (za k (X u v).v (Y u v).v) (zb k (X u v).v (Y u v).v))) →
@@ -143,7 +142,7 @@ theorem face_neg (i : Fin 6) {u v : α} (hu : Bd u 1) (hv : Bd v 1) : (Pos r p q
     fun i k n hk a => by
       obtain ⟨a, b⟩ := B i k n a; obtain ⟨e1, e2, e3⟩ := E k hk
       refine ⟨fun P => ?_, ?_⟩
-      · have := P k _ _ (ph_ok hu hv (Q0 hu hv)) hv; unfold K at this; rw [e1, e2] at this
+      · have := P k _ _ (ph_ok hu (Q0 hu hv)) hv; unfold K at this; rw [e1, e2] at this
         exact a ▸ OrderedRing.mul_pos (pow_ps (OrderedRing.mul_pos (by grind) D) 2) this
       · refine b.trans ?_; unfold F; rw [e1, e2, e3]; dsimp only [by']; grind
   match i with
@@ -192,7 +191,7 @@ theorem Lap_turn (r x y : α) : Half.Lap r (-y) x = Half.Lap (-r) x y := by
     simp only [Half.Cn, Half.nz, ch, bx, by']; jets; and_intros <;> grind (ringSteps := 10000000)
   obtain ⟨a, b, c, d, e⟩ := this; unfold Half.Lap; rw [a, b, c, d, e]; congr 1; grind
 omit H in
-theorem h0_eq (H : Complete α) (x y : α) : h (SP r 1 0 0 x y) pow52 = Half.Lap r x y := (Half.density r x y h3 pow52 (pow52_ok H)).2
+theorem h0_eq (H : Complete α) (x y : α) : h (SP r 1 0 0 x y) pow52 = Half.Lap r x y := Half.density r x y h3 pow52 (pow52_ok H)
 omit H h3 in
 theorem Tdet (t : J α) (v : α) : t.x * t.v = t.x * (t * by' v).y - t.y * (t * by' v).x ∧ t.x * t.v = (-(t * by' v)).x * t.y - (-(t * by' v)).y * t.x := by
   simp only [by']; jets; constructor <;> grind
@@ -240,7 +239,7 @@ omit h3 in
 /-- the substitution u ↦ ph u v -/
 theorem int2_ph {f : α → α → α} (sq : Sq f) : integral2 (fun u v => dm u v * f (ph u v) v) = integral2 f := by
   have x := fun {u v : α} (a : Bd u 1) (b : Bd v 1) => Xj_v (Q0 a b)
-  have b := fun (u v : α) (a : Bd u 1) (b : Bd v 1) => ph_ok a b (Q0 a b)
+  have b := fun (u v : α) (a : Bd u 1) (b : Bd v 1) => ph_ok a (Q0 a b)
   have nQ : Near 0 fun p : X3 α => (Qj p.2.1 p.2.2).v := by simp only [Qj, ej, bx, by']; jets; near
   have iQ := nQ.inv H fun u v a b => Q0 a b
   have np : Sq (ph (α := α)) := by unfold Sq; simp only [ph_eq]; near
