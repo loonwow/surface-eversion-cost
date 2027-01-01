@@ -17,7 +17,7 @@
 | The numbers are the real numbers | yes: constructed from Cauchy sequences of fractions, with least upper bounds (`Real.lean`) | - |
 
 **Axioms.** `propext`, `Classical.choice`, `Quot.sound`, Lean's three standard ones. `check.sh` prints them. No `sorry`, no compiled code.
-**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (19 minutes on four cores).
+**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (6 minutes on four cores).
 
 ## What is assumed
 Nothing beyond the three axioms. `flip_costs_16pi` (this flip never costs more than 16π) is about one path and has no hypothesis. `price_is_16pi` (no flip does better) is about every path that satisfies `Regular` and `OppositeEnds`, the two conditions in `Spec.lean` that say what an eversion is; it has no other hypothesis.

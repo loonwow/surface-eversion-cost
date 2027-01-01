@@ -10,12 +10,12 @@ for _ in range(25):
     try: MG=patch_mg(arb(x0),arb(y0),arb(R),k)
     except Fail: continue
     for J in random.sample(JOBS,20):
-        c,j,sg=J; s0=float(sg*center(c,j)) if c else 0.; Rs=float(KS*half(c,j)) if c else float(RZ)
-        try: M=float(density_bound(MG[c or 1],arb(s0),arb(Rs)))
+        c,j,sg=J; s0=float(sg*center(c,j)) if c else 0.; Rs=float(KS*half(c,j)) if c else float(RZ[j])
+        try: M=float(density_bound(MG[chart(J)],arb(s0),arb(Rs)))
         except Fail: continue
         for _ in range(20):
             e=[cmath.exp(2j*math.pi*random.random()) for _ in range(3)]
-            v,g=f(x0+R*e[0],y0+R*e[1],c or 1,s0+Rs*e[2]); n+=1; bad+= abs(v)>M*(1+1e-9); tight=max(tight,abs(v)/M)
+            v,g=f(x0+R*e[0],y0+R*e[1],chart(J),s0+Rs*e[2]); n+=1; bad+= abs(v)>M*(1+1e-9); tight=max(tight,abs(v)/M)
 print("points",n," above the bound:",bad," largest |f|/M: %.3f"%tight)
 # a surface with a crease: P = (x^2, y, x^3)-like, g = 0 at x=0. Must be refused on a patch that contains x = 0.
 X=Jet([W({(1,0):arb(.01)}),W({(0,0):arb(1)})]+[W({(0,0):arb(0)})]*4); Y=Jet([W({(0,1):arb(.01)}),W({(0,0):arb(0)}),W({(0,0):arb(1)})]+[W({(0,0):arb(0)})]*3)

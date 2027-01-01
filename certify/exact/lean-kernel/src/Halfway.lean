@@ -9,9 +9,32 @@ attribute [local instance] Semiring.natCast Ring.intCast
 variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 100000
+/-! ## Ψ = A/C as jets, straight from Spec.lean -/
+section
+attribute [local instance] arA
+variable {j k : α → C2 α} {p q s : α}
+theorem _root_.Cert.CD.add (h : CD j p q s) (h' : CD k p q s) : CD (fun t => j t + k t) p q s := ⟨h.re.add h'.re, h.im.add h'.im⟩
+theorem _root_.Cert.CD.sub (h : CD j p q s) (h' : CD k p q s) : CD (fun t => j t - k t) p q s := ⟨h.re.sub h'.re, h.im.sub h'.im⟩
+theorem _root_.Cert.CD.mul (h : CD j p q s) (h' : CD k p q s) : CD (fun t => j t * k t) p q s :=
+  ⟨(h.re.mul h'.re).sub (h.im.mul h'.im), (h.re.mul h'.im).add (h.im.mul h'.re)⟩
+theorem _root_.Cert.CD.mi (h : CD j p q s) : CD (fun t => (j t).mi) p q s := ⟨h.im.neg, h.re⟩
+theorem _root_.Cert.CD.half (h : CD j p q s) : CD (fun t => (j t).half) p q s := ⟨h.re.sc 1 1, h.im.sc 1 1⟩
+/-- finds the rule for each operation -/
+macro "jC" : tactic => `(tactic| with_reducible repeat' (first
+  | assumption | exact JD.cst _ | apply CD.dot | apply JD.add | apply JD.sub | apply JD.mul | apply JD.neg | apply JD.sc
+  | apply CD.add | apply CD.sub | apply CD.mul | apply CD.mi | apply CD.half | apply CD.re | apply CD.im | apply CD.mk))
+theorem psiD (r : α) {ab : α → C2 α × C2 α} (h1 : CD (fun t => (ab t).1) p q s) (h2 : CD (fun t => (ab t).2) p q s) :
+    (∀ c, JD (fun t => pc c (psiND r (ab t)).1) p q s) ∧ JD (fun t => (psiND r (ab t)).2) p q s := by
+  refine ⟨fun c => match c with | 0 | 1 | 2 => ?_, ?_⟩ <;> dsimp only [psiND, pc] <;> jC
+theorem psi_v (r : α) (ab : C2 α × C2 α) : (∀ c, (pc c (psiND r ab).1).v = A r (vC ab.1) (vC ab.2) c) ∧ (psiND r ab).2.v = C r (vC ab.1) (vC ab.2) := by
+  refine ⟨fun c => ?_, ?_⟩
+  · match c with | 0 | 1 | 2 => simp only [pc, A, D, N, vC, Co.real, Co.i, Co.reConj, mre, mim, are, aim, sre, sim]; jets; grind (ringSteps := 1000000)
+  · simp only [C, D, Dst, N, vC, Co.real, Co.i, Co.reConj, mre, mim, are, aim, sre, sim]; jets; grind (ringSteps := 1000000)
+end
 /-- jets of the numerators A and of the denominator C at z = x + iy -/
-abbrev An (r x y : α) (c : Fin 3) : J α := pc c (nd r 0 x y).1
-abbrev Cn (r x y : α) : J α := (nd r 0 x y).2
+abbrev nz (r x y : α) := letI := arA (α := α); psiND r (ch 0 x y)
+abbrev An (r x y : α) (c : Fin 3) : J α := pc c (nz r x y).1
+abbrev Cn (r x y : α) : J α := (nz r x y).2
 /-- D = z⁴ + 2√3 z² - 1 and dD/dz; Q = |D|², its two derivatives and its Laplacian -/
 def D0 (r x y : α) : Co α := ⟨(x^2-y^2)^2 - (2*x*y)^2 + 2*r*(x^2-y^2) - 1, 4*(x^2-y^2)*x*y + 4*r*x*y⟩
 def D1 (r x y : α) : Co α := ⟨4*(x^3-3*x*y^2) + 4*r*x, 4*(3*x^2*y-y^3) + 4*r*y⟩
@@ -29,7 +52,7 @@ def V (r x y : α) : Vec α
   | 2 => (q r x y).re^2 + (q r x y).im^2 - ((p r x y).re^2 + (p r x y).im^2)
 def B (r x y : α) : α := 3/16 * V r x y 2 + 2*r*x*y*(1 + x^2 + y^2)
 /-- writes everything out as polynomials in r, x, y -/
-macro "un" : tactic => `(tactic| (simp only [An, Cn, pc, nd, ch, bx, by', Q, QL, Qy, Qx, D0, D1, S, V, B, p, q, dot]; jets; grind (ringSteps := 10000000)))
+macro "un" : tactic => `(tactic| (simp only [An, Cn, nz, pc, ch, bx, by', Q, QL, Qy, Qx, D0, D1, S, V, B, p, q, dot]; jets; grind (ringSteps := 10000000)))
 /-- a sum of two squares is 0 only for a = b = 0 -/
 theorem sq2 {a b : α} (k : a*a + b*b ≤ 0) : a = 0 ∧ b = 0 := by
   have := sqs a; have := sqs b; have : a*a = 0 := by grind
@@ -97,7 +120,8 @@ theorem cost {C i L S B l t a b m X Y : α} (hi : C * i = 1) (hS : 0 < S) (hl : 
   generalize (l * b - 2 * 0 * m + l * a) ^ 2 * t / 4 = z at *; clear N R hl j
   have := Field.of_mul_eq_zero (show S * (S * (z - 4 * B ^ 2 * i ^ 2)) = 0 by grind); have := @Field.of_mul_eq_zero _ _ S; grind
 /-- C of Spec.lean -/
-theorem C_eq (r x y : α) : C r ⟨x, y⟩ ⟨1, 0⟩ = (Cn r x y).v := (nd_den r 0 x y).symm
+theorem C_eq (r x y : α) : C r ⟨x, y⟩ ⟨1, 0⟩ = (Cn r x y).v := by
+  have := ch_v 0 x y; rw [show C r ⟨x, y⟩ ⟨1, 0⟩ = C r (za 0 x y) (zb 0 x y) from rfl, ← this.1, ← this.2]; exact (psi_v ..).2.symm
 section
 variable (r x y : α) (h : r^2 = 3)
 include h
@@ -142,6 +166,38 @@ theorem Cpos (r x y : α) (h : r^2 = 3) : 0 < (Cn r x y).v := by
   rw [e]; clear e h
   generalize r * (9/64*a - 3/8*b) = E at *
   have := mul_nn (sqs s) (sq_le s0 k); have := sq_le (E := -E) s0 (by grind); grind
+/-- a function has only one derivative -/
+theorem HasD_unique {f : α → α} {a b x : α} (h : HasD f a x) (k : HasD f b x) : a = b := by
+  have h := h.sub k; obtain ⟨r, hr, c⟩ := abs_ex (a - b); by_cases z : a - b = 0
+  · grind
+  obtain ⟨δ, d0, h⟩ := h (r / 2) (by have := hr.nonneg; grind)
+  have := h (δ / 2) (δ / 2) (by grind) (by grind) (by grind) (by grind)
+  have := OrderedRing.mul_pos d0 (show 0 < r by have := hr.nonneg; grind)
+  clear h hr k; rcases c with rfl | rfl <;> grind
+/-- jets along every curve are determined by their values -/
+theorem jet_eq {P Q : α → α → J α} (v : ∀ x y, (P x y).v = (Q x y).v)
+    (hP : ∀ {X Y : α → α} {p q s : α}, HasD X p s → HasD Y q s → JD (fun t => P (X t) (Y t)) p q s)
+    (hQ : ∀ {X Y : α → α} {p q s : α}, HasD X p s → HasD Y q s → JD (fun t => Q (X t) (Y t)) p q s) (x y : α) : P x y = Q x y := by
+  have u := fun x y => hP (HasD.id x) (HasD.cst y x); have u' := fun x y => hQ (HasD.id x) (HasD.cst y x)
+  have w := fun x y => hP (HasD.cst x y) (HasD.id y); have w' := fun x y => hQ (HasD.cst x y) (HasD.id y)
+  have a : ∀ x y, (P x y).x = (Q x y).x := fun x y => by have := HasD_unique (u x y).v ((u' x y).v.congr (fun _ => v ..) rfl); grind
+  have b : ∀ x y, (P x y).y = (Q x y).y := fun x y => by have := HasD_unique (w x y).v ((w' x y).v.congr (fun _ => v ..) rfl); grind
+  have c := HasD_unique (u x y).x ((u' x y).x.congr (fun _ => a ..) rfl)
+  have d := HasD_unique (w x y).x ((w' x y).x.congr (fun _ => a ..) rfl)
+  have e := HasD_unique (w x y).y ((w' x y).y.congr (fun _ => b ..) rfl)
+  have v := v x y; have a := a x y; have b := b x y
+  generalize P x y = P at *; generalize Q x y = Q at *; cases P; cases Q; simp only at *; congr <;> grind
+/-- the surface of the program is A/C -/
+theorem quot_eq {r : α} (h : r ^ 2 = 3) (x y : α) (c : Fin 3) : pc c (quot (nd r 0 x y)) = pc c (quot (nz r x y)) := by
+  have n : ∀ x y, C r (za 0 x y) (zb 0 x y) ≠ 0 := fun x y => by have := Cpos r x y h; rw [← C_eq] at this; exact fun e => by rw [show C r ⟨x, y⟩ ⟨1, 0⟩ = _ from e] at this; grind
+  refine jet_eq (P := fun x y => pc c (quot (nd r 0 x y))) (Q := fun x y => pc c (quot (nz r x y))) (fun x y => ?_) (@fun X Y p q s hX hY => ?_) (@fun X Y p q s hX hY => ?_) x y
+  · have := ch_v 0 x y
+    refine (Cert.psi_v h 0 x y c (n x y)).trans ?_; rw [quot_v, (psi_v ..).1, (psi_v ..).2]; erw [this.1, this.2]; rfl
+  · obtain ⟨h1, h2⟩ := chD 0 hX hY
+    exact quot_D (halfD r (quot_D (sphD h1 h2) (sph_den 0 _ _))) ((nd_den h 0 ..).2 (n _ _)) c
+  · obtain ⟨h1, h2⟩ := chD 0 hX hY
+    have c0 : (Cn r (X s) (Y s)).v ≠ 0 := by have := Cpos r (X s) (Y s) h; grind
+    exact quot_D (psiD r h1 h2) c0 c
 /-- The halfway surface over the z-plane is an immersion, and H² dA = Δ log C dx dy, where Δ log C = (C ΔC - |∇C|²)/C². -/
 theorem density (r x y : α) (h : r ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1) :
     0 < g (SP r 1 0 0 x y) ∧ Spec.h (SP r 1 0 0 x y) rt =
@@ -153,10 +209,11 @@ theorem density (r x y : α) (h : r ^ 2 = 3) (rt : α → α) (hrt : ∀ t, 0 < 
   have q0 : ∀ a b c d : α, cub3 1 0 a b c d = a := by intros; unfold cub3; grind
   obtain ⟨X, Y, Z, N⟩ := alg (V := V r x y) (Px := (SP r 1 0 0 x y).x) (Py := (SP r 1 0 0 x y).y)
     (PL := fun k => (SP r 1 0 0 x y).xx k + (SP r 1 0 0 x y).yy k) hi (by grind)
-    (funext fun k => (q0 ..).trans (by match k with | 0 | 1 | 2 => rfl)) (funext fun k => (q0 ..).trans (by match k with | 0 | 1 | 2 => rfl))
+    (funext fun k => (q0 ..).trans ((congrArg J.x (quot_eq h x y k)).trans (by match k with | 0 | 1 | 2 => rfl)))
+    (funext fun k => (q0 ..).trans ((congrArg J.y (quot_eq h x y k)).trans (by match k with | 0 | 1 | 2 => rfl)))
     (funext fun k => by
       show cub3 1 0 _ _ _ _ + cub3 1 0 _ _ _ _ = (_ - (cub3 1 0 _ _ _ _ * _ + cub3 1 0 _ _ _ _ * _) * 2 - _) * _
-      simp only [q0]
+      simp only [q0]; rw [show pc k (quot (nd r (0 : Fin 4).val x y)) = _ from quot_eq h x y k]
       match k with | 0 | 1 | 2 => exact lap _ _ _)
     (i1 r x y h) (i2 r x y h) (i3 r x y h) (i4 r x y h) (i5 r x y h)
     (j0 r x y h) (j1 r x y h) (j2 r x y h) (j3 r x y h) (j5 r x y h) (j6 r x y h) (j7 r x y h)

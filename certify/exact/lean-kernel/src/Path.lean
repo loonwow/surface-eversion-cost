@@ -9,7 +9,7 @@ variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOr
 /-! ## the totals -/
 /-- an upper bound for X from its enclosure, for all |σ| ≤ 1 -/
 theorem upper_ok (hs : Bd σ 1) {o : Out} {X : α} (H : OutOK σ o X) :
-    315 * (QQ * 2 ^ 20) * X ≤ ((o.a0 + (o.a1.natAbs + o.a2.natAbs + o.a3.natAbs + o.a4.natAbs : Nat) + o.er : Int) : α) := by
+    51975 * (QQ * 2 ^ 20) * X ≤ ((o.a0 + (o.a1.natAbs + o.a2.natAbs + o.a3.natAbs + o.a4.natAbs : Nat) + o.er : Int) : α) := by
   have T : ∀ (n : Nat) (a : Int), σ ^ n * (a : α) ≤ ((a.natAbs : Int) : α) := fun n a => Std.le_trans ((hs.pow1 n).mul (cast_abs a)).2 (by grind)
   have := T 1 o.a1; have := T 2 o.a2; have := T 3 o.a3; have := T 4 o.a4; have := H.2
   simp only [Int.natCast_add, Ring.intCast_add]; grind
@@ -95,7 +95,7 @@ theorem StretchI.ok (hs : Bd σ 1) (S : StretchI i m h o) :
     obtain ⟨u, v, hu, hv, rfl, rfl⟩ := root_surj k hR; exact (A k).1 u v hu hv
   refine ⟨imm, ?_⟩
   have R : ∀ k : Fin 4, OutOK σ (g k) (4 * (hx k * hy k * integral2 (pull k fun x y => Wx (der i) rt r (pie i) k.val (sOf m h σ) x y / 4))) := fun k => by
-    have q := ((Wx_rect H imm k).2 hrt (der i)).sq
+    have q := ((Wx_rect H hr.2 imm k).2 hrt (der i)).sq
     have := (A k).2; simp only [cInt, root_eq] at this
     have e := ((rules H).smul (1 / 4) _ q).2
     simp only [show ∀ x : α, 1 / 4 * x = x / 4 by intros; grind] at e
@@ -193,12 +193,12 @@ theorem path_core {x c0 : Int} (ca : Chain 2 Out.neg 0 x) (cb : Chain 0 Out.low 
     · exact (gb s (by grind) h1).1
   have A : ∀ s, 0 ≤ s → s ≤ 1 → HasD W (Eng rt r3 0 1 s) s ∧ HasD (Eng rt r3 0 1) (Eng rt r3 0 2 s) s := fun s h0 h1 => by
     have m := (imm s h0 h1).1
-    obtain ⟨a, b⟩ := energy_D H hrt m
-    obtain ⟨δ, d0, h⟩ := imm_near H m
+    obtain ⟨a, b⟩ := energy_D H hr3.2 hrt m
+    obtain ⟨δ, d0, h⟩ := imm_near H hr3.2 m
     exact ⟨a.near ⟨δ, d0, fun t _ _ => (hW _ (h _ ⟨by grind, by grind⟩)).trans (Eng_0 ..)⟩, b⟩
   have HA : ∀ s : α, 0 ≤ s → s ≤ (x:α) * P 20 → Eng rt r3 0 2 s < 0 := fun s h0 h1 => by
     obtain ⟨_, _, _, t, n, o⟩ := ga s h0 h1; exact neg_ok t n o
-  have crit := even_0 (by obtain ⟨δ, d0, h⟩ := imm_near H (imm 0 (by grind) (by grind)).1; exact ⟨δ, d0, fun t _ _ => even t (h t ⟨by grind, by grind⟩)⟩)
+  have crit := even_0 (by obtain ⟨δ, d0, h⟩ := imm_near H hr3.2 (imm 0 (by grind) (by grind)).1; exact ⟨δ, d0, fun t _ _ => even t (h t ⟨by grind, by grind⟩)⟩)
     (A 0 (by grind) (by grind)).1
   have M : ∀ s, 0 < s → s ≤ (x:α) * P 20 → Eng rt r3 0 1 s < 0 := fun s h0 h1 => by
     have := falls H h0 (fun t t0 t1 => ⟨(A t t0 (by grind)).2, lle (HA t t0 (by grind))⟩) (HA s (lle h0) h1)

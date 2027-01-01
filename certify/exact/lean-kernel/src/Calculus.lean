@@ -156,6 +156,7 @@ theorem P1 : (P 1 : α) = 1 / 2 := Pv 1 (by grind)
 theorem P2 : (P 2 : α) = 1 / 4 := Pv 2 (by grind)
 theorem P3 : (P 3 : α) = 1 / 8 := Pv 3 (by grind)
 theorem P4 : (P 4 : α) = 1 / 16 := Pv 4 (by grind)
+theorem P6 : (P 6 : α) = 1 / 64 := Pv 6 (by grind)
 theorem P8 : (P 8 : α) = 1 / 256 := Pv 8 (by grind)
 theorem c2 : ((2:Int):α) = 2 := Ring.intCast_ofNat 2
 theorem c1' : ((1:Int):α) = 1 := Ring.intCast_one
@@ -169,6 +170,31 @@ theorem aim (a b : Co α) : (a + b).im = a.im + b.im := rfl
 theorem sre (a b : Co α) : (a - b).re = a.re - b.re := rfl
 theorem sim (a b : Co α) : (a - b).im = a.im - b.im := rfl
 /-! what the operations on jets are over α -/
+section
+universe uA
+variable {A : Type uA} [Ar A]
+def C2.add (a b : C2 A) : C2 A := ⟨a.re + b.re, a.im + b.im⟩
+def C2.sub (a b : C2 A) : C2 A := ⟨a.re - b.re, a.im - b.im⟩
+def C2.mul (a b : C2 A) : C2 A := ⟨a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re⟩
+def C2.mi (a : C2 A) : C2 A := ⟨-a.im, a.re⟩              -- times i
+def C2.half (a : C2 A) : C2 A := ⟨a.re.sc 1 1, a.im.sc 1 1⟩
+instance : Add (C2 A) := ⟨C2.add⟩
+instance : Sub (C2 A) := ⟨C2.sub⟩
+instance : Mul (C2 A) := ⟨C2.mul⟩
+/-- A and C of Spec.lean as jets, times |b|^8; r = sqrt 3. The program uses the shorter `halfN`. -/
+def psiND (r : A) (ab : C2 A × C2 A) : (J A × J A × J A) × J A :=
+  let a := ab.1; let b := ab.2
+  let a2 := a * a; let b2 := b * b; let p := a * b
+  let a4 := a2 * a2; let b4 := b2 * b2; let q := p * p
+  let r2 := J.cst (Ar.sc r 2 0)
+  let m : C2 A := ⟨q.re * r2, q.im * r2⟩
+  let df := a4 - b4
+  let d := df + m; let ds := df - m
+  let n1 := (p * (a2 - b2)).mi; let n2 := p * (a2 + b2); let n3 := ((a4 + b4).mi).half
+  let dd := dotC d d; let nd := dotC n3 d
+  ((dotC n1 d, dotC n2 d, nd + dd.sc 3 4),
+   (dotC n1 n1 + dotC n2 n2 + dotC n3 n3).sc 1 1 - (dotC ds d).sc 1 3 + nd.sc 3 3 + dd.sc 9 8)
+end
 section
 variable (a b : J α) (z w : C2 α) (i t : α) (k j : Int)
 theorem jm : (letI := arA (α := α); a * b) = ⟨a.v * b.v, a.x * b.v + a.v * b.x, a.y * b.v + a.v * b.y, a.xx * b.v + a.x * ((2:Int):α) * P 0 * b.x + a.v * b.xx,
@@ -184,12 +210,14 @@ theorem jd : (letI := arA (α := α); a.div b i) =
 theorem cm : (letI := arA (α := α); z * w) = letI := arA (α := α); ⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩ := rfl
 theorem ca : (letI := arA (α := α); z + w) = letI := arA (α := α); ⟨z.re + w.re, z.im + w.im⟩ := rfl
 theorem cs : (letI := arA (α := α); z - w) = letI := arA (α := α); ⟨z.re - w.re, z.im - w.im⟩ := rfl
+/-- one third, in exact arithmetic -/
+theorem ath (t : α) : (letI := arA (α := α); t * (Ar.th : α)) = t * (1 / 3) := rfl
 theorem asc : (letI := arA (α := α); Ar.sc t k j) = t * k * P j := rfl
 end
 theorem zadd (x : α) : 0 + x = x := by grind
 /-- writes jets out as polynomials -/
 macro "jets" : tactic => `(tactic| simp only [psiND, sphND, chart, dotC, C2.mi, C2.half, J.cst, jm, ja, js, jn, jsc, jd, cm, ca, cs, asc, zr0, cst1,
-  P1, P2, P3, P4, P8, P_zero, c1', c2, Ring.intCast_ofNat, Semiring.mul_zero, Semiring.zero_mul, Semiring.add_zero, zadd, Semiring.mul_one, Semiring.one_mul,
+  P1, P2, P3, P4, P6, P8, P_zero, c1', c2, Ring.intCast_ofNat, Semiring.mul_zero, Semiring.zero_mul, Semiring.add_zero, zadd, Semiring.mul_one, Semiring.one_mul,
   AddCommGroup.sub_eq_add_neg, AddCommGroup.neg_zero, reduceIte])
 theorem mulr {f : α → α} {a x : α} (c : α) (h : HasD f a x) : HasD (fun t => f t * c) (a * c) x :=
   (h.smul c).congr (fun _ => by grind) (by grind)
@@ -253,12 +281,6 @@ theorem JD.div (h : JD j p q s) (h' : JD k p q s) (hc : (k s).v ≠ 0) : JD (fun
 end
 section
 variable {j k : α → C2 α} {p q s : α}
-theorem CD.add (h : CD j p q s) (h' : CD k p q s) : CD (fun t => j t + k t) p q s := ⟨h.re.add h'.re, h.im.add h'.im⟩
-theorem CD.sub (h : CD j p q s) (h' : CD k p q s) : CD (fun t => j t - k t) p q s := ⟨h.re.sub h'.re, h.im.sub h'.im⟩
-theorem CD.mul (h : CD j p q s) (h' : CD k p q s) : CD (fun t => j t * k t) p q s :=
-  ⟨(h.re.mul h'.re).sub (h.im.mul h'.im), (h.re.mul h'.im).add (h.im.mul h'.re)⟩
-theorem CD.mi (h : CD j p q s) : CD (fun t => (j t).mi) p q s := ⟨h.im.neg, h.re⟩
-theorem CD.half (h : CD j p q s) : CD (fun t => (j t).half) p q s := ⟨h.re.sc 1 1, h.im.sc 1 1⟩
 theorem CD.dot (h : CD j p q s) (h' : CD k p q s) : JD (fun t => dotC (j t) (k t)) p q s := (h.re.mul h'.re).add (h.im.mul h'.im)
 end
 variable {p q s : α} {X Y : α → α}
@@ -269,7 +291,7 @@ inductive LD (p q s : α) : (α → List (J α)) → Prop
 /-- finds the rule for each operation -/
 macro "jD" : tactic => `(tactic| with_reducible repeat' (first
   | assumption | exact JD.cst _ | apply CD.dot | apply JD.add | apply JD.sub | apply JD.mul | apply JD.neg | apply JD.sc
-  | apply CD.add | apply CD.sub | apply CD.mul | apply CD.mi | apply CD.half | apply CD.re | apply CD.im | apply CD.mk | exact LD.nil | apply LD.cons))
+  | apply CD.re | apply CD.im | apply CD.mk | exact LD.nil | apply LD.cons))
 /-- the coordinate jets -/
 def bx (x : α) : J α := ⟨x, Ar.cst 1 0, zr, zr, zr, zr⟩
 def by' (y : α) : J α := ⟨y, zr, Ar.cst 1 0, zr, zr, zr⟩
@@ -283,22 +305,14 @@ theorem chD (k : Nat) (hX : HasD X p s) (hY : HasD Y q s) : CD (fun t => (ch k (
   split; rotate_left; split; rotate_left; split
   all_goals constructor <;> jD
 def pc (c : Fin 3) (q : J α × J α × J α) : J α := match c with | 0 => q.1 | 1 => q.2.1 | 2 => q.2.2
-theorem psiD (r : α) {ab : α → C2 α × C2 α} (h1 : CD (fun t => (ab t).1) p q s) (h2 : CD (fun t => (ab t).2) p q s) :
-    (∀ c, JD (fun t => pc c (psiND r (ab t)).1) p q s) ∧ JD (fun t => (psiND r (ab t)).2) p q s := by
-  refine ⟨fun c => match c with | 0 | 1 | 2 => ?_, ?_⟩ <;> dsimp only [psiND, pc] <;> jD
 theorem sphD {ab : α → C2 α × C2 α} (h1 : CD (fun t => (ab t).1) p q s) (h2 : CD (fun t => (ab t).2) p q s) :
     (∀ c, JD (fun t => pc c (sphND (ab t)).1) p q s) ∧ JD (fun t => (sphND (ab t)).2) p q s := by
   refine ⟨fun c => match c with | 0 | 1 | 2 => ?_, ?_⟩ <;> dsimp only [sphND, pc] <;> jD
 /-- value of a complex jet -/
 def vC (a : C2 α) : Co α := ⟨a.re.v, a.im.v⟩
-theorem psi_v (r : α) (ab : C2 α × C2 α) : (∀ c, (pc c (psiND r ab).1).v = A r (vC ab.1) (vC ab.2) c) ∧ (psiND r ab).2.v = C r (vC ab.1) (vC ab.2) := by
-  refine ⟨fun c => ?_, ?_⟩
-  · match c with | 0 | 1 | 2 => simp only [pc, A, D, N, vC, Co.real, Co.i, Co.reConj, mre, mim, are, aim, sre, sim]; jets; grind (ringSteps := 1000000)
-  · simp only [C, D, Dst, N, vC, Co.real, Co.i, Co.reConj, mre, mim, are, aim, sre, sim]; jets; grind (ringSteps := 1000000)
 theorem ch_v (k : Fin 4) (x y : α) : vC (ch k.val x y).1 = za k x y ∧ vC (ch k.val x y).2 = zb k x y := by
   match k with | 0 | 1 | 2 | 3 => constructor <;> apply ce <;> simp only [vC, ch, bx, by', za, zb, Fin.isValue] <;> jets <;> grind
-/-- numerators/denominators at a point of piece k, and the coordinate jets -/
-def nd (r : α) (k : Nat) (x y : α) := psiND r (ch k x y)
+/-- the coordinate jets at a point of piece k -/
 def me (k : Nat) (x y : α) : (J α × J α × J α) × J α := sphND (ch k x y)
 def quot (n : (J α × J α × J α) × J α) : J α × J α × J α := (n.1.1.div n.2 (rI n.2), n.1.2.1.div n.2 (rI n.2), n.1.2.2.div n.2 (rI n.2))
 theorem quot_D {n : α → (J α × J α × J α) × J α} (h : (∀ c, JD (fun t => pc c (n t).1) p q s) ∧ JD (fun t => (n t).2) p q s)
@@ -306,10 +320,6 @@ theorem quot_D {n : α → (J α × J α × J α) × J α} (h : (∀ c, JD (fun 
   match c, h.1 c with | 0, d | 1, d | 2, d => exact d.div h.2 h0
 theorem quot_v (n : (J α × J α × J α) × J α) (c : Fin 3) : (pc c (quot n)).v = (pc c n.1).v / n.2.v := by
   rw [Field.div_eq_mul_inv]; match c with | 0 | 1 | 2 => rfl
-theorem nd_v (r : α) (k : Fin 4) (x y : α) (c : Fin 3) : (pc c (nd r k.val x y).1).v = A r (za k x y) (zb k x y) c := by
-  rw [← (ch_v k x y).1, ← (ch_v k x y).2]; exact (psi_v ..).1 c
-theorem nd_den (r : α) (k : Fin 4) (x y : α) : (nd r k.val x y).2.v = C r (za k x y) (zb k x y) := by
-  rw [← (ch_v k x y).1, ← (ch_v k x y).2]; exact (psi_v ..).2
 theorem sj_v (k : Fin 4) (x y : α) (c : Fin 3) : (pc c (quot (me k.val x y))).v = sph (za k x y) (zb k x y) c := by
   rw [← (ch_v k x y).1, ← (ch_v k x y).2, quot_v]
   match c with | 0 | 1 | 2 => simp only [me, pc, sph, vC, Co.reConj]; jets; try grind
@@ -317,6 +327,57 @@ theorem sph_den (k : Fin 4) (x y : α) : (me k.val x y).2.v ≠ 0 := by
   have := sqs x; have := sqs y; have := sqs (2*x + (1 - x) * (1 + y*y) / 2); have := OrderedRing.zero_lt_one (R := α)
   rw [show (me k.val x y).2.v = Co.reConj (za k x y) (za k x y) + Co.reConj (zb k x y) (zb k x y) by rw [← (ch_v k x y).1, ← (ch_v k x y).2]; rfl]
   match k with | 0 | 1 | 2 | 3 => simp only [Co.reConj, za, zb]; grind
+/-- numerators and denominator of Ψ there -/
+def nd (r : α) (k : Nat) (x y : α) := halfN r (quot (me k x y))
+theorem halfD (r : α) {n : α → J α × J α × J α} (h : ∀ c, JD (fun t => pc c (n t)) p q s) :
+    (∀ c, JD (fun t => pc c (halfN r (n t)).1) p q s) ∧ JD (fun t => (halfN r (n t)).2) p q s := by
+  have h0 := h 0; have h1 := h 1; have h2 := h 2
+  refine ⟨fun c => match c with | 0 | 1 | 2 => ?_, ?_⟩ <;> dsimp only [halfN, pc] at h0 h1 h2 ⊢ <;> jD
+/-- the parts of A and C in terms of U = 2 Re(a conj b), V = 2 Im(a conj b), W = |b|² - |a|², L = |a|² + |b|² -/
+theorem half_parts {r : α} (h3 : r ^ 2 = 3) (a b : Co α) : let U := 2 * Co.reConj a b; let V := 2 * (a.im * b.re - a.re * b.im)
+    let W := Co.reConj b b - Co.reConj a a; let L := Co.reConj a a + Co.reConj b b
+    4 * Co.reConj (N a b 0) (D r a b) = -(2 * (V * W * (L^2 - U^2))) - r * (U^2 + V^2) * V * L ∧
+    4 * Co.reConj (N a b 1) (D r a b) = r * (U^2 + V^2) * U * L - 2 * (U * W * (L^2 - V^2)) ∧
+    4 * Co.reConj (N a b 2) (D r a b) = U * V * (U^2 - V^2 + 2 * (r * W * L)) ∧
+    Co.reConj (D r a b) (D r a b) = W^2 * L^2 + U^2 * V^2 + 3/4 * (U^2 + V^2)^2 - r * W * L * (U^2 - V^2) ∧
+    4 * (Co.reConj (N a b 0) (N a b 0) + Co.reConj (N a b 1) (N a b 1) + Co.reConj (N a b 2) (N a b 2)) - Co.reConj (Dst r a b) (D r a b) = 2 * ((U^2 + V^2) * L^2 - U^2 * V^2) := by
+  simp only [D, Dst, N, Co.real, Co.i, Co.reConj, mre, mim, are, aim, sre, sim]
+  and_intros <;> grind (ringSteps := 10000000)
+/-- `halfN` at the sphere point of a/b: with L = |a|² + |b|² it is A and C, times 4/L⁴ -/
+theorem half_v {r : α} (h3 : r ^ 2 = 3) (a b : Co α) {n : J α × J α × J α} (h : ∀ c, (pc c n).v = sph a b c) (h0 : Co.reConj a a + Co.reConj b b ≠ 0) :
+    let i := (Co.reConj a a + Co.reConj b b)⁻¹; (∀ c, (pc c (halfN r n).1).v = A r a b c * (4 * i ^ 4)) ∧ (halfN r n).2.v = C r a b * (4 * i ^ 4) := by
+  have hi := Field.mul_inv_cancel h0
+  have x := h 0; have y := h 1; have z := h 2; obtain ⟨p0, p1, p2, p3, p4⟩ := half_parts h3 a b
+  simp only [pc, sph, Field.div_eq_mul_inv] at x y z
+  dsimp only; generalize Co.reConj a a + Co.reConj b b = L at *; generalize L⁻¹ = i at *
+  generalize 2 * Co.reConj a b = U at *; generalize 2 * (a.im * b.re - a.re * b.im) = V at *; generalize Co.reConj b b - Co.reConj a a = W at *
+  clear h h0 h3; refine ⟨fun c => match c with | 0 | 1 | 2 => ?_, ?_⟩ <;> simp only [A, C, pc, halfN] <;> jets <;> rw [x, y, z] <;> clear x y z
+  · clear p1 p2 p3 p4; grind
+  · clear p0 p2 p3 p4; grind
+  · clear p0 p1 p4; generalize Co.reConj (D r a b) (D r a b) = d at *; subst p3; grind
+  · clear p0 p1; generalize Co.reConj (D r a b) (D r a b) = d at *; generalize Co.reConj (N a b 2) (D r a b) = e at *
+    generalize Co.reConj (Dst r a b) (D r a b) = f at *; generalize Co.reConj (N a b 0) (N a b 0) + Co.reConj (N a b 1) (N a b 1) + Co.reConj (N a b 2) (N a b 2) = g at *
+    rw [show (1/2 * g + -(1/8 * f) + 3/8 * e + 9/256 * d) * (4 * i ^ 4) = (1/2 * (4 * g - f) + 3/8 * (4 * e) + 9/64 * d) * i ^ 4 by clear p2 p3 p4 hi; grind, p2, p3, p4]
+    clear p2 p3 p4; grind
+theorem sph_ne (k : Fin 4) (x y : α) : Co.reConj (za k x y) (za k x y) + Co.reConj (zb k x y) (zb k x y) ≠ 0 := by
+  have := sph_den k x y
+  rwa [show (me k.val x y).2.v = Co.reConj (za k x y) (za k x y) + Co.reConj (zb k x y) (zb k x y) by rw [← (ch_v k x y).1, ← (ch_v k x y).2]; rfl] at this
+theorem nd_den {r : α} (h3 : r ^ 2 = 3) (k : Fin 4) (x y : α) : (nd r k.val x y).2.v ≠ 0 ↔ C r (za k x y) (zb k x y) ≠ 0 := by
+  have hi := Field.mul_inv_cancel (sph_ne k x y)
+  rw [show (nd r k.val x y).2.v = _ from (half_v h3 _ _ (sj_v k x y) (sph_ne k x y)).2]
+  generalize Co.reConj (za k x y) (za k x y) + Co.reConj (zb k x y) (zb k x y) = L at *; generalize L⁻¹ = i at *
+  have i0 : 4 * i ^ 4 ≠ 0 := fun h => by have : 4 * (L * i) ^ 4 = L ^ 4 * (4 * i ^ 4) := by grind
+                                         rw [hi, h] at this; grind
+  exact ⟨fun h e => h (by rw [e, Semiring.zero_mul]), fun h e => (Field.of_mul_eq_zero e).elim h i0⟩
+theorem psi_v {r : α} (h3 : r ^ 2 = 3) (k : Fin 4) (x y : α) (c : Fin 3) (h : C r (za k x y) (zb k x y) ≠ 0) :
+    (pc c (quot (nd r k.val x y))).v = Psi r (za k x y) (zb k x y) c := by
+  have h' := (nd_den h3 k x y).2 h; have e := half_v h3 _ _ (sj_v k x y) (sph_ne k x y)
+  rw [quot_v]; unfold nd at *; rw [e.1 c, e.2]; unfold Psi
+  have a := Field.mul_inv_cancel h; rw [e.2] at h'; have b := Field.mul_inv_cancel h'
+  rw [Field.div_eq_mul_inv, Field.div_eq_mul_inv]
+  generalize (C r (za k x y) (zb k x y) * _)⁻¹ = m at *; generalize (C r (za k x y) (zb k x y))⁻¹ = n at *
+  generalize C r (za k x y) (zb k x y) = C at *; generalize A r (za k x y) (zb k x y) c = A; generalize (4 : α) * _ ^ 4 = t at *
+  rw [show A * t * m = A * n * (C * t * m) + A * t * m * (1 - C * n) by grind, a, b]; grind
 /-! ## corrections -/
 /-- the combination of jets, from the entries that the program computes -/
 def linJ (cs : List Int) (ms : List (J α)) : J α :=
@@ -324,7 +385,7 @@ def linJ (cs : List Int) (ms : List (J α)) : J α :=
 theorem lin_D {ms : α → List (J α)} (h : LD p q s ms) {f g g' : D5 α → α} {P Q : J α → D5 α}
     (H : ∀ j, JD j p q s → HasD (fun t => f (P (j t))) (g (Q (j s)) * p + g' (Q (j s)) * q) s) (cs : List Int) :
     HasD (fun t => lin f cs ((ms t).map P)) (lin g cs ((ms s).map Q) * p + lin g' cs ((ms s).map Q) * q) s := by
-  refine (mulr _ (mulr _ (a := lin0 g cs ((ms s).map Q) * p + lin0 g' cs ((ms s).map Q) * q) ?_)).congr (fun _ => rfl) (by simp only [lin, asc]; grind)
+  refine (mulr _ (a := lin0 g cs ((ms s).map Q) * p + lin0 g' cs ((ms s).map Q) * q) ?_).congr (fun _ => rfl) (by simp only [lin, ath]; grind)
   induction h generalizing cs with
   | nil => cases cs <;> exact HDz
   | cons h _ ih =>
@@ -341,7 +402,7 @@ theorem corr_v (X Y Z : J α) (p : Vec α) (h0 : X.v = p 0) (h1 : Y.v = p 1) (h2
   match c with
   | 0 | 1 | 2 =>
     simp only [corrM, U1, U2, U3, List.getD_cons_zero, List.getD_cons_succ, Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two, Nat.reduceAdd,
-      monos, linJ, lin, lin0, List.map, cond, decide, Int.reduceEq, Int.reduceNeg, ← h0, ← h1, ← h2]
+      monos, linJ, lin, lin0, ath, List.map, cond, decide, Int.reduceEq, Int.reduceNeg, ← h0, ← h1, ← h2]
     jets; simp only [Ring.intCast_neg, Ring.intCast_ofNat]; refine ⟨?_, ?_, ?_⟩ <;> grind
 def totJ (p q : α) (a b c d : J α) : J α :=
   ⟨cub3 p q a.v b.v c.v d.v, cub3 p q a.x b.x c.x d.x, cub3 p q a.y b.y c.y d.y,
@@ -353,18 +414,18 @@ def SJ (r : α) (k : Nat) (p q : α) (c : Fin 3) (x y : α) : J α :=
 theorem monos_D {X Y Z : α → J α} (hx : JD X p q s) (hy : JD Y p q s) (hz : JD Z p q s) : LD p q s fun t => monos (X t) (Y t) (Z t) := by
   unfold monos; jD
 /-- the derivatives of the surface along the curve (X, Y) -/
-theorem SJ_D (r : α) (k : Fin 4) (u v : α) (c : Fin 3) (hX : HasD X p s) (hY : HasD Y q s) (hC : C r (za k (X s) (Y s)) (zb k (X s) (Y s)) ≠ 0) :
+theorem SJ_D {r : α} (h3 : r ^ 2 = 3) (k : Fin 4) (u v : α) (c : Fin 3) (hX : HasD X p s) (hY : HasD Y q s) (hC : C r (za k (X s) (Y s)) (zb k (X s) (Y s)) ≠ 0) :
     JD (fun t => SJ r k.val u v c (X t) (Y t)) p q s := by
   obtain ⟨h1, h2⟩ := chD k.val hX hY
-  have P := quot_D (psiD r h1 h2) (nd_den r k .. ▸ hC) c
   have S := quot_D (sphD h1 h2) (sph_den k _ _)
+  have P := quot_D (halfD r S) ((nd_den h3 k ..).2 hC) c
   have L : ∀ i, JD (fun t => lj i k.val (X t) (Y t)) p q s := fun i => linJ_D (corrM.getD i []) (monos_D (S 0) (S 1) (S 2))
   have A := L c.val; have B := L (c.val + 3); have E := L (c.val + 6)
   exact ⟨cub3D _ _ P.v A.v B.v E.v, cub3D _ _ P.x A.x B.x E.x, cub3D _ _ P.y A.y B.y E.y⟩
-theorem SJ_v (r : α) (k : Fin 4) (p q : α) (c : Fin 3) (x y : α) : (SJ r k.val p q c x y).v = Path r p q (za k x y) (zb k x y) c := by
+theorem SJ_v {r : α} (h3 : r ^ 2 = 3) (k : Fin 4) (p q : α) (c : Fin 3) (x y : α) (h : C r (za k x y) (zb k x y) ≠ 0) : (SJ r k.val p q c x y).v = Path r p q (za k x y) (zb k x y) c := by
   obtain ⟨a1, a2, a3⟩ := corr_v _ _ _ _ (sj_v k x y 0) (sj_v k x y 1) (sj_v k x y 2) c
   show cub3 p q (pc c (quot (nd r k.val x y))).v _ _ _ = _
-  rw [quot_v, nd_v, nd_den]
+  rw [psi_v h3 k x y c h]
   exact (congr (congr (congrArg _ a1) a2) a3).trans rfl
 theorem hx_pos (k : Fin 4) : (0:α) < hx k := by match k with | 0 | 1 | 2 | 3 => simp only [hx]; grind
 theorem hy_pos (k : Fin 4) : (0:α) < hy k := by match k with | 0 | 1 | 2 | 3 => simp only [hy]; grind
@@ -399,10 +460,10 @@ theorem dvec_eqO (r : α) (j : Nat) (k : Fin 4) (s x y : α) :
 /-! ## one cell -/
 /-- the point (x, y) of chart k, in homogeneous coordinates -/
 def chI {A} [Ar A] (k : Nat) (x y : A) : C2 A × C2 A := chart k ⟨x, Ar.cst 1 0, zr, zr, zr, zr⟩ ⟨y, zr, Ar.cst 1 0, zr, zr, zr⟩
+def sphI {A} [Ar A] (k : Nat) (x y i' : A) := divI (sphND (chI k x y)) i'
 /-- the coefficients of the coordinate functions there; i and i' stand for the reciprocals of the two denominators -/
 def cubI {A} [Ar A] (r : A) (j k : Nat) (x y i i' : A) : T3 A :=
-  let q := fun (n : (J A × J A × J A) × J A) i => (n.1.1.div n.2 i, n.1.2.1.div n.2 i, n.1.2.2.div n.2 i)
-  turnT j (ocubs (q (psiND r (chI k x y)) i) (q (sphND (chI k x y)) i'))
+  let p := sphI k x y i'; turnT j (ocubs (divI (halfN r p) i) p)
 /-- the kernel checks that both sides compute to the same term -/
 elab "krfl" : tactic => do
   let g ← Elab.Tactic.getMainGoal
@@ -419,32 +480,36 @@ theorem cubI_four {A} [Ar A] (r : A) (j k : Nat) (x y i i' : A) : Four3 (cubI r 
   unfold cubI turnT; cases Nat.beq j 1 <;> exact ⟨⟨_, _, _, _, rfl⟩, ⟨_, _, _, _, rfl⟩, ⟨_, _, _, _, rfl⟩⟩
 /-- For pairs (model, value) r, x, y and i, i' the denominators and the shape are such pairs: their parts are the formulas for the parts. -/
 theorem shapeR {l : Lv} {kp : Nat → Bool} {h : Nat} {w : Nat → α} (ok : LvOK l kp h) (hw : Wt kp w) (I : Ar F) (e : I = arS l) (r x y : Md kp h w) (k : Fin 4) :
-    ∃ D D' : Md kp h w, D.1 = ((psiND r.1.1 (chI k.val x.1.1 y.1.1)).2.v, (nd r.1.2 k.val x.1.2 y.1.2).2.v) ∧
-      D'.1 = ((sphND (chI k.val x.1.1 y.1.1)).2.v, (me k.val x.1.2 y.1.2).2.v) ∧ ∀ (j : Nat) (i i' : Md kp h w), ∃ q : T3 (Md kp h w), Four3 q ∧
-        q.map (·.1.1) = cubI r.1.1 j k.val x.1.1 y.1.1 i.1.1 i'.1.1 ∧ q.map (·.1.2) = cubI r.1.2 j k.val x.1.2 y.1.2 i.1.2 i'.1.2 := by
+    ∃ D' : Md kp h w, D'.1 = ((sphND (chI k.val x.1.1 y.1.1)).2.v, (me k.val x.1.2 y.1.2).2.v) ∧ ∀ i' : Md kp h w, i'.1.2 = (me k.val x.1.2 y.1.2).2.v⁻¹ →
+      ∃ D : Md kp h w, D.1 = ((halfN r.1.1 (sphI k.val x.1.1 y.1.1 i'.1.1)).2.v, (nd r.1.2 k.val x.1.2 y.1.2).2.v) ∧ ∀ (j : Nat) (i : Md kp h w), i.1.2 = (nd r.1.2 k.val x.1.2 y.1.2).2.v⁻¹ →
+        ∃ q : T3 (Md kp h w), Four3 q ∧ q.map (·.1.1) = cubI r.1.1 j k.val x.1.1 y.1.1 i.1.1 i'.1.1 ∧ q.map (·.1.2) = cubO r.1.2 j k.val x.1.2 y.1.2 := by
   letI := arM ok hw I e
-  refine ⟨(psiND r (chI k.val x y)).2.v, (sphND (chI k.val x y)).2.v, ?_, ?_, fun j i i' => ⟨cubI r j k.val x y i i', cubI_four .., ?_, ?_⟩⟩
+  refine ⟨(sphND (chI k.val x y)).2.v, ?_, fun i' a => ⟨(halfN r (sphI k.val x y i')).2.v, ?_, fun j i b => ⟨cubI r j k.val x y i i', cubI_four .., ?_, ?_⟩⟩⟩
   · match k with | 0 | 1 | 2 | 3 => krfl
-  · match k with | 0 | 1 | 2 | 3 => krfl
-  all_goals unfold cubI turnT; match k with | 0 | 1 | 2 | 3 => cases Nat.beq j 1 <;> krfl
+  · refine Prod.ext ?_ (.trans ?_ (b := (halfN r.1.2 (sphI k.val x.1.2 y.1.2 i'.1.2)).2.v) ?_)
+    · match k with | 0 | 1 | 2 | 3 => krfl
+    · match k with | 0 | 1 | 2 | 3 => krfl
+    · rw [a]; match k with | 0 | 1 | 2 | 3 => krfl
+  · unfold cubI turnT; match k with | 0 | 1 | 2 | 3 => cases Nat.beq j 1 <;> krfl
+  · refine .trans (b := cubI r.1.2 j k.val x.1.2 y.1.2 i.1.2 i'.1.2) ?_ ?_
+    · unfold cubI turnT; match k with | 0 | 1 | 2 | 3 => cases Nat.beq j 1 <;> krfl
+    · rw [b, a]; match k with | 0 | 1 | 2 | 3 => krfl
 /-- what the program computes when both inverses exist -/
-theorem cubF_ok {n m : (J F × J F × J F) × J F} {q : T3 F} (h : cubF n m = some q) : ∃ i k, inverse n.2.v = some i ∧ inverse m.2.v = some k ∧
-    q = ocubs (n.1.1.div n.2 i, n.1.2.1.div n.2 i, n.1.2.2.div n.2 i) (m.1.1.div m.2 k, m.1.2.1.div m.2 k, m.1.2.2.div m.2 k) := by
-  unfold cubF at h
-  split at h
-  · cases h
-  split at h <;> cases h; exact ⟨_, _, ‹_›, ‹_›, rfl⟩
+theorem cubF_ok {r : F} {m : (J F × J F × J F) × J F} {q : T3 F} (h : cubF r m = some q) : ∃ k i, inverse m.2.v = some k ∧
+    inverse (halfN r (divI m k)).2.v = some i ∧ q = ocubs (divI (halfN r (divI m k)) i) (divI m k) := by
+  obtain ⟨k, a, h⟩ := Option.bind_eq_some_iff.1 h; obtain ⟨i, b, h⟩ := Option.map_eq_some_iff.1 h; exact ⟨k, i, a, b, h.symm⟩
 /-- at every point of a cell C is not 0, and the shape computed by the program encloses the exact one, on both pieces j of the path -/
 theorem cellCubO_sound {u v r : α} (hu : Bd u 1) (hv : Bd v 1) (hr : 0 ≤ r ∧ r ^ 2 = 3) {c : Cell} {q : T3 F} (h : cellCubO c = some q)
     {k : Fin 4} (hk : c.ch = k.val) (σ : α) (j : Nat) : C r (za k (cX c u) (cY c v)) (zb k (cX c u) (cY c v)) ≠ 0 ∧
-      ∃ Q : T3 (Md kp3 755 (mo u v σ)), Four3 Q ∧ Q.map (·.1.1) = turnT j q ∧ Q.map (·.1.2) = cubO r j k.val (cX c u) (cY c v) := by
-  obtain ⟨⟨_, d⟩, ⟨_, d'⟩, rfl, rfl, S⟩ := shapeR ok2 (wt2 hu hv) instArF arF_eq.1 ⟨(r3F, r), r3_sound hr.1 hr.2⟩
+      ∃ Q : T3 (Md kp3 1975 (mo u v σ)), Four3 Q ∧ Q.map (·.1.1) = turnT j q ∧ Q.map (·.1.2) = cubO r j k.val (cX c u) (cY c v) := by
+  obtain ⟨⟨_, d'⟩, rfl, S⟩ := shapeR ok2 (wt2 hu hv) instArF arF_eq.1 ⟨(r3F, r), r3_sound hr.1 hr.2⟩
     ⟨(F.affu c.x c.kx, cX c u), affu_sound hu c.x c.kx⟩ ⟨(F.affv c.y c.ky, cY c v), affv_sound hv c.y c.ky⟩ k
-  change cubF (psiND r3F (chI c.ch (F.affu c.x c.kx) (F.affv c.y c.ky))) (sphND (chI c.ch (F.affu c.x c.kx) (F.affv c.y c.ky))) = some q at h
-  rw [hk] at h; obtain ⟨i, i', hi, hi', rfl⟩ := cubF_ok h
+  change cubF r3F (sphND (chI c.ch (F.affu c.x c.kx) (F.affv c.y c.ky))) = some q at h
+  rw [hk] at h; obtain ⟨i', i, hi', hi, rfl⟩ := cubF_ok h
+  obtain ⟨⟨_, d⟩, rfl, S⟩ := S ⟨(i', (me k.val (cX c u) (cY c v)).2.v⁻¹), (inverse_sound hu hv d' hi').2⟩ rfl
   obtain ⟨a, b⟩ := inverse_sound hu hv d hi
-  obtain ⟨q, ⟨⟨_, _, _, _, e1⟩, ⟨_, _, _, _, e2⟩, ⟨_, _, _, _, e3⟩⟩, g1, g2⟩ := S j ⟨(i, _), b⟩ ⟨(i', _), (inverse_sound hu hv d' hi').2⟩
-  refine ⟨nd_den r k .. ▸ a, q.map fun p => ⟨p.1, En.to3 p.2 σ⟩, ?_⟩
+  obtain ⟨q, ⟨⟨_, _, _, _, e1⟩, ⟨_, _, _, _, e2⟩, ⟨_, _, _, _, e3⟩⟩, g1, g2⟩ := S j ⟨(i, (nd r k.val (cX c u) (cY c v)).2.v⁻¹), b⟩ rfl
+  refine ⟨(nd_den hr.2 k ..).1 a, q.map fun p => ⟨p.1, En.to3 p.2 σ⟩, ?_⟩
   obtain ⟨_, _, _⟩ := q; subst e1 e2 e3
   exact ⟨⟨⟨_, _, _, _, rfl⟩, ⟨_, _, _, _, rfl⟩, ⟨_, _, _, _, rfl⟩⟩, g1, g2⟩
 end Cert

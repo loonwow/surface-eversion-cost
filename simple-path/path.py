@@ -10,10 +10,10 @@ def surf(z, t, h=H):
     # |X0 + h e3|^2 |D|^2 = |Re(N conj D)/|D| + h|D| e3|^2, written without dividing by D
     Ds = z**4 - 2*3**.5*z**2 - 1
     C = .5*sum(abs(n)**2 for n in N) - (Ds*D.conj()).real/8 + 2*h*(N[2]*D.conj()).real + h*h*d2
-    c = (7-5*r)*w.conj() + w**3/4 + 0j
+    c = (7-5*r)*w.conj() + w**3/3 + 0j
     q = -3j*w.conj()*Z; s = 1j*w.conj(); k = (1+t*t)**-1.5
     return np.array([A[0]/C + t*c.real + t*t*q.real + t**3*s.real, A[1]/C + t*c.imag + t*t*q.imag + t**3*s.imag,
-                     A[2]/C + t*(4*Z - X*Y) - 5*t*t*r - t**3*Z])*k
+                     A[2]/C + t*(4*Z - 4*X*Y/3) - 5*t*t*r - t**3*Z])*k
 def energy(t, n=60, m=120, e=2e-3):
     x, wx = np.polynomial.legendre.leggauss(n); T = 0.
     ph = (np.arange(m)+.5)*2*np.pi/m

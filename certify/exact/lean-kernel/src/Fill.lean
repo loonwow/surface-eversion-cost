@@ -50,11 +50,11 @@ partial def toU (s : S) : U :=
   let r := if y.1.isEmpty then .e else .y (toU y.1) (toU y.2) .e
   let r := if x.1.isEmpty then r else .x (toU x.1) (toU x.2) r
   if L.isEmpty then r else .l L r
-/-- guessed time in units of 1/100 s -/
+/-- guessed time in units of 1/100 s: 11 for the shape of the patch, 8 for each stretch -/
 partial def cost (s : S) : Nat :=
   if s.isEmpty then 0 else
   let L := here s; let x := xs s; let y := ys s
-  (if L.isEmpty then 0 else 30 + 10 * L.length) + cost x.1 + cost x.2 + cost y.1 + cost y.2
+  (if L.isEmpty then 0 else 11 + 8 * L.length) + cost x.1 + cost x.2 + cost y.1 + cost y.2
 /-- how the groups are joined -/
 inductive Pl
   | grp (n : Nat)

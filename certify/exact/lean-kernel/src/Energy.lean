@@ -8,16 +8,8 @@ universe w
 namespace Energy
 attribute [local instance] Semiring.natCast Ring.intCast
 variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α]
-/-- a function has only one derivative -/
-theorem HasD_unique {f : α → α} {a b x : α} (h : HasD f a x) (k : HasD f b x) : a = b := by
-  have h := h.sub k; obtain ⟨r, hr, c⟩ := abs_ex (a - b); by_cases z : a - b = 0
-  · grind
-  obtain ⟨δ, d0, h⟩ := h (r / 2) (by have := hr.nonneg; grind)
-  have := h (δ / 2) (δ / 2) (by grind) (by grind) (by grind) (by grind)
-  have := OrderedRing.mul_pos d0 (show 0 < r by have := hr.nonneg; grind)
-  clear h hr k; rcases c with rfl | rfl <;> grind
 theorem deriv_eq {f : α → α} {a x : α} (h : HasD f a x) : deriv f x = a := by
-  have k : ∃ d, HasD f d x := ⟨a, h⟩; unfold deriv; rw [dite_eq_left k]; exact HasD_unique k.choose_spec h
+  have k : ∃ d, HasD f d x := ⟨a, h⟩; unfold deriv; rw [dite_eq_left k]; exact Half.HasD_unique k.choose_spec h
 theorem deriv_near {f f' : α → α} {x : α} (e : Nr fun t => f (x + t) = f' (x + t)) : deriv f x = deriv f' x :=
   congrArg (fun P : α → Prop => open Classical in if h : ∃ d, P d then h.choose else 0) (funext fun _ => propext ⟨fun h => h.near (e.imp fun _ h => h.symm), fun h => h.near e⟩)
 theorem deriv_neg (f : α → α) (x : α) : deriv (fun t => -f t) x = -deriv f x := by
@@ -131,9 +123,9 @@ theorem density_sub (H : Complete α) {r : α} (h3 : r ^ 2 = 3) (p q : α) (k : 
     ⟨⟨δ, d1, fun t a b => w v ▸ (B t 0 a b (by grind) d1).1.1.1⟩, ⟨δ, d1, fun t a b => w u ▸ (B 0 t (by grind) d1 a b).1.1.1⟩, ⟨δ, d1, fun t a b => by have := (B 0 t (by grind) d1 a b).1.1.2; rw [w u] at this; exact this⟩⟩
   have hY : Nr (fun t => JD (fun u => Y u v) 1 0 (u + t)) ∧ Nr (fun t => JD (fun u => Y u (v + t)) 1 0 u) ∧ Nr fun t => JD (Y u) 0 1 (v + t) :=
     ⟨⟨δ, d1, fun t a b => w v ▸ (B t 0 a b (by grind) d1).1.2.1⟩, ⟨δ, d1, fun t a b => w u ▸ (B 0 t (by grind) d1 a b).1.2.1⟩, ⟨δ, d1, fun t a b => by have := (B 0 t (by grind) d1 a b).1.2.2; rw [w u] at this; exact this⟩⟩
-  have S := fun {γ δ : α → J α} {a b s} (hx : JD γ a b s) (hy : JD δ a b s) c => SJ_D r k p q c hx.v hy.v (C_ne h3 k _ _)
+  have S := fun {γ δ : α → J α} {a b s} (hx : JD γ a b s) (hy : JD δ a b s) c => SJ_D h3 k p q c hx.v hy.v (C_ne h3 k _ _)
   have E := fun {γ δ : α → J α} {a b s} (hx : JD γ a b s) (hy : JD δ a b s) c =>
-    deriv_eq ((S hx hy c).v.congr (fun t => (SJ_v r k p q c _ _).symm) rfl)
+    deriv_eq ((S hx hy c).v.congr (fun t => (SJ_v h3 k p q c _ _ (C_ne h3 k _ _)).symm) rfl)
   have z : ∀ {p : α → Prop} {x : α}, Nr (fun t => p (x + t)) → p x := fun ⟨δ, d0, h⟩ => cast (by congr 1; grind) (h 0 (by grind) d0)
   -- the first derivatives near (u, v)
   have x1 := hX.1.and hY.1 fun t h k => E h k

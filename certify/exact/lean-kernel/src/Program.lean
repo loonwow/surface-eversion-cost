@@ -2,7 +2,7 @@
 section
 /- Taylor models with all coefficients packed into one whole number, and the operations on them (definitions only).
    A model (c, m, e) stands for the functions f with |2^40 f - Σ a_i w_i| ≤ e, where c = Σ a_i 2^(128 i), Σ|a_i| ≤ m and w_i is the
-   monomial u^(i mod 13) v^(i/13 mod 13) σ^(i/169). -/
+   monomial u^(i mod 21) v^(i/21 mod 21) σ^(i/441). -/
 namespace Cert
 structure F where
   c : Int
@@ -17,10 +17,10 @@ structure Lv where
   ko : Nat            -- 1 in every kept slot
 /-- 1 in each of n slots of w bits -/
 def rep (w n : Nat) : Nat := (2 ^ (w * n) - 1) / (2 ^ w - 1)
-/-- total degree ≤ 6 in u, v -/
-def ko1 : Nat := rep 128 7 + (rep 128 6 <<< 1664) + (rep 128 5 <<< 3328) + (rep 128 4 <<< 4992) + (rep 128 3 <<< 6656) + (rep 128 2 <<< 8320) + (1 <<< 9984)
-def L2 : Lv := ⟨169, 28, rep 128 169, ko1⟩
-def L3 : Lv := ⟨1521, 140, rep 128 1521, ko1 * rep 21632 5⟩
+/-- total degree ≤ 10 in u, v -/
+def ko1 : Nat := rep 128 11 + (rep 128 10 <<< 2688) + (rep 128 9 <<< 5376) + (rep 128 8 <<< 8064) + (rep 128 7 <<< 10752) + (rep 128 6 <<< 13440) + (rep 128 5 <<< 16128) + (rep 128 4 <<< 18816) + (rep 128 3 <<< 21504) + (rep 128 2 <<< 24192) + (rep 128 1 <<< 26880)
+def L2 : Lv := ⟨441, 66, rep 128 441, ko1⟩
+def L3 : Lv := ⟨3969, 330, rep 128 3969, ko1 * rep 56448 5⟩
 def Lv.H (l : Lv) : Nat := l.ones <<< 114
 def Lv.LM (l : Lv) : Nat := l.ones * (2 ^ 114 - 1)
 def Lv.K (l : Lv) : Nat := l.ko * (2 ^ 128 - 1)
@@ -49,9 +49,18 @@ def se_ : List (F × F) → Nat
   | [] => 0
   | p :: l => p.1.m * p.2.e + p.2.m * p.1.e + p.1.e * p.2.e + se_ l
 def sop (l : Lv) (ps : List (F × F)) : F := bif Nat.blt (sm_ ps) (2 ^ 114) then norm l (sc_ ps) (se_ ps) else bad
-def F.add (a b : F) : F := ⟨Int.add a.c b.c, Nat.add a.m b.m, Nat.add a.e b.e⟩
-def F.sub (a b : F) : F := ⟨Int.sub a.c b.c, Nat.add a.m b.m, Nat.add a.e b.e⟩
-def F.neg (a : F) : F := ⟨Int.neg a.c, a.m, a.e⟩
+/-- whole numbers with a sign, written out so that the kernel is fast: a - b for natural numbers, and the usual operations -/
+def zB (a b : Nat) : Int := Nat.casesOn (Nat.sub b a) (Int.ofNat (Nat.sub a b)) (fun k => Int.negSucc k)
+def zA (a b : Int) : Int := Int.casesOn a (fun x => Int.casesOn b (fun y => Int.ofNat (Nat.add x y)) (fun y => zB x (Nat.succ y))) (fun x => Int.casesOn b (fun y => zB y (Nat.succ x)) (fun y => Int.negSucc (Nat.succ (Nat.add x y))))
+def zN (a : Int) : Int := Int.casesOn a (fun x => zB 0 x) (fun x => Int.ofNat (Nat.succ x))
+def zS (a b : Int) : Int := Int.casesOn a (fun x => Int.casesOn b (fun y => zB x y) (fun y => Int.ofNat (Nat.add x (Nat.succ y)))) (fun x => Int.casesOn b (fun y => Int.negSucc (Nat.add x y)) (fun y => zB (Nat.succ y) (Nat.succ x)))
+/-- adds a b to P - N -/
+def zP (a b : Int) (k : Nat → Nat → F) (P N : Nat) : F :=
+  Int.casesOn a (fun x => Int.casesOn b (fun y => k (Nat.add P (Nat.mul x y)) N) (fun y => k P (Nat.add N (Nat.mul x (Nat.succ y)))))
+    (fun x => Int.casesOn b (fun y => k P (Nat.add N (Nat.mul (Nat.succ x) y))) (fun y => k (Nat.add P (Nat.mul (Nat.succ x) (Nat.succ y))) N))
+def F.add (a b : F) : F := ⟨zA a.c b.c, Nat.add a.m b.m, Nat.add a.e b.e⟩
+def F.sub (a b : F) : F := ⟨zS a.c b.c, Nat.add a.m b.m, Nat.add a.e b.e⟩
+def F.neg (a : F) : F := ⟨zN a.c, a.m, a.e⟩
 /-- whole multiple -/
 def F.zm (a : F) (k : Int) : F := ⟨Int.mul a.c k, Nat.mul a.m k.natAbs, Nat.mul a.e k.natAbs⟩
 /-- n 2^-j for 0 ≤ j ≤ 40 -/
@@ -60,48 +69,50 @@ def H2 : Nat := L2.H
 def LM2 : Nat := L2.LM
 def K2 : Nat := L2.K
 def KH2 : Nat := L2.KH
-def kb2 : Int := (L2.kb : Nat)
+def kb2 : Nat := L2.kb
 def nk2 : Nat := L2.nk
 def BM : Nat := 2 ^ 128 - 1
 def E40 : Nat := 2 ^ 40
 @[reducible] def absQ (H LM T N : Nat) : Nat := Nat.sub (Nat.add (Nat.land T LM) N) (Nat.mul 2 (Nat.land T (Nat.sub N (Nat.shiftRight N 114))))
-@[reducible] def nrA (KH K : Nat) (kb : Int) (nk e T A k : Nat) : F :=
-  ⟨Int.sub (Int.ofNat (Nat.shiftRight (Nat.land T KH) 40)) kb, Nat.add (Nat.div k E40) nk, Nat.add (Nat.add (Nat.div (Nat.add e (Nat.sub (Nat.mod A BM) k)) E40) 1) nk⟩
-@[reducible] def nrB (KH K : Nat) (kb : Int) (nk e T A : Nat) : F := nrA KH K kb nk e T A (Nat.mod (Nat.land A K) BM)
-@[reducible] def nrC (H LM KH K : Nat) (kb : Int) (nk e T : Nat) : F := nrB KH K kb nk e T (absQ H LM T (Nat.sub H (Nat.land T H)))
-def norm2 (c : Int) (e : Nat) : F := nrC H2 LM2 KH2 K2 kb2 nk2 e (Int.toNat (Int.add c (Int.ofNat H2)))
+@[reducible] def nrA (KH K : Nat) (kb nk e T A k : Nat) : F :=
+  ⟨zB (Nat.shiftRight (Nat.land T KH) 40) kb, Nat.add (Nat.div k E40) nk, Nat.add (Nat.add (Nat.div (Nat.add e (Nat.sub (Nat.mod A BM) k)) E40) 1) nk⟩
+@[reducible] def nrB (KH K : Nat) (kb nk e T A : Nat) : F := nrA KH K kb nk e T A (Nat.mod (Nat.land A K) BM)
+@[reducible] def nrC (H LM KH K : Nat) (kb nk e T : Nat) : F := nrB KH K kb nk e T (absQ H LM T (Nat.sub H (Nat.land T H)))
+def norm2 (e P N : Nat) : F := nrC H2 LM2 KH2 K2 kb2 nk2 e (Nat.sub P N)
 def E114 : Nat := 2 ^ 114
 @[reducible] def mmp (a b : F) : Nat := Nat.mul (Nat.succ a.m) (Nat.succ b.m)
 @[reducible] def eep (a b : F) : Nat := Nat.add (Nat.add (Nat.mul a.m b.e) (Nat.mul b.m a.e)) (Nat.mul a.e b.e)
 /-- sums of 1, 2, 3, 4 and 6 products, `sop` written out so that the kernel is fast; `nr` is norm2 or norm3 -/
-def pr1 (nr : Int → Nat → F) (a0 b0 : F) : F := bif Nat.blt (mmp a0 b0) E114 then nr (Int.mul a0.c b0.c) (eep a0 b0) else bad
-def pr2 (nr : Int → Nat → F) (a0 b0 a1 b1 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (mmp a1 b1)) E114 then nr (Int.add (Int.mul a0.c b0.c) (Int.mul a1.c b1.c)) (Nat.add (eep a0 b0) (eep a1 b1)) else bad
-def pr3 (nr : Int → Nat → F) (a0 b0 a1 b1 a2 b2 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (mmp a2 b2))) E114 then nr (Int.add (Int.mul a0.c b0.c) (Int.add (Int.mul a1.c b1.c) (Int.mul a2.c b2.c))) (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (eep a2 b2))) else bad
-def pr4 (nr : Int → Nat → F) (a0 b0 a1 b1 a2 b2 a3 b3 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (Nat.add (mmp a2 b2) (mmp a3 b3)))) E114 then nr (Int.add (Int.mul a0.c b0.c) (Int.add (Int.mul a1.c b1.c) (Int.add (Int.mul a2.c b2.c) (Int.mul a3.c b3.c)))) (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (Nat.add (eep a2 b2) (eep a3 b3)))) else bad
-def pr6 (nr : Int → Nat → F) (a0 b0 a1 b1 a2 b2 a3 b3 a4 b4 a5 b5 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (Nat.add (mmp a2 b2) (Nat.add (mmp a3 b3) (Nat.add (mmp a4 b4) (mmp a5 b5)))))) E114 then nr (Int.add (Int.mul a0.c b0.c) (Int.add (Int.mul a1.c b1.c) (Int.add (Int.mul a2.c b2.c) (Int.add (Int.mul a3.c b3.c) (Int.add (Int.mul a4.c b4.c) (Int.mul a5.c b5.c)))))) (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (Nat.add (eep a2 b2) (Nat.add (eep a3 b3) (Nat.add (eep a4 b4) (eep a5 b5)))))) else bad
+def pr1 (H : Nat) (nr : Nat → Nat → Nat → F) (a0 b0 : F) : F := bif Nat.blt (mmp a0 b0) E114 then zP a0.c b0.c (nr (eep a0 b0)) H 0 else bad
+def pr2 (H : Nat) (nr : Nat → Nat → Nat → F) (a0 b0 a1 b1 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (mmp a1 b1)) E114 then zP a0.c b0.c (zP a1.c b1.c (nr (Nat.add (eep a0 b0) (eep a1 b1)))) H 0 else bad
+def pr3 (H : Nat) (nr : Nat → Nat → Nat → F) (a0 b0 a1 b1 a2 b2 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (mmp a2 b2))) E114 then zP a0.c b0.c (zP a1.c b1.c (zP a2.c b2.c (nr (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (eep a2 b2)))))) H 0 else bad
+def pr4 (H : Nat) (nr : Nat → Nat → Nat → F) (a0 b0 a1 b1 a2 b2 a3 b3 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (Nat.add (mmp a2 b2) (mmp a3 b3)))) E114 then zP a0.c b0.c (zP a1.c b1.c (zP a2.c b2.c (zP a3.c b3.c (nr (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (Nat.add (eep a2 b2) (eep a3 b3)))))))) H 0 else bad
+def pr6 (H : Nat) (nr : Nat → Nat → Nat → F) (a0 b0 a1 b1 a2 b2 a3 b3 a4 b4 a5 b5 : F) : F := bif Nat.blt (Nat.add (mmp a0 b0) (Nat.add (mmp a1 b1) (Nat.add (mmp a2 b2) (Nat.add (mmp a3 b3) (Nat.add (mmp a4 b4) (mmp a5 b5)))))) E114 then zP a0.c b0.c (zP a1.c b1.c (zP a2.c b2.c (zP a3.c b3.c (zP a4.c b4.c (zP a5.c b5.c (nr (Nat.add (eep a0 b0) (Nat.add (eep a1 b1) (Nat.add (eep a2 b2) (Nat.add (eep a3 b3) (Nat.add (eep a4 b4) (eep a5 b5)))))))))))) H 0 else bad
 def H3 : Nat := L3.H
 def LM3 : Nat := L3.LM
 def K3 : Nat := L3.K
 def KH3 : Nat := L3.KH
-def kb3 : Int := (L3.kb : Nat)
+def kb3 : Nat := L3.kb
 def nk3 : Nat := L3.nk
-def norm3 (c : Int) (e : Nat) : F := nrC H3 LM3 KH3 K3 kb3 nk3 e (Int.toNat (Int.add c (Int.ofNat H3)))
-def q1 := pr1 norm2
-def q2 := pr2 norm2
-def q3 := pr3 norm2
-def q4 := pr4 norm2
-def q6 := pr6 norm2
-def t1 := pr1 norm3
-def t2 := pr2 norm3
-def t3 := pr3 norm3
-def t4 := pr4 norm3
-def t6 := pr6 norm3
+def norm3 (e P N : Nat) : F := nrC H3 LM3 KH3 K3 kb3 nk3 e (Nat.sub P N)
+def q1 := pr1 H2 norm2
+def q2 := pr2 H2 norm2
+def q3 := pr3 H2 norm2
+def q4 := pr4 H2 norm2
+def q6 := pr6 H2 norm2
+def t1 := pr1 H3 norm3
+def t2 := pr2 H3 norm3
+def t3 := pr3 H3 norm3
+def t4 := pr4 H3 norm3
+def t6 := pr6 H3 norm3
 end Cert
 end
 section
 namespace Cert
 /-! ## the model arithmetic in two variables -/
 def F.one : F := F.cst 1 0
+/-- one third -/
+def thF : F := ⟨366503875925, 366503875925, 1⟩
 def F.mul (a b : F) : F := q1 a b
 /-- exact factor k 2^-j -/
 def F.sc (a : F) (k j : Int) : F := bif decide (j = 0) then a.zm k else q1 a (F.cst k j)
@@ -109,6 +120,7 @@ universe uA
 class Ar (A : Type uA) extends Add A, Sub A, Mul A, Neg A where
   sc : A → Int → Int → A       -- x k 2^-j
   cst : Int → Int → A          -- n 2^-j
+  th : A                       -- one third
   d2 : A → A → A → A → A       -- a b + c d, rounded once
   d3 : A → A → A → A → A → A → A
   d4 : A → A → A → A → A → A → A → A → A
@@ -123,6 +135,7 @@ instance : Ar F where
   neg := F.neg
   sc := F.sc
   cst := F.cst
+  th := thF
   d2 := fun a b c d => q2 a b c d
   d3 := fun a b c d e f => q3 a b c d e f
   d4 := fun a b c d e f g h => q4 a b c d e f g h
@@ -164,14 +177,6 @@ instance : Neg (J A) := ⟨J.neg⟩
 structure C2 (A : Type uA) where
   re : J A
   im : J A
-def C2.add (a b : C2 A) : C2 A := ⟨a.re + b.re, a.im + b.im⟩
-def C2.sub (a b : C2 A) : C2 A := ⟨a.re - b.re, a.im - b.im⟩
-def C2.mul (a b : C2 A) : C2 A := ⟨a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re⟩
-def C2.mi (a : C2 A) : C2 A := ⟨-a.im, a.re⟩              -- times i
-def C2.half (a : C2 A) : C2 A := ⟨a.re.sc 1 1, a.im.sc 1 1⟩
-instance : Add (C2 A) := ⟨C2.add⟩
-instance : Sub (C2 A) := ⟨C2.sub⟩
-instance : Mul (C2 A) := ⟨C2.mul⟩
 /-- Re(a conj b) -/
 def dotC (a b : C2 A) : J A := a.re * b.re + a.im * b.im
 /-- homogeneous coordinates z = a/b of the four pieces of the half sphere -/
@@ -180,35 +185,33 @@ def chart (k : Nat) (x y : J A) : C2 A × C2 A :=
   if k = 0 then (⟨x, y⟩, ⟨o, z⟩) else if k = 1 then (⟨o, z⟩, ⟨x, y⟩) else
     let q := x.sc 2 0 + ((o - x) * (o + y * y)).sc 1 1
     (if k = 2 then ⟨q, z⟩ else ⟨z, q⟩, ⟨o, -y⟩)
-/-- numerators A1,A2,A3 and denominator C of Psi, times |b|^8; r = sqrt 3 -/
-def psiND (r : A) (ab : C2 A × C2 A) : (J A × J A × J A) × J A :=
-  let a := ab.1; let b := ab.2
-  let a2 := a * a; let b2 := b * b; let p := a * b
-  let a4 := a2 * a2; let b4 := b2 * b2; let q := p * p
-  let r2 := J.cst (sc r 2 0)
-  let m : C2 A := ⟨q.re * r2, q.im * r2⟩
-  let df := a4 - b4
-  let d := df + m; let ds := df - m
-  let n1 := (p * (a2 - b2)).mi; let n2 := p * (a2 + b2); let n3 := ((a4 + b4).mi).half
-  let dd := dotC d d; let nd := dotC n3 d
-  ((dotC n1 d, dotC n2 d, nd + dd.sc 3 4),
-   (dotC n1 n1 + dotC n2 n2 + dotC n3 n3).sc 1 1 - (dotC ds d).sc 1 3 + nd.sc 3 3 + dd.sc 9 8)
+/-- numerators and denominator of Psi at the sphere point (X,Y,Z), times 4; r = sqrt 3 -/
+def halfN (r : A) (p : J A × J A × J A) : (J A × J A × J A) × J A :=
+  let X := p.1; let Y := p.2.1; let Z := p.2.2
+  let xx := X * X; let yy := Y * Y; let xy := X * Y; let R := J.cst r
+  let h := xx + yy; let e := xx - yy; let t := R * Z; let u := R * h; let o := J.cst (cst 1 0)
+  let m := xy * (e + t.sc 2 0)
+  let d := Z * Z + xy * xy + (h * h).sc 3 2 - t * e
+  ((-(((Y * Z) * (o - xx)).sc 2 0 + u * Y), u * X - ((X * Z) * (o - yy)).sc 2 0, m + d.sc 3 2),
+   h - xy * xy + m.sc 3 3 + d.sc 9 6)
 /-- numerators of the sphere point (X,Y,Z) and |a|²+|b|² -/
 def sphND (ab : C2 A × C2 A) : (J A × J A × J A) × J A :=
   let a := ab.1; let b := ab.2
   let aa := dotC a a; let bb := dotC b b
   (((dotC a b).sc 2 0, (a.im * b.re - a.re * b.im).sc 2 0, bb - aa), aa + bb)
-/-- four times the coefficients of the nine coordinate functions of U1, U2, U3 on the 12 monomials of `monos` -/
+/-- the three quotients, i = 1/denominator -/
+def divI (n : (J A × J A × J A) × J A) (i : A) : J A × J A × J A := (n.1.1.div n.2 i, n.1.2.1.div n.2 i, n.1.2.2.div n.2 i)
+/-- three times the coefficients of the nine coordinate functions of U1, U2, U3 on the 12 monomials of `monos` -/
 def corrM : List (List Int) := [
-  [0, 0, 0, 0, 0, 28, 0, 0, -23, 0, 0, -19],
-  [0, -28, 0, 0, 19, 0, 0, 0, 0, 0, 23],
-  [16, 0, 0, 0, 0, 0, 0, -4],
-  [0, 0, -12],
-  [0, 0, 0, 0, 0, 0, -12],
-  [0, 0, 0, -20, 0, 0, 0, 0, 0, -20],
-  [0, 4],
-  [0, 0, 0, 0, 0, 4],
-  [-4]]
+  [0, 0, 0, 0, 0, 21, 0, 0, -18, 0, 0, -14],
+  [0, -21, 0, 0, 14, 0, 0, 0, 0, 0, 18],
+  [12, 0, 0, 0, 0, 0, 0, -4],
+  [0, 0, -9],
+  [0, 0, 0, 0, 0, 0, -9],
+  [0, 0, 0, -15, 0, 0, 0, 0, 0, -15],
+  [0, 3],
+  [0, 0, 0, 0, 0, 3],
+  [-3]]
 /-- the five derivatives x,y,xx,xy,yy of one coordinate function -/
 structure D5 (A : Type uA) where
   x : A
@@ -225,7 +228,7 @@ def monos (X Y Z : J A) : List (J A) :=
 def lin0 (f : D5 A → A) : List Int → List (D5 A) → A
   | c :: cs, m :: ms => bif decide (c = 0) then lin0 f cs ms else sc (f m) c 0 + lin0 f cs ms
   | _, _ => zr
-def lin (f : D5 A → A) (cs : List Int) (ms : List (D5 A)) : A := sc (lin0 f cs ms) 1 2
+def lin (f : D5 A → A) (cs : List Int) (ms : List (D5 A)) : A := lin0 f cs ms * th
 def linD (cs : List Int) (ms : List (D5 A)) : D5 A := ⟨lin D5.x cs ms, lin D5.y cs ms, lin D5.xx cs ms, lin D5.xy cs ms, lin D5.yy cs ms⟩
 /-- for each coordinate the coefficients of 1, s, s², s³ -/
 abbrev T3 (A : Type uA) := List (D5 A) × List (D5 A) × List (D5 A)
@@ -247,7 +250,7 @@ structure Cell where
 deriving Inhabited
 /-- (n + u) 2^-k and (n + v) 2^-k, k ≤ 40 -/
 def F.affu (n : Int) (k : Nat) : F := bif Nat.ble k 40 then ⟨n * 2 ^ (40 - k) + 2 ^ (40 - k) * 2 ^ 128, (n.natAbs + 1) * 2 ^ (40 - k), 0⟩ else bad
-def F.affv (n : Int) (k : Nat) : F := bif Nat.ble k 40 then ⟨n * 2 ^ (40 - k) + 2 ^ (40 - k) * 2 ^ 1664, (n.natAbs + 1) * 2 ^ (40 - k), 0⟩ else bad
+def F.affv (n : Int) (k : Nat) : F := bif Nat.ble k 40 then ⟨n * 2 ^ (40 - k) + 2 ^ (40 - k) * 2 ^ 2688, (n.natAbs + 1) * 2 ^ (40 - k), 0⟩ else bad
 /-- the square root of 3 -/
 def r3F : F := ⟨1904410002820, 1904410002820, 1⟩
 def F.strip (t : F) : F := ⟨t.c, t.m, 0⟩
@@ -257,18 +260,14 @@ def nwt (f q : F) : F := (q * s1 (cst 2 0) f q).strip
 /-- 1/f; the guess q is only checked: |1 - f q| ≤ d -/
 def inverse (f : F) : Option F :=
   let g := f.strip
-  let q := nwt g (nwt g (nwt g (F.cst (2 ^ 80 / f.c0 L2) 40)))
+  let q := nwt g (nwt g (nwt g (nwt g (F.cst (2 ^ 80 / f.c0 L2) 40))))
   let r := s1 (cst 1 0) f q
   let d := r.m + r.e
   bif Nat.blt d (2 ^ 38) then some ⟨q.c, q.m, q.e + ((q.m + q.e) * d / (2 ^ 40 - d) + 1)⟩ else none
-def cubF (n m : (J F × J F × J F) × J F) : Option (T3 F) :=
-  match inverse n.2.v with
-  | none => none
-  | some i => match inverse m.2.v with
-    | none => none
-    | some k => some (ocubs (n.1.1.div n.2 i, n.1.2.1.div n.2 i, n.1.2.2.div n.2 i) (m.1.1.div m.2 k, m.1.2.1.div m.2 k, m.1.2.2.div m.2 k))
+def cubF (r : F) (m : (J F × J F × J F) × J F) : Option (T3 F) :=
+  (inverse m.2.v).bind fun k => let p := divI m k; let n := halfN r p; (inverse n.2.v).map fun i => ocubs (divI n i) p
 def cellAB (c : Cell) : C2 F × C2 F := chart c.ch (⟨F.affu c.x c.kx, cst 1 0, zr, zr, zr, zr⟩ : J F) ⟨F.affv c.y c.ky, zr, cst 1 0, zr, zr, zr⟩
-def cubG (ab : C2 F × C2 F) : Option (T3 F) := cubF (psiND r3F ab) (sphND ab)
+def cubG (ab : C2 F × C2 F) : Option (T3 F) := cubF r3F (sphND ab)
 def cellCubO (c : Cell) : Option (T3 F) := cubG (cellAB c)
 end Cert
 end
@@ -284,6 +283,7 @@ instance : Ar G where
   neg := F.neg
   sc := G.sc
   cst := F.cst
+  th := thF
   d2 := fun a b c d => t2 a b c d
   d3 := fun a b c d e f => t3 a b c d e f
   d4 := fun a b c d e f g h => t4 a b c d e f g h
@@ -339,7 +339,7 @@ def gm (s : A) (q : T3 A) : GM A :=
   let l' := dot' w n w' n'; let m' := dot' v n v' n'; let k' := dot' u n u' n'
   ⟨dot n n, sc (dot n n') 2 0, d3 E l (-F2) m G k, d6 E' l E l' (-F2') m (-F2) m' G' k G k'⟩
 /-- 1 - g p² -/
-def dfc (g p : A) : A := s1 (cst 1 0) g (p * p)
+def dfc (g p : A) : A := s1 (cst 1 0) (g * p) p
 /-! ## the untrusted guess p -/
 def rtS (n x : Nat) : Nat := Nat.div (Nat.add x (Nat.div n x)) 2
 def rt4 (n x : Nat) : Nat := rtS n (rtS n (rtS n (rtS n x)))
@@ -349,7 +349,7 @@ def guessP (g : F) : F :=
   let n := (g.c0 L3).toNat
   let p0 : F := F.cst (Nat.div (2 ^ 60) (rt4 n (rt4 n (rt4 n (rt4 n (2 ^ 31))))) : Nat) 40
   let g2 := t1 g (F.cst 1 1)
-  nwP g2 (nwP g2 (nwP g2 p0))
+  nwP g2 (nwP g2 (nwP g2 (nwP g2 p0)))
 /-! ## integration -/
 /-- a0 + a1 σ + ... + a4 σ⁴ with error er -/
 structure Out where
@@ -362,10 +362,13 @@ structure Out where
 def Out.add (a b : Out) : Out := ⟨Int.add a.a0 b.a0, Int.add a.a1 b.a1, Int.add a.a2 b.a2, Int.add a.a3 b.a3, Int.add a.a4 b.a4, Int.add a.er b.er⟩
 /-- coefficient number i -/
 def dgt (T i : Nat) : Int := Int.sub (Int.ofNat (Nat.mod (Nat.shiftRight T (Nat.mul 128 i)) (2 ^ 128))) (2 ^ 114)
-/-- 315 times the integral over [-1,1]² of the part with σ^k; 1260 = 4·315 -/
-def intK (T i : Nat) : Int :=
-  Int.add (Int.mul 1260 (dgt T i)) (Int.add (Int.mul 420 (Int.add (dgt T (Nat.add i 2)) (dgt T (Nat.add i 26)))) (Int.add (Int.mul 252 (Int.add (dgt T (Nat.add i 4)) (dgt T (Nat.add i 52))))
-    (Int.add (Int.mul 180 (Int.add (dgt T (Nat.add i 6)) (dgt T (Nat.add i 78)))) (Int.add (Int.mul 140 (dgt T (Nat.add i 28))) (Int.mul 84 (Int.add (dgt T (Nat.add i 30)) (dgt T (Nat.add i 54))))))))
+/-- the slots with even powers u^a v^b, each with 51975 times the integral of u^a v^b over [-1,1]², that is 207900/((a+1)(b+1)) -/
+def evens : List (Nat × Nat) := [(0, 207900), (2, 69300), (4, 41580), (6, 29700), (8, 23100), (10, 18900), (42, 69300), (44, 23100), (46, 13860), (48, 9900), (50, 7700), (84, 41580), (86, 13860), (88, 8316), (90, 5940), (126, 29700), (128, 9900), (130, 5940), 
+  (168, 23100), (170, 7700), (210, 18900)]
+/-- 51975 times the integral over [-1,1]² of the part with σ^k, for i = 441 k -/
+def intK (T i : Nat) : List (Nat × Nat) → Int
+  | [] => 0
+  | (j, w) :: L => Int.add (Int.mul (dgt T (Nat.add i j)) (Int.ofNat w)) (intK T i L)
 def upI (a b : Int) : Int := a * b / 2 ^ 40 + 1
 def powI (iv : Int) : Nat → Int
   | 0 => iv
@@ -374,7 +377,7 @@ def powI (iv : Int) : Nat → Int
 def kapp (d : Int) (n : Nat) : Int := powI (2 ^ 80 / (2 ^ 40 - d) + 1) n - 2 ^ 40
 def F.sup (a : F) : Nat := Nat.add a.m a.e
 /-- s = (m + σ h)/2^20 -/
-def sMod (m h : Int) : F := ⟨m * 2 ^ 20 + h * 2 ^ 20 * 2 ^ 21632, (m.natAbs + h.natAbs) * 2 ^ 20, 0⟩
+def sMod (m h : Int) : F := ⟨m * 2 ^ 20 + h * 2 ^ 20 * 2 ^ 56448, (m.natAbs + h.natAbs) * 2 ^ 20, 0⟩
 def bindO {β γ : Type} (a : Option β) (f : β → Option γ) : Option γ := match a with | none => none | some q => f q
 def roots : List Cell := [⟨0, 1, 0, 2, 1⟩, ⟨1, 1, 0, 2, 1⟩, ⟨2, 1, 0, 1, 0⟩, ⟨3, 1, 0, 1, 0⟩]
 def split (c : Cell) (d : Bool) : Cell × Cell :=
@@ -427,22 +430,22 @@ def gms (s : A) (q : T3 A) : A × A := gmsP (pws s) q
 /-- the three parts of the second derivative of M² g^(-5/2) -/
 def pq3 (p n0 n1 n2 g1 g2 : A) : A × A × A :=
   (p * sc (d2 n1 n1 n0 n2) 2 0, p * d2 (n0 * n1) (sc g1 (-10) 0) (n0 * n0) (sc g2 (-5) 1), p * sc ((n0 * n0) * (g1 * g1)) 35 2)
-def pt3' (t : GM A) (r : A × A) (p p2 : A) : A × A × A := pq3 p (t.M * p2) (t.M' * p2) (r.2 * p2) (t.g' * p2) (r.1 * p2)
-def pt3 (t : GM A) (r : A × A) (p : A) : A × A × A := pt3' t r p (p * p)
+/-- `a * p * p` and not `a * (p * p)`: where `p` is small, `p * p` would lose digits to rounding -/
+def pt3 (t : GM A) (r : A × A) (p : A) : A × A × A := pq3 p (t.M * p * p) (t.M' * p * p) (r.2 * p * p) (t.g' * p * p) (r.1 * p * p)
 /-- only g and M -/
 def g0V (t : V5 A) (n : V3 A) : A × A := (dot n n, d3 (dot t.a t.a) (dot t.w n) (-(sc (dot t.a t.b) 2 0)) (dot t.v n) (dot t.b t.b) (dot t.u n))
 def g0W (t : V5 A) : A × A := g0V t (crs t.a t.b)
 def gm0 (s : A) (q : T3 A) : A × A := g0W (v5 (pws s) q)
 def p0F (p n : A) : A := p * (n * n)
 /-- M² g^(-5/2) with p for g^(-1/2) -/
-def part0 (M p : A) : A := p0F p (M * (p * p))
+def part0 (M p : A) : A := p0F p (M * p * p)
 end
 /-! ## the checks and the result for one patch -/
-/-- what has to be checked, and the enclosure of 315·2^60 times the integral, from the model `tot` and the bound U of the other errors -/
+/-- what has to be checked, and the enclosure of 51975·2^60 times the integral, from the model `tot` and the bound U of the other errors -/
 def outE (kx ky : Nat) (tot : F) (U : Int) : Out :=
   let T := (Int.add tot.c (Int.ofNat L3.H)).toNat
   let z : Int := 2 ^ (Nat.sub 20 (Nat.add kx ky))
-  ⟨Int.mul (intK T 0) z, Int.mul (intK T 169) z, Int.mul (intK T 338) z, Int.mul (intK T 507) z, Int.mul (intK T 676) z, Int.mul (Int.mul (Int.add U tot.e) 1260) z⟩
+  ⟨Int.mul (intK T 0 evens) z, Int.mul (intK T 441 evens) z, Int.mul (intK T 882 evens) z, Int.mul (intK T 1323 evens) z, Int.mul (intK T 1764 evens) z, Int.mul (Int.mul (Int.add U tot.e) 207900) z⟩
 def okP (kx ky : Nat) (p : F) (d : Nat) (m : Nat) : Bool :=
   Nat.blt p.m (2 ^ 114) && Nat.blt d (2 ^ 38) && decide ((p.m : Int) < Int.mul 2 (F.c0 L3 p)) && Nat.blt m (2 ^ 114) && Nat.ble (Nat.add kx ky) 20
 def c2A (kx ky : Nat) (p : F) (d : Nat) (r : F × F × F) : Option Out :=
@@ -472,7 +475,7 @@ def Out.beq (a b : Out) : Bool := decide (a.a0 = b.a0) && decide (a.a1 = b.a1) &
 /-- the total is negative for all |σ| ≤ 1 -/
 def Out.neg (o : Out) : Bool := decide (o.a0 + (o.a1.natAbs + o.a2.natAbs + o.a3.natAbs + o.a4.natAbs : Nat) + o.er < 0)
 /-- the total stays below 2 · 15.999 · 3.14159265 -/
-def Out.low (o : Out) : Bool := decide ((o.a0 + (o.a1.natAbs + o.a2.natAbs + o.a3.natAbs + o.a4.natAbs : Nat) + o.er) * 10 ^ 11 ≤ 315 * 2 ^ 60 * (2 * 15999 * 314159265))
+def Out.low (o : Out) : Bool := decide ((o.a0 + (o.a1.natAbs + o.a2.natAbs + o.a3.natAbs + o.a4.natAbs : Nat) + o.er) * 10 ^ 11 ≤ 51975 * 2 ^ 60 * (2 * 15999 * 314159265))
 /-! ## all stretches at once -/
 /-- the part of a patch that depends on the stretch; q is the shape -/
 def cQ (i : Nat) (m h : Int) (c : Cell) (q : T3 F) : Option Out := match i with | 0 => c0Q m h c (turnT 0 q) | 1 => c0Q m h c (turnT 1 q) | _ => c2Q m h c q

@@ -11,8 +11,8 @@ variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOr
 def GM.map {A B} (f : A → B) (t : GM A) : GM B := ⟨f t.g, f t.g', f t.M, f t.M'⟩
 attribute [local instance] arA in
 /-- g, M and their derivatives as computed by the program enclose the exact ones: they can be computed for pairs (model, value) -/
-theorem gmR (hu : Bd u 1) (hv : Bd v 1) (hs : Bd σ 1) (I : Ar F) (e : I = arS L3) {x : F} (hx : E3 u v σ x s) {q : T3 (Md kp3 755 (mo u v σ))} (f : Four3 q) :
-    ∃ (t : GM (Md kp3 755 (mo u v σ))) (z : Md kp3 755 (mo u v σ) × Md kp3 755 (mo u v σ)),
+theorem gmR (hu : Bd u 1) (hv : Bd v 1) (hs : Bd σ 1) (I : Ar F) (e : I = arS L3) {x : F} (hx : E3 u v σ x s) {q : T3 (Md kp3 1975 (mo u v σ))} (f : Four3 q) :
+    ∃ (t : GM (Md kp3 1975 (mo u v σ))) (z : Md kp3 1975 (mo u v σ) × Md kp3 1975 (mo u v σ)),
       gm (A := F) x (q.map (·.1.1)) = t.map (·.1.1) ∧ gm s (q.map (·.1.2)) = t.map (·.1.2) ∧
       gms (A := F) x (q.map (·.1.1)) = (z.1.1.1, z.2.1.1) ∧ gms s (q.map (·.1.2)) = (z.1.1.2, z.2.1.2) := by
   letI := arM ok3 (wt3 hu hv hs) I e
@@ -161,17 +161,17 @@ theorem gd_ab (a : List Int) (i : Nat) : (a.getD i 0).natAbs ≤ abL a := by
 /-- the digits that stand for a list of coefficients -/
 theorem map_dg (n : Nat) (a : List Int) : (ixl n a).map dg = a.map fun x => (x + ℍ).toNat := by induction a generalizing n <;> grind [ixl, dg]
 /-- `dgt` reads off the coefficients of a model -/
-theorem dgt_ok {t : F} {a : List Int} (r : Rp kp3 755 t a) (hm : t.m < 2 ^ 114) {i : Nat} (hi : i < 1521) : dgt (t.c + (L3.H : Nat)).toNat i = a.getD i 0 := by
-  have Z := zs_all (1521 - a.length)
-  have ln : (a ++ zs (1521 - a.length)).length = L3.n := by have := r.l; simp [zs]; show _ = 1521; omega
-  have hs : abL (a ++ zs (1521 - a.length)) < ℍ := by rw [ab_z Z]; have := r.m; omega
+theorem dgt_ok {t : F} {a : List Int} (r : Rp kp3 1975 t a) (hm : t.m < 2 ^ 114) {i : Nat} (hi : i < 3969) : dgt (t.c + (L3.H : Nat)).toNat i = a.getD i 0 := by
+  have Z := zs_all (3969 - a.length)
+  have ln : (a ++ zs (3969 - a.length)).length = L3.n := by have := r.l; simp [zs]; show _ = 3969; omega
+  have hs : abL (a ++ zs (3969 - a.length)) < ℍ := by rw [ab_z Z]; have := r.m; omega
   have T := T_eq ok3 ln hs
-  have D := pn_digit ((ixl 0 (a ++ zs (1521 - a.length))).map dg) i fun x hx => by
+  have D := pn_digit ((ixl 0 (a ++ zs (3969 - a.length))).map dg) i fun x hx => by
     obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx; have := (dg_lt hs y hy).1; omega
   rw [← T, pk_z Z, r.c, map_dg] at D
   have b := gd_ab a i; have := r.m
-  have e : ((a ++ zs (1521 - a.length)).map fun x => (x + ℍ).toNat).getD i 0 = (a.getD i 0 + ℍ).toNat := by
-    change _ = 1521 at ln; grind [zs]
+  have e : ((a ++ zs (3969 - a.length)).map fun x => (x + ℍ).toNat).getD i 0 = (a.getD i 0 + ℍ).toNat := by
+    change _ = 3969 at ln; grind [zs]
   show ((_ >>> (128 * i) % 2 ^ 128 : Nat) : Int) - 2 ^ 114 = _
   rw [Nat.shiftRight_eq_div_pow, Nat.pow_mul]
   exact (congrArg (fun n : Nat => (n : Int) - 2 ^ 114) (D.trans e)).trans (by omega)
@@ -192,7 +192,7 @@ theorem sF_filter {w : Nat → α} {g : Nat → Int} {q : Nat → Bool} {L : Lis
     · rcases h i (.head _) c with e | e <;> rw [e] <;> simp only [Bool.false_eq_true, if_false] <;> grind
     · rfl
 /-- the value at w of the polynomial in the model t, whose coefficients are digits of t.c -/
-def mv (w : Nat → α) (t : F) : α := sF w (dgt (t.c + (L3.H : Nat)).toNat) (List.range' 0 755)
+def mv (w : Nat → α) (t : F) : α := sF w (dgt (t.c + (L3.H : Nat)).toNat) (List.range' 0 1975)
 /-- a polynomial as such a sum -/
 theorem evl_sF (w : Nat → α) (g : Nat → Int) : ∀ (N n : Nat) (a : List Int), a.length ≤ N → (∀ i, i < N → g (n + i) = a.getD i 0) →
       evl w n a = sF w g (List.range' n N)
@@ -203,20 +203,20 @@ theorem evl_sF (w : Nat → α) (g : Nat → Int) : ∀ (N n : Nat) (a : List In
         simp only [Nat.add_zero, List.getD_nil, List.getD_cons_zero, evl, List.tail] at * <;> rw [this] <;> grind
     rw [t, evl_sF w g N (n + 1) a.tail (by simp; omega) fun i hi => by have := h (i + 1) (by omega); cases a <;> grind]; rfl
 /-- the coefficients of a model can be read off, and those that are not kept are 0 -/
-theorem Rp.val {t : F} {a : List Int} (r : Rp kp3 755 t a) (hm : t.m < 2 ^ 114) (w : Nat → α) :
-    evl w 0 a = mv w t ∧ ∀ i, i < 755 → kp3 i = false → dgt (t.c + (L3.H : Nat)).toNat i = 0 := by
-  have D := fun i (h : i < 755) => dgt_ok r hm (i := i) (by omega)
+theorem Rp.val {t : F} {a : List Int} (r : Rp kp3 1975 t a) (hm : t.m < 2 ^ 114) (w : Nat → α) :
+    evl w 0 a = mv w t ∧ ∀ i, i < 1975 → kp3 i = false → dgt (t.c + (L3.H : Nat)).toNat i = 0 := by
+  have D := fun i (h : i < 1975) => dgt_ok r hm (i := i) (by omega)
   have S : ∀ (a : List Int) n, Sp kp3 n a → ∀ i, kp3 (n + i) = false → a.getD i 0 = 0 := fun a => by
     induction a with
     | nil => simp
     | cons z a ih => intro n s i h; cases i with | zero => exact s.1 h | succ i => exact ih (n + 1) s.2 i (by grind)
-  exact ⟨evl_sF w _ 755 0 a r.l fun i h => by rw [Nat.zero_add]; exact D i h, fun i h k => (D i h).trans (S a 0 r.s i (by rwa [Nat.zero_add]))⟩
+  exact ⟨evl_sF w _ 1975 0 a r.l fun i h => by rw [Nat.zero_add]; exact D i h, fun i h k => (D i h).trans (S a 0 r.s i (by rwa [Nat.zero_add]))⟩
 /-- a model encloses x: x is close to the value of its polynomial -/
 theorem E3.val {t : F} {x : α} (h : E3 u v σ t x) (hm : t.m < 2 ^ 114) : Bd (QQ * x - mv (mo u v σ) t) (nc t.e) := by
   obtain ⟨a, r, b⟩ := h hm; rwa [(r.val hm _).1] at b
 /-! ## integrals of polynomials -/
 /-- the integral of monomial i -/
-def mm (σ : α) (i : Nat) : α := mom (i % 13) * mom (i / 13 % 13) * σ ^ (i / 169)
+def mm (σ : α) (i : Nat) : α := mom (i % 21) * mom (i / 21 % 21) * σ ^ (i / 441)
 section
 variable (H : Complete α)
 include H
@@ -229,11 +229,11 @@ theorem J_cst (c : α) : Sq (fun _ _ => c) ∧ integral2 (fun _ _ => c) = 4 * c 
 theorem sF_J (σ : α) (g : Nat → Int) : ∀ L, Sq (fun u v => sF (mo u v σ) g L) ∧ integral2 (fun u v => sF (mo u v σ) g L) = sF (mm σ) g L
   | [] => by have := J_cst H 0; exact ⟨this.1, this.2.trans (Semiring.mul_zero _)⟩
   | i :: L => by
-    have M := (rules H).mon (i % 13) (i / 13 % 13)
-    have M2 := (rules H).smul ((g i : α) * σ ^ (i / 169)) _ M.1
+    have M := (rules H).mon (i % 21) (i / 21 % 21)
+    have M2 := (rules H).smul ((g i : α) * σ ^ (i / 441)) _ M.1
     have A := (rules H).add _ _ M2.1 (sF_J σ g L).1
     rw [M2.2, M.2, (sF_J σ g L).2] at A
-    have e : (fun u v => sF (mo u v σ) g (i :: L)) = fun u v => (g i : α) * σ ^ (i / 169) * (u ^ (i % 13) * v ^ (i / 13 % 13)) + sF (mo u v σ) g L := by
+    have e : (fun u v => sF (mo u v σ) g (i :: L)) = fun u v => (g i : α) * σ ^ (i / 441) * (u ^ (i % 21) * v ^ (i / 21 % 21)) + sF (mo u v σ) g L := by
       funext u v; simp only [sF, mo]; grind
     rw [e]
     exact ⟨A.1, A.2.trans (by simp only [sF, mm]; grind)⟩
@@ -241,7 +241,7 @@ theorem sF_J (σ : α) (g : Nat → Int) : ∀ L, Sq (fun u v => sF (mo u v σ) 
 theorem int_bd {f : α → α → α} (hf : Sq f) {t : F} {E : α} (h : ∀ u v, Bd u 1 → Bd v 1 → Bd (QQ * f u v - mv (mo u v σ) t) E) :
     Bd (QQ * integral2 f - mv (mm σ) t) (4 * E) := by
   have k0 := (rules H).smul QQ _ hf
-  have k1 := sF_J H σ (dgt (t.c + (L3.H : Nat)).toNat) (List.range' 0 755)
+  have k1 := sF_J H σ (dgt (t.c + (L3.H : Nat)).toNat) (List.range' 0 1975)
   have c := J_cst H (-E)
   have a1 := (rules H).add _ _ k0.1 c.1; have a2 := (rules H).add _ _ k1.1 c.1
   have m1 := (rules H).mono _ _ a1.1 k1.1 fun u v h1 h2 h3 h4 => by have := (h u v ⟨h1, h2⟩ ⟨h3, h4⟩).2; unfold mv at this; grind
@@ -250,33 +250,45 @@ theorem int_bd {f : α → α → α} (hf : Sq f) {t : F} {E : α} (h : ∀ u v,
 end
 /-- odd powers have integral 0 -/
 theorem mom_odd {n : Nat} (h : n % 2 ≠ 0) : (mom n : α) = 0 := by unfold mom; rw [ite_eq_right h]; grind
-/-- the slots with even powers of u and v -/
-def J10 : List Nat := [0, 2, 4, 6, 26, 28, 30, 52, 54, 78]
-def qk (i : Nat) : Bool := kp3 i && decide (i % 13 % 2 = 0) && decide (i / 13 % 13 % 2 = 0)
+def qk (i : Nat) : Bool := kp3 i && decide (i % 21 % 2 = 0) && decide (i / 21 % 21 % 2 = 0)
 set_option maxRecDepth 20000 in
 /-- the slots that count: kept, and even in u and v -/
-theorem J50_eq : (List.range' 0 755).filter qk =
-(List.range 5).flatMap fun k => J10.map (169 * k + ·) := by decide +kernel
+theorem qk_eq : (List.range' 0 1975).filter qk = (List.range 5).flatMap fun k => evens.map (441 * k + ·.1) := by decide +kernel
+theorem evens_ok : ∀ p ∈ evens, p.1 < 441 ∧ p.1 % 21 % 2 = 0 ∧ p.1 / 21 % 2 = 0 ∧ (p.1 % 21 + 1) * (p.1 / 21 + 1) * p.2 = 207900 := by decide
 /-- `intK` adds up the part with σ^k -/
-theorem blk (T : Nat) (σ : α) (k : Nat) : 315 * sF (mm σ) (dgt T) (J10.map (169 * k + ·)) = σ ^ k * (intK T (169 * k) : α) := by
-  have M : ∀ j, j < 169 → mm σ (169 * k + j) = mom (j % 13) * mom (j / 13) * σ ^ k := fun j hj => by
-    unfold mm; rw [show (169 * k + j) % 13 = j % 13 by omega, show (169 * k + j) / 13 % 13 = j / 13 by omega, show (169 * k + j) / 169 = k by omega]
-  have m : (mom 0 : α) = 2 ∧ (mom 2 : α) = 2 / 3 ∧ (mom 4 : α) = 2 / 5 ∧ (mom 6 : α) = 2 / 7 := by simp [mom]; grind
-  simp only [J10, List.map_cons, List.map_nil, sF, M, Nat.reduceLT, Nat.reduceMod, Nat.reduceDiv, m, intK,
-    Int.add_def, Int.mul_def, Nat.add_eq, Nat.add_zero, Ring.intCast_add, Ring.intCast_mul]
-  have := M 0; simp [m] at this; grind
-/-- 315 times the integral of the polynomial in t, as the program computes it -/
-theorem intK_eq {t : F} {a : List Int} (r : Rp kp3 755 t a) (hm : t.m < 2 ^ 114) (σ : α) :
+theorem blk (T : Nat) (σ : α) (k : Nat) : 51975 * sF (mm σ) (dgt T) (evens.map (441 * k + ·.1)) = σ ^ k * (intK T (441 * k) evens : α) := by
+  have h := evens_ok
+  generalize evens = L at h
+  induction L with
+  | nil => simp only [List.map_nil, sF, intK, Ring.intCast_zero]; grind
+  | cons p L ih =>
+    obtain ⟨j, w⟩ := p
+    obtain ⟨h1, h2, h3, h4⟩ := h _ (.head _); have ih := ih fun q m => h q (.tail _ m)
+    simp only at h1 h2 h3 h4
+    simp only [List.map_cons, sF, intK, Int.add_def, Int.mul_def, Nat.add_eq, Ring.intCast_add, Ring.intCast_mul]
+    have M : mm σ (441 * k + j) = mom (j % 21) * mom (j / 21) * σ ^ k := by
+      unfold mm; rw [show (441 * k + j) % 21 = j % 21 by omega, show (441 * k + j) / 21 % 21 = j / 21 by rw [show (441 * k + j) / 21 = 21 * k + j / 21 by omega]; omega, show (441 * k + j) / 441 = k by omega]
+    have e : 51975 * (mom (j % 21) * mom (j / 21)) = ((Int.ofNat w : Int) : α) := by
+      have q : ((((j % 21 + 1 : Nat) : Int) : α) * (((j / 21 + 1 : Nat) : Int) : α)) * ((Int.ofNat w : Int) : α) = 207900 := by
+        rw [← Ring.intCast_mul, ← Ring.intCast_mul]; exact (congrArg (fun n : Nat => ((n : Int) : α)) h4).trans (Ring.intCast_ofNat 207900)
+      have a0 := OrderedRing.pos_intCast_of_pos (R := α) _ (show (0:Int) < ((j % 21 + 1 : Nat) : Int) by omega); have b0 := OrderedRing.pos_intCast_of_pos (R := α) _ (show (0:Int) < ((j / 21 + 1 : Nat) : Int) by omega)
+      unfold mom; rw [if_pos h2, if_pos h3, ← Ring.intCast_natCast (j % 21 + 1), ← Ring.intCast_natCast (j / 21 + 1), Field.div_eq_mul_inv, Field.div_eq_mul_inv]
+      generalize (((j % 21 + 1 : Nat) : Int) : α) = a at *; generalize (((j / 21 + 1 : Nat) : Int) : α) = b at *; generalize ((Int.ofNat w : Int) : α) = w at *
+      have i := Field.mul_inv_cancel (show a ≠ 0 by grind); have j := Field.mul_inv_cancel (show b ≠ 0 by grind)
+      rw [show 51975 * (2 * a⁻¹ * (2 * b⁻¹)) = 207900 * (a⁻¹ * b⁻¹) by grind, ← q, show a * b * w * (a⁻¹ * b⁻¹) = a * a⁻¹ * (b * b⁻¹) * w by grind, i, j]; grind
+    rw [M]; grind
+/-- 51975 times the integral of the polynomial in t, as the program computes it -/
+theorem intK_eq {t : F} {a : List Int} (r : Rp kp3 1975 t a) (hm : t.m < 2 ^ 114) (σ : α) :
     let T := (t.c + (L3.H : Nat)).toNat
-    315 * mv (mm σ) t = (intK T 0 : α) + σ * (intK T 169 : α) + σ ^ 2 * (intK T 338 : α) + σ ^ 3 * (intK T 507 : α) + σ ^ 4 * (intK T 676 : α) := by
+    51975 * mv (mm σ) t = (intK T 0 evens : α) + σ * (intK T 441 evens : α) + σ ^ 2 * (intK T 882 evens : α) + σ ^ 3 * (intK T 1323 evens : α) + σ ^ 4 * (intK T 1764 evens : α) := by
   intro T
   have b0 := blk T σ 0; have b1 := blk T σ 1; have b2 := blk T σ 2; have b3 := blk T σ 3; have b4 := blk T σ 4
   have e := (r.val hm (mm σ)).2
-  unfold mv; rw [sF_filter (q := qk) fun i l h => ?_, J50_eq]
+  unfold mv; rw [sF_filter (q := qk) fun i l h => ?_, qk_eq]
   · simp only [List.range, List.range.loop, List.flatMap_cons, List.flatMap_nil, sF_app, Nat.reduceMul] at *; simp only [sF]; grind
-  · by_cases c : i % 13 % 2 = 0 ∧ i / 13 % 13 % 2 = 0
+  · by_cases c : i % 21 % 2 = 0 ∧ i / 21 % 21 % 2 = 0
     · simp only [qk, c.1, c.2, decide_true, Bool.and_true] at h; exact .inl (e i (by simpa using l) h)
-    · right; unfold mm; by_cases d : i % 13 % 2 = 0
+    · right; unfold mm; by_cases d : i % 21 % 2 = 0
       · rw [mom_odd fun e => c ⟨d, e⟩]; grind
       · rw [mom_odd d]; grind
 /-! ## the model of s -/
@@ -284,9 +296,9 @@ theorem intK_eq {t : F} {a : List Int} (r : Rp kp3 755 t a) (hm : t.m < 2 ^ 114)
 def sOf (m h : Int) (σ : α) : α := ((m : α) + σ * (h : α)) * P 20
 /-- the model `sMod` encloses s -/
 theorem sMod_ok (m h : Int) (u v σ : α) : E3 u v σ (sMod m h) (sOf m h σ) := by
-  refine Enc.two 168 (by decide) (by decide) (by decide) (mo_0 _ _ _) (x := m * 2 ^ 20) (y := h * 2 ^ 20) (by omega) ?_
+  refine Enc.two 440 (by decide) (by decide) (by decide) (mo_0 _ _ _) (x := m * 2 ^ 20) (y := h * 2 ^ 20) (by omega) ?_
   have e : (P 20 : α) * QQ = 2 ^ 20 := by unfold QQ; rw [nc_pow, ← P_neg_nat, ← P_neg_nat, ← P_add]; congr 1
-  have m1 : mo u v σ (1 + 168) = σ := by simp only [mo]; grind
+  have m1 : mo u v σ (1 + 440) = σ := by simp only [mo]; grind
   unfold sOf; rw [m1, Ring.intCast_mul, Ring.intCast_mul, cast_two_pow, ← e]; grind
 /-! ## cells -/
 /-- the integral of f over a cell -/
@@ -343,10 +355,10 @@ theorem guess_ex {g : F} {x : α} (h : E3 u v σ g x) : ∃ y, E3 u v σ (guessP
   letI := arM ok3 (wt3 hu hv hs) instArG arF_eq.2
   obtain ⟨z, hz⟩ := Enc.strip h
   have N : ∀ {p}, (∃ y : α, E3 u v σ p y) → ∃ y : α, E3 u v σ (nwP (t1 g.strip (F.cst 1 1)) p) y := fun {p} ⟨y, hp⟩ =>
-    let q : Md kp3 755 (mo u v σ) := ⟨(p, y), hp⟩; let z : Md kp3 755 (mo u v σ) := ⟨(g.strip, z), hz⟩
+    let q : Md kp3 1975 (mo u v σ) := ⟨(p, y), hp⟩; let z : Md kp3 1975 (mo u v σ) := ⟨(g.strip, z), hz⟩
     have E : E3 u v σ (t2 p (F.cst 3 1) (F.neg (t1 (t1 (t1 g.strip (F.cst 1 1)) p) p)) p) _ := (Ar.d2 q (Ar.cst 3 1) (-(z * Ar.cst 1 1 * q * q)) q).2
     Enc.strip E
-  exact N (N (N ⟨_, cst_one ok3 (wt3 hu hv hs) _ 40⟩))
+  exact N (N (N (N ⟨_, cst_one ok3 (wt3 hu hv hs) _ 40⟩)))
 /-- a model whose constant coefficient is more than half of the sum of all is positive -/
 theorem pos_ok {p : F} {y : α} (h : E3 u v σ p y) (he : p.e = 0) (hm : p.m < 2 ^ 114) (hc : (p.m : Int) < 2 * F.c0 L3 p) : 0 < y := by
   obtain ⟨a, r, b⟩ := h hm
@@ -370,9 +382,9 @@ theorem root_pt {rt : α → α} (hrt : IsRt rt) {g : F} {x : α} (hg : E3 u v �
   obtain ⟨h0, h1, h2⟩ := h
   have q0 := pos_ok hu hv hs hp rfl h0 h2
   have D := up3 hu hv hs (f := dfc (A := G) g (guessP g)) (x := @dfc α arA x q)
-    (letI := arM ok3 (wt3 hu hv hs) instArG arF_eq.2; (dfc ⟨(g, x), hg⟩ ⟨(guessP g, q), hp⟩ : Md kp3 755 (mo u v σ)).2)
+    (letI := arM ok3 (wt3 hu hv hs) instArG arF_eq.2; (dfc ⟨(g, x), hg⟩ ⟨(guessP g, q), hp⟩ : Md kp3 1975 (mo u v σ)).2)
     (by have : _ + _ < 2 ^ 38 := h1; omega)
-  rw [show @dfc α arA x q = 1 - x * (q * q) by simp only [dfc, cst1]; rfl] at D
+  rw [show @dfc α arA x q = 1 - x * (q * q) by simp only [dfc, cst1]; exact congrArg (1 - ·) (Semiring.mul_assoc x q q)] at D
   generalize F.sup (dfc (A := G) g (guessP g)) = d at *
   have pq := p40 (α := α)
   have hlt : P 40 * (((d : Nat) : Int) : α) < 1 := by
@@ -385,9 +397,9 @@ theorem root_pt {rt : α → α} (hrt : IsRt rt) {g : F} {x : α} (hg : E3 u v �
   unfold kapp; rw [Ring.intCast_sub]; grind
 end
 /-! ## from bounds at the points to the integral -/
-/-- what an `Out` says about a quantity X: 315·2^60·X is a0 + a1 σ + ... up to er -/
+/-- what an `Out` says about a quantity X: 51975·2^60·X is a0 + a1 σ + ... up to er -/
 def OutOK (σ : α) (o : Out) (X : α) : Prop :=
-  Bd (315 * (QQ * 2 ^ 20) * X - ((o.a0 : α) + σ * (o.a1 : α) + σ ^ 2 * (o.a2 : α) + σ ^ 3 * (o.a3 : α) + σ ^ 4 * (o.a4 : α))) (o.er : α)
+  Bd (51975 * (QQ * 2 ^ 20) * X - ((o.a0 : α) + σ * (o.a1 : α) + σ ^ 2 * (o.a2 : α) + σ ^ 3 * (o.a3 : α) + σ ^ 4 * (o.a4 : α))) (o.er : α)
 /-- sums of enclosures -/
 theorem OutOK.add {a b : Out} {x y : α} (h : OutOK σ a x) (k : OutOK σ b y) : OutOK σ (a.add b) (x + y) := by
   obtain ⟨h1, h2⟩ := Bd.add h k
@@ -407,7 +419,7 @@ theorem core_int (H : Complete α) {c : Cell} {tot : F} {U : Int} (c4 : tot.m < 
   have ep : (2:α) ^ 20 * P ((c.kx : Int) + c.ky) = 2 ^ (20 - (c.kx + c.ky)) := by
     have := P_mul_pow (α := α) (c.kx + c.ky)
     rw [show 20 = (20 - (c.kx + c.ky)) + (c.kx + c.ky) by omega, Semiring.pow_add, ← Int.natCast_add]; simp; grind
-  have S := I.scale (mul_nn (show (0:α) ≤ 315 by grind) (lle (pow_ps two_pos (20 - (c.kx + c.ky)))))
+  have S := I.scale (mul_nn (show (0:α) ≤ 51975 by grind) (lle (pow_ps two_pos (20 - (c.kx + c.ky)))))
   unfold OutOK cInt outE
   simp only [Int.mul_def, Int.add_def, Int.ofNat_eq_natCast, Nat.sub_eq, Nat.add_eq, Ring.intCast_mul, Ring.intCast_add, cast_two_pow, nc] at *
   exact cast (by congr 1; grind) (S.mono (Std.le_of_eq (by grind)))
@@ -423,7 +435,7 @@ def der : Nat → Nat | 1 => 0 | i => i
 /-- the three parts add up to the second density formula, up to the factors θ w^j -/
 theorem Wi_pt3 (t : GM α) (z : α × α) (q θ w : α) : let r := @pt3 α arA t z q
     r.1 * (θ * w ^ 0 - 1) + r.2.1 * (θ * w ^ 1 - 1) + r.2.2 * (θ * w ^ 2 - 1) = Wi 2 t.M t.M' z.2 t.g' z.1 (q ^ 5 * θ) (q ^ 2 * w) - (r.1 + r.2.1 + r.2.2) := by
-  simp only [Wi, pt3, pt3', pq3, Ar.d2, Ar.sc, P_zero, P1, P2]; grind
+  simp only [Wi, pt3, pq3, Ar.d2, Ar.sc, P_zero, P1, P2]; grind
 /-- the same for the density itself -/
 theorem Wi_part0 (M q θ w : α) : @part0 α arA M q * (θ * w ^ 0 - 1) = M * M * (q ^ 5 * θ) - @part0 α arA M q := by
   simp only [part0, p0F]; grind

@@ -1,4 +1,4 @@
-"""Spec.lean typed over line by line into floating point (six faces, homogeneous coordinates a, b), and compared with numerics.py."""
+"""The new Spec.lean (certify/exact/lean-kernel/src) typed over line by line into floating point (six faces, homogeneous coordinates a, b), and compared with numerics.py."""
 import numpy as np
 from surface import Jet, mg, dot, cross
 import numerics as nu
@@ -15,7 +15,7 @@ def Path(uu,vv,a,b):
     A=[rc(N[0],D),rc(N[1],D),rc(N[2],D)+3/16*rc(D,D)]
     C=.5*(rc(N[0],N[0])+rc(N[1],N[1])+rc(N[2],N[2]))-1/8*rc(Ds,D)+3/8*rc(N[2],D)+9/256*rc(D,D)
     i=(rc(a,a)+rc(b,b)).inv(); p=[2.*rc(a,b)*i,2.*(a[1]*b[0]-a[0]*b[1])*i,(rc(b,b)-rc(a,a))*i]; r2=p[0]*p[0]+p[1]*p[1]
-    U1=[(7-5.*r2)*p[0]+.25*(p[0]*p[0]*p[0]-3.*p[0]*p[1]*p[1]), (-(7-5.*r2))*p[1]+.25*(3.*p[0]*p[0]*p[1]-p[1]*p[1]*p[1]),4.*p[2]-p[0]*p[1]]
+    U1=[(7-5.*r2)*p[0]+(1/3)*(p[0]*p[0]*p[0]-3.*p[0]*p[1]*p[1]), (-(7-5.*r2))*p[1]+(1/3)*(3.*p[0]*p[0]*p[1]-p[1]*p[1]*p[1]),4.*p[2]-(4/3)*(p[0]*p[1])]
     U2=[-3.*p[1]*p[2],-3.*p[0]*p[2],-5.*r2]; U3=[p[1],p[0],-p[2]]; iC=C.inv()
     return [uu**3*(A[c]*iC)+uu**2*vv*U1[c]+uu*vv**2*U2[c]+vv**3*U3[c] for c in range(3)],p
 def faces():

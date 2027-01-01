@@ -11,10 +11,12 @@ The first is about one path and has no hypothesis. The second has only the two t
 
 Two known theorems are proved on the way: every such eversion has four sheets through a point at some time (Max and Banchoff; Hughes; `Sheets.four_sheets`), and n sheets through a point cost at least 4 pi n (Li and Yau 1982; `Plane.li_yau`). `TRUST.md` says what a reader has to judge.
 
-**How it works.** The halfway surface: its bending density is the Laplacian of log C, with a positive polynomial C of degree 8, and by the divergence theorem on the six faces of the sphere the integral of that is 16 pi. After it, the time is cut into 28 stretches. On two of them, next to the halfway surface, the second derivative of the energy is shown to be negative; on the others the energy itself is bounded by 15.999 pi. For each stretch the surface is cut into patches, and on each patch every quantity is a polynomial plus a proved bound for the error.
+**How it works.** The halfway surface: its bending density is the Laplacian of log C, with a positive polynomial C of degree 8, and by the divergence theorem on the six faces of the sphere the integral of that is 16 pi. After it, the time is cut into 26 stretches. On one of them, next to the halfway surface, the second derivative of the energy is shown to be negative; on the others the energy itself is bounded by 15.999 pi. For each stretch the surface is cut into patches, and on each patch every quantity is a polynomial plus a proved bound for the error.
 - *Four sheets.* The number of pairs of opposite points that meet during an eversion is odd; if four sheets never met it would be even. Lean counts with sums over a fine grid, so nothing has to be in general position. The argument is in `FOUR-SHEETS.md`.
+- *The halfway surface as one fraction.* In the coordinates of the sphere it is a polynomial of degree 4 divided by another (`half_v` in `src/Calculus.lean`), so one division gives it on a whole patch.
+- *Degree.* Polynomials have degree at most 10 in the two coordinates of a patch and at most 4 in time.
 - *Large numbers.* All coefficients of a polynomial are packed into one large whole number, 128 bits for each. One multiplication of whole numbers then multiplies two polynomials (Kronecker substitution, a standard method). Lean's kernel hands such multiplications to the GMP library, so GMP is trusted, as it is for the kernel in general.
-- *One rule for all stretches.* The stretches use 24,116 patches in all, in 7,208 groups. The kernel works out the shape of a patch once for each group and uses it for every stretch in the group (`AccR.run` in `src/Path.lean`). The groups cover 5,632 different rectangles: some are reached by more than one order of cuts and are worked out again each time.
+- *One rule for all stretches.* The stretches use 6,249 patches in all, in 1,127 groups. The kernel works out the shape of a patch once for each group and uses it for every stretch in the group (`AccR.run` in `src/Path.lean`). The groups cover 1,110 different rectangles: some are reached by more than one order of cuts and are worked out again each time.
 
 | File | Content | Has to be read? |
 |---|---|---|
@@ -22,7 +24,7 @@ Two known theorems are proved on the way: every such eversion has four sheets th
 | Result | the two final theorems | yes, their statements and the definitions before them |
 | Geometry | the integrand is H^2 dA, the six faces cover the sphere once, the symmetries | the statements of `integrand_is_H2dA`, `face_cover`, `face_unique`, which say how to read the definition of the energy |
 | Program | the calculation, as definitions | no |
-| Data | the stretches, and how the surface is cut up for each (one letter for each cut or patch, 20 kB) | no |
+| Data | the stretches, and how the surface is cut up for each (one letter for each cut or patch, 5 kB) | no |
 | Fill, Join, Part1 to Part4 | write down the claims for the groups of patches and add them up. Not trusted: the kernel checks every claim | no |
 | Halfway, Half16 | why the halfway surface costs 16 pi | no |
 | Change, Energy, Faces | change of variables in the integral and in H^2 dA; the energy is twice the integral over the four rectangles that the program uses, and the same at the times s and -s | no |
@@ -37,6 +39,6 @@ Two known theorems are proved on the way: every such eversion has four sheets th
 | Density | the energy has the two derivatives in time that the program bounds | no |
 | Numbers, Model, Calculus, Patch, Path | the proof that the answers of the program enclose the exact integrals, that the derivatives are the right ones, and that the stretches cover the path | no |
 
-**Checked besides:** nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (31 December 2026, 19 minutes on four cores). With the same subdivision the check fails for slightly more than was proved (a limit of 15.998 pi, or either range one step of 2^-20 longer). This shows that the check can fail, not that those claims are false. It also failed, in an earlier version of these files, with one sign changed in the table of coefficients.
+**Checked besides:** nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (1 January 2027, 6 minutes on four cores). In earlier versions of these files the check failed when one sign in the table of coefficients was changed, and when the limit was set a little lower than was proved. This shows that the check can fail.
 
-Run `./check.sh` (25 minutes on four cores, 2.3 GB of memory for each of four jobs). `SECOND=1 ./check.sh` also runs nanoda. Written and checked by AI; no mathematician has reviewed it.
+Run `./check.sh` (about 10 minutes on four cores, about 2.5 GB of memory for each of four jobs). `SECOND=1 ./check.sh` also runs nanoda (about 15 minutes in all; nanoda needs about 4.5 GB). The full run of 1 January 2027 took 15 minutes 25 seconds; with the previous numbers and the earlier program it took 42 minutes 29 seconds. Written and checked by AI; no mathematician has reviewed it.

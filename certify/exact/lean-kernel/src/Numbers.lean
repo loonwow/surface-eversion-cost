@@ -253,11 +253,11 @@ structure LvOK (l : Lv) (kp : Nat → Bool) (h : Nat) : Prop where
   o3 : l.nk = sN ((List.range' 0 l.n).map fun i => if kp i then 1 else 0)
   o4 : ∀ i, kp i = true → i < h
   o5 : 2 * h ≤ l.n
-def kp2 (i : Nat) : Bool := decide (i % 13 + i / 13 ≤ 6)
-def kp3 (i : Nat) : Bool := decide (i % 13 + i / 13 % 13 ≤ 6 ∧ i / 169 ≤ 4)
-theorem ok2 : LvOK L2 kp2 79 := ⟨by decide +kernel, by decide +kernel, by decide +kernel, by grind [kp2], by decide⟩
+def kp2 (i : Nat) : Bool := decide (i % 21 + i / 21 ≤ 10)
+def kp3 (i : Nat) : Bool := decide (i % 21 + i / 21 % 21 ≤ 10 ∧ i / 441 ≤ 4)
+theorem ok2 : LvOK L2 kp2 211 := ⟨by decide +kernel, by decide +kernel, by decide +kernel, by grind [kp2], by decide⟩
 set_option maxRecDepth 20000 in
-theorem ok3 : LvOK L3 kp3 755 := ⟨by decide +kernel, by decide +kernel, by decide +kernel, by grind [kp3], by decide⟩
+theorem ok3 : LvOK L3 kp3 1975 := ⟨by decide +kernel, by decide +kernel, by decide +kernel, by grind [kp3], by decide⟩
 /-- the coefficients with their positions -/
 def ixl : Nat → List Int → List (Nat × Int)
   | _, [] => []
@@ -393,6 +393,29 @@ structure Rp (kp : Nat → Bool) (h : Nat) (t : F) (a : List Int) : Prop where
   s : Sp kp 0 a
   c : pk a = t.c
   m : abL a ≤ t.m
+/-! ## the operations on signs are the usual ones -/
+theorem zB_eq (a b : Nat) : zB a b = (a : Int) - b := by
+  unfold zB
+  cases h : Nat.sub b a with
+  | zero => have : b - a = 0 := h; show ((a - b : Nat) : Int) = _; omega
+  | succ k => have : b - a = k + 1 := h; show Int.negSucc k = _; omega
+theorem zA_eq (a b : Int) : zA a b = a + b := by
+  cases a <;> cases b <;> simp only [zA, zB_eq, Nat.add_eq, Nat.succ_eq_add_one, Int.ofNat_eq_natCast] <;> omega
+theorem zS_eq (a b : Int) : zS a b = a - b := by
+  cases a <;> cases b <;> simp only [zS, zB_eq, Nat.add_eq, Nat.succ_eq_add_one, Int.ofNat_eq_natCast] <;> omega
+theorem zN_eq (a : Int) : zN a = -a := by
+  cases a <;> simp only [zN, zB_eq, Nat.succ_eq_add_one, Int.ofNat_eq_natCast] <;> omega
+/-- k P N is the packed result for P - N - H + r, where r is the sum still to come -/
+def Coll (l : Lv) (H e : Nat) (k : Nat → Nat → F) (r : Int) : Prop := ∀ P N, k P N = norm l ((P : Int) - N - H + r) e
+theorem Coll.zP {l : Lv} {H e : Nat} {k : Nat → Nat → F} {r : Int} (h : Coll l H e k r) (a b : Int) : Coll l H e (zP a b k) (a * b + r) := by
+  intro P N
+  cases a <;> cases b <;> simp only [Cert.zP, h _ _, Nat.add_eq, Nat.mul_eq, Nat.succ_eq_add_one, Int.ofNat_eq_natCast, Int.negSucc_eq, Int.natCast_add, Int.natCast_mul] <;>
+    congr 1 <;> grind
+theorem Coll.fin {l : Lv} {H e : Nat} {k : Nat → Nat → F} {r : Int} (h : Coll l H e k r) : k H 0 = norm l r e := by rw [h]; congr 1; omega
+theorem nr_eq (l : Lv) {c : Int} {e P N : Nat} (h : (P : Int) - N = c + l.H) :
+    nrC l.H l.LM l.KH l.K l.kb l.nk e (Nat.sub P N) = norm l c e := by
+  have t : Nat.sub P N = (c + l.H).toNat := by rw [← h]; show P - N = _; omega
+  rw [t]; unfold norm; simp only [nrC, nrB, nrA, zB_eq]; rfl
 /-- the model t encloses the value x -/
 def Enc (kp : Nat → Bool) (h : Nat) (w : Nat → α) (t : F) (x : α) : Prop :=
   t.m < ℍ → ∃ a, Rp kp h t a ∧ Bd (QQ * x - evl w 0 a) (nc t.e)
@@ -405,7 +428,7 @@ theorem bad_enc (x : α) : Enc kp h w bad x := fun q => absurd q (by decide)
 theorem Enc.add {a b : F} {x y : α} (H : Enc kp h w a x) (K : Enc kp h w b y) : Enc kp h w (a.add b) (x + y) := by
   intro (q : a.m + b.m < ℍ)
   obtain ⟨p, r, e⟩ := H (by omega); obtain ⟨p', r', e'⟩ := K (by omega)
-  refine ⟨adL p p', ⟨?_, sp_ad 0 _ _ r.s r'.s, by rw [pk_ad, r.c, r'.c]; rfl, Nat.le_trans (ab_ad p p') (Nat.add_le_add r.m r'.m)⟩, ?_⟩
+  refine ⟨adL p p', ⟨?_, sp_ad 0 _ _ r.s r'.s, by rw [pk_ad, r.c, r'.c]; exact (zA_eq ..).symm, Nat.le_trans (ab_ad p p') (Nat.add_le_add r.m r'.m)⟩, ?_⟩
   · rw [len_ad]; have := r.l; have := r'.l; omega
   · have := e.add e'; rw [ev_ad]; show Bd _ (nc (a.e + b.e)); rw [nc_add]; grind
 theorem Enc.zm {a : F} {x : α} (H : Enc kp h w a x) (k : Int) : Enc kp h w (a.zm k) (x * (k : α)) := by
@@ -421,10 +444,10 @@ theorem Enc.zm {a : F} {x : α} (H : Enc kp h w a x) (k : Int) : Enc kp h w (a.z
   · have := e.mul (cast_abs (α := α) k); rw [ev_sm, nc_mul, nc, nc]; grind [nc]
 theorem Enc.neg {a : F} {x : α} (H : Enc kp h w a x) : Enc kp h w a.neg (-x) := by
   have := H.zm (-1)
-  rwa [show a.zm (-1) = a.neg by unfold F.zm F.neg; congr 1 <;> grind, show x * (((-1:Int)) : α) = -x by grind] at this
+  rwa [show a.zm (-1) = a.neg by unfold F.zm F.neg; rw [zN_eq]; congr 1 <;> grind, show x * (((-1:Int)) : α) = -x by grind] at this
 theorem Enc.sub {a b : F} {x y : α} (H : Enc kp h w a x) (K : Enc kp h w b y) : Enc kp h w (a.sub b) (x - y) := by
   have := H.add K.neg
-  rwa [show x + -y = x - y by grind, show a.add b.neg = a.sub b from rfl] at this
+  rwa [show x + -y = x - y by grind, show a.add b.neg = a.sub b by unfold F.add F.sub F.neg; rw [zA_eq, zS_eq, zN_eq]; rfl] at this
 /-- a constant -/
 theorem cst_one {l : Lv} (ok : LvOK l kp h) (hw : Wt kp w) (n j : Int) : Enc kp h w (F.cst n j) ((n : α) * P j) := by
   have k0 := hw.k0; have w0 := hw.w0
@@ -435,6 +458,13 @@ theorem cst_one {l : Lv} (ok : LvOK l kp h) (hw : Wt kp w) (n j : Int) : Enc kp 
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
     refine fun _ => ⟨[n * 2 ^ (40 - j).toNat], ⟨ok.o4 0 k0, ⟨by grind, trivial⟩, Int.add_zero _, by simp [abL, Int.natAbs_mul, Int.natAbs_pow]⟩, ?_⟩
     simp only [evl, cond_true, nc_zero]; rw [w0, Ring.intCast_mul, cast_two_pow, ← PQ (j := j) (by omega)]; grind [Bd]
+/-- the model of one third -/
+theorem th_one {l : Lv} (ok : LvOK l kp h) (hw : Wt kp w) : Enc kp h w thF (1 / 3) := by
+  have k0 := hw.k0; have w0 := hw.w0
+  refine fun _ => ⟨[366503875925], ⟨ok.o4 0 k0, ⟨fun q => (by rw [k0] at q; cases q), trivial⟩, by decide, by decide⟩, ?_⟩
+  show Bd _ (nc 1)
+  have e : (QQ : α) = 1099511627776 := by show ((1099511627776 : Int) : α) = _; exact Ring.intCast_ofNat _
+  rw [evl, evl, w0, nc_one, e]; grind [Bd]
 /-- the list 0, ..., 0, y with n zeros -/
 theorem zs_app (w : Nat → α) (kp : Nat → Bool) (y : Int) (n k : Nat) : pk (zs n ++ [y]) = y * 2 ^ (128 * n) ∧ abL (zs n ++ [y]) = y.natAbs ∧
     evl w k (zs n ++ [y]) = y * w (k + n) ∧ (kp (k + n) = true → Sp kp k (zs n ++ [y])) := by
@@ -494,13 +524,13 @@ theorem so {l : Lv} (ok : LvOK l kp h) (hw : Wt kp w) {ps : List (F × F)} {z z'
   e ▸ sop_sound ok hw H
 end
 /-! ## the two kinds of models -/
-def mo (u v σ : α) (i : Nat) : α := u ^ (i % 13) * v ^ (i / 13 % 13) * σ ^ (i / 169)
+def mo (u v σ : α) (i : Nat) : α := u ^ (i % 21) * v ^ (i / 21 % 21) * σ ^ (i / 441)
 theorem mo_bd {u v σ : α} (hu : Bd u 1) (hv : Bd v 1) (hs : Bd σ 1) (i : Nat) : Bd (mo u v σ i) 1 := by
-  have := ((hu.pow1 (i % 13)).mul (hv.pow1 (i / 13 % 13))).mul (hs.pow1 (i / 169)); rwa [Semiring.mul_one, Semiring.mul_one] at this
-theorem mo_mul (u v σ : α) {i j : Nat} (h1 : i % 13 + i / 13 % 13 ≤ 6) (h2 : j % 13 + j / 13 % 13 ≤ 6) : mo u v σ (i + j) = mo u v σ i * mo u v σ j := by
+  have := ((hu.pow1 (i % 21)).mul (hv.pow1 (i / 21 % 21))).mul (hs.pow1 (i / 441)); rwa [Semiring.mul_one, Semiring.mul_one] at this
+theorem mo_mul (u v σ : α) {i j : Nat} (h1 : i % 21 + i / 21 % 21 ≤ 10) (h2 : j % 21 + j / 21 % 21 ≤ 10) : mo u v σ (i + j) = mo u v σ i * mo u v σ j := by
   unfold mo
-  rw [show (i + j) % 13 = i % 13 + j % 13 by omega, show (i + j) / 13 % 13 = i / 13 % 13 + j / 13 % 13 by rw [show (i + j) / 13 = i / 13 + j / 13 by omega]; omega,
-    show (i + j) / 169 = i / 169 + j / 169 by omega]
+  rw [show (i + j) % 21 = i % 21 + j % 21 by omega, show (i + j) / 21 % 21 = i / 21 % 21 + j / 21 % 21 by rw [show (i + j) / 21 = i / 21 + j / 21 by omega]; omega,
+    show (i + j) / 441 = i / 441 + j / 441 by omega]
   grind
 theorem mo_0 (u v σ : α) : mo u v σ 0 = 1 := by simp only [mo]; grind
 theorem wt2 {u v : α} (hu : Bd u 1) (hv : Bd v 1) : Wt kp2 (mo u v 0) :=
@@ -508,8 +538,8 @@ theorem wt2 {u v : α} (hu : Bd u 1) (hv : Bd v 1) : Wt kp2 (mo u v 0) :=
 theorem wt3 {u v σ : α} (hu : Bd u 1) (hv : Bd v 1) (hs : Bd σ 1) : Wt kp3 (mo u v σ) :=
   ⟨mo_bd hu hv hs, fun i j h1 h2 => mo_mul u v σ (by grind [kp3]) (by grind [kp3]), by decide, mo_0 ..⟩
 /-- enclosures by functions of (u,v), and of (u,v,σ) -/
-def En (u v : α) (t : F) (x : α) : Prop := Enc kp2 79 (mo u v 0) t x
-def E3 (u v σ : α) (t : F) (x : α) : Prop := Enc kp3 755 (mo u v σ) t x
+def En (u v : α) (t : F) (x : α) : Prop := Enc kp2 211 (mo u v 0) t x
+def E3 (u v σ : α) (t : F) (x : α) : Prop := Enc kp3 1975 (mo u v σ) t x
 theorem ev_2 (u v σ : α) (n a) (h : Sp kp2 n a) : evl (mo u v σ) n a = evl (mo u v 0) n a := by
   induction a generalizing n with
   | nil => rfl
@@ -517,7 +547,7 @@ theorem ev_2 (u v σ : α) (n a) (h : Sp kp2 n a) : evl (mo u v σ) n a = evl (m
     rw [evl, evl, ih _ h.2]
     cases hk : kp2 n with
     | false => rw [h.1 hk, Ring.intCast_zero]; grind
-    | true => rw [mo, mo, show n / 169 = 0 by grind [kp2], Semiring.pow_zero, Semiring.pow_zero]
+    | true => rw [mo, mo, show n / 441 = 0 by grind [kp2], Semiring.pow_zero, Semiring.pow_zero]
 theorem sp_23 (n a) (h : Sp kp2 n a) : Sp kp3 n a := by induction a generalizing n <;> grind [Sp, kp2, kp3]
 theorem En.to3 {u v : α} {t : F} {x : α} (H : En u v t x) (σ : α) : E3 u v σ t x := fun q => by
   obtain ⟨a, r, b⟩ := H q

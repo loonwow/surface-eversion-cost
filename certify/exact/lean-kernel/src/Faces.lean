@@ -189,7 +189,7 @@ omit H h3 in
 theorem Lap_turn (r x y : α) : Half.Lap r (-y) x = Half.Lap (-r) x y := by
   have : (Half.Cn r (-y) x).v = (Half.Cn (-r) x y).v ∧ (Half.Cn r (-y) x).x = -(Half.Cn (-r) x y).y ∧ (Half.Cn r (-y) x).y = (Half.Cn (-r) x y).x ∧
       (Half.Cn r (-y) x).xx = (Half.Cn (-r) x y).yy ∧ (Half.Cn r (-y) x).yy = (Half.Cn (-r) x y).xx := by
-    simp only [Half.Cn, nd, ch, bx, by']; jets; and_intros <;> grind (ringSteps := 10000000)
+    simp only [Half.Cn, Half.nz, ch, bx, by']; jets; and_intros <;> grind (ringSteps := 10000000)
   obtain ⟨a, b, c, d, e⟩ := this; unfold Half.Lap; rw [a, b, c, d, e]; congr 1; grind
 omit H in
 theorem h0_eq (H : Complete α) (x y : α) : h (SP r 1 0 0 x y) pow52 = Half.Lap r x y := (Half.density r x y h3 pow52 (pow52_ok H)).2
@@ -282,7 +282,7 @@ theorem F_sq (j : Nat) (s : α) (P : Pos r (if j = 1 then s else 1) (if j = 1 th
     Sq (F r (if j = 1 then s else 1) (if j = 1 then 1 else s) k) := by
   have X : Near s (fun p : X3 α => (lx k p.2.1).v) ∧ Near s fun p : X3 α => (ly k p.2.2).v := by
     match k with | 0 | 1 | 2 | 3 => constructor <;> simp only [lx, ly, bx, by'] <;> (try jets) <;> near
-  have := ((Near.cst (dz k)).mul (((Wx_near H X.1 X.2 k fun u v a b => ⟨C_ne h3 k _ _, P k u v a b⟩).2 (pow52_ok H) 0).mul (.cst (1/4)))).sq
+  have := ((Near.cst (dz k)).mul (((Wx_near H h3 X.1 X.2 k fun u v a b => ⟨C_ne h3 k _ _, P k u v a b⟩).2 (pow52_ok H) 0).mul (.cst (1/4)))).sq
   refine cast (congrArg Sq (funext fun u => funext fun v => ?_)) this
   unfold F; rw [h_eq]; dsimp only; grind
 /-- no crease on the four rectangles: no crease on the faces -/

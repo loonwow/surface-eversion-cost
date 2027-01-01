@@ -45,7 +45,7 @@ def pieces(x, y, k, one=1):
     q = (1 + X*X + Y*Y).inv()
     a = 2*(X*q); b = 2*(Y*q); h = 2*q - 1                # the point (a,b,h) of the sphere
     r2 = a*a + b*b
-    U1 = [(7 - 5*r2)*a + k(1,4)*(a*(a*a - 3*(b*b))), (5*r2 - 7)*b + k(1,4)*(b*(3*(a*a) - b*b)), 4*h - a*b]
+    U1 = [(7 - 5*r2)*a + k(1,3)*(a*(a*a - 3*(b*b))), (5*r2 - 7)*b + k(1,3)*(b*(3*(a*a) - b*b)), 4*h - k(4,3)*(a*b)]
     U2 = [-3*(b*h), -3*(a*h), -5*r2]
     U3 = [b, a, -h]
     return Psi, U1, U2, U3, (DD, A, C)

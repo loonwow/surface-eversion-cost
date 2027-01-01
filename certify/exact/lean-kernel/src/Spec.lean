@@ -56,11 +56,11 @@ def sph (a b : Co α) : Vec α
   | 0 => 2 * reConj a b / (reConj a a + reConj b b)
   | 1 => 2 * (a.im * b.re - a.re * b.im) / (reConj a a + reConj b b)
   | 2 => (reConj b b - reConj a a) / (reConj a a + reConj b b)
-/-- first order in time: with w = X + iY and ζ = Z this is ( (7 - 5|w|²) conj w + w³/4 , 4ζ - Im(w²)/2 ) -/
+/-- first order in time: with w = X + iY and ζ = Z this is ( (7 - 5|w|²) conj w + w³/3 , 4ζ - 2 Im(w²)/3 ) -/
 def U1 (p : Vec α) : Vec α
-  | 0 => (7 - 5 * (p 0 ^ 2 + p 1 ^ 2)) * p 0 + (p 0 ^ 3 - 3 * p 0 * p 1 ^ 2) / 4
-  | 1 => -(7 - 5 * (p 0 ^ 2 + p 1 ^ 2)) * p 1 + (3 * p 0 ^ 2 * p 1 - p 1 ^ 3) / 4
-  | 2 => 4 * p 2 - p 0 * p 1
+  | 0 => (7 - 5 * (p 0 ^ 2 + p 1 ^ 2)) * p 0 + (p 0 ^ 3 - 3 * p 0 * p 1 ^ 2) / 3
+  | 1 => -(7 - 5 * (p 0 ^ 2 + p 1 ^ 2)) * p 1 + (3 * p 0 ^ 2 * p 1 - p 1 ^ 3) / 3
+  | 2 => 4 * p 2 - 4 / 3 * (p 0 * p 1)
 /-- second order: ( -3i conj w ζ , -5|w|² ) -/
 def U2 (p : Vec α) : Vec α
   | 0 => -3 * p 1 * p 2

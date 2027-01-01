@@ -18,9 +18,9 @@ The route is one short formula with time s:
 
 Ψ is a known halfway shape that costs exactly 16π (due to Morin, Bryant and Kusner). For a point of the sphere with w = x + iy and height ζ, written as (complex number, height),
 
-> U₁ = ( (7 - 5|w|²) w̄ + w³/4 , 4ζ - Im(w²)/2 ),  U₂ = ( -3i w̄ ζ , -5|w|² ),  U₃ = ( i w̄ , -ζ ).
+> U₁ = ( (7 - 5|w|²) w̄ + w³/3 , 4ζ - 2 Im(w²)/3 ),  U₂ = ( -3i w̄ ζ , -5|w|² ),  U₃ = ( i w̄ , -ζ ).
 
-U₃ is a round sphere and wins for large s. For s going to minus infinity the same sphere appears inside out. Size does not matter for this energy. In the 1990s Francis, Sullivan, Kusner and others computed a flip from the same minimal surface numerically, by letting the energy run downhill. This route is a different one, a fixed formula. Its energy does not fall all the way: ordinary numerics show a small rise from 15.357π to 15.383π near s = 1/2. What this would add is guaranteed error bounds.
+U₃ is a round sphere and wins for large s. For s going to minus infinity the same sphere appears inside out. Size does not matter for this energy. In the 1990s Francis, Sullivan, Kusner and others computed a flip from the same minimal surface numerically, by letting the energy run downhill. This route is a different one, a fixed formula, and not the downhill flow. Whether that flow always ends at a round sphere is a separate open question, which this draft does not touch. Its energy falls from the halfway shape all the way to the round sphere (checked with error bounds by a separate program, not by Lean). Picture two valleys at 4π, one for each side facing out, and a mountain pass between them at 16π: the route goes up to the pass and straight down the other side. What this would add is guaranteed error bounds.
 
 A side note on the numbers: the first route that passed a computer check with error bounds had 216 fitted numbers, a later one had 36, and this one has seven, plus the height 3/16 of the halfway shape. The seven are dials, not special values. The argument needs one setting that works, and nearby settings work too. Five of them aim the first move away from the halfway shape. By a published theorem there is, in a precise sense, only one direction in which that shape can be pushed so that its bending energy drops, and the five have to point into it. The other two steer the approach to the round sphere, where mainly their difference counts.
 
@@ -32,7 +32,7 @@ A side note on the numbers: the first route that passed a computer check with er
 | Negative s is the mirrored half, and the whole is a real inside-out turn | Short algebra, Part 2 Lemma 4.1; also in Lean |
 | No route can do better than 16π | Known theorems: every route has a moment when four sheets meet (Max and Banchoff; Hughes; Nowik), and that costs 16π (Li and Yau). **Lean has checked a proof of both, with nothing else assumed.** Part 2 Section 5 has an argument for the first, and says how Lean's differs |
 
-The current formula was also checked by a separate program outside Lean (Arb ball arithmetic), and by a program that ChatGPT, another AI, wrote on its own.
+The current formula was also checked by a separate program outside Lean (Arb ball arithmetic). ChatGPT, another AI, wrote a check of its own. It passed for the previous version of the formula (1/4 and 1/2 in place of 1/3 and 2/3), and its energy part passes for the current one, with the two numbers put in by us.
 
 An older, longer formula reached the same claim. It was checked by Lean in the same way, and by two programs outside Lean.
 
@@ -56,7 +56,7 @@ python3 path.py -2 -0.5 0 0.5 1 2 10
 Each line shows s and then W divided by π. It should be 16 at s = 0, the same at -0.5 and 0.5, and close to 4 for large s. A stronger version: write your own code from Part 2 alone and compare.
 
 ### C. With Lean (optional): the strongest check of the computed part
-Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 25 minutes on four cores, about 9 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean. ChatGPT reports that `./check.sh` ran to the end on its own machine (all 47 files, 44 minutes, same closing lines). It ran nanoda on part of the proof only. A second outside AI reader reports the same for `./check.sh`, and that nanoda accepted the whole proof there.
+Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 10 minutes on four cores, about 10 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean (about 15 minutes in all). For the previous version of the formula, ChatGPT reports that `./check.sh` ran to the end on its own machine (all 47 files, 44 minutes, same closing lines). It ran nanoda on part of the proof only. A second outside AI reader reports the same for `./check.sh`, and that nanoda accepted the whole proof there.
 
 - **You only need to read** `Spec.lean` (what the surface, a crease, the energy and a regular homotopy are) and the statements of the two final theorems in `Result.lean`. Both are in Part 4.
 - **The first theorem** says that this route never costs more than 16π, **the second** that no route does better. The second is about every route that fits the definition of an eversion in `Spec.lean`. Nothing else is assumed beyond Lean's three standard axioms. `TRUST.md` in Part 4 explains this.
@@ -68,7 +68,7 @@ A Lean user could help most by checking that `Spec.lean` really describes this s
 2. The definitions `energy` and `Regular` in `Spec.lean`: are they the usual Willmore energy and the usual regular homotopies? They are written on six faces that cover the sphere. In that file a derivative or an integral that does not exist counts as 0; for the routes the two theorems speak about this never happens, and `TRUST.md` says why.
 3. Part 2, lower bound (section 5): do `OppositeEnds` and `FourSheets` in `Spec.lean` mean what the text says? The argument given there for four sheets is an outline; the complete finite version is in Lean and in `FOUR-SHEETS.md` in the zip.
 4. Part 2, Lemma 4.1: does changing the sign of s really give a true inside-out turn and not a loop back to the start?
-5. Whether the claim is already in print somewhere. An AI search found nothing, which is weak evidence.
+5. Whether the claim is already in print somewhere. Two AI searches, the second by ChatGPT with 36 sources, found no proof and no disproof. That is weak evidence.
 
 ## Useful things to send back
 The place (part and step), what you think is wrong, and why. "I checked step X by hand and it holds" helps too.
@@ -80,7 +80,12 @@ Pictures and data files named in it are not included; nothing depends on them.
 ~~~~latex
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[hmargin=1.2in,vmargin=1.15in]{geometry}\usepackage{microtype,amssymb,booktabs,caption,graphicx,pgfplots,xcolor,enumitem}
-\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}\pgfplotsset{compat=1.17}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}\pgfplotsset{compat=1.17}\usetikzlibrary{positioning,arrows.meta}
+\definecolor{fa}{HTML}{CCE3FD}\definecolor{fb}{HTML}{84B9F3}\definecolor{fc}{HTML}{338CED}\definecolor{fd}{HTML}{1757AC}\definecolor{fe}{HTML}{0A2A58}
+\pgfplotsset{colormap={energy}{color=(fe) color=(fd) color=(fc) color=(fb) color=(fa)},colormap={bend}{color=(white) color=(fa) color=(fb) color=(fc) color=(fd) color=(fe)},
+ every axis/.append style={font=\footnotesize,axis line style={black!45},tick style={black!45}}}
+\newcommand{\piticks}{yticklabel={$\pgfmathprintnumber{\tick}\pi$}}
+\pgfplotsset{colormap={bands}{rgb255(0cm)=(10,42,88) rgb255(0.999cm)=(10,42,88) rgb255(1cm)=(14,61,126) rgb255(1.999cm)=(14,61,126) rgb255(2cm)=(23,87,172) rgb255(2.999cm)=(23,87,172) rgb255(3cm)=(37,125,224) rgb255(3.999cm)=(37,125,224) rgb255(4cm)=(81,156,237) rgb255(4.999cm)=(81,156,237) rgb255(5cm)=(132,185,243) rgb255(5.999cm)=(132,185,243) rgb255(6cm)=(243,217,184) rgb255(6.999cm)=(243,217,184) rgb255(7cm)=(232,168,104) rgb255(7.999cm)=(232,168,104) rgb255(8cm)=(204,111,44) rgb255(8.999cm)=(204,111,44)}}
 \newtheorem{claim}{Claim}[section]\newtheorem{lemma}[claim]{Lemma}\newtheorem{prop}[claim]{Computed proposition}\newtheorem{fact}[claim]{Published theorem}
 \theoremstyle{definition}\newtheorem{defn}[claim]{Definition}\theoremstyle{remark}\newtheorem{rem}[claim]{Remark}
 \newcommand{\W}{\mathcal W}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Sp}{\mathbb S^2}\newcommand{\Ps}{\Psi}\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}
@@ -99,7 +104,7 @@ Pictures and data files named in it are not included; nothing depends on them.
 \newcommand{\need}[1]{\par\begingroup\dimen0=\pagegoal\advance\dimen0-\pagetotal\ifdim\dimen0<#1\relax\newpage\fi\endgroup}
 \begin{document}
 \begin{abstract}
-We give a computer-assisted argument for Kusner's $16\pi$ conjecture: there is a regular homotopy from the round sphere in $\R^3$ to the same sphere with reversed orientation (a sphere eversion) along which the Willmore energy $\int H^2\,dA$ never exceeds $16\pi$. The whole eversion is $F_s=\Ps+sU_1+s^2U_2+s^3U_3$, where $\Ps$ is a known halfway surface with energy exactly $16\pi$ and $U_1,U_2,U_3$ are polynomial maps whose coefficients are small integers and simple fractions. After rescaling, $F_s$ converges to a round sphere as $s\to\pm\infty$, and the two limits differ by the antipodal map. That every $F_s$ is an immersion, and that the energy is below $16\pi$ for $s\ne0$, rests on a computation with rigorous error bounds. That no eversion stays below $16\pi$ was known, by theorems of Max and Banchoff and of Li and Yau. The proof assistant Lean has checked both halves, including all the arithmetic, without further hypotheses; the reader has to judge its definitions (\S\ref{lean}). Together they would show that the min-max value $\inf\sup\W$ over smooth eversions is exactly $16\pi$.
+We give a computer-assisted argument for Kusner's $16\pi$ conjecture: there is a regular homotopy from the round sphere in $\R^3$ to the same sphere with reversed orientation (a sphere eversion) along which the Willmore energy $\int H^2\,dA$ never exceeds $16\pi$. The whole eversion is $F_s=\Ps+sU_1+s^2U_2+s^3U_3$, where $\Ps$ is a known halfway surface with energy exactly $16\pi$ and $U_1,U_2,U_3$ are polynomial maps whose coefficients are small integers and simple fractions. After rescaling, $F_s$ converges to a round sphere as $s\to\pm\infty$, and the two limits differ by the antipodal map. That every $F_s$ is an immersion, and that the energy is below $16\pi$ for $s\ne0$, rests on a computation with rigorous error bounds. That no eversion stays below $16\pi$ was known, by theorems of Max and Banchoff and of Li and Yau. The proof assistant Lean has checked both halves, including all the arithmetic, without further hypotheses; the reader has to judge its definitions (\S\ref{lean}). Together they would show that the min-max value $\inf\sup\W$ over all eversions is exactly $16\pi$.
 \textbf{Status:} the argument, the programs and the checks were all produced by AI systems. No mathematician has reviewed them, and the result should not be cited as proved.
 \end{abstract}
 \maketitle
@@ -111,29 +116,101 @@ so round spheres have $\W=4\pi$, the least possible value. How large must $\W$ b
 \[ \inf_{(f_t)}\ \sup_t\ \W(f_t), \]
 where the infimum is over all eversions $(f_t)$.
 
-Every eversion passes through a surface with a quadruple point, that is, a point of $\R^3$ with at least four distinct preimages (Max and Banchoff; see \cite{Hughes,Nowik}), and a closed immersed surface with a quadruple point has $\W\ge16\pi$ \cite{LY}. So the min-max value is at least $16\pi$. Kusner conjectured in 1984 that $16\pi$ is enough; see \cite{Sul} for the numerical eversion, \cite{Riv} for the min-max approach, where a number of this kind is called the cost of the sphere eversion (it is defined for a class of paths that may differ from ours; see \S\ref{limits}), and
-\cite{MBS}, where the conjecture is stated as: there exists a sphere eversion with energy at most $16\pi$ throughout.
+Every eversion passes through a surface with a quadruple point, that is, a point of $\R^3$ with at least four distinct preimages (Max and Banchoff; see \cite{Hughes,Nowik}, and \S\ref{lower} for what is needed beyond general position), and a closed immersed surface with a quadruple point has $\W\ge16\pi$ \cite{LY}. So the min-max value is at least $16\pi$, as Kusner noted \cite{Kusner95}. His idea, from the early 1980s, was an eversion through a critical sphere of energy $16\pi$ that descends to a round sphere on either side, so that $16\pi$ would also be enough \cite{Kusner95,FSKBHC,HKMB}. In print three statements go with this idea. The name ``$16\pi$ conjecture'' is used for the first, for the third, and for the second and third together.
+\begin{itemize}
+\item \emph{Existence.} There is an eversion with $\W\le16\pi$ throughout. This is the ``$16\pi$-Conjecture (Kusner, 1984)'' of \cite[\S1.6]{MBS}, and the subject of this paper.
+\item \emph{Min-max value.} The infimum above equals $16\pi$. Rivi\`ere defines it for a class of paths of his own, calls it the cost of the sphere eversion and asks whether it is $16\pi$ \cite[Open Problem 3]{Riv}; see also \cite[Theorem H]{MR22}. The classes of paths differ from paper to paper (\S\ref{limits}).
+\item \emph{Flow.} The Willmore flow that starts at a small perturbation of the halfway surface exists for all time and converges to a round sphere, so that two flow lines make up an eversion. This is Kusner's plan \cite{Kusner95}. Marques and Neves write that one would expect it \cite[\S4]{MNsurvey}, and in \cite{HKMB} it is this statement that ``is sometimes called the $16\pi$ conjecture''. The conjectures stated in \cite{Mic21} and in \cite[Conjecture II.3]{LMR} combine the second and the third statement: the min-max value is attained by a path whose two halves are flow lines of the Willmore flow from the inverted minimal surface, so that it equals $16\pi$. The numerical eversion of \cite{FSKBHC,Sul} follows Kusner's plan.
+\end{itemize}
+The first statement implies the second, for the eversions defined in \S\ref{defs}. Neither says anything about the third: the path of this paper is not a flow line, and whether the flow converges remains open.
 
 \begin{claim}[computer-assisted, unreviewed]\label{main}
-There is a continuous path $(E_\theta)$, $-\frac\pi2\le\theta\le\frac\pi2$, of smooth immersions $\Sp\to\R^3$ from the antipodal map $p\mapsto-p$ to the inclusion $p\mapsto p$ such that $\W(E_\theta)\le16\pi$, with equality only at $\theta=0$.
+There is a path $(E_\theta)$, $-\frac\pi2\le\theta\le\frac\pi2$, of $C^\infty$ immersions $\Sp\to\R^3$, smooth in $(\theta,p)$ jointly, from the antipodal map $p\mapsto-p$ to the inclusion $p\mapsto p$ such that $\W(E_\theta)\le16\pi$, with equality only at $\theta=0$.
 \end{claim}
 \begin{claim}[conditional on Claim \ref{main}]\label{sharp}
 The least possible value of $\sup_\theta\W(E_\theta)$ over all eversions is exactly $16\pi$.
 \end{claim}
-In Claim \ref{sharp} the supremum is taken in $[0,\infty]$, because the energy can be unbounded along an eversion (\S\ref{defs}). The claim is that the least value of the supremum over all eversions is $16\pi$. It is attained, by the path of Claim \ref{main}, along which the supremum is a maximum.
+In Claim \ref{sharp} the supremum is taken in $[0,\infty]$, because the energy can be unbounded along an eversion (\S\ref{defs}). The least value is attained, by the path of Claim \ref{main}, along which the supremum is a maximum.
+
+For the second statement alone, less than Claim \ref{main} would do. Michelat and Rivi\`ere take the min-max value over the continuous paths of smooth immersions that join the two orientations of the round sphere \cite[Theorem H]{MR22}. According to \cite{Martino} and \cite{LMR}, that value is a multiple of $4\pi$; this rests on Rivi\`ere's min-max theory \cite{Riv} and on the classification of branched Willmore spheres \cite{MR22,Martino}. Since the value is at least $16\pi$, any such path with $\sup\W<20\pi$ would show that it equals $16\pi$. The first statement asks for more, a path whose maximum is $16\pi$ itself, and only for this are the sharp bounds of Proposition \ref{below} needed. We owe the remark to a literature search by ChatGPT (\S\ref{sources}); we compared the cited statements with the sources and did not check their proofs.
 
 
 \begin{figure}[h]\includegraphics[width=\textwidth]{flip.png}\\[-2pt]
-{\footnotesize\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ccccccc}$s=-\infty$&$-2$&$-\frac23$&$0$&$\frac23$&$2$&$\infty$\end{tabular*}}
+{\footnotesize\noindent\foreach\t in {s=-\infty,-2,-\frac23,0,\frac23,2,\infty}{\makebox[.1428\textwidth]{$\t$}}}\\[10pt]
 \begin{tikzpicture}\begin{axis}[width=.98\textwidth,height=5cm,xmin=-1,xmax=1,ymin=3,ymax=17.5,xlabel={parameter $s$ (drawn at $s/(1+|s|)$)},xtick={-1,-.6667,-.5,-.3333,0,.3333,.5,.6667,1},xticklabels={$-\infty$,$-2$,$-1$,$-\frac12$,$0$,$\frac12$,$1$,$2$,$\infty$},ytick={4,8,12,16},yticklabel={$\pgfmathprintnumber{\tick}\pi$},ylabel={Willmore energy $\W$}]
 \addplot[thick,blue!70!black] table{flip.dat};\addplot[dashed,black!70,domain=-1:1]{16};\addplot[dashed,black!40,domain=-1:1]{4};\end{axis}\end{tikzpicture}
-\caption{The whole eversion \eqref{flip}. \emph{Top:} the surfaces $F_s$ at seven values of $s$, computed from the formula. One side is blue, the other orange. \emph{Middle:} the same surfaces with the front half cut away, so the inside shows. Each picture is scaled to fill its frame. \emph{Bottom:} the Willmore energy, from non-rigorous numerics (floating point, without error bounds) at $201$ values of $s$. The curve is not monotone on either side of $s=0$: near $s=\pm\frac12$ it rises again, from a local minimum of $15.357\pi$ to a local maximum of $15.383\pi$. What is checked with error bounds is that it stays below $16\pi$ on the whole right half. The left half is its mirror image, exactly.}\label{fig:flip}\end{figure}
+\caption{The whole eversion \eqref{flip}. \emph{Top:} the surfaces $F_s$ at seven values of $s$, computed from the formula. One side is blue, the other orange. \emph{Middle:} the same surfaces with the front half cut away, so the inside shows. Each picture is scaled to fill its frame. \emph{Bottom:} the Willmore energy, from non-rigorous numerics (floating point, without error bounds) at $201$ values $s\ge0$. The computation with error bounds shows $\W<16\pi$ for all $s>0$, and a separate one that $\W$ decreases there (\S\ref{other}). The curve for $s<0$ is the exact mirror image.}\label{fig:flip}\end{figure}
 
-\subsection*{What is not new} The halfway surface, its energy, the lower bound, that it has Morse index one (the largest space of directions on which the second variation of $\W$ is negative has dimension one) \cite{HMB,HKMB}, and a numerical eversion \cite{Sul} were known. In \cite{MBS}, spheres are studied up to energy $12\pi$.
-Sullivan \cite{Sul} starts from the same minimal surface, also compactified by an inversion, and uses the same quarter turn, but another path: push off Kusner's surface in a direction of decreasing energy, follow the gradient descent of $\W$ to the round sphere, and repeat with a quarter turn. Ours is not a descent but one fixed formula, and its energy is not monotone on either side of $s=0$ (Figure \ref{fig:flip}). He reports that he and others (see Credits) \emph{computed} this on triangulated surfaces with a few thousand triangles, without error bounds, and notes that ``there's not enough theory'' to know in advance that the surface stays smooth.
-What the present argument would add, if it holds, is rigorous bounds: every surface on an explicit path is an immersion with energy below $16\pi$, all the way to a round sphere. An AI-run literature search found no proof, disproof or rigorous computation for the range up to $16\pi$, which does not show that none exists.
+Figure \ref{fig:map} shows how the steps fit together. Figure \ref{fig:pass} shows the eversion as a path over a mountain pass: two valleys at $4\pi$, one for each side of the sphere facing out, and between them a pass at $16\pi$.
 
-\subsection*{The home field, and what is borrowed} The question, the halfway surface and the answer belong to geometric analysis: the Willmore functional, its critical points, and a min-max problem over regular homotopies. The argument borrows from four other parts of mathematics.
+\begin{figure}[h]\centering
+\begin{tikzpicture}[font=\footnotesize,b/.style={draw=black!50,rounded corners=2pt,fill=fa!35,align=center,inner sep=5pt},r/.style={b,fill=fa},>={Stealth[length=5pt]},node distance=5mm and 6mm]
+\node[b,text width=3.4cm](h){The halfway surface has energy exactly $16\pi$};
+\node[b,text width=3.4cm,right=of h](n){Near $s=0$ the energy curve bends down: $\W''<0$};
+\node[b,text width=3.4cm,right=of n](f){On the rest of the path $\W\le15.999\,\pi$};
+\node[b,text width=3.4cm,below=of h](g){No surface on the path has a crease};
+\node[b,text width=3.4cm,below=of f](e){At the two ends: the round sphere, with opposite sides out};
+\node[r,text width=3.6cm,below=of n](c){\textbf{Claim 1.1}\\An eversion that never needs more than $16\pi$};
+\node[b,text width=3.4cm,below=14mm of g](q){Every eversion has four sheets through one point at some time};
+\node[b,text width=3.4cm,right=of q](l){Four sheets through one point cost at least $4\cdot4\pi$};
+\node[r,text width=3.4cm,right=of l](d){\textbf{Claim 1.2}\\The least possible peak is exactly $16\pi$};
+\draw[->](h)--(c);\draw[->](n)--(c);\draw[->](f)--(c);\draw[->](g)--(c);\draw[->](e)--(c);\draw[->](c)--(d);\draw[->](l)--(d);\draw[->](q)--(l);
+\end{tikzpicture}
+\caption{How the steps of the argument fit together. The five boxes around Claim \ref{main} together give an eversion with maximal energy $16\pi$ (computer-assisted, unreviewed). The two at the bottom are published theorems, and give the lower bound.\label{fig:map}}\end{figure}
+
+\begin{figure}[t]\centering
+\def\LS{5.2}% centimetres for one unit of the upper picture; its numbers are printed by figure-scripts/graphs/relief.py
+\begin{tikzpicture}[x=\LS cm,y=\LS cm,font=\footnotesize,line cap=round,line join=round,sc/.style={black!60,line width=.4pt},lb/.style={black,inner sep=1.5pt}]
+\node[anchor=south west,inner sep=0] at (-1.1122,-0.6946) {\includegraphics[width=\LS\dimexpr 2.2250cm\relax]{land3d.png}};
+\draw[black!60,line width=.3pt] plot file{block.dat};
+\draw[black,densely dashed,line width=.7pt] plot file{ridge.dat};
+\draw[orange!85!red,line width=1.5pt] plot file{landpath.dat};
+\fill (0.0000,0.2524) circle[radius=1.7pt];
+\draw[black!70,line width=.3pt] (0.012,0.264)--(0.36,0.56) node[right,lb]{the pass, $16\pi$};
+% height scale at the front left corner
+\draw[sc] (-1.0818,-0.6746)--(-1.2163,0.0287);
+\draw[sc] (-1.0818,-0.6746)--++(-2.5pt,0) node[left,lb]{$4\pi$};
+\draw[sc] (-1.1126,-0.5138)--++(-2.5pt,0) node[left,lb]{$8\pi$};
+\draw[sc] (-1.1451,-0.3435)--++(-2.5pt,0) node[left,lb]{$12\pi$};
+\draw[sc] (-1.1797,-0.1630)--++(-2.5pt,0) node[left,lb]{$16\pi$};
+\draw[sc] (-1.2163,0.0287)--++(-2.5pt,0) node[left,lb]{$20\pi$};
+\node[above,lb] at (-1.235,0.07) {energy};
+% s along the front edge
+\draw[sc] (-1.0818,-0.6746)--++(0,-2.5pt) node[lb,anchor=north west,xshift=-2pt,align=left]{\strut$s=-\infty$\\round sphere};
+\draw[sc] (-0.3494,-0.6746)--++(0,-2.5pt) node[below,lb]{\strut$-1$};
+\draw[sc] (0.0000,-0.6746)--++(0,-2.5pt) node[below,lb,align=center]{\strut$s=0$\\halfway surface};
+\draw[sc] (0.3494,-0.6746)--++(0,-2.5pt) node[below,lb]{\strut$1$};
+\draw[sc] (1.0818,-0.6746)--++(0,-2.5pt) node[lb,anchor=north east,xshift=2pt,align=right]{\strut$s=\infty$\\round sphere, inside out};
+% sideways along the right edge
+\draw[sc] (1.0663,-0.5596)--++(2.5pt,0) node[right,lb]{$-\frac12$};
+\draw[sc] (0.9631,-0.2337)--++(2.5pt,0) node[right,lb]{$0$};
+\draw[sc] (0.8866,0.0968)--++(2.5pt,0) node[right,lb]{$\frac12$};
+\node[right,lb] at (1.02,-0.02) {sideways};
+% the same ground from above, below the front edge
+\begin{scope}[x=1cm,y=1cm]
+\begin{axis}[at={(-1.0818*\LS cm,-0.6746*\LS cm-1.3cm)},anchor=north west,scale only axis,width=2.1636*\LS cm,height=3.3cm,axis on top,xmin=-1,xmax=1,ymin=-.6,ymax=.6,
+ xlabel={$s$},xtick={-1,-.323,0,.323,1},xticklabels={$-\infty$,$-1$,$0$,$1$,$\infty$},ytick={-.5,0,.5},yticklabels={$-\frac12$,$0$,$\frac12$},ylabel={sideways},
+ colormap name=bands,point meta min=4,point meta max=22,colorbar,colorbar style={width=.2cm,ytick={4,10,16,22},yticklabel={$\pgfmathprintnumber{\tick}\pi$}}]
+\addplot graphics[xmin=-1,xmax=1,ymin=-.6,ymax=.6]{top.png};
+\addplot[densely dashed,black,line width=.7pt] coordinates{(0,-.6)(0,.6)};
+\addplot[line width=1.5pt,orange!85!red] coordinates{(-1,0)(1,0)};\addplot[only marks,mark=*,mark size=1.7pt] coordinates{(0,0)};
+\end{axis}
+\end{scope}
+\end{tikzpicture}
+\caption{The eversion as a mountain pass. Height is the energy, $s$ runs along the eversion, and the sideways direction adds $u\,(0,|w|^2)$ to the surface, one direction out of infinitely many. The orange line is our path. It leaves one valley, the round sphere, climbs to the pass at $s=0$, and comes down into the other valley, the round sphere turned inside out. Along the dashed line, sideways at the pass, the energy does not go below $16\pi$ in this picture. \emph{Top:} seen from the front and a little from above, cut off at the front edge; the lines on the cut are $2\pi$ apart. \emph{Bottom:} the same ground seen from straight above. In both the colour changes every $2\pi$, and blue is below $16\pi$. Non-rigorous numerics.\label{fig:pass}}\end{figure}
+
+\subsection*{What is not new} The halfway surface, its energy, the lower bound, that it has Morse index one (the largest space of directions on which the second variation of $\W$ is negative has dimension one) \cite{HMB}, \cite[Corollary 3.7]{HKMB}, and a numerical eversion \cite{FSKBHC,Sul} were known.
+
+\emph{The numerical eversion.} Francis, Sullivan, Kusner, Brakke, Hartman and Chappell \cite{FSKBHC,Sul} start from the same minimal surface, also compactified by an inversion, and use the same quarter turn, but another path: push off Kusner's surface in a direction of decreasing energy, follow the gradient descent of $\W$ to the round sphere, and repeat with a quarter turn. They \emph{computed} this with Brakke's Surface Evolver, on triangulated surfaces of between one and two thousand triangles \cite[\S3]{FSKBHC}; the same computation indicated Morse index one. We found no error bounds in it. The authors write: ``While we cannot yet construct this eversion theoretically, we can compute it numerically'' \cite[\S2]{FSKBHC}, and Sullivan notes that ``there's not enough theory'' to know in advance that the surface stays smooth \cite{Sul}.
+
+\emph{The flow.} Whether the Willmore flow of a perturbed halfway surface exists for all time and converges to a round sphere is open \cite[\S1.6]{MBS}, \cite{HKMB}. By a theorem of Kuwert and Sch\"atzle, the flow of a sphere does converge to a round sphere once its energy is at most $8\pi$ \cite[Theorem 5.2]{KS04}. Lamm and Nguyen describe how it can fail above that: if the flow of a sphere with $\W\le16\pi$ that is not a critical point does not converge to a round sphere, then suitable rescalings of it converge to a catenoid, to Enneper's minimal surface or to a trinoid \cite[Theorem 1.6]{LN}. M\"ader-Baumdicker and Seidel show that every sphere with $4\pi<\W\le12\pi$ can be deformed, by a regular homotopy of strictly smaller energy, into a round sphere or into a surface of one exceptional class \cite[Theorem 1.2]{MBS}, and they have a partial result below $16\pi$ \cite[Proposition 2.10]{MBS}. They also show that if a sphere with $\W\le12\pi$ can be joined to a round sphere by a regular homotopy without triple points, then it can be joined to one by a regular homotopy whose energy does not exceed its own \cite[Proposition 1.11]{MBS}. They ask whether this remains true with $16\pi$ and quadruple points in place of $12\pi$ and triple points, and note that a positive answer would prove the conjecture \cite[Question 1.12]{MBS}.
+
+\emph{This paper.} Ours is one fixed formula and does not follow the gradient. Its energy also falls from $s=0$ all the way to the round sphere (Figure \ref{fig:flip}); a program outside Lean checks this with error bounds (\S\ref{other}), and the claims do not need it.
+What the present argument would add, if it holds, is rigorous bounds: every surface on an explicit path to the round sphere is an immersion, with energy at most $16\pi$, and below $16\pi$ except at the halfway surface. Two AI-run literature searches, the second by ChatGPT with $36$ sources, found no proof, disproof or rigorous computation of such a path. A negative search does not establish that none exists.
+
+\emph{Two neighbouring results.} For the total absolute curvature the answer is different: for every $\varepsilon>0$ Ekholm constructs an eversion with $\int|K|\,dA<8\pi+\varepsilon$ throughout \cite[Theorem 1.1]{Ekholm}, and he contrasts this with the bound $16\pi$ for $\W$. A bound on $\int|K|\,dA$ gives none on $\W$, since $K$ can vanish where $H$ does not. Smale's theorem itself has been formalised in Lean by van Doorn, Massot and Nash \cite{vDMN}, through the $h$-principle. The theorem formalised there is the existence of an eversion, without a curvature or energy estimate, and the Lean files of this paper do not use it.
+
+\subsection*{Field and borrowed methods} The question, the halfway surface and the answer belong to geometric analysis: the Willmore functional, its critical points, and a min-max problem over regular homotopies. The argument borrows from four other parts of mathematics.
 \begin{itemize}
 \item \emph{Topology of immersions.} That eversions exist \cite{SmaleImm}, and that each of them has a quadruple point \cite{Hughes,Nowik}. Our account of the second (\S\ref{lower}) uses Stiefel--Whitney classes and a theorem of Koschorke on multiple points of immersions \cite{Kos}.
 \item \emph{Minimal surfaces and complex analysis.} The halfway surface is the inversion of a minimal surface, which is the real part of a meromorphic null curve \cite{Bryant,Kusner89}. Its energy is a flux at infinity (\S\ref{half}).
@@ -157,7 +234,7 @@ with $p,q$ as in \eqref{pq}, and the Wronskian of its numerator and denominator 
 Halfway surface: an immersion with energy $16\pi$&\S\ref{half}&hand; also checked by Lean (\S\ref{lean})\\
 For $s>0$ the energy is below $16\pi$ and every surface is immersed&Prop.\ \ref{below}&\textbf{computed} with error bounds, checked by Lean's kernel\\
 The second half, and why it is an eversion&\S\ref{comp}, Lemma \ref{sym}&hand, exact algebra (the identity also checked by Lean)\\
-Every eversion has a quadruple point&\S\ref{lower}&published: Max and Banchoff, Hughes, Nowik; also checked by Lean, by another argument\\
+Every eversion has a quadruple point&\S\ref{lower}&published (Max and Banchoff, Hughes, Nowik) for general position; the step to every path is written out here; also checked by Lean, by another argument\\
 A quadruple point forces $\W\ge16\pi$&Thm.\ \ref{LYf}&published: Li and Yau; for spheres also checked by Lean (\S\ref{lean})\\\bottomrule\end{tabular}\end{center}
 Four framed asides headed ``What we did here'' point out how the formula and the check were made smaller. The argument does not use them.
 
@@ -168,7 +245,7 @@ We use $z\in\C\cup\{\infty\}$ for the stereographic coordinate on $\Sp$ and $p=(
 \[ x+iy=\frac{2z}{1+|z|^2}\qquad\text{and}\qquad\zeta=\frac{1-|z|^2}{1+|z|^2}. \]
 
 \section{The halfway surface}\label{half}
-The surface in this section is not ours. It is a version of Morin's halfway model \cite{MP,Sul}; Ap\'ery \cite{Apery} gave algebraic versions by other formulas. Bryant \cite{Bryant} classified the critical points of $\W$ among immersed spheres (Willmore spheres) as inversions of minimal surfaces with planar ends (also called flat ends), found a $4$-parameter family at $16\pi$, and showed that no Willmore sphere has energy strictly between $4\pi$ and $16\pi$.
+The surface in this section is not ours. It is a version of Morin's halfway model \cite{MP,Sul}; Ap\'ery \cite{Apery} gave algebraic versions by other formulas. Bryant \cite{Bryant} classified the critical points of $\W$ among immersed spheres (Willmore spheres) as inversions of minimal surfaces with planar ends (also called flat ends), found a $4$-parameter family at $16\pi$ (he writes $12\pi$, because his functional is $\int(H^2-K)\,dA$, which is $\W-4\pi$ for a sphere), and showed that no Willmore sphere has energy strictly between $4\pi$ and $16\pi$.
 Among them Kusner \cite{Kusner} found, by explicit formulas \cite{Sul}, some with the symmetry of the halfway models of Francis and Morin, for use in eversions. The formula below is his with $p=2$ (his theorem is about odd $p$, and a remark extends it to even $p$): his $\Phi_p$ \cite[pp.~324--325]{Kusner89} has the coefficient $2\sqrt{2p-1}/(p-1)$ in the denominator and the third component $i\,\frac{p-1}p(z^{2p}+1)$ over it, which are $2\sqrt3$ and $\frac i2(z^4+1)$ here. We compared the formula with those pages. Put
 \begin{align*}
 D&=z^4+2\sqrt3z^2-1,\\
@@ -178,6 +255,16 @@ N&=\big(i(z^3-z),\,z^3+z,\,\tfrac i2(z^4+1)\big)
 and
 \[ X=\re\frac ND+(0,0,\tfrac3{16}),\qquad \Ps=\frac{X}{|X|^2}. \]
 Here and below, $a\cdot b=a_1b_1+a_2b_2+a_3b_3$ for $a,b\in\C^3$ is the bilinear product, without conjugation, and $|a|^2=a\cdot\bar a$. The surface $X$ is minimal, with four planar ends, one at each zero of $D$. The inversion $X\mapsto X/|X|^2$ compactifies it and sends the four ends to the single point $0$. So $0$ is a quadruple point of $\Ps$, with the four zeros of $D$ as its preimages: there $A=0$ and $C>0$, in the notation of Lemmas \ref{alg} and \ref{regular}. The height $\frac3{16}$, a translation of $X$ before the inversion, is our choice; see \S\ref{numbers}.
+
+In the coordinates $(x,y,\zeta)$ of the sphere itself the same surface is a quotient of polynomials of degree four. With
+\begin{align*}
+\rho&=x^2+y^2,\\
+\mu&=xy\,(x^2-y^2+2\sqrt3\,\zeta),\\
+\delta&=\zeta^2+x^2y^2+\tfrac34\rho^2-\sqrt3\,\zeta\,(x^2-y^2)
+\end{align*}
+it is
+\begin{equation}\label{short} \Ps=\frac{\big(-2y\zeta(1-x^2)-\sqrt3\,\rho y,\;\;\sqrt3\,\rho x-2x\zeta(1-y^2),\;\;\mu+\tfrac34\delta\big)}{\rho-x^2y^2+\tfrac38\mu+\tfrac9{64}\delta}. \end{equation}
+This form is the one that the computation uses, and Lean has checked that the two agree. Numerator and denominator are those of Lemma \ref{alg}(2), multiplied by $4/(1+|z|^2)^4$.
 \begin{lemma}\label{alg} The following identities hold exactly.
 \begin{enumerate}
 \item $\Phi=N/D$ satisfies $\Phi'\cdot\Phi'=0$, that is, $\Phi$ is a meromorphic null curve, and $D$ has four simple zeros, given by $z^2=-\sqrt3\pm2$, at none of which $N$ vanishes.
@@ -241,8 +328,8 @@ is a unit normal of $\Ps$. If $dn=-k\,dX$ in a principal direction, then
 The last step uses that $|X|^2=C/|D|^2$ and that $\log|D|^2$ is harmonic where $D\ne0$. Both sides are continuous, so it also holds at the four zeros of $D$.
 
 \emph{The integral.} $C$ is a polynomial in $x,y$ of degree $8$. Its part of degree $8$ is
-\[ \Big(\frac12\cdot\frac14-\frac18+0+\frac9{256}\Big)|z|^8=\frac9{256}|z|^8. \] So the radial derivative of $\log C$ is $\frac8r+O(r^{-2})$ on the circle $|z|=r$. By the divergence theorem
-\[ \W(\Ps)=\lim_{r\to\infty}\int_{|z|<r}\Delta\log C\,dx\,dy=\lim_{r\to\infty}2\pi r\Big(\frac8r+O(r^{-2})\Big)=16\pi.\qedhere \]\end{proof}
+\[ \Big(\frac12\cdot\frac14-\frac18+0+\frac9{256}\Big)|z|^8=\frac9{256}|z|^8. \] As $C(-z)=C(z)$, it has no part of degree $7$. So the radial derivative of $\log C$ is $\frac8r+O(r^{-3})$ on the circle $|z|=r$. By the divergence theorem
+\[ \W(\Ps)=\lim_{r\to\infty}\int_{|z|<r}\Delta\log C\,dx\,dy=\lim_{r\to\infty}2\pi r\Big(\frac8r+O(r^{-3})\Big)=16\pi.\qedhere \]\end{proof}
 The value is not new: the inversion of a minimal surface with $d$ planar ends has $\W=4\pi d$ \cite[(4.2)--(4.4)]{Bryant}, \cite{Kusner}. The ingredients are standard as well; compare \cite{HMB,HKMB}.
 
 \section{One formula for the whole eversion}\label{comp}
@@ -250,13 +337,13 @@ Write $w=x+iy$ for a point $p=(w,\zeta)$ of the sphere, and write points of $\R^
 \begin{equation}\label{flip} \boxed{\;F_s=\Ps+s\,U_1+s^2\,U_2+s^3\,U_3,\qquad s\in\R\;} \end{equation}
 with
 \begin{equation}\label{U}\begin{aligned}
-U_1&=\big((7-5|w|^2)\,\bar w+\tfrac14w^3,\;4\zeta-\tfrac12\im w^2\big),\\
+U_1&=\big((7-5|w|^2)\,\bar w+\tfrac13w^3,\;4\zeta-\tfrac23\im w^2\big),\\
 U_2&=\big(-3i\,\bar w\,\zeta,\;-5|w|^2\big),\\
 U_3&=\big(i\bar w,\;-\zeta\big).
 \end{aligned}\end{equation}
 In real coordinates
 \begin{align*}
-U_1&=\big((7-5r^2)x+\tfrac14(x^3-3xy^2),\,-(7-5r^2)y+\tfrac14(3x^2y-y^3),\,4\zeta-xy\big)\\
+U_1&=\big((7-5r^2)x+\tfrac13(x^3-3xy^2),\,-(7-5r^2)y+\tfrac13(3x^2y-y^3),\,4\zeta-\tfrac43xy\big)\\
 &\qquad\text{with }r^2=x^2+y^2,\\
 U_2&=-(3y\zeta,\,3x\zeta,\,5r^2)\\
 \text{and}\quad U_3&=(y,x,-\zeta).
@@ -280,15 +367,15 @@ Building the second half from the first by a quarter turn is not new: see Morin 
 
 \begin{prop}\label{below} $P(1,s)$ and $P(s,1)$ are immersions for $0\le s\le1$, and
 \begin{center}\begin{tabular}{ll}
-$\dfrac{d^2}{ds^2}\W(P(1,s))<0$&for $0\le s\le s_1=\dfrac{126000}{2^{20}}=0.1201\ldots$,\\[9pt]
-$\W(P(1,s))\le15.999\,\pi$&for $s_0=\dfrac{124000}{2^{20}}=0.1182\ldots\le s\le1$,\\[9pt]
+$\dfrac{d^2}{ds^2}\W(P(1,s))<0$&for $0\le s\le s_1=\dfrac{66000}{2^{20}}=0.0629\ldots$,\\[9pt]
+$\W(P(1,s))\le15.999\,\pi$&for $s_1\le s\le1$,\\[9pt]
 $\W(P(s,1))\le15.999\,\pi$&for $0\le s\le1$.
 \end{tabular}\end{center}\end{prop}
 \begin{proof}[Derivation of Claim \ref{main}] Recall that $P(1,s)=F_s$. We have $\W(F_0)=16\pi$ by Lemma \ref{sixteen}, and $\frac d{ds}\W(F_s)=0$ at $s=0$ by Lemma \ref{sym}. So by the first line and Taylor's formula with integral remainder,
 \[ \W(F_s)-16\pi=\int_0^s(s-r)\,\frac{d^2}{dr^2}\W(F_r)\,dr<0\qquad\text{for }0<s\le s_1. \]
-The second line covers $s_0\le s\le1$; the two ranges overlap, as $s_0<s_1$. The third covers $s\ge1$ and the round sphere at the end, since $P(s,1)=s^3F_{1/s}$ for $s>0$ and $P(0,1)=U_3$. By Lemma \ref{sym} the same holds for $s<0$. All these surfaces are immersions by Lemma \ref{whole}. For $|\theta|<\frac\pi2$ the energy of $E_\theta$ is that of $F_{\tan\theta}$, and $E_{\pm\pi/2}$ are round. $E_\theta$ is a polynomial in $\cos\theta$ and $\sin\theta$, so it depends smoothly on $\theta$.\end{proof}
+The second line covers $s_1\le s\le1$. The third covers $s\ge1$ and the round sphere at the end, since $P(s,1)=s^3F_{1/s}$ for $s>0$ and $P(0,1)=U_3$. By Lemma \ref{sym} the same holds for $s<0$. All these surfaces are immersions by Lemma \ref{whole}. For $|\theta|<\frac\pi2$ the energy of $E_\theta$ is that of $F_{\tan\theta}$, and $E_{\pm\pi/2}$ are round. $E_\theta$ is a polynomial in $\cos\theta$ and $\sin\theta$, so it depends smoothly on $\theta$.\end{proof}
 
-\did{no margin at the top}{At $s=0$ the energy is exactly $16\pi$, so a computation with rounding errors cannot show $\W<16\pi$ near $s=0$ directly, however fine the subdivision. Near $s=0$ the program therefore encloses the second derivative instead, and the first derivative vanishes at $s=0$ by symmetry, without any computation. From $s_0$ on it encloses $\W$ itself, with a margin of $0.001\,\pi$. The claim needs $\W<16\pi$ and not decreasing energy: the check of the older path (\S\ref{other}) proved $\frac d{ds}\W<0$ on $37$ of its $42$ stretches, which was more than needed.}
+\did{no margin at the top}{At $s=0$ the energy is exactly $16\pi$, so a computation with rounding errors cannot show $\W<16\pi$ near $s=0$ directly, however fine the subdivision. Near $s=0$ the program therefore encloses the second derivative instead, and the first derivative vanishes at $s=0$ by symmetry, without any computation. From $s_1$ on it encloses $\W$ itself, with a margin of $0.001\,\pi$. The claim needs only $\W<16\pi$ for $s\ne0$; it does not need the energy to decrease. More is possible: the check of the older path (\S\ref{other}) proved $\frac d{ds}\W<0$ on $37$ of its $42$ stretches.}
 
 The computation works on four closed pieces that cover half of the sphere, each the image of a rectangle:
 \begin{equation}\label{pieces} \begin{aligned} &z=x+iy&&\text{and}\quad z=1/(x+iy)&&\text{for }0\le x\le\tfrac12,\ |y|\le\tfrac12,\\ &z=q/(1-iy)&&\text{and}\quad z=iq/(1-iy)&&\text{for }0\le x\le1,\ |y|\le1,\\ &&&&&\text{with }q=2x+\tfrac12(1-x)(1+y^2). \end{aligned}\end{equation}
@@ -303,7 +390,7 @@ At $x=0$ we have $T=\frac12$, a point on the edge $\re z=\frac12$ of the first s
 
 (2) Every $G_\theta$ with $\theta\ge0$ is a positive multiple of $P(1,s)$ or $P(s,1)$ for some $0\le s\le1$; for $\theta<0$ use Lemma \ref{sym}. $G_\theta$ depends smoothly on $\theta$, and the only denominators of $H^2\,dA$ are powers of the area element, which is nowhere $0$, and of $C>0$ (Lemma \ref{regular}). So $\W$ can be differentiated under the integral sign over the compact sphere, as often as we like.\end{proof}
 
-\subsection{Where the numbers come from}\label{numbers} The value $16\pi$ is forced: a quadruple point, with $4\pi$ for each of its four sheets (Theorem \ref{LYf}). The coefficient $2\sqrt3$ is forced by the choice of Kusner's surface. The other eight numbers in the formula, the height $\frac3{16}$ and $7,5,\frac14,4,\frac12,3,5$, were found by a numerical search and then rounded. They are parameters, and the argument needs only one choice of them that works.
+\subsection{Where the numbers come from}\label{numbers} The value $16\pi$ is forced: a quadruple point, with $4\pi$ for each of its four sheets (Theorem \ref{LYf}). The coefficient $2\sqrt3$ is forced by the choice of Kusner's surface. The other eight numbers in the formula, the height $\frac3{16}$ and $7,5,\frac13,4,\frac23,3,5$, were found by a numerical search and then rounded. They are parameters, and the argument needs only one choice of them that works.
 
 \emph{The formula with letters.} For real numbers $\beta_0,\beta_1,\dots,\beta_7$ define $\Ps$ as in \S\ref{half}, with $\beta_0$ in place of the height $\frac3{16}$, and let $F_s=\Ps+sU_1+s^2U_2+s^3U_3$ with
 \begin{align*}
@@ -312,7 +399,7 @@ U_2&=\big(-\beta_6\,i\,\bar w\,\zeta,\;-\beta_7|w|^2\big),\\
 U_3&=\big(i\bar w,\;-\zeta\big).
 \end{align*}
 The eversion \eqref{flip} is the member of this family with
-\[ \beta_0=\tfrac3{16}\qquad\text{and}\qquad(\beta_1,\dots,\beta_7)=\big(7,\,5,\,\tfrac14,\,4,\,\tfrac12,\,3,\,5\big). \]
+\[ \beta_0=\tfrac3{16}\qquad\text{and}\qquad(\beta_1,\dots,\beta_7)=\big(7,\,5,\,\tfrac13,\,4,\,\tfrac23,\,3,\,5\big). \]
 Part of what we use holds for every choice, and part was checked for ours only.
 \begin{itemize}
 \item \emph{For every choice.} The two symmetries, $F_{-s}\circ\sigma=R\circ F_s$ (Lemma \ref{sym}) and $P(u,v)(-z)=\mathrm{diag}(-1,-1,1)P(u,v)(z)$ (used in Lemma \ref{whole}). Their proofs use only which terms occur, not the values of the coefficients, and Lemma \ref{alg}(3) holds for every height. Also the ends: $G_{\pm\pi/2}=\pm U_3$ are round spheres.
@@ -320,71 +407,108 @@ Part of what we use holds for every choice, and part was checked for ours only.
 \item \emph{For our choice only.} Proposition \ref{below}: that every $F_s$ is an immersion, and that $\W(F_s)<16\pi$ for $s\ne0$. The computation and the theorems in Lean are about the numbers above and no others.
 \end{itemize}
 
-\emph{What the parameters do.} Two remarks by hand. The first uses published theorems that we have not verified, and Lean has checked neither of them.
+\emph{What the parameters do.} Two remarks by hand. The first uses published theorems that we have not verified. Lean has checked neither remark.
 \begin{itemize}
 \item \emph{Near the halfway surface: $\beta_1,\dots,\beta_5$.} $\Ps$ is a critical point of $\W$ \cite{Bryant}, so the first variation vanishes there, and
 \[ \frac{d^2}{ds^2}\W(F_s)\Big|_{s=0}=\delta^2\W_{\Ps}(U_1,U_1), \]
-the second variation of $\W$ at $\Ps$ in the direction $U_1$. The terms $U_2$ and $U_3$ do not enter. This is a quadratic form in $(\beta_1,\dots,\beta_5)$. As $\Ps$ has Morse index one \cite{HMB,HKMB}, there is no plane on which this form is negative definite, and it is negative at our choice (Proposition \ref{below}). So the form has exactly one negative direction, and the five numbers of $U_1$ have to lie in the cone where it is negative, or on its boundary. In non-rigorous numerics it has one negative and four positive eigenvalues, in agreement with this.
+the second variation of $\W$ at $\Ps$ in the direction $U_1$. The terms $U_2$ and $U_3$ do not enter. This is a quadratic form in $(\beta_1,\dots,\beta_5)$. As $\Ps$ has Morse index one \cite{HMB,HKMB}, there is no plane on which this form is negative definite, and it is negative at our choice (Proposition \ref{below}). So the form has index exactly one, and the five numbers of $U_1$ have to lie in the cone where it is negative, or on its boundary. In non-rigorous numerics it has one negative and four positive eigenvalues, in agreement with this.
 \item \emph{Near the round ends: $\beta_6,\beta_7$.} For every choice,
 \[ \W(F_s)=4\pi+\frac{96}{35}\,\pi\,\frac{(\beta_7-\beta_6)^2}{s^2}+O(s^{-4})\qquad\text{as }|s|\to\infty. \]
-Indeed, $s^{-3}F_s=U_3+s^{-1}U_2+O(s^{-2})$, and the round sphere $U_3$ is a critical point of $\W$, so at order $s^{-2}$ only the normal component of $U_2$ along $U_3$ matters. It is
+Indeed, $s^{-3}F_s=U_3+s^{-1}U_2+O(s^{-2})$, and the round sphere $U_3$ is a critical point of $\W$, so at order $s^{-2}$ only the component of $U_2$ normal to the sphere $U_3$ matters: the tangential part acts to first order only as a change of parametrisation, and $U_1$ enters through the first variation, which is $0$. The normal component is
 \[ u=(\beta_7-\beta_6)\,\zeta\,(1-\zeta^2). \]
 If the unit sphere is moved by $\varepsilon u$ along its normal, then
 \[ \W=4\pi+\frac{\varepsilon^2}4\int_{\Sp}\big((\Delta u)^2+2u\,\Delta u\big)\,dA+O(\varepsilon^3), \]
 and only the part of $u$ that is a spherical harmonic of degree $3$ contributes, which is $-\frac25(\beta_7-\beta_6)P_3(\zeta)$ with the Legendre polynomial $P_3$. The terms of odd order in $1/s$ vanish because $\W(F_{-s})=\W(F_s)$. So near the round ends the two numbers of $U_2$ enter only through their difference, to leading order. Non-rigorous numerics agree with the formula.
 \end{itemize}
 
-The bounds in Proposition \ref{below} hold with a margin, so nearby numbers work too (Remark \ref{open}). Table \ref{tab:range} gives, for each parameter moved alone while the others keep our values, a range in which the numerically computed energy stayed below $16\pi$ away from $s=0$ (non-rigorous numerics on a coarse grid, so the last digits are not certain). These ranges are measured, not proved, and they are not claimed to be sharp. They are for one parameter at a time and do not hold jointly: at corners of the box that they span, the numerically computed energy exceeds $16\pi$. The search started from a path with $36$ fitted numbers. Dropping any further term and fitting the rest again failed each time, which does not show that fewer terms are impossible.
+The bounds in Proposition \ref{below} hold with a margin, so nearby numbers work too (Remark \ref{open}). Table \ref{tab:range} gives, for each parameter moved alone while the others keep our values, a range in which the numerically computed energy stayed below $16\pi$ away from $s=0$ (non-rigorous numerics on a coarse grid, so the last digits are not certain). These ranges are measured, not proved, and they are not claimed to be sharp. They are for one parameter at a time and do not hold jointly: at every one of the $256$ corners of the box that they span, the numerically computed energy exceeds $16\pi$. With all eight parameters moved at once, each up or down by $3\%$, it stayed below $16\pi$ for each of the $256$ choices of directions. The search started from a path with $36$ fitted numbers. Dropping any further term and fitting the rest again failed each time, which does not show that fewer terms are impossible.
 \begin{table}[h]\small\begin{tabular}{lcccccccc}\toprule
 Parameter&$\beta_0$&$\beta_1$&$\beta_2$&$\beta_3$&$\beta_4$&$\beta_5$&$\beta_6$&$\beta_7$\\
-Our value&$\frac3{16}$&$7$&$5$&$\frac14$&$4$&$\frac12$&$3$&$5$\\
+Our value&$\frac3{16}$&$7$&$5$&$\frac13$&$4$&$\frac23$&$3$&$5$\\
 Where&height&$\bar w$&$|w|^2\bar w$&$w^3$&$\zeta$&$\im w^2$&$i\bar w\zeta$&$|w|^2$ in $U_2$\\\midrule
-from&$0.10$&$6.3$&$4.6$&$0.16$&$3.3$&$0.16$&$1.8$&$3.7$\\ to&$0.21$&$7.4$&$5.6$&$0.40$&$4.6$&$0.91$&$5.5$&$6.3$\\\bottomrule\end{tabular}
+from&$0.10$&$6.3$&$4.5$&$0.17$&$3.3$&$0.23$&$1.8$&$3.9$\\ to&$0.22$&$7.5$&$5.6$&$0.41$&$4.7$&$0.96$&$4.4$&$6.2$\\\bottomrule\end{tabular}
 \caption{Each number moved alone, the others keeping our values. In this range the numerically computed energy stayed below $16\pi$ away from $s=0$ (measured, not proved). The ranges do not hold jointly.}\label{tab:range}\end{table}
+The two numbers that matter most are $\beta_1=7$ and $\beta_2=5$, and their ratio matters more than their size (Figure \ref{fig:pairs}).
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}\begin{axis}[width=.55\textwidth,height=6cm,xmin=4,xmax=10,ymin=2.5,ymax=7.5,xlabel={$\beta_1$ (in place of $7$)},ylabel={$\beta_2$ (in place of $5$)},colormap={ok}{color(0)=(fc) color(.1)=(fc) color(.11)=(black!4) color(1)=(black!28)},point meta min=0,point meta max=1]
+\addplot graphics[xmin=3.97,xmax=10.03,ymin=2.47,ymax=7.53]{ab.png};
+\addplot[dashed,black!70,domain=4:10]{5*x/7};\addplot[only marks,mark=*,mark size=2.2pt,orange!85!red] coordinates{(7,5)};\node[anchor=north west,font=\footnotesize] at (axis cs:7,5){ours};\end{axis}\end{tikzpicture}
+\caption{Which pairs $(\beta_1,\beta_2)$ work when the other numbers keep our values. Blue: the highest energy along the path is $16\pi$. Grey: it is higher, the darker the higher. The dashed line keeps the ratio $7:5$. Non-rigorous numerics.\label{fig:pairs}}\end{figure}
 \begin{rem}[nearby parameters]\label{open} If Proposition \ref{below} holds for our choice, then Claim \ref{main} holds for every choice of $(\beta_0,\dots,\beta_7)$ close enough to ours. Indeed, the maps $G_\theta$ and their derivatives depend continuously on the parameters, uniformly in $\theta$ and on $\Sp$. So all $G_\theta$ remain immersions, and $\W(G_\theta)$ and its derivatives in $\theta$ are continuous in $\theta$ and the parameters together. On the compact range $s_1\le|s|\le\infty$ we have $\W\le15.999\,\pi$, which leaves a margin, so $\W<16\pi$ persists. On $|s|\le s_1$ the inequality $\frac{d^2}{ds^2}\W(F_s)<0$ persists for the same reason, while $\W(F_0)=16\pi$ and $\frac d{ds}\W(F_s)=0$ at $s=0$ hold exactly for all nearby choices, by the first two items above. This gives no size for the neighbourhood. It is a remark by hand, and Lean has not checked it.\end{rem}
 
-\did{fewer numbers}{The first path for which a computation with error bounds succeeded was a chain of four line segments through four fitted surfaces. Each of these was the halfway surface used at that time (the same construction with height $\frac12$) plus a polynomial map of degree $5$ with $54$ fitted coefficients, so the path had $216$ fitted numbers. It ended at a surface with energy below $8\pi$; from there the argument quoted the theorem of Kuwert and Sch\"atzle that the Willmore flow of a sphere with energy at most $8\pi$ converges to a round sphere \cite{KS04}. The next version was a single formula with $36$ fitted numbers, the older path of \S\ref{other}. The present formula has seven numbers and the height $\frac3{16}$: terms were dropped one at a time and the rest fitted again, as long as the numerically computed energy stayed below $16\pi$ away from $s=0$, and the result was rounded.}
+\did{fewer numbers}{The first path for which a computation with error bounds succeeded was a chain of four line segments through four fitted surfaces. Each of these was the halfway surface used at that time (the same construction with height $\frac12$) plus a polynomial map of degree $5$ with $54$ fitted coefficients, so the path had $216$ fitted numbers. It ended at a surface with energy below $8\pi$; from there the argument quoted the theorem of Kuwert and Sch\"atzle that the Willmore flow of a sphere with energy at most $8\pi$ converges to a round sphere \cite{KS04}. The next version was a single formula with $36$ fitted numbers, the older path of \S\ref{other}. The present formula has seven numbers and the height $\frac3{16}$: terms were dropped one at a time and the rest fitted again, as long as the numerically computed energy stayed below $16\pi$ away from $s=0$, and the result was rounded. Two of the numbers were changed once more: $\frac14$ and $\frac12$ became $\beta_3=\frac13$ and $\beta_5=\frac23$, which leaves more room below $16\pi$ near $s=0$ and gives an energy that falls all the way to the round sphere (\S\ref{other}). We call the version with $\frac14$ and $\frac12$ the \emph{previous numbers}.}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}\begin{axis}[name=p,width=.355\textwidth,height=3.9cm,title={$s=0$, \ $\W=16\pi$},view={0}{90},xmin=0,xmax=360,ymin=-1,ymax=1,xtick={0,180,360},xticklabels={$0$,$180^\circ$,},ytick={-1,0,1},ylabel={height $\zeta$},colormap name=bend,point meta min=0,point meta max=20]
+\addplot graphics[xmin=0,xmax=360,ymin=-1,ymax=1]{dens0.png};\end{axis}
+\begin{axis}[name=q,at={(p.east)},anchor=west,xshift=4mm,width=.355\textwidth,height=3.9cm,title={$s=\frac12$, \ $\W=15.31\pi$},xmin=0,xmax=360,ymin=-1,ymax=1,xtick={0,180,360},xticklabels={$0$,$180^\circ$,},ytick={-1,0,1},yticklabels={},colormap name=bend,point meta min=0,point meta max=20]
+\addplot graphics[xmin=0,xmax=360,ymin=-1,ymax=1]{densh.png};\end{axis}
+\begin{axis}[at={(q.east)},anchor=west,xshift=4mm,width=.355\textwidth,height=3.9cm,title={$s=2$, \ $\W=10.91\pi$},xmin=0,xmax=360,ymin=-1,ymax=1,xtick={0,180,360},xticklabels={$0$,$180^\circ$,$360^\circ$},ytick={-1,0,1},yticklabels={},colormap name=bend,point meta min=0,point meta max=20,colorbar,colorbar style={width=.18cm,ytick={0,10,20}}]
+\addplot graphics[xmin=0,xmax=360,ymin=-1,ymax=1]{dens2.png};\end{axis}\end{tikzpicture}
+\caption{Distribution of the Willmore energy on the sphere. Each picture is the sphere unrolled, longitude across and height $\zeta$ upwards, so that equal areas in the picture are equal areas on the sphere. The colour is the energy per unit of area of the sphere, and values above $20$ are drawn in the darkest colour. At $s=0$ it sits in two bands at each pole. By $s=2$ it has spread out near the lower pole, while a concentration remains at the upper one. On the round sphere it is the same everywhere, with the value $1$. Non-rigorous numerics.\label{fig:bend}}\end{figure}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}\begin{axis}[name=a,width=.5\textwidth,height=5.2cm,xmode=log,ymode=log,xmin=.01,xmax=50,ymin=1e-4,ymax=20,xlabel={$s$},ylabel={room $16-\W/\pi$},grid=major,grid style={black!10}]
+\addplot[thick,fd] table{room.dat};\addplot[dashed,black!55,domain=.01:1]{1.9*x^2};\end{axis}
+\begin{axis}[at={(a.outer east)},anchor=outer west,xshift=2mm,width=.49\textwidth,height=5.2cm,xmin=0,xmax=1,ymin=0,ymax=1.45,xlabel={$s$ (drawn at $s/(1+s)$)},ylabel={smallest stretch},xtick={0,.3333,.5,.6667,.83333,1},xticklabels={$0$,$\frac12$,$1$,$2$,$5$,$\infty$},grid=major,grid style={black!10}]
+\addplot[thick,fd] table{crease.dat};\end{axis}\end{tikzpicture}
+\caption{The margin below $16\pi$ and the distance from a singular point. \emph{Left:} the distance of the energy from $16\pi$, on logarithmic scales. Near $s=0$ it is about $1.9\,s^2$ (dashed). \emph{Right:} the smallest factor by which $G_\theta$ stretches a tangent direction anywhere on the sphere. The value $0$ would be a crease, a point where the derivative is not injective. Non-rigorous numerics.\label{fig:room}}\end{figure}
+
+Figure \ref{fig:bend} shows where on the sphere the energy sits at three times, and Figure \ref{fig:room} the margin below $16\pi$ and the distance from a crease.
 
 \subsection{How the bounds are guaranteed}\label{how}
 Sampling the energy at many values of $s$, as in Figure \ref{fig:flip}, proves nothing about the values in between. The method here is that of validated numerics \cite{Rump}: every quantity is replaced by an \emph{enclosure}, a set that is proved to contain it. The program subdivides the four pieces into rectangles, called \emph{patches}, and the range of $s$ into short intervals, called \emph{stretches}, and encloses the energy, or its second derivative, on a whole patch and a whole stretch at once.
 \begin{itemize}
-\item \emph{One patch.} The patch is a rectangle with coordinates $a,b\in[-1,1]$, and the stretch is $s=c+h\tau$, $\tau\in[-1,1]$. Every quantity is a polynomial in $a,b$ (degree at most $6$) and $\tau$ (degree at most $4$) with integer coefficients, in units of $2^{-40}$, plus an integer that bounds the remainder (a Taylor model \cite{MakBerz}). Terms of higher degree are moved into the remainder bound.
+\item \emph{One patch.} The patch is a rectangle with coordinates $a,b\in[-1,1]$, and the stretch is $s=c+h\tau$, $\tau\in[-1,1]$. Every quantity is a polynomial in $a,b$ (degree at most $10$) and $\tau$ (degree at most $4$) with integer coefficients, in units of $2^{-40}$, plus an integer that bounds the remainder (a Taylor model \cite{MakBerz}). Terms of higher degree are moved into the remainder bound.
 \item \emph{The integrand.} With $g=|P_a\times P_b|^2$, first and second fundamental forms $E,F,G$ and $L,M,N$, and $m=(EN-2FM+GL)\sqrt g$, the integrand is
 \[ H^2\,dA=\tfrac14m^2g^{-5/2}. \] The program proposes a polynomial $q$ close to $g^{-1/2}$, with no claim about its accuracy, and then verifies that $q>0$ (its constant term outweighs the others) and $|1-gq^2|\le d<\frac14$. So $g>0$, which means that $P$ is an immersion on the patch, and $g^{-5/2}$ differs from $q^5$ by at most a factor of $(1-d)^{-5/2}$. Near $s=0$ the program encloses the second derivative in $s$ of the integrand in the same way, from
 \[ \frac{\partial^2}{\partial s^2}\Big(\tfrac14m^2g^{-5/2}\Big)=\tfrac14g^{-5/2}\Big[2\big(m'^2+mm''\big)-10\,mm'\,\frac{g'}g-\frac52\,m^2\,\frac{g''}g+\frac{35}4\,m^2\Big(\frac{g'}g\Big)^2\Big], \]
 where a prime is a derivative in $s$.
 \item \emph{Adding up.} The polynomials are integrated exactly over the patches and added. This gives a polynomial in $\tau$ and a remainder bound, and so a bound for the whole stretch.
 \end{itemize}
-There are $28$ stretches, which use $24{,}116$ patches in all. The program works them out in $7{,}208$ groups, covering $5{,}632$ different rectangles (some are reached by more than one sequence of subdivisions). The subdivision is supplied as data and serves as a certificate: it is not trusted, because the kernel verifies the bound on every patch, and a poor subdivision could only make the check fail. Two devices make this small enough for Lean's kernel. First, all coefficients of a polynomial are packed into one large integer, so that one multiplication of integers multiplies two polynomials (Kronecker substitution, a standard method). Second, the shape of a patch, the part of its computation that does not depend on the stretch, is worked out once for each group and used for every stretch in the group.
+There are $26$ stretches, which use $6{,}249$ patches in all. The program works them out in $1{,}127$ groups, covering $1{,}110$ different rectangles (some are reached by more than one sequence of subdivisions). The subdivision is supplied as data and serves as a certificate: it is not trusted, because the kernel verifies the bound on every patch, and a poor subdivision could only make the check fail.
 
-\did{a smaller check}{In an earlier version Lean ran the arithmetic as compiled code, which adds the compiler to what is trusted; that run took about $45$ minutes on four cores, and by our estimate the kernel would have been about $10^5$ times slower on the same arithmetic. With the two devices above, the kernel alone checked the older path (\S\ref{other}): $42$ stretches and $56{,}158$ patches, $6{,}756$ of them different, in $65$ minutes on four cores. The present formula needs $28$ stretches and $24{,}116$ patches on $5{,}632$ different rectangles, the data for the subdivision shrank from $113$ kB to $20$ kB, and the whole check takes about $25$ minutes on four cores, now including the lower bound and the construction of the real numbers. The times are from our own runs, and the two checks do not prove the same statements, so the comparison is only rough. Both devices are standard.}
+Four devices make this small enough for Lean's kernel.
+\begin{itemize}
+\item All coefficients of a polynomial are packed into one large integer, so that one multiplication of integers multiplies two polynomials (Kronecker substitution, a standard method).
+\item The shape of a patch, the part of its computation that does not depend on the stretch, is worked out once for each group and used for every stretch in the group.
+\item The halfway surface is computed from the short form \eqref{short}, with one division.
+\item The degree $10$ in $a,b$ is high enough for large patches. With degree $6$ the same numbers took $23{,}959$ patches.
+\end{itemize}
 
-The largest bound on the energy is $15.9986\,\pi$, on the stretch next to the overlap of the first two lines of Proposition \ref{below}. The energy itself is about $15.977\,\pi$ there (non-rigorous numerics); the rest is the width of the enclosure. The kernel accepted the proposition. With the same subdivision the computation is not enough for slightly stronger claims (a bound of $15.998\,\pi$, or either range one step of $2^{-20}$ longer): there the check fails. That does not show that those claims are false; ChatGPT's program in \S\ref{other} finds that they hold.
+\did{a smaller check}{In an earlier version Lean ran the arithmetic as compiled code, which adds the compiler to what is trusted; that run took about $45$ minutes on four cores, and by our estimate the kernel would have been about $10^5$ times slower on the same arithmetic. With the first two devices above, the kernel alone checked the older path (\S\ref{other}): $42$ stretches and $56{,}158$ patches, $6{,}756$ of them different, in $65$ minutes on four cores. For the present formula, with the previous numbers, it took $24{,}116$ patches on $5{,}632$ different rectangles and about $25$ minutes. With the other two devices and the present numbers it takes $6{,}249$ patches on $1{,}110$ rectangles, $5$ kB of data for the subdivision, and about $10$ minutes on four cores, including the lower bound and the construction of the real numbers. The times are from our own runs, and the checks do not all prove the same statements, so the comparison is only rough.}
 
-\subsection{Other checks}\label{other} Several separately written programs with non-rigorous numerics give the same energies for \eqref{flip}, among them $15.3574\,\pi$ at $s=\frac12$, $13.8707\,\pi$ at $s=1$ and $10.5145\,\pi$ at $s=2$. At the centres of four stretches the program inside Lean agrees with them to $0.0001\,\pi$ before its remainder bound is added.
+The largest bound on the energy is $15.9989\,\pi$, on the stretch next to the overlap of the first two lines of Proposition \ref{below}. The energy itself is at most about $15.9923\,\pi$ there (non-rigorous numerics); the rest is the width of the enclosure. The kernel accepted the proposition.
+
+\subsection{Other checks}\label{other} Several separately written programs with non-rigorous numerics give the same energies for \eqref{flip}, among them $15.3124\,\pi$ at $s=\frac12$, $14.4130\,\pi$ at $s=1$ and $10.9120\,\pi$ at $s=2$. At the centres of four stretches the program inside Lean agrees with them to $0.0001\,\pi$ before its remainder bound is added. Non-rigorous numerics also show how far the path stays from a crease: the smallest factor by which $G_\theta$ stretches a direction anywhere on the unit sphere is about $0.193$, near $s=1.14$ (at the round ends it is $1$, and a crease would be $0$; Figure \ref{fig:room}).
 
 \emph{A program outside Lean.} Claim \ref{main} was also checked for \eqref{flip} by a separate program with ball arithmetic (Arb \cite{Arb}), written from the formulas in this paper alone. It uses one disc in polar coordinates, Gauss points with error bounds from complex neighbourhoods, and a power series at $s=0$. Given Lemma \ref{sixteen}, it shows that every surface of the eversion is an immersion, that
 \begin{align*}
--1.467\,\pi s^2\le\W(F_s)-16\pi&\le-1.453\,\pi s^2&&\text{for }|s|\le\tfrac1{64},\\
-\text{and that}\quad\W(F_s)&<15.9997\,\pi&&\text{for }|s|\ge\tfrac1{64}.
+-1.894\,\pi s^2\le\W(F_s)-16\pi&\le-1.881\,\pi s^2&&\text{for }|s|\le\tfrac1{64},\\
+\W(F_s)&<15.9996\,\pi&&\text{for }|s|\ge\tfrac1{64},\\
+\text{and that}\quad\frac d{ds}\W(F_s)&<0&&\text{for all }s>0.
 \end{align*}
+So the energy falls all the way from $16\pi$ to $4\pi$ on either side of the halfway surface. Lean does not check this last statement, and the claims do not need it. An earlier version of this program covered the previous numbers, without the last line.
 
-\emph{A program by another AI.} ChatGPT (OpenAI) was given this paper and the Lean files and wrote its own check in integer arithmetic with error bounds. It follows the plan of \S\ref{how}, with the same four pieces and degrees, but with its own code, stretches and subdivision, and it reads no data from the Lean check. On $42$ stretches and $172{,}996$ patches it finds
+\emph{A program by another AI.} ChatGPT (OpenAI) was given this paper and the Lean files and wrote its own check in integer arithmetic with error bounds. It follows the plan of \S\ref{how}, with the same four pieces and the degrees used at that time ($6$ in $a,b$ and $4$ in $\tau$), but with its own code, stretches and subdivision, and it reads no data from the Lean check. On $42$ stretches and $172{,}996$ patches it finds
 \begin{align*}
 \frac{d^2}{ds^2}\W(P(1,s))&<-2.73\,\pi&&\text{for }0\le s\le\frac{126002}{2^{20}},\\
 \W(P(1,s))&<15.985\,\pi&&\text{for }\frac{123998}{2^{20}}\le s\le1,\\
 \text{and}\quad\W(P(s,1))&<14.918\,\pi&&\text{for }0\le s\le1.
-\end{align*} By another method, the signs of Bernstein coefficients, it also finds that every surface of the eversion is an immersion. It takes Lemmas \ref{sixteen} and \ref{sym} from this paper. We read the programs and reran them with the same results. ChatGPT reports that the whole Lean check ran on its machine with the same result, and that non-rigorous numerics agree with Lean's program at the centres of all $28$ stretches to $0.0001\,\pi$.
+\end{align*} By another method, the signs of Bernstein coefficients, it also finds that every surface of the eversion is an immersion. It takes Lemmas \ref{sixteen} and \ref{sym} from this paper. We read the programs and reran them with the same results. All this was for the previous numbers ($\beta_3=\frac14$, $\beta_5=\frac12$). We then put the present numbers into its program for the energy and ran it on the same stretches. It finds the bounds $-3.58\,\pi$, $15.979\,\pi$ and $15.324\,\pi$ in place of the three above, on $173{,}845$ patches. Its separate test for immersions was not repeated. ChatGPT reports that the whole Lean check for the previous numbers ran on its machine with the same result, and that non-rigorous numerics agree with Lean's program at the centres of all $28$ stretches used then to $0.0001\,\pi$.
 
-\emph{A second outside reader.} Another AI reader sent the logs of its own runs. According to them, the whole Lean check passed on its machine, the second checker nanoda accepted the finished proof, and its own non-rigorous numerics agree with the energies above and with Lean's program at the centres of all $28$ stretches to $0.0001\,\pi$. We read these logs and did not rerun its programs.
+\emph{A second outside reader.} Another AI reader, working from an earlier version of this paper and the Lean files, with the previous numbers, wrote a report. It derived the lemmas of \S\ref{half} and \S\ref{comp} again by hand, ran the whole Lean check and the second checker nanoda on its machine, and compared its own non-rigorous numerics with our energies and with Lean's program at the centres of the stretches, with agreement to $0.0001\,\pi$. It found no error that breaks a claim, and listed fourteen smaller points. Those that hold are corrected here. Its main reservation stands: Proposition \ref{below} has no proof that a person can read, and rests on two proof checkers. We read its report and logs and did not rerun its programs.
 
-\emph{An older path.} Claim \ref{main} was checked before for a longer formula with $36$ fitted numbers, along which the energy decreases throughout. Lean's kernel accepted it too, and so did two programs outside Lean, one of them with the library Arb \cite{Arb}. Those two were not run on \eqref{flip}. Apart from ChatGPT's, all programs were written by the same AI system.
+\emph{An older path.} Claim \ref{main} was checked before for a longer formula with $36$ fitted numbers, along which the energy decreases throughout. Lean's kernel accepted it too, and so did two programs outside Lean, one of them with the library Arb \cite{Arb}. Those two programs are not the ones described above, and were not run on \eqref{flip}. Apart from ChatGPT's program and the second reader's numerics, all programs were written by the same AI system.
 
 \section{The lower bound}\label{lower}
 No eversion stays below $16\pi$, because of two published theorems.
 \begin{fact}[Max--Banchoff; Hughes {\cite[Theorem 1]{Hughes}}; for generic eversions Nowik {\cite[Theorem 2.3]{Nowik}}]\label{MBpub} For every eversion $F_t$ there is a time $t$ at which $F_t$ sends four distinct points to one point, that is, has a quadruple point.\end{fact}
 \begin{fact}[Li--Yau {\cite[Theorem 6]{LY}}]\label{LYf} If an immersion of a compact surface without boundary, such as the sphere, sends $k$ distinct points to one point, then $\W\ge4\pi k$.\end{fact}
-Together they give
+The published proofs of Theorem \ref{MBpub} that we have read count quadruple points, so they are about eversions in general position, although Hughes states the theorem for every eversion. The step from there to every path continuous in $C^1$ is standard; we write it out below (\emph{Reduction to general position}), and it is our own wording. The Lean proof does not need it.
+
+Together the two theorems give
 \[ \sup_t\W(F_t)\ge16\pi \]
 for every eversion, which is the ``at least'' in Claim \ref{sharp}. Claim \ref{main} gives the ``at most''. In \cite{LY}, as here, surfaces have no boundary (p.~284) and $H$ is the average of the principal curvatures ((5.3), p.~287).
 
@@ -413,7 +537,7 @@ has exactly one, at $t=0$, $x=\pm e_3$, and it is transverse. So the number is o
 
 \emph{Second, $\alpha^2[S]$ is the parity of the number of quadruple points.} Close the track $(x,t)\mapsto(F_t(x),t)$ with a ball at each round end; as $F$ is constant in $t$ near the ends, this can be done smoothly. The result is a $3$-sphere immersed in $\R^4$, without new multiple points. At a double point the normals of the two sheets span the normal plane of $S$, and exchanging the sheets reverses its orientation. So $\alpha=w_1(S)$, and $\alpha^2[S]=w_1(S)^2[S]$ is the Euler characteristic of $S$ mod $2$. By Koschorke \cite[Theorem F(b)]{Kos}, for a closed $3$-manifold immersed in $\R^4$ in general position this is the parity of the number of quadruple points. So that number is odd, and there is at least one.
 
-\emph{What Lean checks instead.} The theorem in Lean (\texttt{four\_sheets}) is about every regular homotopy between opposite round spheres, as described in \S\ref{lean}. Its proof uses neither Koschorke's theorem nor general position. It assumes that there is no quadruple point, finds $\alpha^2[S]=1$ in another way, and $\alpha^2[S]=0$ from linking numbers of the double points of sheets pushed to either side, all of it written as sums over a fine grid. The details are in \texttt{FOUR-SHEETS.md}, next to the Lean files. We have not found the first step, or the combination with Koschorke's theorem, in print, after a limited search.
+\emph{What Lean checks instead.} The theorem in Lean (\texttt{four\_sheets}) is about every regular homotopy between opposite round spheres, as described in \S\ref{lean}. Its proof uses neither Koschorke's theorem nor general position. It assumes that there is no quadruple point, finds $\alpha^2[S]=1$ in another way, and $\alpha^2[S]=0$ from linking numbers of the double points of sheets pushed to either side, all of it written as sums over a fine grid. The details are in \texttt{FOUR-SHEETS.md}, next to the Lean files. We do not know a reference for the first step or for the combination with Koschorke's theorem; either may well be known.
 
 \section{What the proof assistant has checked}\label{lean}
 Lean 4 \cite{Lean} (version 4.37.1, without the library Mathlib) accepts a proof only if every step follows from its axioms. It does not say whether the statement is the one we want. The kernel is the small part of Lean that accepts or rejects a proof. In \texttt{certify/exact/lean-kernel/} the kernel does all the arithmetic itself, so no compiled program of ours is trusted. One short file, \texttt{Spec.lean}, defines $\Ps$, \eqref{U} and $P(u,v)$, and says what an immersion, the energy, a regular homotopy and an eversion are for maps of the sphere to space. The two final theorems are in \texttt{Result.lean}. The first is about one path and has no hypothesis. The second is about every path that satisfies two conditions stated in \texttt{Spec.lean}, \texttt{Regular} and \texttt{OppositeEnds}; nothing else is assumed.
@@ -434,18 +558,20 @@ times the area element, with $k_1,k_2$ the principal curvatures (\texttt{integra
 \[ \pi=\int_{-1}^1\frac{2\,dx}{1+x^2}\ge3.14159265; \]
 \item that the case of no such $F$ never occurs in the energy: at every time of every regular homotopy, all the integrals in its definition exist (\texttt{energy\_exists}, in the separate file \texttt{Exists.lean}).
 \end{itemize}
-\emph{What is trusted.} Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), its kernel, and the library GMP, to which the kernel passes multiplications of large integers. The checker nanoda, written separately from Lean's kernel, also accepted the finished proof, with the same three axioms (19 minutes on four cores).
+\emph{What is trusted.} Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), its kernel, and the library GMP, to which the kernel passes multiplications of large integers. The checker nanoda, written separately from Lean's kernel, also accepted the finished proof, with the same three axioms (6 minutes on four cores).
 
-\emph{What a reader has to judge.} Whether the definitions say what they should. For a regular homotopy, smoothness and continuity are asked on the six faces. One fact behind this is not written out in Lean: the maps of the faces are local coordinates of the sphere near the closed squares, shared edges included, so smoothness on the faces is smoothness on the sphere. (For the strips put $x=\frac{1+u}2$, $y=v$ in \eqref{pieces}; then $\partial q/\partial u=\frac{3-v^2}4>0$ and $q>0$.)
+\emph{What a reader has to judge.} Whether the definitions say what they should. Three standard facts behind them are not written out in Lean. First, the energy is the sum of six integrals, one for each face. This is the integral over the sphere, because the faces cover it and overlap only in their edges. Second, each of these integrals is taken by antiderivatives, first in one variable and then in the other. For a continuous integrand this is the usual integral over the square, by the fundamental theorem of calculus and Fubini's theorem. Third, smoothness and continuity of a regular homotopy are asked on the six faces, and the maps of the faces are local coordinates of the sphere near the closed squares, shared edges included, so smoothness on the faces is smoothness on the sphere. (For the strips put $x=\frac{1+u}2$, $y=v$ in \eqref{pieces}; then $\partial q/\partial u=\frac{3-v^2}4>0$ and $q>0$.)
 
 Derivatives are treated like integrals: \texttt{Spec.lean} sets the derivative of a function to $0$ at a point where it has none. Neither default value is ever used for the surfaces of a regular homotopy: \texttt{Regular} asks for actual derivatives of every order on each face, and for such surfaces the inner and the outer integral over each face have antiderivatives (\texttt{energy\_exists}). The condition of being immersed (\texttt{Immersed}) does not by itself impose smoothness, and applied to a surface that is not smooth the definition of the energy can return a number without meaning. The two final theorems use the energy only on the smooth immersed surfaces of regular homotopies.
 
+\emph{The same claims without default values.} ChatGPT (OpenAI) wrote an addition to the Lean files that restates both claims without default values: derivatives, $g^{-5/2}$, antiderivatives and $\pi$ enter only through evidence that they have their defining properties. Lean accepts that some eversion has energy at most $16\pi$ at every time and that no number below $16\pi$ bounds the energy of any eversion (\texttt{witnessed\_price}), and that on regular homotopies these definitions agree with ours (\texttt{path\_iff}, \texttt{energy\_iff}). The addition uses our theorems and does not prove them again. It was written for the files of the previous numbers; we read it and ran it unchanged on the present files, and Lean and nanoda accept it. It is not among the published files.
+
 \section{Limitations}\label{limits}
 \begin{itemize}
-\item \textbf{No human has reviewed any part.} Apart from ChatGPT's program (\S\ref{other}) and the line bundle in \S\ref{lower}, all arguments, code and checks come from one AI system and its helpers, so they may share a blind spot. The computation relies on Lean's kernel, GMP and the definitions described in \S\ref{lean}. Other AI readers, ChatGPT (OpenAI) among them, have gone through the text and the Lean statements, most recently on 31 December. They found nothing that breaks the argument; the small gaps and inexact sentences that they found are corrected here.
-\item \textbf{Homotopy class.} Rivière's min-max value \cite{Riv}, the cost of the sphere eversion, is defined for paths homotopic to the Froissart--Morin eversion. Whether \eqref{flip} is in that class was not checked, so nothing is claimed about that number.
+\item \textbf{No human has reviewed any part.} Apart from ChatGPT's program (\S\ref{other}), its addition to the Lean files (\S\ref{lean}), the second reader's numerics and the line bundle in \S\ref{lower}, all arguments, code and checks come from one AI system and its helpers, so they may share a blind spot. The computation relies on Lean's kernel, GMP and the definitions described in \S\ref{lean}. Other AI readers, ChatGPT (OpenAI) among them, have gone through the text and the Lean statements, most recently on 31 December. They found nothing that breaks the argument; the small gaps and inexact sentences that they found are corrected here.
+\item \textbf{Classes of paths.} The min-max values in the literature are taken over classes of paths that differ from one another and from ours. Rivi\`ere's cost of the sphere eversion \cite[Corollary I.1]{Riv} is an infimum over the continuous paths of $C^2$ immersions that join the two orientations of the standard sphere and are homotopic to the Froissart--Morin eversion. Whether \eqref{flip} is homotopic to that eversion was not checked, so nothing is claimed about that number or about \cite[Open Problem 3]{Riv}. In \cite[Theorem H]{MR22} the infimum is over all continuous paths of smooth immersions between the two orientations, with no condition on the homotopy class; \cite[Conjecture II.3]{LMR} speaks of paths of immersions between the two orientations without further detail. The path of Claim \ref{main} is smooth in $(\theta,p)$ jointly, so, as we read those definitions, it is such a path; if Claim \ref{main} holds, that infimum is $16\pi$ and is attained. The statements we read do not spell out the topology in which the paths are continuous.
 \item \textbf{Weaker paths.} The lower bound is argued for paths continuous in $C^1$ and says nothing about $W^{2,2}$ paths.
-\item \textbf{Novelty.} We rely on a limited literature search. Bibliographic details should be checked before any use.
+\item \textbf{Novelty.} We rely on two AI-run literature searches (\S\ref{sources}). A negative search does not establish that a result is new. Bibliographic details should be checked before any use.
 \end{itemize}
 
 \section{Which sources were read, and what rests on them}\label{sources}
@@ -455,11 +581,11 @@ Derivatives are treated like integrals: \texttt{Spec.lean} sets the derivative o
 \item \textbf{Read in the original; for the formula, history or comparison.} \cite{Bryant} (all), \cite{Kusner89}, \cite{Sul}, \cite{MP}, \cite{Sauv} (its text without the figures), \cite{Apery} (the text; its algebra was not checked), and \cite{KS04} (the theorem quoted in the aside on fewer numbers; an earlier version used it, this one does not).
 \item \textbf{Cited for credit and background; read through an automated reader only.} \cite{HMB}, \cite{HKMB}, \cite{Kusner}, \cite{Lean}, \cite{MBS}, \cite{Riv}, \cite{SmaleImm}, and in part \cite{Rump,MakBerz}. \cite{Arb} is cited for the software only. The remark on the five numbers of $U_1$ in \S\ref{numbers} uses the index theorem of \cite{HMB,HKMB}; the argument for the two claims does not.
 \item \textbf{Cited only for the related appearances in the introduction; read through an automated reader.} \cite{MN} and \cite{MS} (their introductions) and \cite{HMS} (its Sections 2 and 3). Nothing in the argument rests on them. The identity with the map of \cite{HMS} was verified here by direct computation.
+\item \textbf{Cited for the history, the three statements of the conjecture and neighbouring results; compared with the sources on 1 January 2027.} A literature search by ChatGPT (OpenAI) of 31 December 2026 listed $36$ sources. For each one cited here, the statement quoted was compared with the source itself: \cite{Kusner95} (all), \cite{FSKBHC} (the authors' manuscript of February 1996, most of its pages), \cite{MNsurvey}, \cite{Mic21}, \cite{MR22}, \cite{Martino}, \cite{LMR}, \cite{LN} and \cite{Ekholm} (the arXiv versions, whose theorem numbers we use; of the journal versions at most the publisher's page was seen), and \cite{vDMN} (the authors' copy and the project's repository). The statements quoted from \cite{MBS}, \cite{Riv}, \cite{HKMB} and \cite{KS04} were compared again at the same time; the open problem of \cite{Riv} has the number $3$ in the journal and $4$ in the first arXiv version. Proofs were not checked, and nothing in the argument for the two claims rests on these works.
 \end{itemize}
 \emph{Credited but not seen.} The following works are part of the history. We could not open them and take their content from the source named.
 \begin{itemize}
-\item N. Max and T. Banchoff, \emph{Every sphere eversion has a quadruple point} (1981): the first proof, as reported by \cite{Hughes}.
-\item G. Francis, J. M. Sullivan, R. B. Kusner, K. A. Brakke, C. Hartman and G. Chappell, \emph{The minimax sphere eversion} (1997): the numerical eversion, as reported by \cite{Sul}.
+\item N. Max and T. Banchoff, \emph{Every sphere eversion has a quadruple point}, in: Contributions to Analysis and Geometry (Baltimore, 1980), Johns Hopkins Univ. Press, 1981, 191--209: the first proof, as reported by \cite{Hughes}. Only an author's summary of it was read.
 \item B. Morin, \emph{\'Equations du retournement de la sph\`ere} (1978): the first equations, as reported by \cite{Apery}.
 \item F. Ap\'ery, \emph{Le retournement du cubocta\`edre} (preprint IRMA 1994/003, Strasbourg): uniqueness of the quadruple point of the Froissart--Morin eversion, as reported by \cite{Sauv}.
 \item T. J. Willmore, \emph{Note on embedded surfaces} (1965): the energy, as reported by \cite{LY}. R. E. Moore, \emph{Interval analysis} (1966), as reported by \cite{Rump}. The theorem of R. Osserman on total curvature, as reported by \cite{Bryant}. \cite{Simon}: the monotonicity identity, as reported by \cite{MRS} (read in part).
@@ -467,18 +593,21 @@ Derivatives are treated like integrals: \texttt{Spec.lean} sets the derivative o
 \end{itemize}
 
 \section*{Credits}
-\emph{Ideas and theorems.} The question and the plan (start from a critical halfway surface and descend on both sides, using symmetry) are Kusner's; the plan was carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell with Brakke's Surface Evolver \cite{Sul}. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul,MP}; Froissart simplified the one by Phillips, and a symmetric version of his led to the halfway models of the type used here (\cite[pp.~38--42]{MP}, \cite[p.~136]{Apery}). The classification of critical spheres is Bryant's, the explicit formulas Kusner's.
-The lower bound is due to Max and Banchoff together with Li and Yau. Later Hughes gave another proof of the first part, Nowik a shorter route through part of the original proof, and Morin a formal version of the original (in \cite{Apery}). That its Morse index is one is due to Hirsch, Kusner and M\"ader-Baumdicker \cite{HMB,HKMB}. The energy is named after Willmore.
+\emph{Ideas and theorems.} The question and the plan (start from a critical halfway surface and descend on both sides) are Kusner's \cite{Kusner95}; the plan was carried out numerically by Francis, Sullivan, Kusner, Brakke, Hartman and Chappell with Brakke's Surface Evolver \cite{FSKBHC,Sul}. Eversions through a halfway model go back to Shapiro, Phillips and Morin \cite{Sul,MP}; Froissart simplified the one by Phillips, and a symmetric version of his led to the halfway models of the type used here (\cite[pp.~38--42]{MP}, \cite[p.~136]{Apery}). The classification of critical spheres is Bryant's, the explicit formulas Kusner's.
+The lower bound is due to Max and Banchoff together with Li and Yau. Later Hughes gave another proof of the first part, Nowik a shorter route through part of the original proof, and Morin a formal version of the original (in \cite{Apery}). That its Morse index is one is due to Hirsch and M\"ader-Baumdicker \cite{HMB}; see also \cite{HKMB}. The energy is named after Willmore.
 
 \emph{Methods.} Interval arithmetic \cite{Rump}, Taylor models \cite{MakBerz} and Kronecker substitution are standard; the program is our own implementation of them. The checks outside Lean, of the older path and of \eqref{flip}, use Arb by F.~Johansson \cite{Arb} through python-flint. One more check of \eqref{flip} was written by ChatGPT (OpenAI), in integer arithmetic.
 
-\emph{Software.} Python and NumPy, Rust, Lean 4, nanoda and \LaTeX. Google's Gemini, ChatGPT and other Claude sessions reviewed earlier versions and found several mistakes in the text, now corrected. The line bundle in \S\ref{lower} is from ChatGPT's review. Several steps are written out more fully here than before because its report spelled them out: the covering in Lemma \ref{whole}, the second derivative in \S\ref{how}, and in \S\ref{lower} the identity behind Theorem \ref{LYf}, the uniform injectivity and the parity of the zeros. The remarks on the supremum in Claim \ref{sharp} and on the default values in \S\ref{lean} were also suggested by ChatGPT.
+\emph{Software.} Python and NumPy, Rust, Lean 4, nanoda and \LaTeX. Google's Gemini, ChatGPT and other Claude sessions reviewed earlier versions and found several mistakes in the text, now corrected. The line bundle in \S\ref{lower} is from ChatGPT's review. Several steps are written out more fully here than before because its report spelled them out: the covering in Lemma \ref{whole}, the second derivative in \S\ref{how}, and in \S\ref{lower} the identity behind Theorem \ref{LYf}, the uniform injectivity and the parity of the zeros. The remarks on the supremum in Claim \ref{sharp} and on the default values in \S\ref{lean} were also suggested by ChatGPT. Its literature search supplied ten of the references, the distinction between the three statements in the introduction, and the remark on $20\pi$ there.
 
 \emph{Who did the work.} Apart from what is credited to ChatGPT above, the argument beyond the cited results, the programs, the checks and this text were produced by Claude, an AI system made by Anthropic, at the request of a person who set the direction, asked for the simplifications, for the origin of every number and for the numbers to be shown as parameters, and supplied ten of the papers. None of the people named here has seen or endorsed this work.
 
 \begin{thebibliography}{99}\small\setlength{\itemsep}{3pt}
 \bibitem{Apery} F. Ap\'ery, \emph{An algebraic halfway model for the eversion of the sphere}, with an appendix by B. Morin, Tohoku Math. J. 44 (1992), 103--150.
 \bibitem{Bryant} R. L. Bryant, \emph{A duality theorem for Willmore surfaces}, J. Differential Geom. 20 (1984), 23--53.
+\bibitem{vDMN} F. van Doorn, P. Massot, O. Nash, \emph{Formalising the $h$-principle and sphere eversion}, in: Proc. 12th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs (CPP 2023), ACM, 2023, 121--134.
+\bibitem{Ekholm} T. Ekholm, \emph{Regular homotopy and total curvature II: sphere immersions into $3$-space}, Algebr. Geom. Topol. 6 (2006), 493--512; arXiv:math/0310266.
+\bibitem{FSKBHC} G. Francis, J. M. Sullivan, R. B. Kusner, K. A. Brakke, C. Hartman, G. Chappell, \emph{The minimax sphere eversion}, in: Visualization and Mathematics (H.-C. Hege, K. Polthier, eds.), Springer, 1997, 3--20.
 \bibitem{HMB} J. Hirsch, E. Mäder-Baumdicker, \emph{On the index of Willmore spheres}, J. Differential Geom. 124 (2023), 37--79; arXiv:1905.04185.
 \bibitem{HKMB} J. Hirsch, R. Kusner, E. Mäder-Baumdicker, \emph{Geometry of complete minimal surfaces at infinity and the Willmore index of their inversions}, Calc. Var. Partial Differential Equations 63 (2024), Paper No. 190; arXiv:2110.14367.
 \bibitem{HMS} C. J. Houghton, N. S. Manton, P. M. Sutcliffe, \emph{Rational maps, monopoles and Skyrmions}, Nuclear Phys. B 510 (1998), 507--537; arXiv:hep-th/9705151.
@@ -487,12 +616,19 @@ The lower bound is due to Max and Banchoff together with Li and Yau. Later Hughe
 \bibitem{Kos} U. Koschorke, \emph{Multiple points of immersions, and the Kahn--Priddy theorem}, Math. Z. 169 (1979), 223--236.
 \bibitem{Kusner} R. Kusner, \emph{Conformal geometry and complete minimal surfaces}, Bull. Amer. Math. Soc. 17 (1987), 291--295.
 \bibitem{Kusner89} R. Kusner, \emph{Comparison surfaces for the Willmore problem}, Pacific J. Math. 138 (1989), 317--345.
+\bibitem{Kusner95} R. Kusner, \emph{On the minimax sphere eversion}, unpublished note, July 1995, \url{https://new.math.uiuc.edu/oldnew/laterna/minimax/}.
 \bibitem{KS04} E. Kuwert, R. Sch\"atzle, \emph{Removability of point singularities of Willmore surfaces}, Ann. of Math. 160 (2004), 315--357.
+\bibitem{LN} T. Lamm, H. T. Nguyen, \emph{Branched Willmore spheres}, J. reine angew. Math. 701 (2015), 169--194; arXiv:1112.2877.
+\bibitem{LMR} T. Lan, D. Martino, T. Rivi\`ere, \emph{The analysis of Willmore surfaces and its generalizations in higher dimensions}, J. Math. Study 59 (2026), 80--188; arXiv:2511.01777.
 \bibitem{Lean} L. de Moura, S. Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: CADE 28, Springer, 2021, 625--635.
 \bibitem{LY} P. Li, S.-T. Yau, \emph{A new conformal invariant and its applications to the Willmore conjecture and the first eigenvalue of compact surfaces}, Invent. Math. 69 (1982), 269--291.
 \bibitem{MakBerz} K. Makino, M. Berz, \emph{Taylor models and other validated functional inclusion methods}, Int. J. Pure Appl. Math. 4 (2003), 379--452.
 \bibitem{MBS} E. Mäder-Baumdicker, J. Seidel, \emph{The Willmore energy landscape of spheres and avoidable singularities of the Willmore flow}, Forum of Mathematics, Sigma 14 (2026), e134, doi:10.1017/fms.2026.10282; arXiv:2506.23359.
 \bibitem{MN} F. C. Marques, A. Neves, \emph{Min-max theory and the Willmore conjecture}, Ann. of Math. 179 (2014), 683--782; arXiv:1202.6036.
+\bibitem{MNsurvey} F. C. Marques, A. Neves, \emph{The Willmore conjecture}, Jahresber. Dtsch. Math.-Ver. 116 (2014), 201--222; arXiv:1409.7664.
+\bibitem{Martino} D. Martino, \emph{Classification of branched Willmore spheres}, arXiv:2306.07965; journal version in Proc. Amer. Math. Soc. 154 (2026), 1541--1556.
+\bibitem{Mic21} A. Michelat, \emph{On the Morse index of branched Willmore spheres in $3$-space}, Calc. Var. Partial Differential Equations 60 (2021), Paper No. 126; arXiv:1905.05742.
+\bibitem{MR22} A. Michelat, T. Rivi\`ere, \emph{The classification of branched Willmore spheres in the $3$-sphere and the $4$-sphere}, Ann. Sci. \'Ec. Norm. Sup\'er. 55 (2022), 1199--1288; arXiv:1706.01405.
 \bibitem{MS} A. Mondino, C. Scharrer, \emph{Existence and regularity of spheres minimising the Canham--Helfrich energy}, arXiv:1904.12074 (2019).
 \bibitem{MP} B. Morin, J.-P. Petit, \emph{Le retournement de la sph\`ere}, Pour la Science 15 (1979), 34--49; reprinted in: Les progr\`es des math\'ematiques, Belin, Paris, 1980, 32--45.
 \bibitem{MRS} M. Müller, F. Rupp, C. Scharrer, \emph{Short closed geodesics and the Willmore energy}, J. Differential Geom. 132 (2026), 429--459; arXiv:2304.01809.
@@ -508,14 +644,16 @@ The lower bound is due to Max and Banchoff together with Li and Yau. Later Hughe
 \need{16\baselineskip}
 \appendix
 \section{Code}
-The files are in the folder \texttt{certify/exact/lean-kernel/} of the project repository. \texttt{src/Spec.lean} holds the definitions and \texttt{src/Result.lean} the final theorems. \texttt{check.sh} repeats the whole check (about 25 minutes on four cores, about 9 GB of memory), and \texttt{SECOND=1 ./check.sh} also runs the second checker. SHA-256:
+The program outside Lean for \eqref{flip} (\S\ref{other}) is in the folder \texttt{outside-check/} of the project repository. The programs of ChatGPT and of the second reader are not among the published files.
+
+The files are in the folder \texttt{certify/exact/lean-kernel/} of the project repository. \texttt{src/Spec.lean} holds the definitions and \texttt{src/Result.lean} the final theorems. \texttt{check.sh} repeats the whole check (about 10 minutes on four cores, about 10 GB of memory), and \texttt{SECOND=1 ./check.sh} also runs the second checker. SHA-256:
 {\small\begin{verbatim}
-Spec.lean    cf03163153c7a37ba56a81d2848b8681f75212447ff342ac257b07b74c33e7c4
-Result.lean  865c86ccf8187721e30f5175777a959bbf04530754a95a901cfac61a0b2c1528
+Spec.lean    faefcea920922ed5dfb8cdfbd154ff6c970ca7acb782f9736c5ee29e789f09a2
+Result.lean  a4077652b9481a7938b41d28d31c97704f373885e2868aeaf6c2a6750ec1ac31
 Four.lean    43065d3dcb246d89b5cda77c188b91a08731875c83e9d70ed428a6ca1ba76671
 LiYau.lean   35abb3c8708c44c8651c9e48a271fe8a4ac8ac58cc8f077dc3ce84d2ef0db93e
 Real.lean    7e806505f6bf7c0ffd879622d6ef07c09710dab0ce0363e896a35f1eabe3ce79
-Half16.lean  cc808621a4e2269bf6b0f86040be88fe91ff2c1f59ea141b4abf9d55ddf6d382
+Half16.lean  11f4df3224c0cabe631f682208f3a466523b44d60e4e94104fc0a328465aa627
 Exists.lean  264c2266d9309081ae2e30933f48c2b3def9a2f3541e1587fb203334af8ef25c
 \end{verbatim}}
 \end{document}
@@ -538,10 +676,10 @@ def surf(z, t, h=H):
     # |X0 + h e3|^2 |D|^2 = |Re(N conj D)/|D| + h|D| e3|^2, written without dividing by D
     Ds = z**4 - 2*3**.5*z**2 - 1
     C = .5*sum(abs(n)**2 for n in N) - (Ds*D.conj()).real/8 + 2*h*(N[2]*D.conj()).real + h*h*d2
-    c = (7-5*r)*w.conj() + w**3/4 + 0j
+    c = (7-5*r)*w.conj() + w**3/3 + 0j
     q = -3j*w.conj()*Z; s = 1j*w.conj(); k = (1+t*t)**-1.5
     return np.array([A[0]/C + t*c.real + t*t*q.real + t**3*s.real, A[1]/C + t*c.imag + t*t*q.imag + t**3*s.imag,
-                     A[2]/C + t*(4*Z - X*Y) - 5*t*t*r - t**3*Z])*k
+                     A[2]/C + t*(4*Z - 4*X*Y/3) - 5*t*t*r - t**3*Z])*k
 def energy(t, n=60, m=120, e=2e-3):
     x, wx = np.polynomial.legendre.leggauss(n); T = 0.
     ph = (np.arange(m)+.5)*2*np.pi/m
@@ -585,7 +723,7 @@ The other Lean files hold the computation and the proof that it is right. They a
 | The numbers are the real numbers | yes: constructed from Cauchy sequences of fractions, with least upper bounds (`Real.lean`) | - |
 
 **Axioms.** `propext`, `Classical.choice`, `Quot.sound`, Lean's three standard ones. `check.sh` prints them. No `sorry`, no compiled code.
-**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (19 minutes on four cores).
+**Software trusted.** Lean's kernel, and the GMP library to which it hands multiplications of large whole numbers. nanoda, a checker written separately from Lean's kernel, accepted the finished proof with the same three axioms (6 minutes on four cores).
 
 ## What is assumed
 Nothing beyond the three axioms. `flip_costs_16pi` (this flip never costs more than 16π) is about one path and has no hypothesis. `price_is_16pi` (no flip does better) is about every path that satisfies `Regular` and `OppositeEnds`, the two conditions in `Spec.lean` that say what an eversion is; it has no other hypothesis.
@@ -661,11 +799,11 @@ def sph (a b : Co α) : Vec α
   | 0 => 2 * reConj a b / (reConj a a + reConj b b)
   | 1 => 2 * (a.im * b.re - a.re * b.im) / (reConj a a + reConj b b)
   | 2 => (reConj b b - reConj a a) / (reConj a a + reConj b b)
-/-- first order in time: with w = X + iY and ζ = Z this is ( (7 - 5|w|²) conj w + w³/4 , 4ζ - Im(w²)/2 ) -/
+/-- first order in time: with w = X + iY and ζ = Z this is ( (7 - 5|w|²) conj w + w³/3 , 4ζ - 2 Im(w²)/3 ) -/
 def U1 (p : Vec α) : Vec α
-  | 0 => (7 - 5 * (p 0 ^ 2 + p 1 ^ 2)) * p 0 + (p 0 ^ 3 - 3 * p 0 * p 1 ^ 2) / 4
-  | 1 => -(7 - 5 * (p 0 ^ 2 + p 1 ^ 2)) * p 1 + (3 * p 0 ^ 2 * p 1 - p 1 ^ 3) / 4
-  | 2 => 4 * p 2 - p 0 * p 1
+  | 0 => (7 - 5 * (p 0 ^ 2 + p 1 ^ 2)) * p 0 + (p 0 ^ 3 - 3 * p 0 * p 1 ^ 2) / 3
+  | 1 => -(7 - 5 * (p 0 ^ 2 + p 1 ^ 2)) * p 1 + (3 * p 0 ^ 2 * p 1 - p 1 ^ 3) / 3
+  | 2 => 4 * p 2 - 4 / 3 * (p 0 * p 1)
 /-- second order: ( -3i conj w ζ , -5|w|² ) -/
 def U2 (p : Vec α) : Vec α
   | 0 => -3 * p 1 * p 2
@@ -790,10 +928,10 @@ section
 set_option maxRecDepth 100000
 join_patches
 namespace Cert
-/-- second derivative of the energy < 0 at (1,s), 0 ≤ s ≤ 126000/2^20 -/
-theorem chainA : Chain 2 Out.neg 0 126000 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
-/-- energy ≤ 15.999 π at (1,s), 124000/2^20 ≤ s ≤ 1 -/
-theorem chainB : Chain 0 Out.low 124000 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
+/-- second derivative of the energy < 0 at (1,s), 0 ≤ s ≤ 66000/2^20 -/
+theorem chainA : Chain 2 Out.neg 0 66000 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
+/-- energy ≤ 15.999 π at (1,s), 66000/2^20 ≤ s ≤ 1 -/
+theorem chainB : Chain 0 Out.low 66000 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
 /-- energy ≤ 15.999 π at (s,1), 0 ≤ s ≤ 1 -/
 theorem chainC : Chain 1 Out.low 0 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
 end Cert

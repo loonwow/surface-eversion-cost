@@ -34,7 +34,7 @@ theorem green (H : Complete α) {F F1 G G1 : α → α → α} (hF : ∀ s, Near
   exact (hF x).both (P := fun _ => _) (hF1 x) fun δ K K' d0 a b => On.int_D H (a.le (show K ≤ K + K' by have := b.1; grind)) (b.le (by have := a.1; grind)) d0
     (fun s _ v _ _ _ => DF s v) (u := 0) (Bd.zero.mono (by grind)) (.z (by grind))
 /-- writes them out as polynomials -/
-macro "poly" : tactic => `(tactic| (simp only [Ch, chA, Cn, nd, ch, bx, by']; jets))
+macro "poly" : tactic => `(tactic| (simp only [Ch, chA, Cn, nz, ch, bx, by']; jets))
 /-- t = 1 is the plane -/
 theorem Ch_one (r x y : α) : Cn r x y = Ch r 1 x y := by poly
 /-- C is homogeneous of degree 8 -/

@@ -24,6 +24,7 @@ theorem Wi_near {s0 : α} {M M1 M2 g1 g2 y I : X3 α → α} (n : Nat) (_ : Near
   neg := fun a => ⟨fun p => -a.1 p, by near⟩
   sc := fun a k j => ⟨fun p => a.1 p * (k : α) * P j, by near⟩
   cst := fun n j => ⟨fun _ => (n : α) * P j, by near⟩
+  th := ⟨fun _ => 1 / 3, .cst _⟩
   d2 := fun a b c d => ⟨fun p => a.1 p * b.1 p + c.1 p * d.1 p, by near⟩
   d3 := fun a b c d e f => ⟨fun p => a.1 p * b.1 p + c.1 p * d.1 p + e.1 p * f.1 p, by near⟩
   d4 := fun a b c d e f g h => ⟨fun p => a.1 p * b.1 p + c.1 p * d.1 p + e.1 p * f.1 p + g.1 p * h.1 p, by near⟩
@@ -35,13 +36,16 @@ section
 attribute [local instance] arN arA
 /-- For x, y, s and the reciprocals i, i' of the two denominators that are bounded near s0, so are the density formulas: evaluated at p, the formulas for
     functions are the formulas for the values at p. -/
-theorem fn_at {s0 : α} (r x y : Fn s0) (j : Nat) (k : Fin 4) : ∃ D D' : Fn s0, (∀ p, D.1 p = (nd (r.1 p) k.val (x.1 p) (y.1 p)).2.v) ∧
-    (∀ p, D'.1 p = (me k.val (x.1 p) (y.1 p)).2.v) ∧ ∀ i i' : Fn s0, (∀ p, i.1 p = (D.1 p)⁻¹) → (∀ p, i'.1 p = (D'.1 p)⁻¹) → ∀ s : Fn s0, ∃ g g' M M' g2 M2 : Fn s0, ∀ p,
+theorem fn_at {s0 : α} (r x y : Fn s0) (j : Nat) (k : Fin 4) : ∃ D' : Fn s0, (∀ p, D'.1 p = (me k.val (x.1 p) (y.1 p)).2.v) ∧
+    ∀ i' : Fn s0, (∀ p, i'.1 p = (me k.val (x.1 p) (y.1 p)).2.v⁻¹) → ∃ D : Fn s0, (∀ p, D.1 p = (nd (r.1 p) k.val (x.1 p) (y.1 p)).2.v) ∧
+    ∀ i : Fn s0, (∀ p, i.1 p = (nd (r.1 p) k.val (x.1 p) (y.1 p)).2.v⁻¹) → ∀ s : Fn s0, ∃ g g' M M' g2 M2 : Fn s0, ∀ p,
       let G := gm (s.1 p) (cubO (r.1 p) j k.val (x.1 p) (y.1 p)); let Z := gms (s.1 p) (cubO (r.1 p) j k.val (x.1 p) (y.1 p))
       (g.1 p, g'.1 p, M.1 p, M'.1 p, g2.1 p, M2.1 p) = (G.g, G.g', G.M, G.M', Z.1, Z.2) := by
-  refine ⟨(psiND r (chI k.val x y)).2.v, (sphND (chI k.val x y)).2.v, fun p => ?_, fun p => ?_, fun i i' h h' s => ?_⟩
+  refine ⟨(sphND (chI k.val x y)).2.v, fun p => ?_, fun i' h' => ⟨(halfN r (sphI k.val x y i')).2.v, fun p => ?_, fun i h s => ?_⟩⟩
   · match k with | 0 | 1 | 2 | 3 => krfl
-  · match k with | 0 | 1 | 2 | 3 => krfl
+  · refine .trans (b := (halfN (r.1 p) (sphI k.val (x.1 p) (y.1 p) (i'.1 p))).2.v) ?_ ?_
+    · match k with | 0 | 1 | 2 | 3 => krfl
+    · rw [h']; match k with | 0 | 1 | 2 | 3 => krfl
   let G := gm s (cubI r j k.val x y i i'); let Z := gms s (cubI r j k.val x y i i')
   refine ⟨G.g, G.g', G.M, G.M', Z.1, Z.2, fun p => ?_⟩
   have e : cubO (r.1 p) j k.val (x.1 p) (y.1 p) = cubI (r.1 p) j k.val (x.1 p) (y.1 p) (i.1 p) (i'.1 p) := by
@@ -53,15 +57,15 @@ noncomputable def Eng (rt : α → α) (r : α) (j n : Nat) (s : α) : α := tot
 /-- n = 0 is the integral of the density in the claim -/
 theorem Eng_0 (rt : α → α) (r : α) (j : Nat) (s : α) : (total fun k x y => Spec.h (pj r j k s x y) rt) = Eng rt r j 0 s := by
   unfold Eng; congr; funext k x y; exact h_eq ..
-variable (H : Complete α) {r s0 : α} {rt : α → α} (hrt : IsRt rt) {j : Nat}
-include H
+variable (H : Complete α) {r s0 : α} (h3 : r ^ 2 = 3) {rt : α → α} (hrt : IsRt rt) {j : Nat}
+include H h3
 /-- if the surface at s0 has no crease at the points (X, Y) of rectangle or chart k, then g and the formulas for the density and its two derivatives are bounded near s0 -/
 theorem Wx_near {X Y : X3 α → α} (hX : Near s0 X) (hY : Near s0 Y) (k : Fin 4) (imm : ∀ u v, Bd u 1 → Bd v 1 → let p := (s0, u, v);
     C r (za k (X p) (Y p)) (zb k (X p) (Y p)) ≠ 0 ∧ 0 < Spec.g (pj r j k s0 (X p) (Y p))) : Near s0 (fun p => Spec.g (pj r j k p.1 (X p) (Y p))) ∧
     (IsRt rt → ∀ i, Near s0 fun p => Wx i rt r j k.val p.1 (X p) (Y p)) := by
-  obtain ⟨D, D', a, b, A⟩ := fn_at (⟨_, .cst r⟩ : Fn s0) ⟨X, hX⟩ ⟨Y, hY⟩ j k
-  obtain ⟨G, G', M, M', G2, M2, A⟩ := A ⟨_, D.2.inv' H fun u v hu hv => by rw [a, nd_den]; exact (imm u v hu hv).1⟩
-    ⟨_, D'.2.inv' H fun u v _ _ => by rw [b]; exact sph_den k _ _⟩ (fun _ => rfl) (fun _ => rfl) ⟨_, .s⟩
+  obtain ⟨D', b, A⟩ := fn_at (⟨_, .cst r⟩ : Fn s0) ⟨X, hX⟩ ⟨Y, hY⟩ j k
+  obtain ⟨D, a, A⟩ := A ⟨_, D'.2.inv' H fun u v _ _ => by rw [b]; exact sph_den k _ _⟩ fun p => by rw [← b]
+  obtain ⟨G, G', M, M', G2, M2, A⟩ := A ⟨_, D.2.inv' H fun u v hu hv => by rw [a]; exact (nd_den h3 ..).2 (imm u v hu hv).1⟩ (fun p => by rw [← a]) ⟨_, .s⟩
   simp only [Prod.mk.injEq] at A
   have g : Near s0 fun p => Spec.g (pj r j k p.1 (X p) (Y p)) := cast (congrArg _ (funext fun p => (A p).1.trans (gm_eq ..).1)) G.2
   refine ⟨g, fun hrt n => ?_⟩
@@ -75,18 +79,18 @@ theorem Wx_near {X Y : X3 α → α} (hX : Near s0 X) (hY : Near s0 Y) (k : Fin 
 /-- the same on the rectangles -/
 theorem Wx_rect (imm : Imm r j s0) (k : Fin 4) : Near s0 (fun p => Spec.g (pj r j k p.1 (cx k + hx k * p.2.1) (hy k * p.2.2))) ∧
     (IsRt rt → ∀ i, Near s0 fun p => Wx i rt r j k.val p.1 (cx k + hx k * p.2.1) (hy k * p.2.2)) :=
-  Wx_near H ((Near.cst _).add ((Near.cst _).mul .u)) ((Near.cst _).mul .v) k fun _ _ hu hv => imm k _ _ (in_rect k hu hv)
+  Wx_near H h3 ((Near.cst _).add ((Near.cst _).mul .u)) ((Near.cst _).mul .v) k fun _ _ hu hv => imm k _ _ (in_rect k hu hv)
 /-- a surface without a crease has none for all s near s0 -/
 theorem imm_near (imm : Imm r j s0) : ∃ δ, 0 < δ ∧ ∀ s, Bd (s - s0) δ → Imm r j s := by
   have h : ∀ k, ∃ δ, 0 < δ ∧ ∀ s x y, Bd (s - s0) δ → InRect k x y → 0 < Spec.g (pj r j k s x y) := fun k => by
-    obtain ⟨δ, _, m, d0, m0, _, h⟩ := (Wx_rect (rt := id) H imm k).1.low H fun u v hu hv => (imm k _ _ (in_rect k hu hv)).2
+    obtain ⟨δ, _, m, d0, m0, _, h⟩ := (Wx_rect (rt := id) H h3 imm k).1.low H fun u v hu hv => (imm k _ _ (in_rect k hu hv)).2
     refine ⟨δ, d0, fun s x y hs hR => ?_⟩
     obtain ⟨u, v, hu, hv, rfl, rfl⟩ := root_surj k hR
     have := h (s, u, v) hs hu hv; simp only [root_eq]; dsimp only at this; grind
   obtain ⟨d, h⟩ := Classical.skolem.1 h
   obtain ⟨e, e0, e1, e2⟩ := min2 (h 0).1 (h 1).1; obtain ⟨f, f0, f1, f2⟩ := min2 (h 2).1 (h 3).1; obtain ⟨δ, d0, h1, h2⟩ := min2 e0 f0
   exact ⟨δ, d0, fun s hs k x y hR => ⟨(imm k x y hR).1, (h k).2 s x y (hs.mono (by match k with | 0 | 1 | 2 | 3 => grind)) hR⟩⟩
-omit H in
+omit H h3 in
 /-- `total` may be differentiated if the four integrals may -/
 theorem total_D {F : α → Fin 4 → α → α → α} {F1 : Fin 4 → α → α → α} (h : ∀ k, HasD (fun s => integral2 (pull k (F s k))) (integral2 (pull k (F1 k))) s0) :
     HasD (fun s => total (F s)) (total F1) s0 :=
@@ -94,8 +98,8 @@ theorem total_D {F : α → Fin 4 → α → α → α} {F1 : Fin 4 → α → �
 include hrt in
 /-- where the surface has no crease, its energy has two derivatives in s, and they are the integrals of the derivatives of the density -/
 theorem energy_D (imm : Imm r 0 s0) : HasD (Eng rt r 0 0) (Eng rt r 0 1 s0) s0 ∧ HasD (Eng rt r 0 1) (Eng rt r 0 2 s0) s0 := by
-  obtain ⟨δ, d0, h⟩ := imm_near H imm
-  have W := fun k n => ((Wx_rect H imm k).2 hrt n).mul (.cst (1 / 4))
+  obtain ⟨δ, d0, h⟩ := imm_near H h3 imm
+  have W := fun k n => ((Wx_rect H h3 imm k).2 hrt n).mul (.cst (1 / 4))
   simp only [show ∀ x : α, x * (1 / 4) = x / 4 by intros; grind] at W
   have D := fun k s u v (hs : Bd (s - s0) δ) (hu : Bd u 1) (hv : Bd v 1) => h_D r hrt k _ _ (h s hs k _ _ (in_rect k hu hv)).2
   have I0 := fun k => int2_D H (W k 0) (W k 1) ⟨δ, d0, fun s u v a b c => (D k s u v a b c).1⟩
