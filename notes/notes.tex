@@ -54,7 +54,7 @@ This way was written on 1 January 2027, after the second. It builds the flip fro
 \item Let the surface turn into a chain of three catenoid necks between round spheres, and close the necks by explicit formulas: first the two outer ones, which brings the cost down to about $8\pi$, then the last one, which brings it down to $4\pi$. \ours{}
 \item The other half of the flip is the mirror image. \ours{}
 \end{enumerate}
-This way shows only that a flip at or below $16\pi$ exists. It gives no formula for the whole flip, and its constants are only ``large enough'' and ``small enough''. Lean has not checked it. Other sessions of the same AI system read it and tried to break it. The working is in Sections \ref{h:plan} to \ref{h:remarks}.
+This way shows only that a flip at or below $16\pi$ exists. It gives no formula for the whole flip, and its constants are only ``large enough'' and ``small enough''. Lean has checked some of its steps, not the whole; the list is in Section \ref{h:remarks}. Other sessions of the same AI system read it and tried to break it. The working is in Sections \ref{h:plan} to \ref{h:remarks}.
 
 \subsection*{Second way: one formula, checked by computer}
 This way gives one exact flip, along which the energy falls all the way from $16\pi$ to $4\pi$, and Lean has checked it. The working is in Appendix \ref{formula}.
@@ -180,7 +180,7 @@ What speaks for caution:
 \item A conjecture that has been open for about forty years is a strong reason to suspect a mistake we have not found.
 \item Lean takes no theorem as given any more. But it cannot say whether the definitions are the right ones.
 \item What was read, how, and what was not is listed below.
-\item Lean has not checked the first way, the one by hand. It was written in one day and has been read only by other sessions of the same AI system.
+\item Of the first way, the one by hand, Lean has checked some steps only (Section \ref{h:remarks}). It was written in one day and has been read only by other sessions of the same AI system.
 \item Three AI-run searches for earlier work, the second by ChatGPT with 36 sources and the third for the way by hand, found no proof or disproof of such a flip. A search cannot show that there is none, so someone may have done this already.
 \end{itemize}
 \section{Which sources were read}\label{sources}
@@ -228,13 +228,13 @@ This part keeps the technical detail for anyone who wants to check it. It uses t
 \begin{claim}\label{sharp} Given Goal \ref{main}, the least possible value of $\sup_\theta\W(E_\theta)$ over all eversions is exactly $16\pi$.\end{claim}
 The supremum may be infinite for some eversions, because a regular homotopy is continuous only in $C^1$ and the energy involves second derivatives; the goal is about the least value over all eversions, which the paths of both arguments attain. The second goal says nothing about weaker ($W^{2,2}$) paths, nor about Rivi\`ere's number \cite{Riv}, which is defined for paths homotopic to the Froissart--Morin eversion. Whether either of our paths is in that class was not checked.
 
-Sections \ref{h:plan} to \ref{h:remarks} give the first argument for Goal \ref{main}, by hand. Appendix \ref{formula} gives the second, by one formula; its Goal \ref{explicit} says more, namely that the energy falls all the way on that path. Lean has checked the second argument and the lower bound (Section \ref{lower}), and not the first.
+Sections \ref{h:plan} to \ref{h:remarks} give the first argument for Goal \ref{main}, by hand. Appendix \ref{formula} gives the second, by one formula; its Goal \ref{explicit} says more, namely that the energy falls all the way on that path. Lean has checked the second argument and the lower bound (Section \ref{lower}). Of the first it has checked some steps only (Section \ref{h:remarks}).
 \section{Definitions}\label{defs}
 Immersions are $C^\infty$ unless stated otherwise. A \emph{regular homotopy} is a path of immersions continuous in the $C^1$ topology. A point of $\R^3$ with at least $k$ distinct preimages under an immersion $f$ is a \emph{$k$-fold point} of $f$ (a double point for $k=2$, a quadruple point for $k=4$); we also say that $k$ sheets of $f$ pass through it. Along a regular homotopy $\W$ need not be bounded: it involves second derivatives, and the path is continuous only in $C^1$. Suprema of $\W$ along paths are therefore taken in the extended reals, in $[0,\infty]$.
 \begin{defn}\label{defev} An \emph{eversion} is a regular homotopy from $\iota$ to $\iota\circ a$, or back, where $\iota\colon\Sp\to\R^3$ is the inclusion and $a(p)=-p$ is the antipodal map.\end{defn}
 
 \section{The argument by hand: plan}\label{h:plan}
-This section and the next seven give the first argument for Goal \ref{main}. No computer calculation is used in it. For another argument, by one explicit formula and a computation that the proof assistant Lean has checked, see Appendix \ref{formula}. Lean has not checked the argument given here. Several AI readers have tried to break it; no mathematician has read it.
+This section and the next seven give the first argument for Goal \ref{main}. No computer calculation is used in it. For another argument, by one explicit formula and a computation that the proof assistant Lean has checked, see Appendix \ref{formula}. Of the argument given here Lean has checked some steps only; \S\ref{h:remarks} lists them. Several AI readers have tried to break it; no mathematician has read it.
 
 The regular homotopy built here is also continuous in $W^{2,2}$, so that $\W$ is continuous along it. We write $F$ for an immersion of $\Sp$ and $z$ for a complex coordinate on $\Sp=\C\cup\{\infty\}$.
 
@@ -468,6 +468,16 @@ Together with the image of this path under $F\mapsto R^{-1}\circ F\circ\sigma$ (
 \step{Why it works.} Every eversion has a moment at which four sheets meet in a point, and then $\W\ge16\pi$ (Theorems \ref{MBpub} and \ref{LYf}). So no eversion can stay below $16\pi$. Here the path leaves the value $16\pi$ when two ends begin to grow. The two pairs of ends grow towards \emph{opposite} sides of the surface, and this alone gives a good side in Stage 6. With equal signs one can end in the family $\mathcal J$.
 
 \step{Tests.} The whole path was computed for $M=8$, $\eta_0=\frac1{10}$, $\delta\ge\frac1{2000}$, as 334 closed surfaces (ordinary floating point, nothing between the surfaces). All have $\int K\,dA=4\pi$ to six digits. $\W$ is $16\pi$ on Stage 1 and below $16\pi$ afterwards (Figure \ref{h:fig:w}). The constant $M$ must really be large: for $M=5$ the energy first rises above $16\pi$.
+
+\step{What Lean has checked.} Not the argument as a whole, but some of its steps. At the time of writing Lean's kernel and a second checker accept proofs of the following, with the three standard axioms and no further hypothesis.
+\begin{itemize}
+\item Step \ref{h:ends}, in this form: if $v=k\,(-\bar u_2,\bar u_1)$, then near the pole $a$ the height in the direction $N$ is $-2k|u|^2\log|z-a|$ plus a bounded function, and the sign of $k$ decides the side to which the end grows.
+\item Stage 3 (\S\ref{h:s3}): the number $\sigma$ of \eqref{h:sig} exists, the data $p,q$ have no common zero and have real residues, a surface with these data exists away from the poles, and the signs \eqref{h:signs} hold.
+\item \S\ref{h:s4}: the three limits of the scaled data as $\beta\to1$, at each point.
+\item \S\ref{h:s6}: the three heights, so that $S$ lies on the side to which its end of $L$ grows and $S'$ does not.
+\item Step \ref{h:caps} for a single end, under the hypothesis from which its proof starts: the end is the graph of $w\log\rho+d$ plus an odd term and a smaller remainder, with bounds on the derivatives up to second order. Then the capped end has less energy, with an explicit constant $M_0(C)$. Also that the touching cap meets the catenoid to first order and lies on a round sphere, and that $\E$ vanishes on a piece of a round sphere.
+\end{itemize}
+Not checked: that the ends of Stages 2 and 3 have the form assumed in the last item (in the text this is Cauchy's estimates), Steps \ref{h:four} and \ref{h:switch}, the formulas of Stages 1 and 2, the uniform passage to the chain in Stage 4, the energies of the capped catenoids and of the last neck, and the assembly into one path. No mistake was found in the steps that were formalised. The files are described in Appendix \ref{code}.
 
 \step{Where to look first.} The place where Stage 2 leaves $16\pi$. Only there the argument has no room to spare, and all rests on Step \ref{h:caps} with its uniform constant. Then the heights at the start of \S\ref{h:s6}: if they are right, the last neck can be closed. Then the single capped surface at the final $\beta$, which must have $\W<16\pi$ and be close to the chain $J$.
 
@@ -838,10 +848,10 @@ has exactly one, at $t=0$, $x=\pm e_3$, and it is transverse. So the number is o
 \emph{What Lean checks instead.} The theorem in Lean (\texttt{four\_sheets}) is about every regular homotopy between opposite round spheres, as described in \S\ref{lean}. Its proof uses neither Koschorke's theorem nor general position. It assumes that there is no quadruple point, finds $\alpha^2[S]=1$ in another way, and $\alpha^2[S]=0$ from linking numbers of the double points of sheets pushed to either side, all of it written as sums over a fine grid. The details are in \texttt{FOUR-SHEETS.md}, next to the Lean files. We do not know a reference for the first step or for the combination with Koschorke's theorem; either may well be known.
 
 \need{16\baselineskip}
-\section{Code}
+\section{Code}\label{code}
 The program outside Lean for \eqref{flip} (Appendix~\ref{other}) is in the folder \texttt{outside-check/} of the project repository. The programs of ChatGPT and of the second reader are not among the published files.
 
-The files are in the folder \texttt{certify/exact/lean-kernel/} of the project repository. \texttt{src/Spec.lean} holds the definitions and \texttt{src/Result.lean} the final theorems. \texttt{check.sh} repeats the whole check (about 19 minutes on four cores, about 10 GB of memory), and \texttt{SECOND=1 ./check.sh} also runs the second checker. SHA-256:
+In the project repository the folder \texttt{certify/exact/lean-kernel/} holds the Lean files for the second argument and the lower bound. \texttt{src/Spec.lean} holds the definitions and \texttt{src/Result.lean} the final theorems. \texttt{check.sh} repeats the whole check (about 19 minutes on four cores, about 10 GB of memory), and \texttt{SECOND=1 ./check.sh} also runs the second checker. SHA-256:
 {\small\begin{verbatim}
 Spec.lean    faefcea920922ed5dfb8cdfbd154ff6c970ca7acb782f9736c5ee29e789f09a2
 Result.lean  f98e44982c59810abf62627c948c35c004dbe535dfbf680e3371fe6cfd08f688
@@ -851,6 +861,8 @@ Real.lean    56434e7568b7b08b8d022ae0619348523fe1e4851d08ceb7f45e69f2af1b4fd9
 Half16.lean  11f4df3224c0cabe631f682208f3a466523b44d60e4e94104fc0a328465aa627
 Exists.lean  264c2266d9309081ae2e30933f48c2b3def9a2f3541e1587fb203334af8ef25c
 \end{verbatim}}
+
+The Lean files for the steps of the argument by hand that have been checked (\S\ref{h:remarks}) are in the folder \texttt{hand-proof/lean/}. Its \texttt{README.md} lists the theorems, and \texttt{check.sh} there repeats the check in about two minutes, with the second checker if \texttt{SECOND=1} is set. It uses some of the files above.
 
 \begin{thebibliography}{99}\small\setlength{\itemsep}{3pt}
 \bibitem{Apery} F. Ap\'ery, \emph{An algebraic halfway model for the eversion of the sphere}, with an appendix by B. Morin, Tohoku Math. J. 44 (1992), 103--150.

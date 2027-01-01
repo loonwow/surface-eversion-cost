@@ -12,7 +12,7 @@ Finding a mistake is a useful result.
 
 The paper, "Two arguments that a sphere can be turned inside out with Willmore energy at most 16π" (`paper/`), argues this twice:
 
-1. **By hand**, its main text (sections 3 to 10). **Lean has not checked this one.**
+1. **By hand**, its main text (sections 3 to 10). **Lean has checked only some of its steps**, not the argument as a whole (listed in section 10; files in `hand-proof/lean/`, run there with `SECOND=1 bash check.sh`, about 2 minutes).
 2. **By one explicit formula** with a Lean check (Appendix A). The lower bound, that no flip does better (section 11), is also checked in Lean.
 
 No person has reviewed either argument. The rest of this page, apart from "Read the argument", is about the second one and the lower bound.
@@ -75,7 +75,7 @@ plus exact and random-point checks, and the downhill direction is already in the
 neighbourhood. Details and the strength of each check are in `taylor/RESULT.md`.
 
 **Draft computer-assisted argument that 16π is enough (`certify/`), not a proven result**
-The paper draft is in `paper/`, with two arguments that a sphere eversion never needs more than 16π: one by hand, not checked by Lean, and one along one short
+The paper draft is in `paper/`, with two arguments that a sphere eversion never needs more than 16π: one by hand, of which Lean has checked only some steps (`hand-proof/lean/`), and one along one short
 formula (a two-page version of that one is in `paper/short/`). The second uses a formula with small numbers (`simple-path/`). The bounds on that path are computed and checked inside Lean by its kernel alone
 (`certify/exact/lean-kernel/`, about 19 minutes, three standard axioms, no `sorry`); nanoda, a second checker, accepts the same proof.
 Lean defines the energy and regular homotopy; neither the upper nor the lower bound assumes anything beyond Lean's three standard axioms. ChatGPT, another AI, also wrote a check of the energy bounds

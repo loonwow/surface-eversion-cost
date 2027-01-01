@@ -67,7 +67,7 @@ This way was written on 1 January 2027, after the second. It builds the flip fro
 \item Let the surface turn into a chain of three catenoid necks between round spheres, and close the necks by explicit formulas: first the two outer ones, which brings the cost down to about $8\pi$, then the last one, which brings it down to $4\pi$. \ours{}
 \item The other half of the flip is the mirror image. \ours{}
 \end{enumerate}
-This way shows only that a flip at or below $16\pi$ exists. It gives no formula for the whole flip, and its constants are only ``large enough'' and ``small enough''. Lean has not checked it. Other sessions of the same AI system read it and tried to break it. The working is in Sections \ref{h:plan} to \ref{h:remarks}.
+This way shows only that a flip at or below $16\pi$ exists. It gives no formula for the whole flip, and its constants are only ``large enough'' and ``small enough''. Lean has checked some of its steps, not the whole; the list is in Section \ref{h:remarks}. Other sessions of the same AI system read it and tried to break it. The working is in Sections \ref{h:plan} to \ref{h:remarks}.
 
 \subsection*{Second way: one formula, checked by computer}
 This way gives one exact flip, along which the energy falls all the way from $16\pi$ to $4\pi$, and Lean has checked it. The working is in Appendix \ref{formula}.
@@ -150,7 +150,7 @@ What speaks for caution:
 \item A conjecture that has been open for about forty years is a strong reason to suspect a mistake we have not found.
 \item Lean takes no theorem as given any more. But it cannot say whether the definitions are the right ones.
 \item What was read, how, and what was not is listed below.
-\item Lean has not checked the first way, the one by hand. It was written in one day and has been read only by other sessions of the same AI system.
+\item Of the first way, the one by hand, Lean has checked some steps only (Section \ref{h:remarks}). It was written in one day and has been read only by other sessions of the same AI system.
 \item Three AI-run searches for earlier work, the second by ChatGPT with 36 sources and the third for the way by hand, found no proof or disproof of such a flip. A search cannot show that there is none, so someone may have done this already.
 \end{itemize}
 """+sources+r"""
@@ -179,6 +179,6 @@ This part keeps the technical detail for anyone who wants to check it. It uses t
 \begin{claim}\label{sharp} Given Goal \ref{main}, the least possible value of $\sup_\theta\W(E_\theta)$ over all eversions is exactly $16\pi$.\end{claim}
 The supremum may be infinite for some eversions, because a regular homotopy is continuous only in $C^1$ and the energy involves second derivatives; the goal is about the least value over all eversions, which the paths of both arguments attain. The second goal says nothing about weaker ($W^{2,2}$) paths, nor about Rivi\`ere's number \cite{Riv}, which is defined for paths homotopic to the Froissart--Morin eversion. Whether either of our paths is in that class was not checked.
 
-Sections \ref{h:plan} to \ref{h:remarks} give the first argument for Goal \ref{main}, by hand. Appendix \ref{formula} gives the second, by one formula; its Goal \ref{explicit} says more, namely that the energy falls all the way on that path. Lean has checked the second argument and the lower bound (Section \ref{lower}), and not the first.
+Sections \ref{h:plan} to \ref{h:remarks} give the first argument for Goal \ref{main}, by hand. Appendix \ref{formula} gives the second, by one formula; its Goal \ref{explicit} says more, namely that the energy falls all the way on that path. Lean has checked the second argument and the lower bound (Section \ref{lower}). Of the first it has checked some steps only (Section \ref{h:remarks}).
 """
 open('notes.tex','w').write(pre+tech+"\\clearpage\n\\appendix\n"+app+bib)
