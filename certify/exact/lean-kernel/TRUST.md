@@ -23,7 +23,7 @@
 Nothing beyond the three axioms, in `flip_costs_16pi` (this flip never costs more than 16π) and in `price_is_16pi` (no flip does better).
 
 ## What a reader has to judge
-Whether the definitions in `Spec.lean` (167 lines) and before the theorems in `Result.lean` say what they should. Two facts behind them are not written out in Lean:
+Whether the definitions in `Spec.lean` (167 lines) and before the theorems in `Result.lean` say what they should. The first two points below are not written out in Lean; the third says what is covered.
 - *The faces are local coordinates.* Each is a smooth map of the plane to the sphere, and near its closed square it is invertible (faces 2 to 5: ∂q/∂u = (3 - v²)/4 > 0 and q > 0). So smooth on the faces means smooth on the sphere, and `Regular` is the usual notion: C^∞ immersions, continuous in the C¹ topology.
 - *The integral is the usual one.* `integral` is 0 for a function without an antiderivative. For a smooth immersion H² dA is continuous, so that case does not occur.
 - *Which eversions.* Those from a round sphere (of any size, turned or mirrored) to the same sphere with every point at the opposite place, by C^∞ surfaces. Other parametrisations of the end sphere, and rougher surfaces, are not covered.

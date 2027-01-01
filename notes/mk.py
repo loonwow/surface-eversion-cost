@@ -118,7 +118,7 @@ What speaks for caution:
 \begin{enumerate}
 \item Has this already been done, or is there a known reason why it cannot work?
 \item Is the one formula right, and does the change of sign really give the second half (Step \ref{sym})?
-\item Is the short argument that four sheets must meet (Steps \ref{aodd} and \ref{aeven}) known in this form?
+\item Is the short argument that four sheets must meet (Section \ref{lower}) known in this form?
 \item Is the way the program bounds the energy sound in principle (Section \ref{comp})?
 \end{enumerate}
 

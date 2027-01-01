@@ -42,26 +42,24 @@ theorem alt_left {M F g} (H : ∀ i ∈ F, ∀ E, g i E = 0) : alt (M ++ F) g = 
   induction M generalizing g with
   | nil => exact alt_zero fun P i Q e => H i (by simp_all) _
   | cons i M ih => simp only [List.cons_append, alt]; rw [ih fun j h E => H j h _]
-theorem alt_last {M l g} (H : ∀ P i Q, M = P ++ i :: Q → g i (P ++ Q ++ [l]) = 0) : alt (M ++ [l]) g = (-1) ^ M.length * g l M := by
+theorem alt_last {M l g} (H : ∀ P i Q, M = P ++ i :: Q → g i (P ++ Q ++ [l]) = 0) : 2 ∣ alt (M ++ [l]) g - g l M := by
   induction M generalizing g with
   | nil => simp [alt]
   | cons i M ih =>
-    simp only [List.cons_append, alt]; rw [ih (g := fun j E => g j (i :: E)) fun P j Q e => H (i :: P) j Q (by rw [e]; rfl), show g i (M ++ [l]) = 0 from H [] i M rfl, List.length_cons, Int.pow_succ]; grind
+    have a := ih (g := fun j E => g j (i :: E)) fun P j Q e => H (i :: P) j Q (by rw [e]; rfl)
+    have b : g i (M ++ [l]) = 0 := H [] i M rfl
+    simp only [List.cons_append, alt, b]; omega
 theorem alt_sub (D g h) : alt D (fun i E => g i E - h i E) = alt D g - alt D h := by
-  have := alt_add D g fun i E => -1 * h i E; rw [alt_mul] at this
-  rw [Int.sub_eq_add_neg, ← Int.neg_one_mul, ← this]; congr 1; funext i E; omega
-/-- the double sum changes sign if the two directions are exchanged -/
-theorem alt_swap (D) (g : Nat → Nat → List Nat → Int) :
-    alt D (fun i E => alt E fun j F => g i j F) = -alt D fun i E => alt E fun j F => g j i F := by
+  induction D generalizing g h with
+  | nil => rfl
+  | cons i D ih => simp only [alt, ih]; omega
+/-- a double sum is 0 if the two directions may be exchanged -/
+theorem alt_symm {D} {g : Nat → Nat → List Nat → Int} (H : ∀ i j F, g i j F = g j i F) : alt D (fun i E => alt E fun j F => g i j F) = 0 := by
   induction D generalizing g with
   | nil => rfl
-  | cons i D ih => simp only [alt, alt_sub]; rw [ih fun j k E => g j k (i :: E)]; grind
-theorem alt_symm {D} {g : Nat → Nat → List Nat → Int} (H : ∀ i j F, g i j F = g j i F) : alt D (fun i E => alt E fun j F => g i j F) = 0 := by
-  have := alt_swap D g; simp only [fun i j F => H j i F] at this; omega
-
-theorem alt_two {D} {g h : Nat → Nat → List Nat → Int} (H : ∀ i j F, g i j F - h j i F = g j i F - h i j F) :
-    alt D (fun i E => alt E fun j F => g i j F) = -alt D fun i E => alt E fun j F => h i j F := by
-  have a := alt_symm (D := D) H; have b := alt_swap D h; simp only [alt_sub] at a; grind
+  | cons i D ih =>
+    have e : g i = fun j F => g j i F := funext fun j => funext fun F => H i j F
+    simp only [alt, alt_sub]; rw [ih fun j k F => H j k (i :: F), Int.sub_zero]; exact Int.sub_eq_zero.2 (congrArg (alt D) e)
 
 /-! ## Products and the derivative -/
 /-- 1-cochain c times cochain w -/
@@ -74,14 +72,9 @@ def cups (C : List (Nat → V → Int)) : Co := C.foldr cup one
 def wd (L : List (V → Int)) : Co := cups (L.map dif)
 /-- the product of the differences of two functions on the same edge -/
 def sq (a b : V → Int) (i : Nat) (v : V) : Int := dif a i v * dif b i v
-theorem cups_cons (c C) : cups (c :: C) = cup c (cups C) := rfl
 theorem wd_cons (a L) : wd (a :: L) = cup (dif a) (wd L) := rfl
-theorem cup_add (c c' w D v) : cup (fun i v => c i v + c' i v) w D v = cup c w D v + cup c' w D v := by
-  simp only [cup, Int.add_mul, alt_add]
-theorem cup_add' (c w w' D v) : cup c (fun D v => w D v + w' D v) D v = cup c w D v + cup c w' D v := by
-  simp only [cup, Int.mul_add, alt_add]
-theorem cup_mul' (c w x D v) : cup c (fun D v => x * w D v) D v = x * cup c w D v := by
-  simp only [cup, ← alt_mul]; exact alt_congr fun _ _ _ _ => by grind
+theorem cup_lin {c c1 c2 : Nat → V → Int} {x : Int} {w D v} (h : ∀ i, c i v = x * c1 i v + c2 i v) : cup c w D v = x * cup c1 w D v + cup c2 w D v := by
+  simp only [cup, ← alt_mul, ← alt_add]; exact alt_congr fun _ _ _ _ => by rw [h]; grind
 /-- 1.1 Leibniz -/
 theorem d_mul (a : V → Int) (w D v) : d (fun D v => a v * w D v) D v = cup (dif a) w D v + a v * d w D v := by
   simp only [d, cup, dif, ← alt_mul, ← alt_add]; exact alt_congr fun _ _ _ _ => by grind
@@ -89,29 +82,38 @@ theorem d_mul (a : V → Int) (w D v) : d (fun D v => a v * w D v) D v = cup (di
 theorem d_d (w D v) : d (d w) D v = 0 := by
   rw [← alt_symm (D := D) (g := fun i j F => w F (up j (up i v)) - w F (up i v) - (w F (up j v) - w F v)) fun i j F => by rw [up_up i j]; omega]
   exact alt_congr fun _ _ _ _ => (alt_sub ..).symm
-theorem d_cup' (c w D v) : d (cup c w) D v = alt D fun i E => alt E fun j F => c j (up i v) * w F (up j (up i v)) - c j v * w F (up j v) :=
-  alt_congr fun _ _ _ _ => (alt_sub ..).symm
+theorem d_sub {w w1 w2 : Co} (h : ∀ D v, w D v = w1 D v - w2 D v) (D v) : d w D v = d w1 D v - d w2 D v := by
+  simp only [d, h, ← alt_sub]; exact alt_congr fun _ _ _ _ => by omega
 /-- 1.3 -/
 theorem d_cup (a w D v) : d (cup (dif a) w) D v = -cup (dif a) (d w) D v := by
-  rw [d_cup']; simp only [cup, d, ← alt_mul]; exact alt_two fun i j F => by simp only [dif]; rw [up_up i j]; grind
+  rw [d_sub (w1 := d fun D v => a v * w D v) (w2 := fun D v => a v * d w D v) fun D v => by rw [d_mul]; omega, d_d, d_mul, d_d]; simp
 /-- 1.5 -/
 theorem d_sq (a b w D v) : d (cup (sq a b) w) D v = -(cup (sq a b) (d w) D v + cup (dif a) (cup (dif b) w) D v + cup (dif b) (cup (dif a) w) D v) := by
-  rw [d_cup']; simp only [cup, d, ← alt_mul, ← alt_add]; exact alt_two fun i j F => by simp only [dif, sq]; rw [up_up i j]; grind
+  have e : ∀ w D v, cup (dif fun u => a u * b u) w D v = a v * cup (dif b) w D v + (b v * cup (dif a) w D v + cup (sq a b) w D v) := fun w D v => by
+    rw [← cup_lin (c := fun i v => b v * dif a i v + sq a b i v) fun _ => rfl]; exact cup_lin fun i => by simp only [dif, sq]; grind
+  rw [d_sub (w1 := fun D v => cup (dif fun u => a u * b u) w D v - a v * cup (dif b) w D v) (w2 := fun D v => b v * cup (dif a) w D v) fun D v => by rw [e]; omega,
+    d_sub fun _ _ => rfl, d_mul, d_mul, d_cup, d_cup, d_cup, e]; grind
 theorem d_one (D v) : d one D v = 0 := by
   unfold d; rcases D with _ | ⟨i, _ | ⟨j, D⟩⟩
   · rfl
   · rfl
   · exact alt_zero fun P k Q e => by cases P <;> cases Q <;> simp_all [one]
-/-- the derivative goes through a front of differences -/
-theorem d_front (A : List (V → Int)) {w w' : Co} {s : Int} (h : ∀ D v, d w D v = s * w' D v) (D v) :
-    d ((A.map dif).foldr cup w) D v = (-1) ^ A.length * s * (A.map dif).foldr cup w' D v := by
-  induction A generalizing D v with
-  | nil => simp [h]
-  | cons a A ih =>
-    simp only [List.map_cons, List.foldr_cons, d_cup, List.length_cons, Int.pow_succ]
-    rw [show d ((A.map dif).foldr cup w) = _ from funext fun D => funext fun v => ih D v, cup_mul']; grind
 theorem d_wd (L D v) : d (wd L) D v = 0 := by
-  have := d_front L (w := one) (w' := one) (s := 0) (fun D v => by rw [d_one]; simp) D v; rw [show d (wd L) D v = _ from this]; simp
+  induction L generalizing D v with
+  | nil => exact d_one D v
+  | cons a L ih => rw [wd_cons, d_cup]; unfold cup; rw [alt_zero fun _ _ _ _ => by rw [ih, Int.mul_zero]]; rfl
+/-- 1.5 behind other differences, mod 2 -/
+theorem d_mid (A a b R D v) : 2 ∣ d (cups (A.map dif ++ sq a b :: R.map dif)) D v - (wd (A ++ a :: b :: R) D v + wd (A ++ b :: a :: R) D v) := by
+  induction A generalizing D v with
+  | nil =>
+    have z : cup (sq a b) (d (wd R)) D v = 0 := alt_zero fun _ _ _ _ => by rw [d_wd, Int.mul_zero]
+    have := d_sq a b (wd R) D v; rw [z] at this
+    rw [show d (cups ([].map dif ++ sq a b :: R.map dif)) D v = _ from this]; simp only [List.nil_append, wd_cons]; omega
+  | cons x A ih =>
+    have h := d_cup x (cups (A.map dif ++ sq a b :: R.map dif)) D v
+    rw [show d (cups ((x :: A).map dif ++ sq a b :: R.map dif)) D v = _ from h]; simp only [List.cons_append, wd_cons, cup, ← alt_add]
+    rw [← Int.neg_one_mul, ← alt_mul, ← alt_sub]; refine alt_dvd fun P i Q _ => ?_
+    have := ih (P ++ Q) (up i v); rw [← Int.mul_add, Int.mul_left_comm, ← Int.mul_sub]; exact Int.dvd_mul_of_dvd_right (by omega)
 
 /-! ## Directions alternate (1.4) -/
 def Skew (w : Co) : Prop := ∀ P i j Q v, w (P ++ j :: i :: Q) v = -w (P ++ i :: j :: Q) v
@@ -137,20 +139,19 @@ theorem sg1_unit (i D) : sg1 i D * sg1 i D = 1 := by induction D with | nil => r
 theorem sgn_unit (D) : sgn D * sgn D = 1 := by induction D with | nil => rfl | cons j D ih => have := sg1_unit j D; simp only [sgn]; grind
 theorem sg1_perm (i) {D E : List Nat} (h : D.Perm E) : sg1 i D = sg1 i E := h.foldr_eq' (fun _ _ _ _ _ => by split <;> split <;> rfl) 1
 /-- an alternating cochain at two orders of the same directions -/
-theorem Skew.perm {D E} (p : D.Perm E) : ∀ {w} (_ : Skew w) (_ : D.Nodup) (v), w D v = sgn D * sgn E * w E v := by
+theorem Skew.perm' {D E} (p : D.Perm E) : ∀ {w} (_ : Skew w) (_ : D.Nodup) (v), sgn D * w D v = sgn E * w E v := by
   induction p with
-  | nil => intro w _ _ v; simp [sgn]
+  | nil => intros; rfl
   | cons i p ih =>
-    intro w h n v; rw [ih (w := fun D => w (i :: D)) (fun P => h (i :: P)) (List.nodup_cons.1 n).2 v]
-    have := sg1_unit i; simp only [sgn, sg1_perm i p]; grind
+    intro w h n v; have := ih (w := fun D => w (i :: D)) (fun P => h (i :: P)) (List.nodup_cons.1 n).2 v
+    simp only [sgn, sg1_perm i p, Int.mul_assoc, this]
   | swap i j D =>
     intro w h n v; rw [show w (j :: i :: D) v = _ from h [] i j D v]
     have : i ≠ j := by simp at n; omega
-    have a := sg1_unit i D; have b := sg1_unit j D; have c := sgn_unit D
-    have e : sgn (j :: i :: D) = -sgn (i :: j :: D) := by simp only [sgn, sg1, List.foldr_cons]; split <;> split <;> first | omega | grind
-    have := sgn_unit (i :: j :: D); rw [e]; simp only [List.nil_append]; grind
-  | trans p q ih ih' =>
-    intro w h n v; rw [ih h n, ih' h (p.nodup_iff.1 n)]; have := sgn_unit; grind
+    simp only [sgn, sg1, List.foldr_cons, List.nil_append]; split <;> split <;> first | omega | grind
+  | trans p q ih ih' => intro w h n v; rw [ih h n, ih' h (p.nodup_iff.1 n)]
+theorem Skew.perm {D E} (p : D.Perm E) {w} (h : Skew w) (n : D.Nodup) (v) : w D v = sgn D * sgn E * w E v := by
+  rw [Int.mul_assoc, ← h.perm' p n, ← Int.mul_assoc, sgn_unit, Int.one_mul]
 
 /-! ## Sums over boxes -/
 def sm : Nat → (Int → Int) → Int
@@ -175,10 +176,9 @@ theorem sm_split (n m) (f : Int → Int) : sm (n + m) f = sm n f + sm m fun x =>
 def box (n : Nat → Nat) : List Nat → (V → Int) → V → Int
   | [], g, v => g v
   | i :: D, g, v => sm (n i) fun x => box n D g (set i x v)
-/-- u is in the box / in the closed box -/
+/-- u is in the box; u differs from v only in the directions D -/
 def In (n : Nat → Nat) (D : List Nat) (v u : V) : Prop := ∀ k, (k ∈ D → 0 ≤ u k ∧ u k < n k) ∧ (k ∉ D → u k = v k)
-def Rg (n : Nat → Nat) (D : List Nat) (v u : V) : Prop := ∀ k, (k ∈ D → 0 ≤ u k ∧ u k ≤ n k) ∧ (k ∉ D → u k = v k)
-theorem In.rg {n D v u} (h : In n D v u) : Rg n D v u := fun k => ⟨fun m => by have := (h k).1 m; omega, (h k).2⟩
+def Rg (D : List Nat) (v u : V) : Prop := ∀ k, k ∉ D → u k = v k
 section
 variable {n : Nat → Nat} {D E : List Nat} {f g : V → Int} {v : V} {i : Nat}
 theorem box_congr (nd : D.Nodup) (h : ∀ u, In n D v u → f u = g u) : box n D f v = box n D g v := by
@@ -235,44 +235,42 @@ theorem stokes (nd : D.Nodup) (w : Co) :
   exact sm_tel (n i) fun x => w (P ++ Q) (set i x u)
 end
 
-/-! ## What a product sees: the cells of the cube v + {0,1}^D (1.9, 1.10) -/
+/-! ## What a product sees: the cells of the cube v + {0,1}^D (1.9) -/
 def Cube (D : List Nat) (v u : V) : Prop := ∀ k, u k = v k ∨ k ∈ D ∧ u k = v k + 1
 /-- the edge from u in direction i lies in the cube -/
 def Edge (D : List Nat) (v : V) (i : Nat) (u : V) : Prop := i ∈ D ∧ u i = v i ∧ Cube D v u
 def Cell (D : List Nat) (v : V) (E : List Nat) (u : V) : Prop := E.Nodup ∧ (∀ i ∈ E, i ∈ D ∧ u i = v i) ∧ Cube D v u
 theorem Cube.refl (D v) : Cube D v v := fun _ => .inl rfl
 theorem Edge.up {D v i u} (h : Edge D v i u) : Cube D v (up i u) := fun k => by have := h.2.2 k; have := h.1; have := h.2.1; simp only [Coch.up]; grind
-theorem In.cube {n D v u z} (h : In n D v u) (k : Cube D u z) : Rg n D v z := fun i => by have := h i; have := k i; grind
+theorem In.cube {n D v u z} (h : In n D v u) (k : Cube D u z) : Rg D v z := fun i hi => ((k i).resolve_right fun q => hi q.1).trans ((h i).2 hi)
 theorem Cell.top {D} (h : D.Nodup) (v) : Cell D v D v := ⟨h, fun _ h => ⟨h, rfl⟩, .refl D v⟩
 theorem Cell.edge {D v P i Q u} (h : Cell D v (P ++ i :: Q) u) : Edge D v i u := ⟨(h.2.1 i (by simp)).1, (h.2.1 i (by simp)).2, h.2.2⟩
 theorem Cell.step {D v P i Q u} (h : Cell D v (P ++ i :: Q) u) : Cell D v (P ++ Q) (up i u) := by
   have ⟨a, b⟩ := List.nodup_cons.1 (List.perm_middle.nodup_iff.1 h.1)
   refine ⟨b, fun j hj => ?_, h.edge.up⟩
   have := h.2.1 j (by simp at hj ⊢; grind); simp only [up]; grind
-theorem alt_ne {D g} (h : alt D g ≠ 0) : ∃ P i Q, D = P ++ i :: Q ∧ g i (P ++ Q) ≠ 0 :=
-  Classical.byContradiction fun n => h (alt_zero fun P i Q e => Classical.byContradiction fun k => n ⟨P, i, Q, e, k⟩)
-/-- if a product is not 0 then each factor is not 0 on some edge of the cube -/
-theorem cups_ne {D v C} : ∀ {E u}, Cell D v E u → cups C E u ≠ 0 → ∀ c ∈ C, ∃ i z, Edge D v i z ∧ c i z ≠ 0 := by
+/-- if a product is not 0 then each factor is not 0 on some edge of the cube, and in each direction some factor is not 0 -/
+theorem cups_ne {D v C} : ∀ {E u}, Cell D v E u → cups C E u ≠ 0 →
+    (∀ c ∈ C, ∃ i z, Edge D v i z ∧ c i z ≠ 0) ∧ ∀ i ∈ E, ∃ c ∈ C, ∃ z, Edge D v i z ∧ c i z ≠ 0 := by
   induction C with
-  | nil => intro _ _ _ _ c h; cases h
+  | nil => intro E _ _ h; cases E <;> simp_all [cups, one]
   | cons b C ih =>
-    intro E u s h c hc; obtain ⟨P, i, Q, e, k⟩ := alt_ne h
-    subst e; rcases List.mem_cons.1 hc with rfl | hc
-    · exact ⟨i, u, s.edge, fun e => k (by rw [e, Int.zero_mul])⟩
-    · exact ih s.step (fun e => k (by rw [show List.foldr cup one C _ _ = 0 from e, Int.mul_zero])) c hc
+    intro E u s h
+    have ⟨P, i, Q, e, k⟩ : ∃ P i Q, E = P ++ i :: Q ∧ b i u * cups C (P ++ Q) (up i u) ≠ 0 :=
+      Classical.byContradiction fun n => h (alt_zero fun P i Q e => Classical.byContradiction fun k => n ⟨P, i, Q, e, k⟩)
+    subst e; have hb : b i u ≠ 0 := fun e => k (by rw [e, Int.zero_mul])
+    have ⟨p, q⟩ := ih s.step fun e => k (by rw [e, Int.mul_zero])
+    refine ⟨fun c hc => ?_, fun j hj => ?_⟩
+    · rcases List.mem_cons.1 hc with rfl | hc
+      · exact ⟨i, u, s.edge, hb⟩
+      · exact p c hc
+    · by_cases e : j = i
+      · subst e; exact ⟨b, by simp, u, s.edge, hb⟩
+      · have ⟨c, hc, r⟩ := q j (by simp_all); exact ⟨c, by simp [hc], r⟩
 /-- all functions of a nonzero product change in the cube -/
 def Hit (D : List Nat) (v : V) (c : Nat → V → Int) : Prop := ∃ i u, Edge D v i u ∧ c i u ≠ 0
 theorem wd_ne {D v L E u} (s : Cell D v E u) (h : wd L E u ≠ 0) : ∀ a ∈ L, Hit D v (dif a) :=
-  fun a ha => cups_ne s h (dif a) (List.mem_map_of_mem ha)
-/-- a direction in which no factor changes -/
-theorem cups_dead {D v C j} : ∀ {E u}, Cell D v E u → j ∈ E → (∀ c ∈ C, ∀ u, Edge D v j u → c j u = 0) → cups C E u = 0 := by
-  induction C with
-  | nil => intro E u _ h _; cases E <;> simp_all [cups, one]
-  | cons b C ih =>
-    intro E u s h H; refine alt_zero fun P i Q e => ?_
-    subst e; by_cases e : j = i
-    · subst e; simp [H b (by simp) u s.edge]
-    · rw [show List.foldr cup one C (P ++ Q) (up i u) = 0 from ih s.step (by simp_all) fun c hc => H c (by simp [hc])]; simp
+  fun a ha => (cups_ne s h).1 (dif a) (List.mem_map_of_mem ha)
 
 /-! ## Change of the names of directions, of the point and of the functions -/
 /-- w' at the renamed cell is ε times w, for all cells of the cube -/
@@ -286,15 +284,6 @@ theorem Tr.cup {c c' : Nat → V → Int} {w w' : Co} {δ ε : Int} (hJ : ∀ i 
     (hc : ∀ i u, Edge D v i u → c' (θ i) (J u) = δ * c i u) (h : Tr θ J D v ε w' w) : Tr θ J D v (δ * ε) (cup c' w') (cup c w) := fun E u s => by
   unfold Coch.cup; rw [alt_map, ← alt_mul]; refine alt_congr fun P i Q e => ?_
   subst e; have := s.edge; rw [hc i u this, ← hJ i this.1, h _ _ s.step]; grind
-theorem Tr.front {ι} (I : List ι) {x y : ι → Nat → V → Int} {ε : ι → Int} {w w' : Co} {δ : Int} (hJ : ∀ i ∈ D, ∀ u, J (up i u) = up (θ i) (J u))
-    (h : ∀ a ∈ I, ∀ i u, Edge D v i u → y a (θ i) (J u) = ε a * x a i u) (t : Tr θ J D v δ w' w) :
-    Tr θ J D v ((I.map ε).prod * δ) ((I.map y).foldr Coch.cup w') ((I.map x).foldr Coch.cup w) := by
-  induction I with
-  | nil => simpa using t
-  | cons a I ih => rw [List.map_cons, List.prod_cons, Int.mul_assoc]; exact .cup hJ (h a (by simp)) (ih fun b hb => h b (by simp [hb]))
-theorem Tr.cups {ι} (I : List ι) {x y : ι → Nat → V → Int} {ε : ι → Int} (hJ : ∀ i ∈ D, ∀ u, J (up i u) = up (θ i) (J u))
-    (h : ∀ a ∈ I, ∀ i u, Edge D v i u → y a (θ i) (J u) = ε a * x a i u) : Tr θ J D v (I.map ε).prod (cups (I.map y)) (cups (I.map x)) := by
-  have := Tr.front I hJ h .one; rwa [Int.mul_one] at this
 /-- g(Ju) = f u if ε = 1, and g(Ju) = 1 - f u if ε = -1 -/
 def Rel (ε : Int) (x y : Int) : Prop := 2 * y - 1 = ε * (2 * x - 1)
 theorem Rel.dif {f g : V → Int} {ε : Int} (hJ : ∀ i ∈ D, ∀ u, J (up i u) = up (θ i) (J u)) (h : ∀ u, Cube D v u → Rel ε (f u) (g (J u))) :
@@ -304,13 +293,15 @@ theorem Rel.dif {f g : V → Int} {ε : Int} (hJ : ∀ i ∈ D, ∀ u, J (up i u
   omega
 theorem Tr.wd {ι} (I : List ι) {f g : ι → V → Int} {ε : ι → Int} (hJ : ∀ i ∈ D, ∀ u, J (up i u) = up (θ i) (J u))
     (h : ∀ a ∈ I, ∀ u, Cube D v u → Rel (ε a) (f a u) (g a (J u))) : Tr θ J D v (I.map ε).prod (wd (I.map g)) (wd (I.map f)) := by
-  unfold Coch.wd; rw [List.map_map, List.map_map]; exact .cups I hJ fun a ha => Rel.dif hJ (h a ha)
+  induction I with
+  | nil => exact .one
+  | cons a I ih => exact .cup hJ (Rel.dif hJ (h a (by simp))) (ih fun b hb => h b (by simp [hb]))
 end
+theorem prod_one {ι} (L : List ι) : (L.map fun _ => (1 : Int)).prod = 1 := by induction L <;> simp_all
 /-- the product at another point, if the change of the point commutes with the steps -/
 theorem wd_map {D L v} {J : V → V} (nd : D.Nodup) (hJ : ∀ i ∈ D, ∀ u, J (up i u) = up i (J u)) : wd L D (J v) = wd (L.map fun a u => a (J u)) D v := by
   have := Tr.wd (θ := id) (D := D) (v := v) L (f := fun a u => a (J u)) (g := id) (ε := fun _ => 1) hJ (fun _ _ _ _ => by simp [Rel]) D v (.top nd v)
-  have e : ∀ L : List (V → Int), (L.map fun _ => (1 : Int)).prod = 1 := fun L => by induction L <;> simp_all
-  rw [List.map_id, List.map_id, e, Int.one_mul] at this; exact this
+  rwa [List.map_id, List.map_id, prod_one, Int.one_mul] at this
 theorem wd_set {D L v i} (nd : D.Nodup) (h : i ∉ D) (x) : wd L D (set i x v) = wd (L.map fun a u => a (set i x u)) D v :=
   wd_map nd fun _ hj _ => set_up (by rintro rfl; exact h hj) ..
 
@@ -345,7 +336,7 @@ theorem box_elim {A L M F} {c : V → Int} (h : ∀ a ∈ A, Free F a) (e : A.le
   rw [wd_elim h e, J, show A.map (fun a (w : V) => a fun k => if k ∈ F then z k else w k) = A.map id from
     List.map_congr_left fun a ha => funext fun w => h a ha _ _ fun k hk => by simp [hk], List.map_id]; grind
 
-/-! ## Exchange of coordinates (1.7) and halving (1.11) -/
+/-! ## Exchange of coordinates (1.7) -/
 def act (σ : Nat → Nat) (u : V) : V := fun k => u (σ k)
 /-- σ exchanges directions in pairs, an even number of them, and keeps the box -/
 structure Inv (n : Nat → Nat) (D : List Nat) (v : V) (σ : Nat → Nat) : Prop where
@@ -362,23 +353,5 @@ theorem Inv.box (h : Inv n D v σ) (f : V → Int) : Coch.box n D (fun u => f (a
   funext k; simp only [act, set]; have := h.inv k; have := h.inv i; grind
 theorem Inv.tr (h : Inv n D v σ) {w w' ε u} (sk : Skew w') (t : Tr σ (act σ) D u ε w' w) : w' D (act σ u) = ε * w D u := by
   rw [← t D u (.top h.nd u), sk.perm h.perm.symm h.nd, h.sign, sgn_unit]; simp
-/-- 1.7 -/
-theorem Inv.int (h : Inv n D v σ) {c c' : V → Int} {w w' ε} (sk : Skew w')
-    (H : ∀ u, In n D v u → c' (act σ u) = c u ∧ (c u ≠ 0 → Tr σ (act σ) D u ε w' w)) :
-    Coch.box n D (fun u => c' u * w' D u) v = ε * Coch.box n D (fun u => c u * w D u) v := by
-  rw [← h.box, ← box_mul]; refine box_congr h.nd fun u hu => ?_
-  have ⟨a, b⟩ := H u hu; rw [a]; by_cases e : c u = 0
-  · simp [e]
-  · rw [h.tr sk (b e)]; grind
-theorem Inv.odd (h : Inv n D v σ) {f : V → Int} (H : ∀ u, In n D v u → f (act σ u) = -f u) : Coch.box n D f v = 0 := by
-  have := h.box f; rw [box_congr h.nd (g := fun u => -1 * f u) fun u hu => by have := H u hu; omega, box_mul] at this; omega
-theorem Inv.half (h : Inv n D v σ) {f q : V → Int} (H : ∀ u, In n D v u → f (act σ u) = f u ∧ (f u ≠ 0 → q (act σ u) = 1 - q u)) :
-    Coch.box n D f v = 2 * Coch.box n D (fun u => q u * f u) v := by
-  have := h.box fun u => q u * f u
-  rw [box_congr h.nd (g := fun u => f u - q u * f u) fun u hu => by
-    have ⟨a, b⟩ := H u hu; rw [a]; by_cases e : f u = 0
-    · simp [e]
-    · rw [b e]; grind, box_sub] at this
-  omega
 end
 end Coch

@@ -15,112 +15,85 @@ theorem box_half {n : Nat → Nat} {j M E v} {g : V → Int} (h : n j = M + M) (
   simp only [box, h, sm_split, hf, if_pos, e]; congr 1; refine sm_congr fun x _ _ => ?_
   rw [box_set hj, box_set hj]; congr 1; funext u; congr 1; funext k; simp only [sh, set]; grind
 theorem wd_single (b l u) : wd [b] [l] u = b (up l u) - b u := by simp [wd, cups, cup, alt, one, dif]
-/-- a db along two lines on which a and b are exchanged with 1 - a and 1 - b, if b is so exchanged from one end to the other -/
-theorem line_pair {n : Nat → Nat} {l v} {a b : V → Int} {J J' : V → V} (hJ : ∀ u, J (up l u) = up l (J u)) (hJ' : ∀ u, J' (up l u) = up l (J' u))
-    (h : ∀ u, Rg n [l] v u → a (J u) = 1 - a (J' u) ∧ b (J u) = 1 - b (J' u)) (k : b (J' (set l (n l) v)) = 1 - b (J' (set l 0 v))) :
-    (box n [l] (fun u => a (J u) * wd [b] [l] (J u)) v + box n [l] (fun u => a (J' u) * wd [b] [l] (J' u)) v) % 2 = 1 := by
-  have e : box n [l] (fun u => a (J u) * wd [b] [l] (J u)) v = box n [l] (fun u => a (J' u) * wd [b] [l] (J' u) + -1 * (b (J' (up l u)) - b (J' u))) v :=
-    box_congr (by simp) fun u hu => by
-      have p := h u hu.rg; have q := h (up l u) fun k => by have := hu k; simp only [up, List.mem_singleton] at *; grind
-      rw [wd_single, wd_single, ← hJ, ← hJ', p.1, p.2, q.2]; grind
-  have T : box n [l] (fun u => b (J' (up l u)) - b (J' u)) v = b (J' (set l (n l) v)) - b (J' (set l 0 v)) := by
-    simp only [box, up_set]; exact sm_tel (n l) fun x => b (J' (set l x v))
-  rw [e, box_add, box_mul, T, k]; omega
 theorem wd_flip {D u L} {J J' : V → V} (nd : D.Nodup) (hJ : ∀ i ∈ D, ∀ u, J (up i u) = up i (J u)) (hJ' : ∀ i ∈ D, ∀ u, J' (up i u) = up i (J' u))
     (h : ∀ a ∈ L, ∀ x, Cube D u x → a (J x) = 1 - a (J' x)) : wd L D (J u) = (L.map fun _ => (-1 : Int)).prod * wd L D (J' u) := by
   have := Tr.wd (θ := id) L (g := id) (f := fun a u => a (J' u)) (ε := fun _ => -1) hJ (fun a ha x hx => by unfold Rel; rw [id, h a ha x hx]; omega) D u (.top nd u)
   rw [List.map_id, List.map_id] at this; rw [this, wd_map nd hJ']
+theorem neg_prod {ι} (L : List ι) : (L.map fun _ => (-1 : Int)).prod = 1 ∨ (L.map fun _ => (-1 : Int)).prod = -1 := by
+  induction L with | nil => exact .inl rfl | cons a L ih => rw [List.map_cons, List.prod_cons]; omega
 section
-variable {n : Nat → Nat} {i j t M : Nat} {v : V} {a b c : V → Int}
-/-- Stokes on a rectangle -/
-theorem rect {m : Nat → Nat} {p q : Nat} (h : p ≠ q) : box m [p, q] (wd [a, b] [p, q]) v =
-    box m [q] (fun u => a u * wd [b] [q] u) (set p (m p) v) - box m [q] (fun u => a u * wd [b] [q] u) (set p 0 v) -
-    (box m [p] (fun u => a u * wd [b] [p] u) (set q (m q) v) - box m [p] (fun u => a u * wd [b] [p] u) (set q 0 v)) := by
-  have := stokes (n := m) (D := [p, q]) (v := v) (by simp [h]) fun D u => a u * wd [b] D u
-  rw [show d (fun D u => a u * wd [b] D u) [p, q] = wd [a, b] [p, q] from funext fun u => by rw [d_mul, d_wd, wd_cons a]; simp] at this
-  rw [this]; simp only [alt]; omega
-/-- a pole contributes nothing -/
-theorem pole_zero {L D m} {c : V → Int} (nd : D.Nodup) (hi : i ∉ D) (hj : j ∈ D) (h : ∀ a ∈ L, ∀ x u, a (set j x (set i 0 u)) = a (set i 0 u)) :
-    box m D (fun u => c u * wd L D u) (set i 0 v) = 0 := by
-  rw [box_set hi]; refine box_zero nd fun u _ => ?_
-  rw [wd_set nd hi, show wd _ D u = 0 from cups_dead (.top nd u) hj fun x hx z _ => ?_, Int.mul_zero]
-  simp only [List.map_map, List.mem_map] at hx; obtain ⟨a, ha, rfl⟩ := hx
-  simp only [Function.comp_def, dif]; rw [up_eq, set_set (by rintro rfl; exact hi hj), h a ha]; omega
+variable {n : Nat → Nat} {D L : List _} {a : V → Int} {v : V} {J J' : V → V}
+/-- the integral of a dL at two places where all functions are exchanged with 1 - f: the sum is the integral of dL, mod 2 -/
+theorem pair (nd : D.Nodup) (hJ : ∀ i ∈ D, ∀ u, J (up i u) = up i (J u)) (hJ' : ∀ i ∈ D, ∀ u, J' (up i u) = up i (J' u))
+    (h : ∀ f ∈ a :: L, ∀ u, Rg D v u → f (J u) = 1 - f (J' u)) :
+    2 ∣ box n D (fun u => a (J u) * wd L D (J u)) v + box n D (fun u => a (J' u) * wd L D (J' u)) v - box n D (fun u => wd L D (J' u)) v := by
+  rw [← box_add, ← box_sub]; refine box_dvd nd fun u hu => ?_
+  rw [wd_flip nd hJ hJ' fun f hf x hx => h f (by simp [hf]) x (hu.cube hx), h a (by simp) u (hu.cube (.refl D u))]
+  rcases neg_prod L with e | e <;> rw [e]
+  · exact ⟨0, by grind⟩
+  · exact ⟨(a (J' u) - 1) * wd L D (J' u), by grind⟩
+/-- on a line, if b is exchanged from one end to the other -/
+theorem line_pair {l b} (hJ : ∀ u, J (up l u) = up l (J u)) (hJ' : ∀ u, J' (up l u) = up l (J' u)) (h : ∀ f ∈ [a, b], ∀ u, Rg [l] v u → f (J u) = 1 - f (J' u))
+    (k : b (J' (set l (n l) v)) = 1 - b (J' (set l 0 v))) :
+    (box n [l] (fun u => a (J u) * wd [b] [l] (J u)) v + box n [l] (fun u => a (J' u) * wd [b] [l] (J' u)) v) % 2 = 1 := by
+  have p := pair (n := n) (by simp) (by simpa using hJ) (by simpa using hJ') h
+  have T : box n [l] (fun u => wd [b] [l] (J' u)) v = b (J' (set l (n l) v)) - b (J' (set l 0 v)) := by
+    simp only [box, wd_single, ← hJ', up_set]; exact sm_tel (n l) fun x => b (J' (set l x v))
+  rw [T, k] at p; omega
+/-- Stokes for d(a dL) -/
+theorem stokes_wd (nd : D.Nodup) : box n D (wd (a :: L) D) v =
+    alt D fun i E => box n E (fun u => a u * wd L E u) (set i (n i) v) - box n E (fun u => a u * wd L E u) (set i 0 v) := by
+  rw [← stokes nd fun E u => a u * wd L E u, d_wd']; rfl
+end
 /-- 6.3 -/
-theorem odd_end (nd : [i, j, t].Nodup) (hM : n j = M + M) (per : ∀ f ∈ [a, b, c], Per n j f)
-    (pole : ∀ f ∈ [a, b, c], ∀ x u, f (set j x (set i 0 u)) = f (set i 0 u))
-    (ends : ∀ f ∈ [a, b, c], ∀ u, Rg n [i, j, t] v u → f (set t (n t) u) = 1 - f (set t 0 u))
-    (opp : ∀ f ∈ [a, b, c], ∀ u, Rg n [i, j, t] v u → u i = n i → u j ≤ M → f (set j (u j + M) u) = 1 - f u) :
-    box n [i, j, t] (wd [a, b, c] [i, j, t]) v % 2 = 1 := by
+theorem odd_end {n : Nat → Nat} {i j t M : Nat} {v : V} {a b c : V → Int} (nd : [i, j, t].Nodup) (hM : n j = M + M) (per : ∀ f ∈ [a, b, c], Per n j f)
+    (pole : ∀ f ∈ [a, b, c], ∀ x u, f (set j x (set i 0 u)) = f (set i 0 u)) (ends : ∀ f ∈ [a, b, c], ∀ u, f (set t (n t) u) = 1 - f (set t 0 u))
+    (opp : ∀ f ∈ [a, b, c], ∀ u : V, u i = (n i : Int) → f (sh j M u) = 1 - f u) : box n [i, j, t] (wd [a, b, c] [i, j, t]) v % 2 = 1 := by
   have ⟨ij, it, jt⟩ : i ≠ j ∧ i ≠ t ∧ j ≠ t := by simp at nd; grind
-  simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true] at per pole ends opp
   let m := hf n j M
   have mj : m j = M := by simp [m, hf]
   have mt : m t = n t := by simp [m, hf, jt.symm]
-  obtain ⟨vK, hK⟩ : ∃ w, w = set i (n i) v := ⟨_, rfl⟩
-  -- opposite points of the equator, and the two times
-  have O : ∀ u, Rg m [j, t] vK u → a (sh j M u) = 1 - a u ∧ b (sh j M u) = 1 - b u ∧ c (sh j M u) = 1 - c u := fun u hu => by
-    have r : Rg n [i, j, t] v u := fun k => by clear ends opp pole per; have := hu k; simp only [List.mem_cons, hK, set, m, hf] at *; grind
-    have p : u i = n i := by rw [(hu i).2 (by simp [ij, it])]; simp [hK, set]
-    have q : u j ≤ M := by have := (hu j).1 (by simp); omega
-    exact ⟨opp.1 u r p q, opp.2.1 u r p q, opp.2.2 u r p q⟩
-  have E : ∀ u, Rg n [i, j] v u → a (set t (n t) u) = 1 - a (set t 0 u) ∧ b (set t (n t) u) = 1 - b (set t 0 u) ∧ c (set t (n t) u) = 1 - c (set t 0 u) := fun u hu => by
-    have r : Rg n [i, j, t] v (set t 0 u) := fun k => by clear ends opp pole per O; have := hu k; simp only [List.mem_cons, set] at *; grind
-    have s : ∀ x, set t x (set t 0 u) = set t x u := fun x => by funext k; simp only [set]; grind
-    have := ends.1 _ r; have := ends.2.1 _ r; have := ends.2.2 _ r; simp only [s] at *; and_intros <;> assumption
-  have EK : ∀ u, Rg m [j] vK u → Rg n [i, j] v u := fun u hu k => by clear ends opp pole per; have := hu k; simp only [List.mem_cons, hK, set, m, hf] at *; grind
-  have OK : ∀ l x, l ∈ [j, t] → (x = 0 ∨ x = (m l : Int)) → ∀ l', l' ∈ [j, t] → l ≠ l' → ∀ u, Rg m [l'] vK u → Rg m [j, t] vK (set l x u) := fun l x h k l' h' ne u hu q => by
-    clear ends opp pole per O E EK; have := hu q; simp only [List.mem_cons, set] at *; grind
-  have base : ∀ l x, (x = 0 ∨ x = (m l : Int)) → Rg m [l] vK (set l x vK) := fun l x h k => by clear ends opp pole per O E EK OK; simp only [List.mem_cons, set]; grind
-  have oc : ∀ x : Int, (x = 0 ∨ x = (n t : Int)) → c (set t x (set j M vK)) = 1 - c (set t x (set j 0 vK)) := fun x hx => by
-    have := (O _ (OK t x (by simp) (by rw [mt]; exact hx) j (by simp) jt.symm _ (base j 0 (.inl rfl)))).2.2
-    rw [← this]; congr 1; funext k; simp only [sh, set]; grind
-  -- the circle k = 1/2 at the first time
-  have C : box n [j] (fun u => b u * wd [c] [j] u) (set t 0 vK) % 2 = 1 := by
+  obtain ⟨w, hw⟩ : ∃ w, w = set i (n i) v := ⟨_, rfl⟩
+  have wi : w i = n i := by rw [hw]; simp [set]
+  have bc : ∀ f ∈ [b, c], f ∈ [a, b, c] := fun f h => .tail _ h
+  have up1 : ∀ {l : Nat} {x : Int} {D : List Nat}, l ∉ D → ∀ k ∈ D, ∀ u, set l x (up k u) = up k (set l x u) := fun h k hk => set_up (by rintro rfl; exact h hk) _
+  -- half a turn on the equator, from j = 0 to j = M
+  have sj : ∀ u, sh j M (set j 0 u) = set j M u := fun u => by funext k; simp only [sh, set]; grind
+  have st : ∀ x u, sh j M (set t x u) = set t x (sh j M u) := fun x u => by funext k; simp only [sh, set]; grind
+  have K : ∀ {D : List Nat} {u}, i ∉ D → Rg D w u → u i = n i := fun h hu => (hu i h).trans wi
+  have K' : ∀ {u : V} {l x}, i ≠ l → u i = n i → set l x u i = n i := fun h hu => by simpa [set, h] using hu
+  have J : ∀ x, c (set t x (set j M w)) = 1 - c (set t x (set j 0 w)) := fun x => by
+    rw [← sj, ← st]; exact opp c (by simp) _ (K' it (K' ij wi))
+  -- the circle at the first time
+  have C : box n [j] (fun u => b u * wd [c] [j] u) (set t 0 w) % 2 = 1 := by
     rw [box_half hM (by simp), box_set (by simp [jt.symm]), box_set (by simp [jt.symm]), Int.add_comm]
-    refine line_pair (n := m) (l := j) (v := vK) (a := b) (b := c) (J := fun u => sh j M (set t 0 u)) (J' := set t 0)
-      (fun u => by rw [set_up jt.symm, sh_up]) (fun u => set_up jt.symm ..) (fun u hu => (O _ (OK t 0 (by simp) (.inl rfl) j (by simp) jt.symm u hu)).2) ?_
-    rw [mj]; exact oc 0 (.inl rfl)
+    exact line_pair (n := m) (J := fun u => sh j M (set t 0 u)) (J' := set t 0) (fun u => by rw [set_up jt.symm, sh_up]) (fun u => set_up jt.symm ..)
+      (fun f hf u hu => opp f (bc f hf) _ (K' it (K (by simp [ij]) hu))) (by rw [mj]; exact J 0)
   -- the half circle times the time
-  have F : 2 ∣ box m [j, t] (wd [b, c] [j, t]) vK := by
-    have A := line_pair (n := m) (l := t) (v := vK) (a := b) (b := c) (J := set j M) (J' := set j 0) (fun u => set_up jt ..) (fun u => set_up jt ..)
-      (fun u hu => by
-        have := (O _ (OK j 0 (by simp) (.inl rfl) t (by simp) jt u hu)).2
-        rwa [show sh j M (set j 0 u) = set j M u by funext k; simp only [sh, set]; grind] at this)
-      (by rw [mt, set_set jt, set_set jt, (E _ (EK _ (base j 0 (.inl rfl)))).2.2])
-    have B := line_pair (n := m) (l := j) (v := vK) (a := b) (b := c) (J := set t (n t)) (J' := set t 0) (fun u => set_up jt.symm ..) (fun u => set_up jt.symm ..)
-      (fun u hu => (E u (EK u hu)).2) (by rw [mj]; exact oc 0 (.inl rfl))
-    rw [rect jt, box_set (by simp [jt]), box_set (by simp [jt]), box_set (by simp [jt.symm]), box_set (by simp [jt.symm]), mj, mt]; omega
-  have G : 2 ∣ box n [j, t] (fun u => a u * wd [b, c] [j, t] u) vK := by
-    rw [box_half hM (by simp [jt]), ← box_add, box_congr (g := fun u => wd [b, c] [j, t] u) (by simp [jt]) fun u hu => ?_]; exact F
-    have := wd_flip (D := [j, t]) (u := u) (L := [b, c]) (J := sh j M) (J' := id) (by simp [jt]) (fun _ _ _ => sh_up ..) (fun _ _ _ => rfl) fun f hf x hx => by
-      have := O x (hu.cube hx); simp at hf; rcases hf with rfl | rfl <;> simp [this]
-    simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, id] at this
-    rw [this, (O u hu.rg).1]; grind
+  have F : 2 ∣ box m [j, t] (wd [b, c] [j, t]) w := by
+    have A := line_pair (n := m) (l := t) (v := w) (a := b) (b := c) (J := set j M) (J' := set j 0) (fun u => set_up jt ..) (fun u => set_up jt ..)
+      (fun f hf u hu => by rw [← sj]; exact opp f (bc f hf) _ (K' ij (K (by simp [it]) hu))) (by rw [mt, set_set jt, set_set jt, ends c (by simp)])
+    have B := line_pair (n := m) (l := j) (v := w) (a := b) (b := c) (J := set t (n t)) (J' := set t 0) (fun u => set_up jt.symm ..) (fun u => set_up jt.symm ..)
+      (fun f hf u _ => ends f (bc f hf) u) (by rw [mj]; exact J 0)
+    rw [stokes_wd (by simp [jt])]; simp only [alt]
+    rw [box_set (by simp [jt]), box_set (by simp [jt]), box_set (by simp [jt.symm]), box_set (by simp [jt.symm]), mj, mt]; omega
+  have G : 2 ∣ box n [j, t] (fun u => a u * wd [b, c] [j, t] u) w := by
+    have := pair (n := m) (D := [j, t]) (L := [b, c]) (a := a) (v := w) (J := sh j M) (J' := id) (by simp [jt]) (fun _ _ _ => sh_up ..) (fun _ _ _ => rfl)
+      fun f hf u hu => opp f hf u (K (by simp [ij, it]) hu)
+    rw [box_half hM (by simp [jt]), show hf n j M = m from rfl]; exact (show ∀ x y z : Int, 2 ∣ x + y - z → 2 ∣ z → 2 ∣ y + x by omega) _ _ _ this F
   -- the two times
-  have T : (box n [i, j] (fun u => a u * wd [b, c] [i, j] u) (set t (n t) v) - box n [i, j] (fun u => a u * wd [b, c] [i, j] u) (set t 0 v)) % 2 = 1 := by
-    have tn : t ∉ [i, j] := by simp [it.symm, jt.symm]
-    have e : box n [i, j] (wd [b, c] [i, j]) (set t 0 v) % 2 = 1 := by
-      have z := FaceC.zero (n := n) (v := set t 0 v) (c := b) (C := [dif c]) (P := [i]) (i := j) (Q := []) (by simp [ij]) (.inl ⟨per.2.1, fun x hx l ne => by
-        simp at hx; subst hx; exact per.2.2.dif ne⟩)
-      have y := pole_zero (i := i) (j := j) (m := n) (v := set t 0 v) (L := [c]) (D := [j]) (c := b) (by simp) (by simp [ij]) (by simp) (by simpa using pole.2.2)
-      rw [rect ij, y, set_set it]; simp only [List.append_nil] at z; rw [show cups [dif c] = wd [c] from rfl] at z; rw [z, ← hK]; simpa using C
-    rw [box_set tn, box_set tn, ← box_sub]; rw [box_set tn] at e
-    rw [box_congr (g := fun u => wd [b, c] [i, j] (set t 0 u) + 2 * (-a (set t 0 u) * wd [b, c] [i, j] (set t 0 u))) (by simp [ij]) fun u hu => ?_, box_add, box_mul]
-    · omega
-    have := wd_flip (D := [i, j]) (u := u) (L := [b, c]) (J := set t (n t)) (J' := set t 0) (by simp [ij])
-      (fun k hk _ => set_up (by rintro rfl; exact tn hk) ..) (fun k hk _ => set_up (by rintro rfl; exact tn hk) ..) fun f hf x hx => by
-        have := E x (hu.cube hx); simp at hf; rcases hf with rfl | rfl <;> simp [this]
-    simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil] at this
-    rw [this, (E u hu.rg).1]; grind
-  have S := stokes (n := n) (D := [i, j, t]) (v := v) nd fun D u => a u * wd [b, c] D u
-  rw [show d (fun D u => a u * wd [b, c] D u) [i, j, t] = wd [a, b, c] [i, j, t] from funext fun u => by rw [d_mul, d_wd, wd_cons a]; simp] at S
-  have z := FaceC.zero (n := n) (v := v) (c := a) (C := [dif b, dif c]) (P := [i]) (i := j) (Q := [t]) (by simp; grind) (.inl ⟨per.1, fun x hx l ne => by
-    simp at hx; rcases hx with rfl | rfl
-    · exact per.2.1.dif ne
-    · exact per.2.2.dif ne⟩)
-  have y := pole_zero (i := i) (j := j) (m := n) (v := v) (L := [b, c]) (D := [j, t]) (c := a) (by simp [jt]) (by simp [ij, it]) (by simp) (by simpa using pole.2)
-  rw [show cups [dif b, dif c] = wd [b, c] from rfl] at z; simp only [List.cons_append, List.nil_append] at z
-  rw [S]; simp only [alt]; rw [y, z]; rw [hK] at G; omega
-end
+  have tn : t ∉ [i, j] := by simp [it.symm, jt.symm]
+  have T := pair (n := n) (D := [i, j]) (L := [b, c]) (a := a) (v := v) (J := set t (n t)) (J' := set t 0) (by simp [ij]) (up1 tn) (up1 tn)
+    fun f hf u _ => ends f hf u
+  have B := fun f x => (box_set (n := n) (f := f) (v := v) tn x).symm
+  rw [B fun u => a u * wd [b, c] [i, j] u, B fun u => a u * wd [b, c] [i, j] u, B (wd [b, c] [i, j]), stokes_wd (by simp [ij])] at T
+  have p1 : box n [i] (fun u => b u * wd [c] [i] u) (set j (n j) (set t 0 v)) = box n [i] (fun u => b u * wd [c] [i] u) (set j 0 (set t 0 v)) :=
+    Face.zero (K := [[c]]) (P := [i]) (Q := []) (by simp [ij]) (.inl ⟨per b (by simp), by simpa using per c (by simp)⟩)
+  have z1 : box n [j] (fun u => b u * wd [c] [j] u) (set i 0 (set t 0 v)) = 0 :=
+    end_zero (K := [[c]]) (P := []) (Q := [j]) (by simp [ij]) (.inl rfl) (.inl ⟨j, by simp, ij.symm, by simpa using pole c (by simp)⟩)
+  have p2 : box n [i, t] (fun u => a u * wd [b, c] [i, t] u) (set j (n j) v) = box n [i, t] (fun u => a u * wd [b, c] [i, t] u) (set j 0 v) :=
+    Face.zero (K := [[b], [c]]) (P := [i]) (Q := [t]) nd (.inl ⟨per a (by simp), fun f hf => per f (bc f hf)⟩)
+  have z2 : box n [j, t] (fun u => a u * wd [b, c] [j, t] u) (set i 0 v) = 0 :=
+    end_zero (K := [[b], [c]]) (P := []) (Q := [j, t]) nd (.inl rfl) (.inl ⟨j, by simp, ij.symm, fun f hf => pole f (bc f hf)⟩)
+  rw [stokes_wd nd]; simp only [alt] at T ⊢; rw [set_set it, p1, z1, ← hw] at T; rw [p2, z2, ← hw]; omega
 end Coch

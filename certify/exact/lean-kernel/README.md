@@ -27,7 +27,7 @@ Two known theorems are proved on the way: every such eversion has four sheets th
 | Smooth | the path is a regular homotopy | no |
 | Plane, Stokes, Simon, Turn, Bump, Local, LiYau | n sheets through a point cost at least 4 pi n: smooth functions of two variables, the divergence theorem on the six faces, L. Simon's monotonicity identity, moving the points inside a face, the share of each sheet | no; `li_yau` in LiYau can be read by itself |
 | Cochain, Signs, OddEnd | four sheets, the counting tools: sums over a grid, Stokes' formula for them, signs of slowly varying functions | no |
-| Param, Push, Grid | four sheets, the geometry: the sphere in two parameters, a field transverse to all sheets, nearby points on pushed sheets stay apart, and all of it on a fine grid | no |
+| Param, Push, Grid | four sheets, the geometry: the sphere in two parameters, a field transverse to all sheets, the fact that nearby points on pushed sheets stay apart, and all of it on a fine grid | no |
 | Counts, Halve, Slide, Ends, Four | four sheets, the argument: the same count is even (Halve) and odd (Slide, Ends) | no; `four_sheets` in Four can be read by itself |
 | Real | the real numbers, constructed from fractions, and the least upper bound property | no |
 | Reals, Integral, Bounds, Pi | square roots, integrals and their rules, differentiation under the integral, 3.14159265 <= pi, all from the least upper bound property | no |
