@@ -478,8 +478,9 @@ On the way Lean proves:
 \[ \Big(\frac{k_1+k_2}2\Big)^2 \]
 times the area element, with $k_1,k_2$ the principal curvatures (\texttt{integrand\_is\_H2dA});
 \item Theorem \ref{LYf} for smooth immersions of the sphere (\texttt{li\_yau}) and Theorem \ref{MBpub} (\texttt{four\_sheets});
-\item the real numbers, constructed from Cauchy sequences of rational numbers; the rules for integrals, where the integral of $f$ from $a$ to $b$ is defined as $F(b)-F(a)$ for a function $F$ with derivative $f$, and as $0$ if there is no such $F$; and
-\[ \pi=\int_{-1}^1\frac{2\,dx}{1+x^2}\ge\frac{314159265}{10^8}; \]
+\item the real numbers, constructed from Cauchy sequences of rational numbers; the rules for integrals, where the integral of $f$ from $a$ to $b$ is defined as $F(b)-F(a)$ for a function $F$ with derivative $f$, and as $0$ if there is no such $F$; and the number
+\[ \pi=\int_{-1}^1\frac{2\,dx}{1+x^2}, \]
+of which the proofs use only that it is positive (\texttt{pi\_pos}), because the energies $16\pi$ and $4\pi$ are obtained exactly, as multiples of this integral;
 \item that the case of no such $F$ never occurs in the energy: at every time of every regular homotopy, all the integrals in its definition exist (\texttt{energy\_exists}, in the separate file \texttt{Exists.lean}).
 \end{itemize}
 \emph{What is trusted.} Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), its kernel, and the library GMP, to which the kernel passes multiplications of large integers. The checker nanoda, written separately from Lean's kernel, also accepted the finished proof, with the same three axioms (15 minutes on four cores).

@@ -558,8 +558,9 @@ On the way Lean proves:
 \[ \Big(\frac{k_1+k_2}2\Big)^2 \]
 times the area element, with $k_1,k_2$ the principal curvatures (\texttt{integrand\_is\_H2dA});
 \item Theorem \ref{LYf} for smooth immersions of the sphere (\texttt{li\_yau}) and Theorem \ref{MBpub} (\texttt{four\_sheets});
-\item the real numbers, constructed from Cauchy sequences of rational numbers; the rules for integrals, where the integral of $f$ from $a$ to $b$ is defined as $F(b)-F(a)$ for a function $F$ with derivative $f$, and as $0$ if there is no such $F$; and
-\[ \pi=\int_{-1}^1\frac{2\,dx}{1+x^2}\ge\frac{314159265}{10^8}; \]
+\item the real numbers, constructed from Cauchy sequences of rational numbers; the rules for integrals, where the integral of $f$ from $a$ to $b$ is defined as $F(b)-F(a)$ for a function $F$ with derivative $f$, and as $0$ if there is no such $F$; and the number
+\[ \pi=\int_{-1}^1\frac{2\,dx}{1+x^2}, \]
+of which the proofs use only that it is positive (\texttt{pi\_pos}), because the energies $16\pi$ and $4\pi$ are obtained exactly, as multiples of this integral;
 \item that the case of no such $F$ never occurs in the energy: at every time of every regular homotopy, all the integrals in its definition exist (\texttt{energy\_exists}, in the separate file \texttt{Exists.lean}).
 \end{itemize}
 \emph{What is trusted.} Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), its kernel, and the library GMP, to which the kernel passes multiplications of large integers. The checker nanoda, written separately from Lean's kernel, also accepted the finished proof, with the same three axioms (15 minutes on four cores).
@@ -721,7 +722,7 @@ The other Lean files hold the computation and the proof that it is right. They a
 | The energy falls from the halfway moment to the round sphere: its slope has the right sign, or its second derivative has next to the two ends, where the slope is 0 | yes, the whole computation included (`chainA` to `chainD`) | - |
 | The round sphere costs exactly 4π | yes (`Energy.energy_round`) | - |
 | The derivatives used are the derivatives of the surfaces, of the density and of the energy in time, and W' = 0 at s = 0 | yes | - |
-| Rules for integrals, π ≥ 3.14159265 | yes (`Integral.lean`, `Bounds.lean`, `Pi.lean`). The integral of f from a to b is defined as F(b) - F(a) with F' = f, over the square as an integral of integrals. Those in the energy exist (`energy_exists`) | - |
+| Rules for integrals, π > 0 | yes (`Integral.lean`, `Bounds.lean`, `Pi.lean`). The integral of f from a to b is defined as F(b) - F(a) with F' = f, over the square as an integral of integrals. Those in the energy exist (`energy_exists`) | - |
 | The halfway surface costs 16π, and four sheets meet there | yes (`Half.half16`, `Energy.energy_half`, `flip_four_sheets`) | - |
 | Every eversion has a moment with four sheets through a point | yes (`Sheets.four_sheets`), by an argument of its own, see `FOUR-SHEETS.md`; the theorem is due to Max and Banchoff, with later proofs by Hughes and Nowik | - |
 | That costs 16π | yes, for smooth spheres and any number of sheets (`Plane.li_yau`; Li and Yau 1982, by L. Simon's identity) | - |

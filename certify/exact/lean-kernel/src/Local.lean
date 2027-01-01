@@ -137,7 +137,7 @@ theorem Piece.peak {p : α × α} (p0 : -1 < p.1 ∧ p.1 < 1 ∧ -1 < p.2 ∧ p.
   have ha : Bd a 1 := by grind [Bd]
   have hb : Bd b 1 := by grind [Bd]
   have f := S.form ha hb; have w0 := f.w0; have low := f.low
-  have π0 : 0 < (pi : α) := by have := pi_low H; have := OrderedRing.zero_lt_one (R := α); grind
+  have π0 : 0 < (pi : α) := pi_pos H
   obtain ⟨κ', k', l⟩ := small (show 0 ≤ 3 * (pi : α) by grind) (half_pos' hη)
   obtain ⟨κ, k0, k1, k2⟩ := min2 k' (show (0 : α) < 1 / 3 by have := OrderedRing.zero_lt_one (R := α); grind)
   obtain ⟨r0, q0, N⟩ := S.near H ha hb k0; obtain ⟨r1, q1, l1, l2⟩ := min2 q0 hr

@@ -36,7 +36,7 @@ Two known theorems are proved on the way: every such eversion has four sheets th
 | Param, Push, Grid | four sheets, the geometry: the sphere in two parameters, a field transverse to all sheets, the fact that nearby points on pushed sheets stay apart, and all of it on a fine grid | no |
 | Counts, Halve, Slide, Ends, Four | four sheets, the argument: the same count is even (Halve) and odd (Slide, Ends) | no; `four_sheets` in Four can be read by itself |
 | Real | the real numbers, constructed from fractions, and the least upper bound property | no |
-| Reals, Integral, Bounds, Pi | square roots, integrals and their rules, differentiation under the integral, 3.14159265 <= pi, all from the least upper bound property | no |
+| Reals, Integral, Bounds, Pi | square roots, integrals and their rules, differentiation under the integral, 0 < pi, all from the least upper bound property | no |
 | Density | the energy has the two derivatives in time that the program bounds | no |
 | Round | the round sphere costs exactly 4 pi | no |
 | Numbers, Model, Calculus, Patch, Path | the proof that the answers of the program enclose the exact integrals, that the derivatives are the right ones, and that the stretches cover the path | no |
