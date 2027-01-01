@@ -10,7 +10,7 @@ The first round of work is written up in `Cost of turning a surface inside out.p
 The claim being checked: a sphere can be turned inside out without ever costing more than 16π. It is an **unreviewed, AI-made draft**.
 Finding a mistake is a useful result.
 
-The route is **one short formula for the whole flip** (`simple-path/`): a round sphere (4π), up to a halfway shape (16π), and down to the sphere inside out (4π).
+The route is **one short formula for the whole flip** (`simple-path/`): a round sphere (4π), up to a halfway shape (16π), and down to the sphere inside out (4π). The energy rises all the way and then falls all the way.
 
 Get the files: `git clone https://github.com/loonwow/surface-eversion-cost && cd surface-eversion-cost`
 
@@ -22,7 +22,7 @@ Pick any one:
 | Read the argument | `paper/short/` (two pages), then `paper/` for the full draft | Nothing | |
 | Ordinary numerics (no guaranteed bounds) | `python3 simple-path/path.py -2 -0.5 0 0.5 1 2 10` | Python 3 with numpy | A few seconds |
 | A separate check of the formula, outside Lean (no crease; energy below 16π except halfway, and falling on both sides of it, given exactly 16π there) | `cd outside-check && python3 check.py 4` | Python 3 with python-flint, numpy and sympy | About 34 minutes on 4 cores |
-| The full Lean check | `cd certify/exact/lean-kernel && bash check.sh` (`SECOND=1 bash check.sh` also runs nanoda) | Lean 4.37.1, about 2.5 GB of memory for each of 4 jobs (`JOBS=1` needs less and is slower) | About 10 minutes on 4 cores, about 18 with nanoda |
+| The full Lean check | `cd certify/exact/lean-kernel && bash check.sh` (`SECOND=1 bash check.sh` also runs nanoda) | Lean 4.37.1, about 2.5 GB of memory for each of 4 jobs (`JOBS=1` needs less and is slower; nanoda needs about 7 GB) | About 19 minutes on 4 cores, about 35 with nanoda |
 
 `for-friends/Lean check.zip` holds the same Lean files without the rest of the repository.
 
@@ -38,7 +38,8 @@ lines that say `CERTIFIED`), `certify/one-formula-arb/` (Arb, about 90 minutes),
 GitHub runs `certify/exact/lean-kernel/check.sh` on its own machine whenever those files change. Anyone with a fork can run it too.
 
 **A green check shows** that Lean's kernel, and then nanoda, a separately written checker, accept the proofs of the theorems as written in
-`src/Result.lean` (no `sorry`, no compiled code, only Lean's three standard axioms). There are two final theorems: `flip_costs_16pi`
+`src/Result.lean` (no `sorry`, no compiled code, only Lean's three standard axioms). There are three final theorems: `flip_falls`
+(the energy falls strictly from 16π at halfway to 4π at the round sphere, on both sides), `flip_costs_16pi`
 (this flip never costs more than 16π) and `price_is_16pi` (no flip does better; its only hypotheses, `Regular` and `OppositeEnds`, say what a flip is).
 Neither assumes anything beyond those axioms. `src/Exists.lean` also proves that the integrals in the definition of the energy exist (`energy_exists`).
 
@@ -69,7 +70,7 @@ neighbourhood. Details and the strength of each check are in `taylor/RESULT.md`.
 **Draft computer-assisted argument that 16π is enough (`certify/`), not a proven result**
 The paper draft is in `paper/`, a two-page version in `paper/short/`. It argues that a sphere eversion never needs more than 16π, along one short
 formula with small numbers (`simple-path/`). The bounds on that path are computed and checked inside Lean by its kernel alone
-(`certify/exact/lean-kernel/`, about 10 minutes, three standard axioms, no `sorry`); nanoda, a second checker, accepts the same proof.
+(`certify/exact/lean-kernel/`, about 19 minutes, three standard axioms, no `sorry`); nanoda, a second checker, accepts the same proof.
 Lean defines the energy and regular homotopy; neither the upper nor the lower bound assumes anything beyond Lean's three standard axioms. ChatGPT, another AI, also wrote a check of the energy bounds
 (described in the paper; its code is not here). The current formula has also been checked
 outside Lean: a separate program using Arb ball arithmetic (`outside-check/`) finds no crease, energy below 16π at every time except halfway, and energy falling on both sides of it,

@@ -117,7 +117,7 @@ theorem r3_sound {r : α} (h0 : 0 ≤ r) (h : r ^ 2 = 3) : En u v r3F r := by
   rw [evl, evl, mo_0, nc_one]; grind [Bd]
 /-- dropping the error leaves a model of its own polynomial -/
 theorem Enc.strip {kp : Nat → Bool} {h : Nat} {w : Nat → α} {t : F} {x : α} (H : Enc kp h w t x) : ∃ y, Enc kp h w t.strip y := by
-  by_cases c : t.m < 2 ^ 114
+  by_cases c : t.m < 2 ^ 118
   · obtain ⟨a, r, _⟩ := H c
     have i : (QQ : α) * QQ⁻¹ = 1 := Field.mul_inv_cancel (by have := QQ_pos (α := α); grind)
     refine ⟨QQ⁻¹ * evl w 0 a, fun _ => ⟨a, ⟨r.l, r.s, r.c, r.m⟩, ?_⟩⟩
@@ -151,7 +151,7 @@ theorem inverse_sound (hu : Bd u 1) (hv : Bd v 1) {f r : F} {x : α} (H : En u v
     have hlt : nc D < (QQ : α) := cast_lt (by omega)
     refine ⟨?_, fun qm => ?_⟩
     · intro h0; subst h0; grind [Bd]
-    · have qm : q.m < 2 ^ 114 := qm
+    · have qm : q.m < 2 ^ 118 := qm
       obtain ⟨a, ra, ea⟩ := hq qm
       have m := nc_le (α := α) (Nat.le_of_lt ((Nat.div_lt_iff_lt_mul (by omega)).1 (Nat.lt_succ_self ((q.m + q.e) * D / (2 ^ 40 - D)))))
       rw [nc_mul, nc_mul, hD] at m

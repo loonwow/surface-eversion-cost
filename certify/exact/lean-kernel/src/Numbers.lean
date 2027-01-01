@@ -118,8 +118,8 @@ theorem Pn (s : Int) : (0:α) ≤ P s := lle (P_pos s)
 theorem Bd.scale {x b : α} (h : Bd x b) {c : α} (hc : 0 ≤ c) : Bd (c * x) (c * b) := (Bd.self hc).mul h
 /-- 2^128, the size of one slot -/
 local notation "𝔹" => 340282366920938463463374607431768211456
-/-- 2^114, added to every signed coefficient -/
-local notation "ℍ" => 20769187434139310514121985316880384
+/-- 2^118, added to every signed coefficient -/
+local notation "ℍ" => 332306998946228968225951765070086144
 /-! ## signed lists -/
 def pk : List Int → Int
   | [] => 0
@@ -296,7 +296,7 @@ theorem land_hi (d k t : Nat) : d &&& 2 ^ k * t = 2 ^ k * (d / 2 ^ k &&& t) := b
   rwa [Nat.mod_add_div, Nat.zero_add, Nat.and_zero, Nat.zero_add] at this
 theorem land_low (d k : Nat) : d &&& (2 ^ k - 1) = d % 2 ^ k := Nat.and_two_pow_sub_one_eq_mod d k
 /-! ## the normalisation -/
-/-- the slot a + 2^114 -/
+/-- the slot a + 2^118 -/
 def dg (x : Nat × Int) : Nat := (x.2 + ℍ).toNat
 section
 variable {l : Lv} {kp : Nat → Bool} {h : Nat} (ok : LvOK l kp h) {t : List Int} (hl : t.length = l.n)
@@ -323,7 +323,7 @@ theorem abs_eq : absP l (S dg) = S (fun x => x.2.natAbs) := by
   have e1 : S dg &&& l.H = S (fun x => if x.2 < 0 then 0 else ℍ) := by
     rw [H_eq ok hl]
     refine pn_land (by grind) (by simp) fun x hx => ?_
-    have := D x hx; have := land_hi (dg x) 114 1; rw [Nat.and_one_is_mod] at this
+    have := D x hx; have := land_hi (dg x) 118 1; rw [Nat.and_one_is_mod] at this
     refine this.trans ?_; split <;> omega
   have e2 : S (fun x => if x.2 < 0 then 0 else ℍ) + N ℍ = l.H := by rw [H_eq ok hl]; exact pn_add (by grind)
   have e3 : ℍ * N 1 = N ℍ := pn_mul ℍ (by grind)
@@ -331,14 +331,14 @@ theorem abs_eq : absP l (S dg) = S (fun x => x.2.natAbs) := by
   have e5 : S dg &&& N (ℍ - 1) = S (fun x => if x.2 < 0 then dg x else 0) :=
     pn_land (by grind) (by grind) fun x hx => by
       have := D x hx; split
-      · exact (land_low (dg x) 114).trans (by omega)
+      · exact (land_low (dg x) 118).trans (by omega)
       · exact Nat.and_zero _
   have e6 : S dg &&& l.LM = S (fun x => dg x % ℍ) := by
-    rw [Lv.LM, ones_eq ok hl]; exact pn_land (by grind) (by simp) fun x _ => land_low (dg x) 114
+    rw [Lv.LM, ones_eq ok hl]; exact pn_land (by grind) (by simp) fun x _ => land_low (dg x) 118
   have e7 : S (fun x => dg x % ℍ) + N ℍ = S (fun x => x.2.natAbs) + 2 * S (fun x => if x.2 < 0 then dg x else 0) := by
     rw [pn_mul 2 fun _ _ => rfl, pn_add fun _ _ => rfl]; exact (pn_add (by grind)).symm
   unfold absP; simp only
-  rw [e1, show l.H - S (fun x => if x.2 < 0 then 0 else ℍ) = N ℍ by omega, Nat.shiftRight_eq_div_pow, show N ℍ - N ℍ / 2 ^ 114 = N (ℍ - 1) by omega, e5, e6]
+  rw [e1, show l.H - S (fun x => if x.2 < 0 then 0 else ℍ) = N ℍ by omega, Nat.shiftRight_eq_div_pow, show N ℍ - N ℍ / 2 ^ 118 = N (ℍ - 1) by omega, e5, e6]
   omega
 /-- `norm` keeps the enclosure -/
 theorem norm_sound (e : Nat) :
@@ -505,10 +505,10 @@ theorem pr_sound (hw : Wt kp w) {ps : List (F × F)} {z : α} (H : PR kp h w ps 
       grind
 theorem sop_sound {l : Lv} (ok : LvOK l kp h) (hw : Wt kp w) {ps : List (F × F)} {z : α} (H : PR kp h w ps z) : Enc kp h w (sop l ps) z := by
   unfold sop
-  cases hc : Nat.blt (sm_ ps) (2 ^ 114) with
+  cases hc : Nat.blt (sm_ ps) (2 ^ 118) with
   | false => exact bad_enc _
   | true =>
-    have q : sm_ ps < 2 ^ 114 := by rw [← Nat.blt_eq]; exact hc
+    have q : sm_ ps < 2 ^ 118 := by rw [← Nat.blt_eq]; exact hc
     obtain ⟨t, t1, t2, t3, t4⟩ := pr_sound hw H q
     have o5 := ok.o5
     have Z := zs_all (l.n - t.length)

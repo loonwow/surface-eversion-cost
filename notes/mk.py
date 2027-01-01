@@ -58,10 +58,10 @@ We started from the same minimal surface as Francis, Sullivan, Kusner and their 
 \item Start at Kusner's halfway shape, at exactly $16\pi$. \known{}
 \item Write the whole flip as one short formula. If $\Psi$ is the halfway shape, the shape at time $s$ is $\Psi+s\,U_1+s^2\,U_2+s^3\,U_3$, where $U_1,U_2,U_3$ are short expressions with plain numbers such as $7$, $5$ and $\frac13$ (Section \ref{comp}). The time runs from $-\infty$ to $\infty$, like a clock that slows down near both ends. The last term wins in the end, and it is a round sphere: one way round for $s\to\infty$, inside out for $s\to-\infty$. \ours{}
 \item Get the other half for free. Changing the sign of $s$ gives the same surface after a quarter turn. The idea is Morin's \cite{Apery,MP}; that it fits this formula is exact algebra. \ours{}
-\item Have a computer show, for whole stretches of time at once, that no crease appears and that the energy stays below $16\pi$ at every moment except the halfway one. The proof assistant Lean checks each step of that computation. \ours{}
+\item Have a computer show, for whole stretches of time at once, that no crease appears and that the energy keeps falling, from $16\pi$ at the halfway moment down to $4\pi$ at the round sphere. The proof assistant Lean checks each step of that computation. \ours{}
 \end{enumerate}
 """+fig+r"""
-So the energy climbs from $4\pi$ to $16\pi$ and comes down again. It only rises and then only falls; a program outside Lean checks this with error bounds. The next picture shows it as a walk over a mountain pass.
+So the energy climbs from $4\pi$ to $16\pi$ and comes down again. It only rises and then only falls; Lean checks this too. The next picture shows it as a walk over a mountain pass.
 """+passfig+r"""
 
 \subsection*{What became simpler}
@@ -138,7 +138,7 @@ What speaks for caution:
 \item Has this already been done, or is there a known reason why it cannot work?
 \item Is the one formula right, and does the change of sign really give the second half (Step \ref{sym})?
 \item Is the short argument that four sheets must meet (Section \ref{lower}) known in this form?
-\item Is the way the program bounds the energy sound in principle (Section \ref{comp})?
+\item Is the way the program bounds the slope of the energy sound in principle (Section \ref{comp})?
 \end{enumerate}
 
 \section{Credits}

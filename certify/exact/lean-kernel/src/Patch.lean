@@ -108,9 +108,9 @@ def Wx (i : Nat) (rt : α → α) (r : α) (j k : Nat) (s x y : α) : α :=
 theorem h_eq (r : α) (rt : α → α) (j : Nat) (k : Fin 4) (s x y : α) : Spec.h (pj r j k s x y) rt = Wx 0 rt r j k.val s x y / 4 := by
   unfold Wx Spec.h; rw [← (gm_eq ..).1, ← (gm_eq ..).2]; simp only [Wi]; grind
 /-- the other two density formulas are the derivatives of the first in s -/
-theorem h_D (r : α) {rt : α → α} (hrt : IsRt rt) (k : Fin 4) (x y : α) (g0 : 0 < Spec.g (pj r 0 k s x y)) :
-    HasD (fun t => Wx 0 rt r 0 k.val t x y / 4) (Wx 1 rt r 0 k.val s x y / 4) s ∧ HasD (fun t => Wx 1 rt r 0 k.val t x y / 4) (Wx 2 rt r 0 k.val s x y / 4) s := by
-  obtain ⟨G, M⟩ := gm_D (cubO_four r 0 k.val x y)
+theorem h_D (r : α) {rt : α → α} (hrt : IsRt rt) (j : Nat) (k : Fin 4) (x y : α) (g0 : 0 < Spec.g (pj r j k s x y)) :
+    HasD (fun t => Wx 0 rt r j k.val t x y / 4) (Wx 1 rt r j k.val s x y / 4) s ∧ HasD (fun t => Wx 1 rt r j k.val t x y / 4) (Wx 2 rt r j k.val s x y / 4) s := by
+  obtain ⟨G, M⟩ := gm_D (cubO_four r j k.val x y)
   obtain ⟨G, G1⟩ := G s; obtain ⟨M, M1⟩ := M s
   rw [← (gm_eq ..).1] at g0
   have Y := G.rt hrt g0
@@ -139,6 +139,24 @@ theorem powI_sound {θ w : α} {iv : Int} (h : Bd (θ - 1) (P 40 * (iv : α) * (
     have b := upI_le (α := α) (powI iv (2 + j)) iv
     rw [show θ * w ^ (j + 1) - 1 = (θ * w ^ j - 1) * (w - 1) + (θ * w ^ j - 1) + (w - 1) by grind]
     exact (((a.mul k).add a).add k).mono (by show _ ≤ P 40 * (upI (powI iv (2 + j)) iv : α) - 1; grind)
+/-- and so for the distance between θ w^j and θ -/
+theorem powI_gap {θ w : α} {iv : Int} (h : Bd (θ - 1) (P 40 * (iv : α) * (P 40 * (iv : α)) * (P 40 * (iv : α)) - 1)) (k : Bd (w - 1) (P 40 * (iv : α) - 1)) :
+    ∀ j, Bd (θ * (w ^ j - 1)) (P 40 * (powI iv (2 + j) : α) - P 40 * (powI iv 2 : α))
+  | 0 => by rw [show θ * (w ^ 0 - 1) = 0 by grind]; exact Bd.zero.mono (by grind)
+  | j + 1 => by
+    have a := powI_gap h k j
+    have t := powI_sound h k 0
+    have b := upI_le (α := α) (powI iv (2 + j)) iv
+    rw [show θ * w ^ 0 - 1 = θ - 1 by grind, show 2 + 0 = 2 from rfl] at t
+    rw [show θ * (w ^ (j + 1) - 1) = θ * (w ^ j - 1) * (w - 1) + θ * (w ^ j - 1) + (θ - 1) * (w - 1) + (w - 1) by grind]
+    exact ((((a.mul k).add a).add (t.mul k)).add k).mono (by show _ ≤ P 40 * (upI (powI iv (2 + j)) iv : α) - _; grind)
+/-- `upN` rounds up -/
+theorem upN_le (k : Nat) (a b : Int) : P k * ((a : α) * (b : α)) ≤ (upN k a b : α) := by
+  have h := OrderedRing.mul_le_mul_of_nonneg_left (fdiv (α := α) (a * b) (m := 2 ^ k) (Int.pow_pos (by decide))).2 (Pn (α := α) k)
+  have e : P k * ((2 ^ k : Int) : α) = 1 := by rw [cast_two_pow]; exact P_mul_pow k
+  unfold upN; rw [Ring.intCast_add, Ring.intCast_one]; rw [Ring.intCast_mul] at h
+  generalize ((2 ^ k : Int) : α) = N at *
+  grind
 /-- y = g^(-5/2) and 1/g in terms of the guess p, when |1 - g p²| ≤ d < 1 and c ≥ 1/(1-d) -/
 theorem root_rel {g p y d c : α} (hp : 0 < p) (h : Bd (1 - g * (p * p)) d) (hd : d < 1) (hc : 1 ≤ c * (1 - d)) (hy : 0 < y) (hy2 : y ^ 2 * g ^ 5 = 1) :
     ∃ θ w, y = p ^ 5 * θ ∧ g⁻¹ = p ^ 2 * w ∧ Bd (θ - 1) (c * c * c - 1) ∧ Bd (w - 1) (c - 1) := by
@@ -154,14 +172,14 @@ theorem root_rel {g p y d c : α} (hp : 0 < p) (h : Bd (1 - g * (p * p)) d) (hd 
     have b : W ≤ c := le_of_mul_le (c := 1 - d) (by grind) (by grind)
     rw [show W - 1 = W * t by grind]; exact (((Bd.self (lle j)).mono b).mul h).mono (by grind)
 /-! ## reading off coefficients -/
-local notation "ℍ" => 20769187434139310514121985316880384
+local notation "ℍ" => 332306998946228968225951765070086144
 /-- one entry is at most the sum of all -/
 theorem gd_ab (a : List Int) (i : Nat) : (a.getD i 0).natAbs ≤ abL a := by
   induction a generalizing i <;> cases i <;> simp only [abL, List.getD_nil, List.getD_cons_zero, List.getD_cons_succ] <;> grind
 /-- the digits that stand for a list of coefficients -/
 theorem map_dg (n : Nat) (a : List Int) : (ixl n a).map dg = a.map fun x => (x + ℍ).toNat := by induction a generalizing n <;> grind [ixl, dg]
 /-- `dgt` reads off the coefficients of a model -/
-theorem dgt_ok {t : F} {a : List Int} (r : Rp kp3 1975 t a) (hm : t.m < 2 ^ 114) {i : Nat} (hi : i < 3969) : dgt (t.c + (L3.H : Nat)).toNat i = a.getD i 0 := by
+theorem dgt_ok {t : F} {a : List Int} (r : Rp kp3 1975 t a) (hm : t.m < 2 ^ 118) {i : Nat} (hi : i < 3969) : dgt (t.c + (L3.H : Nat)).toNat i = a.getD i 0 := by
   have Z := zs_all (3969 - a.length)
   have ln : (a ++ zs (3969 - a.length)).length = L3.n := by have := r.l; simp [zs]; show _ = 3969; omega
   have hs : abL (a ++ zs (3969 - a.length)) < ℍ := by rw [ab_z Z]; have := r.m; omega
@@ -172,9 +190,9 @@ theorem dgt_ok {t : F} {a : List Int} (r : Rp kp3 1975 t a) (hm : t.m < 2 ^ 114)
   have b := gd_ab a i; have := r.m
   have e : ((a ++ zs (3969 - a.length)).map fun x => (x + ℍ).toNat).getD i 0 = (a.getD i 0 + ℍ).toNat := by
     change _ = 3969 at ln; grind [zs]
-  show ((_ >>> (128 * i) % 2 ^ 128 : Nat) : Int) - 2 ^ 114 = _
+  show ((_ >>> (128 * i) % 2 ^ 128 : Nat) : Int) - 2 ^ 118 = _
   rw [Nat.shiftRight_eq_div_pow, Nat.pow_mul]
-  exact (congrArg (fun n : Nat => (n : Int) - 2 ^ 114) (D.trans e)).trans (by omega)
+  exact (congrArg (fun n : Nat => (n : Int) - 2 ^ 118) (D.trans e)).trans (by omega)
 /-- the sum of g i · w i over the slots i in a list -/
 def sF (w : Nat → α) (g : Nat → Int) : List Nat → α
   | [] => 0
@@ -203,7 +221,7 @@ theorem evl_sF (w : Nat → α) (g : Nat → Int) : ∀ (N n : Nat) (a : List In
         simp only [Nat.add_zero, List.getD_nil, List.getD_cons_zero, evl, List.tail] at * <;> rw [this] <;> grind
     rw [t, evl_sF w g N (n + 1) a.tail (by simp; omega) fun i hi => by have := h (i + 1) (by omega); cases a <;> grind]; rfl
 /-- the coefficients of a model can be read off, and those that are not kept are 0 -/
-theorem Rp.val {t : F} {a : List Int} (r : Rp kp3 1975 t a) (hm : t.m < 2 ^ 114) (w : Nat → α) :
+theorem Rp.val {t : F} {a : List Int} (r : Rp kp3 1975 t a) (hm : t.m < 2 ^ 118) (w : Nat → α) :
     evl w 0 a = mv w t ∧ ∀ i, i < 1975 → kp3 i = false → dgt (t.c + (L3.H : Nat)).toNat i = 0 := by
   have D := fun i (h : i < 1975) => dgt_ok r hm (i := i) (by omega)
   have S : ∀ (a : List Int) n, Sp kp3 n a → ∀ i, kp3 (n + i) = false → a.getD i 0 = 0 := fun a => by
@@ -212,7 +230,7 @@ theorem Rp.val {t : F} {a : List Int} (r : Rp kp3 1975 t a) (hm : t.m < 2 ^ 114)
     | cons z a ih => intro n s i h; cases i with | zero => exact s.1 h | succ i => exact ih (n + 1) s.2 i (by grind)
   exact ⟨evl_sF w _ 1975 0 a r.l fun i h => by rw [Nat.zero_add]; exact D i h, fun i h k => (D i h).trans (S a 0 r.s i (by rwa [Nat.zero_add]))⟩
 /-- a model encloses x: x is close to the value of its polynomial -/
-theorem E3.val {t : F} {x : α} (h : E3 u v σ t x) (hm : t.m < 2 ^ 114) : Bd (QQ * x - mv (mo u v σ) t) (nc t.e) := by
+theorem E3.val {t : F} {x : α} (h : E3 u v σ t x) (hm : t.m < 2 ^ 118) : Bd (QQ * x - mv (mo u v σ) t) (nc t.e) := by
   obtain ⟨a, r, b⟩ := h hm; rwa [(r.val hm _).1] at b
 /-! ## integrals of polynomials -/
 /-- the integral of monomial i -/
@@ -278,7 +296,7 @@ theorem blk (T : Nat) (σ : α) (k : Nat) : 51975 * sF (mm σ) (dgt T) (evens.ma
       rw [show 51975 * (2 * a⁻¹ * (2 * b⁻¹)) = 207900 * (a⁻¹ * b⁻¹) by grind, ← q, show a * b * w * (a⁻¹ * b⁻¹) = a * a⁻¹ * (b * b⁻¹) * w by grind, i, j]; grind
     rw [M]; grind
 /-- 51975 times the integral of the polynomial in t, as the program computes it -/
-theorem intK_eq {t : F} {a : List Int} (r : Rp kp3 1975 t a) (hm : t.m < 2 ^ 114) (σ : α) :
+theorem intK_eq {t : F} {a : List Int} (r : Rp kp3 1975 t a) (hm : t.m < 2 ^ 118) (σ : α) :
     let T := (t.c + (L3.H : Nat)).toNat
     51975 * mv (mm σ) t = (intK T 0 evens : α) + σ * (intK T 441 evens : α) + σ ^ 2 * (intK T 882 evens : α) + σ ^ 3 * (intK T 1323 evens : α) + σ ^ 4 * (intK T 1764 evens : α) := by
   intro T
@@ -344,7 +362,7 @@ theorem root_surj (k : Fin 4) {x y : α} (h : InRect k x y) : ∃ u v : α, Bd u
   exact ⟨_, _, a.1, b.1, by simp only [root_eq]; grind, by simp only [root_eq]; exact b.2⟩
 /-! ## the guess p for g^(-1/2) -/
 /-- a bound for x from its model -/
-theorem up3 (hu : Bd u 1) (hv : Bd v 1) (hs : Bd σ 1) {f : F} {x : α} (h : E3 u v σ f x) (hm : f.m < 2 ^ 114) : Bd x (P 40 * ((F.sup f : Int) : α)) := by
+theorem up3 (hu : Bd u 1) (hv : Bd v 1) (hs : Bd σ 1) {f : F} {x : α} (h : E3 u v σ f x) (hm : f.m < 2 ^ 118) : Bd x (P 40 * ((F.sup f : Int) : α)) := by
   have := (Enc.sup (wt3 hu hv hs).b h hm).scale (Pn (α := α) 40)
   rwa [show P 40 * (QQ * x) = P 40 * QQ * x by grind, show P 40 * QQ = (1:α) from p40, Semiring.one_mul] at this
 section
@@ -360,7 +378,7 @@ theorem guess_ex {g : F} {x : α} (h : E3 u v σ g x) : ∃ y, E3 u v σ (guessP
     Enc.strip E
   exact N (N (N (N ⟨_, cst_one ok3 (wt3 hu hv hs) _ 40⟩)))
 /-- a model whose constant coefficient is more than half of the sum of all is positive -/
-theorem pos_ok {p : F} {y : α} (h : E3 u v σ p y) (he : p.e = 0) (hm : p.m < 2 ^ 114) (hc : (p.m : Int) < 2 * F.c0 L3 p) : 0 < y := by
+theorem pos_ok {p : F} {y : α} (h : E3 u v σ p y) (he : p.e = 0) (hm : p.m < 2 ^ 118) (hc : (p.m : Int) < 2 * F.c0 L3 p) : 0 < y := by
   obtain ⟨a, r, b⟩ := h hm
   rw [show F.c0 L3 p = dgt (p.c + (L3.H : Nat)).toNat 0 from rfl, dgt_ok r hm (by decide)] at hc
   have m := r.m
@@ -375,9 +393,9 @@ theorem pos_ok {p : F} {y : α} (h : E3 u v σ p y) (he : p.e = 0) (hm : p.m < 2
     exact Classical.byContradiction fun c => by have := mul_nn (lle (QQ_pos (α := α))) (show 0 ≤ -y by grind); grind
 /-- a guess p that passes the checks gives g > 0; and rt g = g^(-5/2), 1/g in terms of p -/
 theorem root_pt {rt : α → α} (hrt : IsRt rt) {g : F} {x : α} (hg : E3 u v σ g x)
-    (h : (guessP g).m < 2 ^ 114 ∧ F.sup (dfc (A := G) g (guessP g)) < 2 ^ 38 ∧ ((guessP g).m : Int) < 2 * F.c0 L3 (guessP g)) :
-    0 < x ∧ ∃ q θ w, E3 u v σ (guessP g) q ∧ rt x = q ^ 5 * θ ∧ x⁻¹ = q ^ 2 * w ∧ ∀ (j : Nat) {X : F} {z : α}, E3 u v σ X z → X.m < 2 ^ 114 →
-      Bd (z * (θ * w ^ j - 1)) (P 40 * (upI (F.sup X) (kapp (F.sup (dfc (A := G) g (guessP g))) (2 + j)) : α)) := by
+    (h : (guessP g).m < 2 ^ 118 ∧ F.sup (dfc (A := G) g (guessP g)) < 2 ^ 38 ∧ ((guessP g).m : Int) < 2 * F.c0 L3 (guessP g)) :
+    0 < x ∧ ∃ q θ w, E3 u v σ (guessP g) q ∧ rt x = q ^ 5 * θ ∧ x⁻¹ = q ^ 2 * w ∧ Bd (θ - 1) (P 40 * (kapp (F.sup (dfc (A := G) g (guessP g))) 2 : α)) ∧
+      ∀ j : Nat, Bd (θ * (w ^ j - 1)) (P 40 * ((kapp (F.sup (dfc (A := G) g (guessP g))) (2 + j) - kapp (F.sup (dfc (A := G) g (guessP g))) 2 : Int) : α)) := by
   obtain ⟨q, hp⟩ := guess_ex hu hv hs hg
   obtain ⟨h0, h1, h2⟩ := h
   have q0 := pos_ok hu hv hs hp rfl h0 h2
@@ -393,8 +411,11 @@ theorem root_pt {rt : α → α} (hrt : IsRt rt) {g : F} {x : α} (hg : E3 u v �
   rw [Ring.intCast_sub _ (d:Int), show ∀ a b : α, P 40 * (a - b) = P 40 * a - P 40 * b by intros; grind, pq] at hc
   have g0 := (g_pos D hlt).1
   obtain ⟨θ, W, e1, e2, b1, b2⟩ := root_rel q0 D hlt hc (hrt x g0).1 (hrt x g0).2
-  refine ⟨g0, q, θ, W, hp, e1, e2, fun j {X z} h hm => ((up3 hu hv hs h hm).mul ((powI_sound b1 b2 j).mono ?_)).mono (upI_le _ _)⟩
-  unfold kapp; rw [Ring.intCast_sub]; grind
+  have t := powI_sound b1 b2 0
+  rw [show θ * W ^ 0 - 1 = θ - 1 by grind] at t
+  refine ⟨g0, q, θ, W, hp, e1, e2, t.mono ?_, fun j => (powI_gap b1 b2 j).mono ?_⟩
+  · unfold kapp; rw [Ring.intCast_sub, show 2 + 0 = 2 from rfl]; grind
+  · unfold kapp; rw [Ring.intCast_sub, Ring.intCast_sub, Ring.intCast_sub]; grind
 end
 /-! ## from bounds at the points to the integral -/
 /-- what an `Out` says about a quantity X: 51975·2^60·X is a0 + a1 σ + ... up to er -/
@@ -405,7 +426,7 @@ theorem OutOK.add {a b : Out} {x y : α} (h : OutOK σ a x) (k : OutOK σ b y) :
   obtain ⟨h1, h2⟩ := Bd.add h k
   simp only [OutOK, Out.add, Int.add_def, Ring.intCast_add]; constructor <;> grind
 /-- if the density f of a cell differs from the model tot by at most 2^-40 U, then the program's answer encloses the integral of f over the cell -/
-theorem core_int (H : Complete α) {c : Cell} {tot : F} {U : Int} (c4 : tot.m < 2 ^ 114) (c5 : c.kx + c.ky ≤ 20) {f : α → α → α}
+theorem core_int (H : Complete α) {c : Cell} {tot : F} {U : Int} (c4 : tot.m < 2 ^ 118) (c5 : c.kx + c.ky ≤ 20) {f : α → α → α}
     (B : ∀ u v : α, Bd u 1 → Bd v 1 → ∃ Z : α, E3 u v σ tot Z ∧ Bd (f (cX c u) (cY c v) - Z) (P 40 * (U : α))) (hK : Sq (fun u v => f (cX c u) (cY c v))) :
     OutOK σ (outE c.kx c.ky tot U) (cInt f c) := by
   have b0 : Bd (0:α) 1 := Bd.zero.mono OrderedRing.zero_le_one
@@ -425,20 +446,41 @@ theorem core_int (H : Complete α) {c : Cell} {tot : F} {U : Int} (c4 : tot.m < 
   exact cast (by congr 1; grind) (S.mono (Std.le_of_eq (by grind)))
 /-- what a passed check says -/
 theorem okP_some {kx ky : Nat} {p : F} {d m : Nat} {x o : Out} (h : (bif okP kx ky p d m then some x else none) = some o) :
-    (p.m < 2 ^ 114 ∧ d < 2 ^ 38 ∧ (p.m : Int) < 2 * F.c0 L3 p) ∧ m < 2 ^ 114 ∧ kx + ky ≤ 20 ∧ x = o := by
+    (p.m < 2 ^ 118 ∧ d < 2 ^ 38 ∧ (p.m : Int) < 2 * F.c0 L3 p) ∧ m < 2 ^ 118 ∧ kx + ky ≤ 20 ∧ x = o := by
   cases b : okP kx ky p d m <;> rw [b] at h <;> cases h
   simp only [okP, Bool.and_eq_true, decide_eq_true_eq, Nat.blt_eq, Nat.ble_eq] at b
   exact ⟨⟨b.1.1.1.1, b.1.1.1.2, b.1.1.2⟩, b.1.2, b.2, rfl⟩
 /-- mode i: which piece of the path, and which derivative -/
-def pie : Nat → Nat | 1 => 1 | _ => 0
-def der : Nat → Nat | 1 => 0 | i => i
-/-- the three parts add up to the second density formula, up to the factors θ w^j -/
-theorem Wi_pt3 (t : GM α) (z : α × α) (q θ w : α) : let r := @pt3 α arA t z q
-    r.1 * (θ * w ^ 0 - 1) + r.2.1 * (θ * w ^ 1 - 1) + r.2.2 * (θ * w ^ 2 - 1) = Wi 2 t.M t.M' z.2 t.g' z.1 (q ^ 5 * θ) (q ^ 2 * w) - (r.1 + r.2.1 + r.2.2) := by
-  simp only [Wi, pt3, pq3, Ar.d2, Ar.sc, P_zero, P1, P2]; grind
-/-- the same for the density itself -/
-theorem Wi_part0 (M q θ w : α) : @part0 α arA M q * (θ * w ^ 0 - 1) = M * M * (q ^ 5 * θ) - @part0 α arA M q := by
-  simp only [part0, p0F]; grind
+def pie : Nat → Nat | 0 | 2 => 0 | _ => 1
+def der : Nat → Nat | 0 | 1 => 1 | _ => 2
+/-- how far the first density formula is from T -/
+theorem Wi_pt1 (t : GM α) (M2 g2 q θ w : α) : let r := @pt1 α arA t q
+    Wi 1 t.M t.M' M2 t.g' g2 (q ^ 5 * θ) (q ^ 2 * w) - r.2.2 = r.2.2 * (θ - 1) + -(r.1 * (5 / 2 * r.2.1 * (θ * (w ^ 1 - 1)))) := by
+  simp only [Wi, pt1, pt1A, Ar.d2, Ar.cst, P_zero, P1, c2]; grind
+/-- and the second -/
+theorem Wi_pt2 (t : GM α) (z : α × α) (q θ w : α) : let r := @pt2 α arA t z q
+    Wi 2 t.M t.M' z.2 t.g' z.1 (q ^ 5 * θ) (q ^ 2 * w) - r.2.2.2.2 = r.2.2.2.2 * (θ - 1) +
+      q * (-((10 * (r.2.1 * r.2.2.1) + 5 / 2 * (r.1 * r.2.2.2.1)) * (θ * (w ^ 1 - 1))) + 35 / 4 * (r.2.2.1 * r.2.2.1) * (θ * (w ^ 2 - 1))) := by
+  simp only [Wi, pt2, pt2A, Ar.d2, Ar.d3, Ar.sc, Ar.cst, P_zero, P1, P2, c2]; grind
+/-- the error bounds of `c1A` and `c2A` -/
+theorem err1 (a b c : Nat) (k l : Int) : P 40 * ((c : Int) : α) * (P 40 * (k : α)) + P 40 * ((a : Int) : α) * (5 / 2 * (P 40 * ((b : Int) : α)) * (P 40 * ((l - k : Int) : α))) ≤
+    P 40 * ((Int.add (upI c k) (upN 81 a (Int.mul (Nat.mul 5 b) (Int.sub l k))) : Int) : α) := by
+  have h := upI_le (α := α) c k
+  have g := OrderedRing.mul_le_mul_of_nonneg_left (upN_le (α := α) 81 a (((5 * b : Nat) : Int) * (l - k))) (Pn 40)
+  have e : (P ((81 : Nat) : Int) : α) = 1 / 2 * (P 40 * P 40) := by rw [← P1, ← P_add, ← P_add]; rfl
+  rw [e, Ring.intCast_mul, Int.natCast_mul, Ring.intCast_mul, show (((5 : Nat) : Int) : α) = 5 from Ring.intCast_ofNat 5] at g
+  show _ ≤ P 40 * ((upI c k + upN 81 a (((5 * b : Nat) : Int) * (l - k)) : Int) : α)
+  rw [Ring.intCast_add]; grind
+theorem err2 (p a b c d e : Nat) (k l m : Int) : P 40 * ((e : Int) : α) * (P 40 * (k : α)) + P 40 * ((p : Int) : α) * ((10 * (P 40 * ((b : Int) : α) * (P 40 * ((c : Int) : α))) +
+      5 / 2 * (P 40 * ((a : Int) : α) * (P 40 * ((d : Int) : α)))) * (P 40 * ((l - k : Int) : α)) + 35 / 4 * (P 40 * ((c : Int) : α) * (P 40 * ((c : Int) : α))) * (P 40 * ((m - k : Int) : α))) ≤
+    P 40 * ((Int.add (upI e k) (upN 122 p (Int.add (Int.mul (Nat.add (Nat.mul 40 (Nat.mul b c)) (Nat.mul 10 (Nat.mul a d))) (Int.sub l k)) (Int.mul (Nat.mul 35 (Nat.mul c c)) (Int.sub m k)))) : Int) : α) := by
+  have h := upI_le (α := α) e k
+  have g := OrderedRing.mul_le_mul_of_nonneg_left (upN_le (α := α) 122 p (((40 * (b * c) + 10 * (a * d) : Nat) : Int) * (l - k) + ((35 * (c * c) : Nat) : Int) * (m - k))) (Pn 40)
+  have e' : (P ((122 : Nat) : Int) : α) = 1 / 4 * (P 40 * P 40 * P 40) := by rw [← P2, ← P_add, ← P_add, ← P_add]; rfl
+  simp only [Int.natCast_add, Int.natCast_mul, Ring.intCast_add, Ring.intCast_mul] at g
+  rw [e', show (((40 : Nat) : Int) : α) = 40 from Ring.intCast_ofNat 40, show (((10 : Nat) : Int) : α) = 10 from Ring.intCast_ofNat 10, show (((35 : Nat) : Int) : α) = 35 from Ring.intCast_ofNat 35] at g
+  show _ ≤ P 40 * ((upI e k + upN 122 p (((40 * (b * c) + 10 * (a * d) : Nat) : Int) * (l - k) + ((35 * (c * c) : Nat) : Int) * (m - k)) : Int) : α)
+  rw [Ring.intCast_add]; grind
 /-- what is proved about a cell c in rectangle k with the answer o: the surface has no crease there, and o encloses the integral of the density formula -/
 def Good (r : α) (rt : α → α) (σ : α) (i : Nat) (m h : Int) (k : Fin 4) (c : Cell) (o : Out) : Prop :=
   (∀ u v, Bd u 1 → Bd v 1 → C r (za k (cX c u) (cY c v)) (zb k (cX c u) (cY c v)) ≠ 0 ∧ 0 < Spec.g (pj r (pie i) k (sOf m h σ) (cX c u) (cY c v))) ∧
@@ -451,31 +493,46 @@ theorem cell_ok (H : Complete α) {r : α} (hr : 0 ≤ r ∧ r ^ 2 = 3) (hs : Bd
     have := gmR hu hv hs instArG arF_eq.2 (sMod_ok m h u v σ) f
     rw [e, e'] at this; exact ⟨n, this⟩
   simp only [Good, ← (gm_eq ..).1]
-  suffices S : ∃ (tot : F) (U : Int), outE c.kx c.ky tot U = o ∧ tot.m < 2 ^ 114 ∧ c.kx + c.ky ≤ 20 ∧ ∀ u v : α, Bd u 1 → Bd v 1 →
+  suffices S : ∃ (tot : F) (U : Int), outE c.kx c.ky tot U = o ∧ tot.m < 2 ^ 118 ∧ c.kx + c.ky ≤ 20 ∧ ∀ u v : α, Bd u 1 → Bd v 1 →
       0 < (@gm α arA (sOf m h σ) (cubO r (pie i) k.val (cX c u) (cY c v))).g ∧
         ∃ Z, E3 u v σ tot Z ∧ Bd (Wx (der i) rt r (pie i) k.val (sOf m h σ) (cX c u) (cY c v) - Z) (P 40 * (U : α)) by
     obtain ⟨_, _, rfl, c4, c5, S⟩ := S
     exact ⟨fun u v hu hv => ⟨(R u v hu hv).1, (S u v hu hv).1⟩, core_int H c4 c5 fun u v hu hv => (S u v hu hv).2⟩
   generalize hT : @gm F instArG (sMod m h) (turnT (pie i) q) = t at R
   generalize hZ : @gms F instArG (sMod m h) (turnT (pie i) q) = z at R
-  have I : (der i = 0 ∧ cQ i m h c q = c0C c.kx c.ky (t.g, t.M)) ∨ ((∃ j, der i = j + 2) ∧ cQ i m h c q = c2C c.kx c.ky t z) := by
-    subst hT hZ; match i with | 0 | 1 => exact .inl ⟨rfl, rfl⟩ | j + 2 => exact .inr ⟨⟨j, rfl⟩, rfl⟩
-  rcases I with ⟨d, I⟩ | ⟨⟨j, d⟩, I⟩
+  have I : (der i = 1 ∧ cQ i m h c q = c1C c.kx c.ky t) ∨ (der i = 2 ∧ cQ i m h c q = c2C c.kx c.ky t z) := by
+    subst hT hZ; match i with | 0 | 1 => exact .inl ⟨rfl, rfl⟩ | 2 | j + 3 => exact .inr ⟨rfl, rfl⟩
+  rcases I with ⟨d, I⟩ | ⟨d, I⟩
   all_goals
     rw [I] at b; obtain ⟨c1, c4, c5, c6⟩ := okP_some b
-    refine ⟨_, _, c6, c4, c5, fun u v hu hv => ?_⟩
-    obtain ⟨T, Z, rfl, e2, rfl, e4⟩ := (R u v hu hv).2
-    obtain ⟨g0, p, θ, W, hp, e5, e6, w⟩ := root_pt hu hv hs hrt T.g.2 c1
+    refine ⟨_, _, c6, ?_, c5, fun u v hu hv => ?_⟩
+  · exact Nat.lt_of_le_of_lt (Nat.le_add_left _ _) c4
+  · obtain ⟨T, Z, rfl, e2, rfl, e4⟩ := (R u v hu hv).2
+    obtain ⟨g0, p, θ, W, hp, e5, e6, t, w⟩ := root_pt hu hv hs hrt T.g.2 c1
     letI := arM ok3 (wt3 hu hv hs) instArG arF_eq.2
     simp only [Wx]; rw [d, e2, e4]; refine ⟨g0, ?_⟩
-  · have B : E3 u v σ _ (@part0 α arA T.M.1.2 p) := (part0 T.M ⟨(guessP T.g.1.1, p), hp⟩).2
-    have A := w 0 B c4
-    rw [Wi_part0, ← e5] at A; exact ⟨_, B, A⟩
-  · let B := pt3 T Z ⟨(guessP T.g.1.1, p), hp⟩
-    have c4 : B.1.1.1.m + B.2.1.1.1.m + B.2.2.1.1.m < 2 ^ 114 := c4
-    have A := ((w 0 B.1.2 (by omega)).add (w 1 B.2.1.2 (by omega))).add (w 2 B.2.2.2 (by omega))
-    rw [← Semiring.left_distrib, ← Semiring.left_distrib, ← Ring.intCast_add, ← Ring.intCast_add] at A
-    have E := Wi_pt3 (T.map (·.1.2)) (Z.1.1.2, Z.2.1.2) p θ W
-    rw [← e5, ← e6] at E; exact ⟨_, ((B.1 + B.2.1) + B.2.2).2, cast (congrArg (Bd · _) E) A⟩
+    let B := pt1 T ⟨(guessP T.g.1.1, p), hp⟩
+    have c4 : B.1.1.1.m + B.2.1.1.1.m + B.2.2.1.1.m < 2 ^ 118 := c4
+    have b1 := up3 hu hv hs B.1.2 (by omega); have b2 := up3 hu hv hs B.2.1.2 (by omega); have b3 := up3 hu hv hs B.2.2.2 (by omega)
+    refine ⟨_, B.2.2.2, ?_⟩
+    have E := Wi_pt1 (T.map (·.1.2)) Z.2.1.2 Z.1.1.2 p θ W
+    rw [← e5, ← e6] at E
+    refine cast (congrArg (Bd · _) E.symm) (((b3.mul t).add (b1.mul ((b2.scale (show (0:α) ≤ 5 / 2 by grind)).mul (w 1))).neg).mono ?_)
+    exact err1 _ _ _ _ _
+  · exact Nat.lt_of_le_of_lt (Nat.le_add_left _ _) c4
+  · obtain ⟨T, Z, rfl, e2, rfl, e4⟩ := (R u v hu hv).2
+    obtain ⟨g0, p, θ, W, hp, e5, e6, t, w⟩ := root_pt hu hv hs hrt T.g.2 c1
+    letI := arM ok3 (wt3 hu hv hs) instArG arF_eq.2
+    simp only [Wx]; rw [d, e2, e4]; refine ⟨g0, ?_⟩
+    let B := pt2 T Z ⟨(guessP T.g.1.1, p), hp⟩
+    have c4 : B.1.1.1.m + B.2.1.1.1.m + B.2.2.1.1.1.m + B.2.2.2.1.1.1.m + B.2.2.2.2.1.1.m < 2 ^ 118 := c4
+    have b0 := up3 hu hv hs B.1.2 (by omega); have b1 := up3 hu hv hs B.2.1.2 (by omega); have b2 := up3 hu hv hs B.2.2.1.2 (by omega)
+    have b3 := up3 hu hv hs B.2.2.2.1.2 (by omega); have b4 := up3 hu hv hs B.2.2.2.2.2 (by omega); have b5 := up3 hu hv hs hp c1.1
+    refine ⟨_, B.2.2.2.2.2, ?_⟩
+    have E := Wi_pt2 (T.map (·.1.2)) (Z.1.1.2, Z.2.1.2) p θ W
+    rw [← e5, ← e6] at E
+    have n : (0:α) ≤ 10 ∧ (0:α) ≤ 5 / 2 ∧ (0:α) ≤ 35 / 4 := by grind
+    exact cast (congrArg (Bd · _) E.symm) (((b4.mul t).add (b5.mul ((((((b1.mul b2).scale n.1).add ((b0.mul b3).scale n.2.1)).mul (w 1)).neg).add
+      (((b2.mul b2).scale n.2.2).mul (w 2))))).mono (err2 ..))
 end Cert
 end

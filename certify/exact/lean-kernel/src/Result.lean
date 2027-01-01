@@ -1,6 +1,6 @@
 /- THE FINAL THEOREM. Every bit of arithmetic is checked by Lean's kernel (no compiled code). -/
 import Join
-import Faces
+import Round
 import Smooth
 import LiYau
 import Four
@@ -15,10 +15,12 @@ join_patches
 namespace Cert
 /-- second derivative of the energy < 0 at (1,s), 0 ≤ s ≤ 1/16 -/
 theorem chainA : Chain 2 Out.neg 0 65536 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
-/-- energy < 16 π at (1,s), 1/16 ≤ s ≤ 1 (65536 = 2^20/16) -/
-theorem chainB : Chain 0 Out.low 65536 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
-/-- energy < 16 π at (s,1), 0 ≤ s ≤ 1 -/
-theorem chainC : Chain 1 Out.low 0 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
+/-- slope of the energy < 0 at (1,s), 1/16 ≤ s ≤ 1 -/
+theorem chainB : Chain 0 Out.neg 65536 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
+/-- second derivative > 0 at (s,1), 0 ≤ s ≤ 1/32 -/
+theorem chainC : Chain 3 Out.pos 0 32768 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
+/-- slope > 0 at (s,1), 1/32 ≤ s ≤ 1 -/
+theorem chainD : Chain 1 Out.pos 32768 1048576 := chain_ok piece_0 piece_1 piece_2 piece_3 (by decide +kernel)
 end Cert
 end
 open Lean Lean.Grind Std Spec
@@ -79,51 +81,70 @@ theorem corner_near (s0 : α) : (Cert.Near s0 fun p : Cert.X3 α => (corner p.1)
   · exact ⟨(B _ t.p1).1, (B _ t.q1).1, (L _ _ _ t.d1).1.mono (by have := t.d1.nonneg; have := Cert.mul_nn k0 this; grind)⟩
   · exact ⟨(B _ t.p1).2, (B _ t.q1).2, (L _ _ _ t.d1).2.mono (by have := t.d1.nonneg; have := Cert.mul_nn k0 this; grind)⟩
 /-- the flip over any ordered field with least upper bounds, r = √3 -/
-theorem flip_over (H : Complete α) {r3 : α} (hr3 : r3 = sqrt 3) : Regular (flipAt r3) ∧ OppositeEnds (flipAt r3) ∧
-    (∀ s, -1 ≤ s → s ≤ 1 → energy (flipAt r3 s) ≤ 16 * pi ∧ (energy (flipAt r3 s) = 16 * pi ↔ s = 0)) ∧ FourSheets (flipAt r3 0) := by
+theorem flip_over (H : Complete α) {r3 : α} (hr3 : r3 = sqrt 3) : Regular (flipAt r3) ∧ OppositeEnds (flipAt r3) ∧ FourSheets (flipAt r3 0) ∧
+    energy (flipAt r3 0) = 16 * pi ∧ energy (flipAt r3 1) = 4 * pi ∧ (∀ s, 0 ≤ s → s ≤ 1 → energy (flipAt r3 (-s)) = energy (flipAt r3 s)) ∧
+    ∀ s t, 0 ≤ s → s < t → t ≤ 1 → energy (flipAt r3 t) < energy (flipAt r3 s) := by
   have o := OrderedRing.zero_lt_one (R := α)
   obtain ⟨r0, r1⟩ : 0 < r3 ∧ r3 ^ 2 = 3 := hr3 ▸ Cert.sqrt_ok H (by grind)
   have r2 : 0 < 2 - r3 := Classical.byContradiction fun c => by
     have := Cert.mul_nn (show 0 ≤ r3 - 2 by grind) (show 0 ≤ r3 + 2 by grind); grind
   have F := fun j s h => Energy.all_faces (j := j) (s := s) H r1 h
-  obtain ⟨imm, low, last⟩ := Cert.path_core Cert.chainA Cert.chainB Cert.chainC (by decide) (by decide) (by decide)
-    H r3 pi ⟨Cert.lle r0, r1⟩ (Cert.pi_low H) pow52 (Cert.pow52_ok H) (fun s => energy (Path r3 1 s)) (fun s => energy (Path r3 s 1))
-    (fun s h => (F 0 s h).2.2) (fun s h => (F 0 s h).2.1) (fun s h => (F 1 s h).2.1)
-  have h0 : energy (Path r3 1 0) = 16 * pi := Energy.energy_half H r1 (Energy.F_sq H 0 0 (Energy.all_pos H r1 (imm 0 (by grind) (by grind)).1) 0 r1)
-  have hpi := Cert.pi_low H
-  generalize (pi : α) = pi at *
+  obtain ⟨i0, d0⟩ := Cert.side_core (c := 1) (fun hs n k => by have := Cert.neg_ok hs n k; grind) (by decide) (by decide) (by decide) Cert.chainA Cert.chainB
+    H ⟨Cert.lle r0, r1⟩ (Cert.pow52_ok H) (W := fun s => energy (Path r3 1 s)) (fun s h => (F 0 s h).2.2) (fun s h => (F 0 s h).2.1)
+  obtain ⟨i1, d1⟩ := Cert.side_core (c := -1) (fun hs n k => by have := Cert.pos_of hs n k; grind) (by decide) (by decide) (by decide) Cert.chainC Cert.chainD
+    H ⟨Cert.lle r0, r1⟩ (Cert.pow52_ok H) (W := fun s => energy (Path r3 s 1)) (fun s h => (Energy.energy_minus r3 s 1).trans (F 1 s h).2.2) (fun s h => (F 1 s h).2.1)
+  have c0 : ∀ s : α, 0 ≤ s → 2 * s ≤ 1 → corner s = (1, 2 * s) := fun s a b => by unfold corner; rw [ite_eq_right (by grind), ite_eq_left b]
+  have c1 : ∀ s : α, 1 ≤ 2 * s → corner s = (2 - 2 * s, 1) := fun s a => by unfold corner; rw [ite_eq_right (by grind)]; split <;> grind
+  have h0 : energy (Path r3 1 0) = 16 * pi := Energy.energy_half H r1 (Energy.F_sq H 0 0 (Energy.all_pos H r1 (i0 0 (by grind) (by grind))) 0 r1)
   -- the times s ≥ 0, and -s
-  have key : ∀ s, 0 ≤ s → s ≤ 1 → (Immersed (flipAt r3 s) ∧ Immersed (flipAt r3 (-s))) ∧ energy (flipAt r3 (-s)) = energy (flipAt r3 s) ∧
-      energy (flipAt r3 s) ≤ 16 * pi ∧ (energy (flipAt r3 s) = 16 * pi ↔ s = 0) := fun s s0 s1 => by
-    have n := corner_neg s0
+  have key : ∀ s, 0 ≤ s → s ≤ 1 → (Immersed (flipAt r3 s) ∧ Immersed (flipAt r3 (-s))) ∧ energy (flipAt r3 (-s)) = energy (flipAt r3 s) := fun s s0 s1 => by
+    unfold flipAt; rw [corner_neg s0]
     by_cases c : 2 * s ≤ 1
-    · have e : corner s = (1, 2 * s) := by unfold corner; rw [ite_eq_right (by grind), ite_eq_left c]
-      obtain ⟨a, _, b⟩ := F 0 _ (imm (2 * s) (by grind) c).1
-      unfold flipAt; rw [n, e]; refine ⟨a, b, ?_⟩
-      by_cases z : s = 0
-      · subst z; dsimp only; rw [show 2 * (0:α) = 0 by grind]; exact ⟨by grind, by grind⟩
-      · have := low (2 * s) (by grind) c; dsimp only at *; constructor <;> grind
-    · have e : corner s = (2 - 2 * s, 1) := by unfold corner; rw [ite_eq_right (by grind), ite_eq_right c]
-      obtain ⟨a, _, b⟩ := F 1 _ (imm (2 - 2 * s) (by grind) (by grind)).2
-      unfold flipAt; rw [n, e]; refine ⟨a, b, ?_⟩
-      have := last (2 - 2 * s) (by grind) (by grind); dsimp only at *; constructor <;> grind
-  have all : ∀ s, -1 ≤ s → s ≤ 1 → Immersed (flipAt r3 s) ∧ energy (flipAt r3 s) ≤ 16 * pi ∧ (energy (flipAt r3 s) = 16 * pi ↔ s = 0) := fun s a b => by
+    · obtain ⟨a, _, b⟩ := F 0 _ (i0 (2 * s) (by grind) c); rw [c0 s s0 c]; exact ⟨a, b⟩
+    · obtain ⟨a, _, b⟩ := F 1 _ (i1 (2 - 2 * s) (by grind) (by grind)); rw [c1 s (by grind)]; exact ⟨a, b⟩
+  have imm : ∀ s, -1 ≤ s → s ≤ 1 → Immersed (flipAt r3 s) := fun s a b => by
     by_cases c : 0 ≤ s
-    · have := key s c b; exact ⟨this.1.1, this.2.2⟩
-    · obtain ⟨⟨_, i⟩, e, k1, k2⟩ := key (-s) (by grind) (by grind)
-      rw [show - -s = s by grind] at i e; rw [e]; exact ⟨i, k1, k2.trans ⟨by grind, by grind⟩⟩
-  exact ⟨Smooth.regular H r1 (fun s => (corner_near s).1) (fun s => (corner_near s).2) fun s a b => (all s a b).1, flip_opposite_ends r3, fun s a b => (all s a b).2,
-    flip_four_sheets r3 (sqrt (2 - r3)) (sqrt (2 + r3)) r1 (Cert.sqrt_ok H r2).2 (Cert.sqrt_ok H (by grind)).2⟩
+    · exact (key s c b).1.1
+    · have := (key (-s) (by grind) (by grind)).1.2; rwa [show - -s = s by grind] at this
+  refine ⟨Smooth.regular H r1 (fun s => (corner_near s).1) (fun s => (corner_near s).2) imm, flip_opposite_ends r3,
+    flip_four_sheets r3 (sqrt (2 - r3)) (sqrt (2 + r3)) r1 (Cert.sqrt_ok H r2).2 (Cert.sqrt_ok H (by grind)).2, by unfold flipAt; rw [corner_0]; exact h0,
+    by unfold flipAt; rw [corner_1]; exact Energy.energy_round H r1, fun s a b => (key s a b).2, fun s t s0 st t1 => ?_⟩
+  have L : 2 * t ≤ 1 → energy (flipAt r3 t) < energy (flipAt r3 s) := fun h => by
+    unfold flipAt; rw [c0 s s0 (by grind), c0 t (by grind) h]; have := d0 (2 * s) (2 * t) (by grind) (by grind) h; dsimp only at *; grind
+  have R : ∀ s, 1 ≤ 2 * s → s < t → energy (flipAt r3 t) < energy (flipAt r3 s) := fun s h st => by
+    unfold flipAt; rw [c1 s h, c1 t (by grind)]; have := d1 (2 - 2 * t) (2 - 2 * s) (by grind) (by grind) (by grind); dsimp only at *; grind
+  by_cases a : 2 * t ≤ 1
+  · exact L a
+  by_cases b : 1 ≤ 2 * s
+  · exact R s b st
+  have m := R (1 / 2) (by grind) (by grind)
+  have n : energy (flipAt r3 (1 / 2)) < energy (flipAt r3 s) := by
+    unfold flipAt; rw [c0 s s0 (by grind), c0 (1 / 2) (by grind) (by grind)]; have := d0 (2 * s) (2 * (1 / 2)) (by grind) (by grind) (by grind); dsimp only at *; grind
+  grind
 /-- CLAIM 1, without any assumption. `Real` is the field of real numbers (Real.lean), `energy` the integral of H² dA over the sphere, and `Regular p` says that p is
     a regular homotopy (a C¹-continuous path of smooth immersions of the sphere); all definitions are in Spec.lean and above.
-    The flip is an eversion; it costs at most 16π, and 16π only at s = 0, where four sheets meet. -/
+    The flip is an eversion. Its energy is 16π at s = 0, where four sheets meet, and falls strictly from there to each end, where it is 4π, the energy of a round sphere. -/
+theorem flip_falls : let F : Real → Surf Real := flipAt (sqrt 3)
+    Regular F ∧ OppositeEnds F ∧ FourSheets (F 0) ∧ energy (F 0) = 16 * pi ∧ energy (F 1) = 4 * pi ∧ (∀ s, 0 ≤ s → s ≤ 1 → energy (F (-s)) = energy (F s)) ∧
+    ∀ s t, 0 ≤ s → s < t → t ≤ 1 → energy (F t) < energy (F s) := flip_over Real.complete rfl
+/-- So it costs at most 16π, and 16π only at s = 0. -/
 theorem flip_costs_16pi : let F : Real → Surf Real := flipAt (sqrt 3)
-    Regular F ∧ OppositeEnds F ∧ (∀ s, -1 ≤ s → s ≤ 1 → energy (F s) ≤ 16 * pi ∧ (energy (F s) = 16 * pi ↔ s = 0)) ∧ FourSheets (F 0) := flip_over Real.complete rfl
+    Regular F ∧ OppositeEnds F ∧ (∀ s, -1 ≤ s → s ≤ 1 → energy (F s) ≤ 16 * pi ∧ (energy (F s) = 16 * pi ↔ s = 0)) ∧ FourSheets (F 0) := by
+  obtain ⟨a, b, c, d, _, e, f⟩ := flip_falls
+  have k : ∀ s : Real, 0 ≤ s → s ≤ 1 → energy (flipAt (sqrt 3) s) ≤ 16 * pi ∧ (energy (flipAt (sqrt 3) s) = 16 * pi ↔ s = 0) := fun s s0 s1 => by
+    by_cases z : s = 0
+    · subst z; exact ⟨Std.le_of_eq d, by simp [d]⟩
+    · have := f 0 s (by grind) (by grind) s1; rw [d] at this; exact ⟨Cert.lle this, by grind⟩
+  refine ⟨a, b, fun s s0 s1 => ?_, c⟩
+  by_cases z : 0 ≤ s
+  · exact k s z s1
+  · have h := k (-s) (by grind) (by grind); rw [← e (-s) (by grind) (by grind), show - -s = s by grind] at h; exact ⟨h.1, h.2.trans ⟨by grind, by grind⟩⟩
 /-- CLAIM 2, also without any assumption. An eversion here is a regular homotopy from the round sphere to the same sphere with
     every point at the opposite place (`OppositeEnds`). It has a time at which four sheets meet, and at that time it costs at least 16π. So 16π is the lowest possible peak.
     The four sheets: Four.lean, after Hughes 1985 but with a different argument. That four sheets through a point cost 16π (Li and Yau 1982): LiYau.lean. -/
 theorem price_is_16pi (p : Real → Surf Real) (rp : Regular p) (ep : OppositeEnds p) : ∃ s, -1 ≤ s ∧ s ≤ 1 ∧ FourSheets (p s) ∧ 16 * pi ≤ energy (p s) := by
   obtain ⟨s, a, c, q⟩ := Sheets.four_sheets Real.complete rp ep
   exact ⟨s, a, c, q, Plane.four_sheets Real.complete p s rp a c q⟩
+#print axioms flip_falls
 #print axioms flip_costs_16pi
 #print axioms price_is_16pi

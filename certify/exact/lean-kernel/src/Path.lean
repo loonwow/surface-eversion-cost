@@ -7,28 +7,25 @@ universe w
 attribute [local instance] Semiring.natCast Ring.intCast
 variable {α : Type w} [Field α] [LE α] [LT α] [LawfulOrderLT α] [IsLinearOrder α] [OrderedRing α] {u v σ s : α}
 /-! ## the totals -/
-/-- an upper bound for X from its enclosure, for all |σ| ≤ 1 -/
-theorem upper_ok (hs : Bd σ 1) {o : Out} {X : α} (H : OutOK σ o X) :
-    51975 * (QQ * 2 ^ 20) * X ≤ ((o.a0 + (o.a1.natAbs + o.a2.natAbs + o.a3.natAbs + o.a4.natAbs : Nat) + o.er : Int) : α) := by
-  have T : ∀ (n : Nat) (a : Int), σ ^ n * (a : α) ≤ ((a.natAbs : Int) : α) := fun n a => Std.le_trans ((hs.pow1 n).mul (cast_abs a)).2 (by grind)
-  have := T 1 o.a1; have := T 2 o.a2; have := T 3 o.a3; have := T 4 o.a4; have := H.2
-  simp only [Int.natCast_add, Ring.intCast_add]; grind
 /-- the test `neg` proves X < 0 -/
 theorem neg_ok (hs : Bd σ 1) {o : Out} {X : α} (h : o.neg = true) (H : OutOK σ o (2 * X)) : X < 0 := by
   have h := cast_lt (α := α) (of_decide_eq_true h)
-  have A := upper_ok hs H
+  have T : ∀ (n : Nat) (a : Int), σ ^ n * (a : α) ≤ ((a.natAbs : Int) : α) := fun n a => Std.le_trans ((hs.pow1 n).mul (cast_abs a)).2 (by grind)
+  have S : ∀ (a : Int) (t : α), 0 ≤ t → t ≤ 1 → t * (a : α) ≤ ((a.toNat : Int) : α) := fun a t h k => by
+    have b := castnn (α := α) (a := a.toNat) (by omega); have c := mul_nn h (show (0:α) ≤ ((a.toNat : Int) : α) - a by have := cast_le (α := α) (show a ≤ a.toNat by omega); grind)
+    have := mul_nn (show 0 ≤ 1 - t by grind) b; grind
+  have q := (hs.mul hs).2; have q0 := sqs σ
+  have := T 1 o.a1; have := S o.a2 (σ * σ) q0 (by grind); have := T 3 o.a3
+  have := S o.a4 (σ * σ * (σ * σ)) (mul_nn q0 q0) (by have := mul_nn (show 0 ≤ 1 - σ * σ by grind) (show 0 ≤ 1 + σ * σ by grind); grind)
+  have := H.2
   rw [Ring.intCast_zero] at h
+  simp only [Int.natCast_add, Ring.intCast_add] at h
   by_cases c : X < 0
   · exact c
   · have := mul_nn (mul_nn (lle (QQ_pos (α := α))) (lle (pow_ps two_pos 20))) (show 0 ≤ X by grind); grind
-/-- the test `low` proves W < 16 π -/
-theorem low_ok (hs : Bd σ 1) {o : Out} {W pi : α} (h : o.low = true) (hpi : 314159265 / 100000000 ≤ pi) (H : OutOK σ o (2 * W)) : W < 16 * pi := by
-  have E := cast_lt (α := α) (of_decide_eq_true h)
-  have A := upper_ok hs H
-  rw [Ring.intCast_mul] at E
-  generalize ((o.a0 + (o.a1.natAbs + o.a2.natAbs + o.a3.natAbs + o.a4.natAbs : Nat) + o.er : Int) : α) = U at *
-  rw [show (QQ : α) = 2 ^ 40 by unfold QQ; exact nc_pow 40] at A
-  simp at E; grind
+/-- the test `pos` proves X > 0 -/
+theorem pos_of (hs : Bd σ 1) {o : Out} {X : α} (h : o.pos = true) (H : OutOK σ o (2 * X)) : 0 < X := by
+  have := neg_ok hs (X := -X) h (by obtain ⟨a, b⟩ := H; simp only [OutOK, Ring.intCast_neg]; constructor <;> grind); grind
 /-- a point of the stretch given by m, h has a coordinate σ -/
 theorem in_job {m h : Int} (hh : 0 < h) (h1 : ((m - h : Int) : α) * P 20 ≤ s) (h2 : s ≤ ((m + h : Int) : α) * P 20) : ∃ σ : α, Bd σ 1 ∧ s = sOf m h σ := by
   have p := OrderedRing.mul_pos (OrderedRing.pos_intCast_of_pos (R := α) _ hh) (P_pos (α := α) 20)
@@ -170,48 +167,37 @@ theorem chain_ok {J : List Jb} {R0 R1 R2 R3 : Res} (h0 : AccR J (roots.getD 0 de
   obtain ⟨a, b, ha, hb, rfl⟩ := zipA_mem q
   have S : ∀ {c R o}, AccR J c R → (j, o) ∈ R → AccI t.i t.m t.h c o := fun H h => by obtain ⟨t', k', A⟩ := H _ _ h; rw [k] at k'; cases k'; exact A
   exact ⟨fun | 0 => a | 1 => b | 2 => c | 3 => d, fun | 0 => S h0 ha | 1 => S h1 hb | 2 => S h2 hc | 3 => S h3 hd, rfl⟩
-/-- the energy at (1,s) is smaller than at (1,0), or below 16 π; at (s,1) it is below 16 π -/
-theorem path_core {x c0 : Int} (ca : Chain 2 Out.neg 0 x) (cb : Chain 0 Out.low c0 (2 ^ 20)) (cc : Chain 1 Out.low 0 (2 ^ 20))
-    (f0 : 0 ≤ c0) (f1 : c0 ≤ x) (f2 : x ≤ 2 ^ 20)
-    (H : Complete α) (r3 pi : α) (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3) (hpi : 314159265 / 100000000 ≤ pi)
-    (rt : α → α) (hrt : ∀ t, 0 < t → 0 < rt t ∧ rt t ^ 2 * t ^ 5 = 1)
-    (W V : α → α) (even : ∀ s, Imm r3 0 s → W (-s) = W s) (hW : ∀ s, Imm r3 0 s → W s = total fun k x y => Spec.h (pj r3 0 k s x y) rt)
-    (hV : ∀ s, Imm r3 1 s → V s = total fun k x y => Spec.h (pj r3 1 k s x y) rt) :
-    (∀ s, 0 ≤ s → s ≤ 1 → Imm r3 0 s ∧ Imm r3 1 s) ∧ (∀ s, 0 < s → s ≤ 1 → W s < W 0 ∨ W s < 16 * pi) ∧
-    (∀ s, 0 ≤ s → s ≤ 1 → V s < 16 * pi) := by
+/-- One side of the flip: the energy W on the piece j of the path, times c = ±1, falls strictly from s = 0 to s = 1. Next to 0, where the slope is 0, the second derivative
+    has the sign that is needed; further on the slope has it. -/
+theorem side_core {j i1 i2 : Nat} {c : α} {p : Out → Bool} (hp : ∀ {σ : α} {o X}, Bd σ 1 → p o = true → OutOK σ o (2 * X) → c * X < 0) (e1 : pie i1 = j ∧ der i1 = 1)
+    (e2 : pie i2 = j ∧ der i2 = 2) {x : Int} (x1 : x ≤ 2 ^ 20) (ca : Chain i2 p 0 x) (cb : Chain i1 p x (2 ^ 20)) (H : Complete α) {r3 : α} (hr3 : 0 ≤ r3 ∧ r3 ^ 2 = 3)
+    {rt : α → α} (hrt : IsRt rt) {W : α → α} (even : ∀ s, Imm r3 j s → W (-s) = W s) (hW : ∀ s, Imm r3 j s → W s = total fun k x y => Spec.h (pj r3 j k s x y) rt) :
+    (∀ s, 0 ≤ s → s ≤ 1 → Imm r3 j s) ∧ ∀ s t, 0 ≤ s → s < t → t ≤ 1 → c * W t < c * W s := by
   have z : ((0 : Int) : α) * P 20 = 0 := by rw [Ring.intCast_zero]; grind
   have one : ((2 ^ 20 : Int) : α) * P 20 = 1 := by rw [cast_two_pow]; have : (P 20 : α) * _ = 1 := P_mul_pow 20; grind
-  have x1 := OrderedRing.mul_le_mul_of_nonneg_right (cast_le (α := α) f2) (Pn 20); rw [one] at x1
-  have c1 := OrderedRing.mul_le_mul_of_nonneg_right (cast_le (α := α) f1) (Pn 20)
+  have x1 := OrderedRing.mul_le_mul_of_nonneg_right (cast_le (α := α) x1) (Pn 20); rw [one] at x1
   have ga := fun (s : α) (h0 : 0 ≤ s) h1 => ca.ok H hr3 hrt (by rw [z]; exact h0) h1
   have gb := fun (s : α) h0 (h1 : s ≤ 1) => cb.ok H hr3 hrt h0 (by rw [one]; exact h1)
-  have gc := fun (s : α) (h0 : 0 ≤ s) (h1 : s ≤ 1) => cc.ok H hr3 hrt (by rw [z]; exact h0) (by rw [one]; exact h1)
-  have imm : ∀ s : α, 0 ≤ s → s ≤ 1 → Imm r3 0 s ∧ Imm r3 1 s := fun s h0 h1 => by
-    refine ⟨?_, (gc s h0 h1).1⟩
+  rw [e1.1, e1.2] at gb; rw [e2.1, e2.2] at ga
+  have imm : ∀ s : α, 0 ≤ s → s ≤ 1 → Imm r3 j s := fun s h0 h1 => by
     by_cases c : s ≤ (x:α) * P 20
     · exact (ga s h0 c).1
     · exact (gb s (by grind) h1).1
-  have A : ∀ s, 0 ≤ s → s ≤ 1 → HasD W (Eng rt r3 0 1 s) s ∧ HasD (Eng rt r3 0 1) (Eng rt r3 0 2 s) s := fun s h0 h1 => by
-    have m := (imm s h0 h1).1
+  have D : ∀ s, 0 ≤ s → s ≤ 1 → HasD W (Eng rt r3 j 1 s) s ∧ HasD (Eng rt r3 j 1) (Eng rt r3 j 2 s) s := fun s h0 h1 => by
+    have m := imm s h0 h1
     obtain ⟨a, b⟩ := energy_D H hr3.2 hrt m
     obtain ⟨δ, d0, h⟩ := imm_near H hr3.2 m
     exact ⟨a.near ⟨δ, d0, fun t _ _ => (hW _ (h _ ⟨by grind, by grind⟩)).trans (Eng_0 ..)⟩, b⟩
-  have HA : ∀ s : α, 0 ≤ s → s ≤ (x:α) * P 20 → Eng rt r3 0 2 s < 0 := fun s h0 h1 => by
-    obtain ⟨_, _, _, t, n, o⟩ := ga s h0 h1; exact neg_ok t n o
-  have crit := even_0 (by obtain ⟨δ, d0, h⟩ := imm_near H hr3.2 (imm 0 (by grind) (by grind)).1; exact ⟨δ, d0, fun t _ _ => even t (h t ⟨by grind, by grind⟩)⟩)
-    (A 0 (by grind) (by grind)).1
-  have M : ∀ s, 0 < s → s ≤ (x:α) * P 20 → Eng rt r3 0 1 s < 0 := fun s h0 h1 => by
-    have := falls H h0 (fun t t0 t1 => ⟨(A t t0 (by grind)).2, lle (HA t t0 (by grind))⟩) (HA s (lle h0) h1)
-    rwa [crit] at this
-  refine ⟨imm, fun s h0 h1 => ?_, fun s h0 h1 => ?_⟩
-  · by_cases c : s ≤ (x:α) * P 20
-    · refine .inl (falls H h0 (fun t t0 t1 => ⟨(A t t0 (by grind)).1, ?_⟩) (M s h0 c))
-      by_cases z : t = 0
-      · rw [z, crit]; grind
-      · exact lle (M t (by grind) (by grind))
-    · obtain ⟨m, _, _, t, n, o⟩ := gb s (by grind) h1
-      rw [hW s m, Eng_0]; exact .inr (low_ok t n hpi o)
-  · obtain ⟨m, _, _, t, n, o⟩ := gc s h0 h1
-    rw [hV s m, Eng_0]; exact low_ok t n hpi o
+  have A : ∀ s : α, 0 ≤ s → s ≤ (x:α) * P 20 → c * Eng rt r3 j 2 s < 0 := fun s h0 h1 => by
+    obtain ⟨_, _, _, t, n, o⟩ := ga s h0 h1; exact hp t n o
+  have crit := even_0 (by obtain ⟨δ, d0, h⟩ := imm_near H hr3.2 (imm 0 (by grind) (by grind)); exact ⟨δ, d0, fun t _ _ => even t (h t ⟨by grind, by grind⟩)⟩) (D 0 (by grind) (by grind)).1
+  have M : ∀ s, 0 < s → s ≤ 1 → c * Eng rt r3 j 1 s < 0 := fun s h0 h1 => by
+    by_cases k : s ≤ (x:α) * P 20
+    · have := falls H h0 (fun t t0 t1 => ⟨(D t t0 (by grind)).2.smul c, lle (A t t0 (by grind))⟩) (A s (lle h0) k); rw [crit] at this; grind
+    · obtain ⟨_, _, _, t, n, o⟩ := gb s (by grind) h1; exact hp t n o
+  refine ⟨imm, fun s t s0 st t1 => falls H (f := fun t => c * W t) (f' := fun t => c * Eng rt r3 j 1 t) st (fun u u0 u1 => ⟨(D u (by grind) (by grind)).1.smul c, ?_⟩) (M t (by grind) t1)⟩
+  by_cases k : u = 0
+  · rw [k, crit]; grind
+  · exact lle (M u (by grind) (by grind))
 end Cert
 end

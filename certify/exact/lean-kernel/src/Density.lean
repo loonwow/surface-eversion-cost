@@ -97,11 +97,11 @@ theorem total_D {F : α → Fin 4 → α → α → α} {F1 : Fin 4 → α → �
   ((((((h 0).smul (hx 0 * hy 0)).add ((h 1).smul (hx 1 * hy 1))).add ((h 2).smul (hx 2 * hy 2))).add ((h 3).smul (hx 3 * hy 3))).smul 2)
 include hrt in
 /-- where the surface has no crease, its energy has two derivatives in s, and they are the integrals of the derivatives of the density -/
-theorem energy_D (imm : Imm r 0 s0) : HasD (Eng rt r 0 0) (Eng rt r 0 1 s0) s0 ∧ HasD (Eng rt r 0 1) (Eng rt r 0 2 s0) s0 := by
+theorem energy_D (imm : Imm r j s0) : HasD (Eng rt r j 0) (Eng rt r j 1 s0) s0 ∧ HasD (Eng rt r j 1) (Eng rt r j 2 s0) s0 := by
   obtain ⟨δ, d0, h⟩ := imm_near H h3 imm
   have W := fun k n => ((Wx_rect H h3 imm k).2 hrt n).mul (.cst (1 / 4))
   simp only [show ∀ x : α, x * (1 / 4) = x / 4 by intros; grind] at W
-  have D := fun k s u v (hs : Bd (s - s0) δ) (hu : Bd u 1) (hv : Bd v 1) => h_D r hrt k _ _ (h s hs k _ _ (in_rect k hu hv)).2
+  have D := fun k s u v (hs : Bd (s - s0) δ) (hu : Bd u 1) (hv : Bd v 1) => h_D r hrt j k _ _ (h s hs k _ _ (in_rect k hu hv)).2
   have I0 := fun k => int2_D H (W k 0) (W k 1) ⟨δ, d0, fun s u v a b c => (D k s u v a b c).1⟩
   have I1 := fun k => int2_D H (W k 1) (W k 2) ⟨δ, d0, fun s u v a b c => (D k s u v a b c).2⟩
   unfold Eng; constructor <;> apply total_D

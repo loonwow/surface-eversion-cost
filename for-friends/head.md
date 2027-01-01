@@ -10,7 +10,7 @@ A sphere can be turned inside out if it may pass through itself but never crease
 
 - **Known, from published work:** every way of turning the sphere inside out must at some moment cost at least 16π.
 - **Conjectured by Rob Kusner in the 1980s:** 16π is enough.
-- **What this draft argues:** there is a route that never costs more than 16π.
+- **What this draft argues:** there is a route that never costs more than 16π. Its cost falls all the way from 16π at the halfway shape to 4π at the round sphere.
 
 The route is one short formula with time s:
 
@@ -28,7 +28,7 @@ A side note on the numbers: the first route that passed a computer check with er
 | Step | Rests on |
 |---|---|
 | The halfway shape costs 16π | Short argument, Part 2 Lemma 3.3. Lean has checked it |
-| For s > 0 the surface never creases and costs less than 16π | **A computation whose every step was accepted by the core of the proof assistant Lean**, starting from the definition of the energy, with nothing assumed |
+| For s > 0 the surface never creases, and its cost falls as s grows, from 16π down to 4π | **A computation whose every step was accepted by the core of the proof assistant Lean**, starting from the definition of the energy, with nothing assumed |
 | Negative s is the mirrored half, and the whole is a real inside-out turn | Short algebra, Part 2 Lemma 4.1; also in Lean |
 | No route can do better than 16π | Known theorems: every route has a moment when four sheets meet (Max and Banchoff; Hughes; Nowik), and that costs 16π (Li and Yau). **Lean has checked a proof of both, with nothing else assumed.** Part 2 Section 5 has an argument for the first, and says how Lean's differs |
 
@@ -56,10 +56,10 @@ python3 path.py -2 -1 0 1 2 10
 Each line shows s and then W divided by π. It should be 16 at s = 0, the same at -1 and 1, and close to 4 for large s. A stronger version: write your own code from Part 2 alone and compare.
 
 ### C. With Lean (optional): the strongest check of the computed part
-Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 10 minutes on four cores, about 10 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean (about 15 minutes in all). For the previous version of the formula, ChatGPT reports that `./check.sh` ran to the end on its own machine (all 47 files, 44 minutes, same closing lines). It ran nanoda on part of the proof only. A second outside AI reader reports the same for `./check.sh`, and that nanoda accepted the whole proof there.
+Lean is a free program that checks proofs. Its core, the kernel, accepts a proof only if every step follows. The separate zip `Lean check.zip` holds the whole proof. Download Lean 4.37.1 from github.com/leanprover/lean4, unpack the zip and run `./check.sh` (about 19 minutes on four cores, about 10 GB of memory). `SECOND=1 ./check.sh` also runs nanoda, a checker written separately, which comes with Lean (about 35 minutes in all). For the previous version of the formula, ChatGPT reports that `./check.sh` ran to the end on its own machine (all 47 files, 44 minutes, same closing lines). It ran nanoda on part of the proof only. A second outside AI reader reports the same for `./check.sh`, and that nanoda accepted the whole proof there.
 
-- **You only need to read** `Spec.lean` (what the surface, a crease, the energy and a regular homotopy are) and the statements of the two final theorems in `Result.lean`. Both are in Part 4.
-- **The first theorem** says that this route never costs more than 16π, **the second** that no route does better. The second is about every route that fits the definition of an eversion in `Spec.lean`. Nothing else is assumed beyond Lean's three standard axioms. `TRUST.md` in Part 4 explains this.
+- **You only need to read** `Spec.lean` (what the surface, a crease, the energy and a regular homotopy are) and the statements of the final theorems in `Result.lean`. Both are in Part 4.
+- **The theorem `flip_falls`** says that along this route the cost falls from 16π to 4π, **`flip_costs_16pi`** that it never costs more than 16π, and **`price_is_16pi`** that no route does better. The last is about every route that fits the definition of an eversion in `Spec.lean`. Nothing else is assumed beyond Lean's three standard axioms. `TRUST.md` in Part 4 explains this.
 
 A Lean user could help most by checking that `Spec.lean` really describes this surface and this energy.
 
