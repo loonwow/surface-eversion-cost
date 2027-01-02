@@ -1,0 +1,5 @@
+{"challenge_module": "Challenge",
+ "solution_module": "Result",
+ "theorem_names": ["flip_falls", "flip_costs_16pi", "price_is_16pi"],
+ "definition_names": [],
+ "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]}

@@ -1,0 +1,29 @@
+name: Lean judge (16pi statements)
+on:
+  push:
+    paths: ['certify/exact/lean-kernel/judge/**', '.github/workflows/lean-judge.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.37.1 and the sandbox
+        run: |
+          curl -sSfL https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst -o /tmp/lean.tar.zst
+          tar --zstd -xf /tmp/lean.tar.zst -C /tmp
+          echo /tmp/lean-4.37.1-linux/bin >> "$GITHUB_PATH"
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          nproc; free -g
+      - name: Run Lean's judge with its sandbox on
+        run: |
+          set -o pipefail
+          bash certify/exact/lean-kernel/judge/run.sh 2>&1 | tee /tmp/judge.log
+      - name: The judge accepted, and the sandbox was on
+        run: |
+          grep -q "Your solution is okay!" /tmp/judge.log
+          if grep -q "Sandbox disabled" /tmp/judge.log; then echo "sandbox was off"; exit 1; fi
